@@ -1,0 +1,46 @@
+# Reads Mo's LegendKeeper project and writes what's in it to
+# notes/legendkeeper-inventory.md. Read-only on LegendKeeper.
+# Needs the repo secret LEGENDKEEPER_API_KEY.
+name: LegendKeeper inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [legendkeeper]
+    paths:
+      - .github/workflows/legendkeeper.yml
+      - scripts/legendkeeper-inventory.mjs
+      - notes/legendkeeper-run.txt
+permissions:
+  contents: write
+concurrency: legendkeeper
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the project
+        env:
+          LEGENDKEEPER_API_KEY: ${{ secrets.LEGENDKEEPER_API_KEY }}
+        run: |
+          set -o pipefail
+          if [ -z "$LEGENDKEEPER_API_KEY" ]; then
+            node scripts/legendkeeper-inventory.mjs --fail "The repo secret LEGENDKEEPER_API_KEY isn't set."
+            exit 0
+          fi
+          lk() { npx -y @legendkeeper/sdk@4.1.0 "$@"; }
+          if lk projects list > "$RUNNER_TEMP/projects.json" 2> "$RUNNER_TEMP/err.json" \
+            && lk resources list --paginate > "$RUNNER_TEMP/resources.json" 2>> "$RUNNER_TEMP/err.json"; then
+            node scripts/legendkeeper-inventory.mjs "$RUNNER_TEMP/projects.json" "$RUNNER_TEMP/resources.json"
+          else
+            node scripts/legendkeeper-inventory.mjs --fail "$(head -c 600 "$RUNNER_TEMP/err.json")"
+          fi
+      - name: Keep it in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notes/legendkeeper-inventory.md
+          git diff --cached --quiet || { git commit -m "LegendKeeper inventory [skip ci]" && git push; }
