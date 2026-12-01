@@ -40,6 +40,7 @@ All four are in. (Canon)
 - Many souls linked, pouring through one person.
 - Building it up first, in yourself or a prepared thing, then spending it in one blow.
 - Turning force against itself: the river, the avalanche, the enemy's own strike.
+- A mountain has a recipe: someone who knows stone deeply drains a valley cold, a hundred souls pour through them, and the blow lands on the mountain's own fault line. (Canon; Claude's suggestion, Mo's yes on 2 Dec)
 
 ### Burning the soul
 - A user can burn their own soul to empower a feat further. It isn't a technique people casually know: they stumble on it by accident, or it's caused to them. (Canon)
@@ -56,16 +57,18 @@ All four are in. (Canon)
 ### Why nobody just stops your heart
 - A living body is full of its owner's soul, so it pushes back hardest of all. The way in is through wounds, exhaustion, fear or a huge gap in Grip. A held sword is partly guarded the same way. (Canon)
 - Your own body is the easiest thing to work: no pushback, nothing to reach for, and you know it. (Claude's reading of the walls, to confirm)
+- The shadow scar is a weak point. Burned soul no longer guards that patch of body, so it's a way in for an enemy. (Canon; Claude's suggestion, Mo's yes on 2 Dec)
 
 ### Knowing a thing
 - Craft, study and time spent linked all count, and the masters have all three. (Canon)
-- So a trade has its magic (a smith and metal, a sailor and wind and water), and a land is strong in what its people live by. (Proposed; it was in the option Mo didn't pick alone, so to confirm)
+- So a trade has its magic (a smith and metal, a sailor and wind and water), and a land is strong in what its people live by. (Canon; Claude's suggestion, Mo's yes on 2 Dec)
 
 ### Small work
 - Everyday work runs on your own body. It costs effort like lifting or running: you get tired and hungry and recover with rest. (Canon; replaces "small work is free")
 
 ### Abnu, the rock
 - Abnu cuts every link. No soul can enter it or pass through it. Hold it and your soul can't leave your body, and a link struck with it breaks. It's a wall, with no power of its own. (Canon)
+- The Queen in the moon and Alysta in his amulet are trapped in Abnu all the same. That's a special procedure, not the norm. (Canon)
 
 ### The returning dead and living bodies
 - Bringing someone back into an empty body is the proper craft. Taking a living body is the same act done by force: the owner pushes back with everything, so it takes monstrous Grip, which is why it's rare and feared. (Canon)
@@ -81,7 +84,7 @@ All four are in. (Canon)
 - [[abnu-and-the-moons]], [[the-changing]], [[rebirth]], [[anunnaki]], [[xurux]].
 
 ## Open
-- Storing a soul in Abnu (the moon, Alysta's amulet) beside "no soul can enter it".
+- What the special procedure for trapping a soul in Abnu is, and who knows it.
 - What the returned dead can do that the living can't, now there are no awakenings.
 - How a user senses soul: soul eyes, or something else.
 - Who teaches it, who's kept from learning, and what a farmer sees of it in a year.
