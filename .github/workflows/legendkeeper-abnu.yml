@@ -1,0 +1,44 @@
+# Copies the Abnu canon (notes/abnu/) into Mo's LegendKeeper project whenever
+# it changes on this branch. One way only: the repo is the master copy.
+# Needs the repo secret LEGENDKEEPER_API_KEY.
+# What happened is in notes/legendkeeper-sync.md.
+name: Abnu to LegendKeeper
+on:
+  workflow_dispatch:
+  push:
+    branches: [abnu-canon]
+    paths:
+      - notes/abnu/**
+      - scripts/legendkeeper-abnu.mjs
+      - .github/workflows/legendkeeper-abnu.yml
+permissions:
+  contents: write
+concurrency: legendkeeper-abnu
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy the canon across
+        env:
+          # the name asked for, and the near misses, in case it was saved as one of those
+          LEGENDKEEPER_API_KEY: ${{ secrets.LEGENDKEEPER_API_KEY || secrets.LEGENDKEEPER_KEY || secrets.LEGEND_KEEPER_API_KEY || secrets.LK_API_KEY }}
+        run: |
+          if [ -z "$LEGENDKEEPER_API_KEY" ]; then
+            printf '# Abnu in LegendKeeper\n\nTried %s and it stopped: the repo secret LEGENDKEEPER_API_KEY is not set.\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" > notes/legendkeeper-sync.md
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/lk" && cp scripts/legendkeeper-abnu.mjs "$RUNNER_TEMP/lk/"
+          (cd "$RUNNER_TEMP/lk" && npm init -y > /dev/null && npm install --silent @legendkeeper/sdk@4.1.0)
+          node "$RUNNER_TEMP/lk/legendkeeper-abnu.mjs"
+      - name: Keep the record in the repo
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notes/legendkeeper-sync.md notes/legendkeeper-sync.json 2>/dev/null || git add notes/legendkeeper-sync.md
+          git diff --cached --quiet || { git commit -m "Abnu to LegendKeeper: the record [skip ci]" && git pull -q --rebase && git push; }

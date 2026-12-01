@@ -4,6 +4,10 @@ Abnu is Mo's world, and this folder is its one home from 23 Nov 2026. Read this 
 
 This folder lives on the branch `abnu-canon`. Commit and push there after every session. It goes to `main` only when Mo says, like everything else in the repo.
 
+## LegendKeeper
+
+Every push to this branch that touches this folder copies it into Mo's LegendKeeper project (`scripts/legendkeeper-abnu.mjs`, run by `.github/workflows/legendkeeper-abnu.yml`): one page to an entry, filed by its folder, tagged by kind and status, with every `[[link]]` a link. This folder stays the master copy. A page edited in LegendKeeper is left alone and named in `notes/legendkeeper-sync.md`, so read that file at the start of a session and bring anything Mo changed there into canon here.
+
 ## What counts
 
 Only what Mo has said or approved is canon. Every entry and every fact in it carries one status:
