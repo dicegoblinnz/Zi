@@ -19,7 +19,6 @@ Built on 2 Dec in `cosmos/the-magic.md`.
 - The named schools and monasteries, one or two to a land, each by what it bends, its dial, its fuel and its purpose.
 - What a farmer sees of it in a year, and what rulers forbid.
 - The special procedure for trapping a soul in Abnu, and who knows it.
-- Moving a wound onto the unwilling.
 - How it sits on the game: Body, Mind and Soul, the pools and the spellcaster archetypes.
 
 ## Next

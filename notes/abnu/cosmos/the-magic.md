@@ -83,11 +83,11 @@ All four are in. (Canon)
 
 ### Links between people
 - Strength passes over a link: the one at the centre spends everyone's effort and can drain them dry. So do senses and thoughts. So does harm: what hurts one is felt by all, and breaking the centre staggers the circle. (Canon)
-- Knowing doesn't pass. Linking to a smith doesn't lend you a smith's Depth. (Canon; Mo left it out)
+- Knowing doesn't pass. Depth lives in the soul's long habit, not in thoughts, so it can't be lent: you can hear the smith thinking and still not know metal the way he does. (Canon; Claude's explanation, Mo's yes on 2 Dec)
 
 ### Healing
-- Ordinary healing speeds the body's own mending, paid from the patient's or the healer's strength. It can't regrow what's gone or fix a soul burn. (Canon)
-- The great healers can also move a wound elsewhere: onto themselves, a willing other, a beast, or spread across a linked circle. (Canon)
+- Healing speeds the body's own mending, paid from the patient's or the healer's strength. It can't regrow what's gone or fix a soul burn. (Canon)
+- A wound can't be moved onto anyone or anything else. (Canon; Mo removed it on 2 Dec. Retired: the great healers moving a wound.)
 
 ### Who teaches it
 - Rulers and armies, who train who they need. Families and bloodlines, who keep their techniques to their own. And special schools, monasteries and the like, which teach different types. (Canon)
@@ -111,6 +111,5 @@ All four are in. (Canon)
 - What the special procedure for trapping a soul in Abnu is, and who knows it.
 - Names: the craft itself, its users, the four dials and the shadow scar are working labels.
 - The named schools and monasteries, one or two to a land.
-- Whether a wound can be moved onto the unwilling.
 - What a farmer sees of it in a year.
 - How the magic sits on the game's Body, Mind and Soul and its archetypes.
