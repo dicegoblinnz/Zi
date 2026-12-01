@@ -67,3 +67,5 @@ What the public story is, where it differs from what's true.
 ```
 
 Lore only. Numbers and rules terms go on when an entry is built for the site.
+
+Last run asked for: 2026-12-01 22:15 UTC
