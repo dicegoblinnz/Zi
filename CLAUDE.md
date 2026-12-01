@@ -39,6 +39,10 @@ Built on `rules/2026-11-18-abilities` and live on 18 Nov (Mo's "make it live"). 
 - **The companion**: held abilities in `s.up` through `poweredOf()`/`auraMax()`, signatures once a scene in `s.sig`, *Parry* held, *Hot streak*'s free flips (`R.STREAK`, `canFlip()`, `flipsDie()`), *Sit with them* (`R.satWith()`, `s.sat`), a cut ability coming off a saved character as a choice with its point back (`cutOf()`, `RENAMED_ABILITIES`). Not on the phone yet: summoning, the Bloodsworn's bleeding, the one-die intents, a Mark kept between rolls, *Bad Luck Pays*'s d4 rule.
 - **What's Mo's** is in `notes/to-confirm.md` under 18 Nov, the fight numbers among it (hard play's 34 minutes since the Hunter's change).
 
+## The fresh builder (2 Dec)
+
+`/fresh/` is a character builder and play sheet on the fresh direction Mo started on 29 Nov (levels compared with no roll, nine skills, permissions, three pools, a tie die, conditions and archetypes). It sits beside the companion and shares nothing with it: its rules are `src/fresh/rules.js`, its characters are kept as `zi-fresh`, and the book, the Learn deck and the companion are untouched and still the live game. Read `notes/fresh-builder.md` before any work on it. Check it with `node tests/check-fresh.mjs` and, after a build, `node tests/check-fresh-ui.mjs`.
+
 ## Where things are
 
 - `content/rules/*.md`: the rulebook, one chapter per file. Front matter gives `title`, `id`, `order` (book order, so `03a` is 3.2 and `03b` is 3.5), `part`, `partNumber`, `source` and `updated`. `_parts.yaml` describes the five parts.

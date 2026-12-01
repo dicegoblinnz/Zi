@@ -759,7 +759,8 @@ function listView() {
       <div class="cc-row"><button type="button" class="button primary" data-act="play" data-c="${esc(c.id)}">Play ${esc(c.name)}</button>${way(c.id, `Make your own from ${esc(c.name)}`)}</div></div></article>`;
   return `<header class="cc-intro"><p class="kicker">Your phone at the table</p><h1>Characters</h1>
     <p class="lede">Build your own or pick one of the crew, and play them from your phone. The counting’s done for you, and they’re saved on this phone, signal or not.</p>
-    <p class="cc-paper">Playing on paper? Print a character sheet and the player reference from the <a href="/sheets/">Sheets page</a>.</p></header>
+    <p class="cc-paper">Playing on paper? Print a character sheet and the player reference from the <a href="/sheets/">Sheets page</a>.</p>
+    <p class="cc-paper">Trying the fresh rules? <a href="/fresh/">Build a character on them</a>. It sits beside these and changes nothing here.</p></header>
     ${saveNote()}
     ${accountNote()}
     ${camps.section()}

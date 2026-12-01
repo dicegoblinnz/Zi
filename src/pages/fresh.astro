@@ -1,0 +1,26 @@
+---
+// /fresh/: a character builder and play sheet on the fresh direction (Mo's
+// 29 Nov to 1 Dec 2026 chats), beside the live companion at /characters/ and
+// sharing nothing with it. src/fresh/fresh.js draws it and src/fresh/rules.js
+// is its rules. Kept out of search, since the book doesn't teach these rules
+// yet. notes/fresh-builder.md has what's settled and what isn't.
+import Base from "../layouts/Base.astro";
+import "../styles/fresh.css";
+---
+<Base title="Fresh rules" current="characters" description="Build a character on the fresh rules for Zi’Dara and play them from your phone.">
+  <meta slot="head" name="robots" content="noindex" />
+  <main id="main" class="fresh frame" tabindex="-1">
+    <div id="fresh">
+      <header class="fr-head">
+        <p class="kicker">The fresh rules</p>
+        <h1>Build a character</h1>
+        <p class="lede">This builder’s on the new rules we’re trying. Your characters on the current rules are still on the <a href="/characters/">Characters page</a>.</p>
+      </header>
+      <noscript><p class="fr-note">The builder needs JavaScript.</p></noscript>
+    </div>
+    <div id="fresh-live" class="fr-vh" role="status" aria-live="polite"></div>
+  </main>
+  <script>
+    import "../fresh/fresh.js";
+  </script>
+</Base>
