@@ -2,7 +2,20 @@
 
 Most load-bearing first. A question leaves this list when Mo answers it and the answer's in an entry.
 
-## Next up: the magic session
+## Next up: the peoples (2 Dec)
+Mo wants the regions cemented before magic. Each land's entry has its own open list.
+- What "infused with the Anunnaki" means, and who the ancients are.
+- What drives the changing. Claude's pick: the soul shapes the body.
+- Each people's gifts and costs: Claude's lists are Proposed in each land's entry.
+- Soul-forging in Xurux beside storing a soul in Abnu being near impossible.
+- Ordinary dead lingering beside only a strong soul staying.
+- The spellings in `names.md`.
+- Ezkin: natives who host, or a mix?
+- Elves: Orza or Montia?
+- Where each land is. Mo's to give.
+- A second voice in each land, so no people is one idea.
+
+## Then: the magic session
 Mo wants to sit down and build the magic properly. The first pass is in `cosmos/the-soul.md`.
 - What soul-work costs and what it can't do.
 - How someone awakens, and what moves them up.
@@ -37,7 +50,6 @@ Mo wants to sit down and build the magic properly. The first pass is in `cosmos/
 - The dagger: was it ever used, and what's it for now?
 - Is Abnu the rock, the one moon, the world, or all three?
 - What each of the ten moons did.
-- Is there Abnu rock on the ground now?
 - How long ago each of these is from the world's now.
 - What people believe happened, against what did.
 - What the jumping costs the world, beyond the stolen body.

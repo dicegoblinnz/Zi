@@ -2,6 +2,14 @@
 
 Newest first. What became canon, what's still proposed, and where to pick up.
 
+## 2 Dec 2026
+
+Mo told the peoples before magic. Canon: the changing (people evolve in hundreds of years, so each land has its own body), and first tellings of Thelis, Montia, Cobria and its animal bonds, Echily, Inkhal and its city of gold, the Polythusian Marshes, the Soths, the Etweil tribes, the Ezkin Union and its airship, Orza and its plant, Xurux the city of forged souls, and the Alystarian Empire as the human, Roman-esque land of "your word is your bond". Ezkin's spelling is his. There's Abnu on the ground, at Xurux.
+
+Proposed and waiting: a gift and a cost for every people (in each land's entry), the soul as what drives the changing, the Alystans unchanged because of Abnu, Orza as the elves, the Ezkin as natives who host, forged goods as built vessels and not Abnu, Montia as the heir of the faith Alysta banned.
+
+Raised: "infused with the Anunnaki" beside the returned dead; soul-forging beside Abnu storage; ordinary dead lingering. Pick up with Mo's answers, then the locations.
+
 ## 24 Nov 2026
 
 Mo answered the round. Canon now: memory loss is purely the moon's fall (the seal version is retired); the Seven only take a soul at death, and trapping the Anunnaki was easy because it was long planned; killing the body severs a fourth-awakening soul to the Garden; about ten thirds can take a fourth, and Alysta once took one with no soul and anti-soul Abnu items; the brother was destroyed for good earlier, taking a soul-destroying blow meant for her, and she became the mad queen; she's still in the moon on the seabed; the Prophet suffered first because he keeps living lives. New: the Spymaster, an Anunnaki plotting over a thousand years to free her, and Dimitri, the lead of Mo's planned story, whose second chronicle starts with her release. Alysta's spelling confirmed.
