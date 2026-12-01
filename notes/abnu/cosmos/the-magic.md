@@ -50,21 +50,41 @@ All four are in. (Canon)
 - Otherwise a dead person can be pulled back into another vessel. The vessel is an empty body. A made thing holding a soul is soul-infusing, a different act and not the norm for bringing someone back. (Canon)
 - A thing's properties can be changed, but only for a time. (Canon)
 - No true time magic. A user can speed up their own mind so the world seems slow, and predict the near future's outcome. (Canon)
-- Minds can be manipulated using your soul. (Canon; the limits aren't said yet)
+- Minds can be manipulated using your soul. How deep depends on the person's state and how well you know them together, since it takes a vulnerability to get through: fear, grief, exhaustion, sleep. Being let in works too. (Canon)
+- A change fades once it's let go, like heat leaving. The only way to make one last is to leave soul in the thing, which is what a soul-forged item is. (Canon)
+
+### Why nobody just stops your heart
+- A living body is full of its owner's soul, so it pushes back hardest of all. The way in is through wounds, exhaustion, fear or a huge gap in Grip. A held sword is partly guarded the same way. (Canon)
+- Your own body is the easiest thing to work: no pushback, nothing to reach for, and you know it. (Claude's reading of the walls, to confirm)
+
+### Knowing a thing
+- Craft, study and time spent linked all count, and the masters have all three. (Canon)
+- So a trade has its magic (a smith and metal, a sailor and wind and water), and a land is strong in what its people live by. (Proposed; it was in the option Mo didn't pick alone, so to confirm)
+
+### Small work
+- Everyday work runs on your own body. It costs effort like lifting or running: you get tired and hungry and recover with rest. (Canon; replaces "small work is free")
+
+### Abnu, the rock
+- Abnu cuts every link. No soul can enter it or pass through it. Hold it and your soul can't leave your body, and a link struck with it breaks. It's a wall, with no power of its own. (Canon)
+
+### The returning dead and living bodies
+- Bringing someone back into an empty body is the proper craft. Taking a living body is the same act done by force: the owner pushes back with everything, so it takes monstrous Grip, which is why it's rare and feared. (Canon)
+
+### After the moon fell
+- Anyone can still learn, but weaker souls mean the dials top out lower and climb slower. The old heroes' feats are out of reach for most, and reborn souls start ahead. (Canon)
 
 ## Set aside
 - Vows and "living your truth" as sources of power. Mo: a promise doesn't explain how magic works. (Retired proposal)
-- Everyday costs for small work: Mo picked small work as free in the first round. (To confirm against "nothing is free")
 
 ## Ties
 - [[the-soul]]: the first pass, reference only now.
 - [[abnu-and-the-moons]], [[the-changing]], [[rebirth]], [[anunnaki]], [[xurux]].
 
 ## Open
-- Taking a living person's body (the jumping, Alysta's amulet) beside "the vessel is an empty body".
-- Pure training beside fewer people awakening since the moon fell.
-- The wall on mind work.
-- What holds a temporary change, and what makes one last.
+- Storing a soul in Abnu (the moon, Alysta's amulet) beside "no soul can enter it".
+- What the returned dead can do that the living can't, now there are no awakenings.
+- How a user senses soul: soul eyes, or something else.
+- Who teaches it, who's kept from learning, and what a farmer sees of it in a year.
 - The Oracle sees the future, beside no time magic.
 - Whether soul eyes and the fourth awakening (soul outside the body) survive in the fresh build.
 - How Abnu the rock sits in this: it stills soul.
