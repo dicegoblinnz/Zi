@@ -73,6 +73,19 @@ All four are in. (Canon)
 ### The returning dead and living bodies
 - Bringing someone back into an empty body is the proper craft. Taking a living body is the same act done by force: the owner pushes back with everything, so it takes monstrous Grip, which is why it's rare and feared. (Canon)
 
+### Sensing
+- Training opens the eyes first. A user sees soul in everything, brighter in the living, and the sky full of the dead's souls. Seeing a thing counts as reaching it. (Canon)
+
+### The returned dead
+- A soul that has died and come back isn't tied down. It left a body once, so the whole soul can leave again and the body is just something it holds. That takes the limit off Reach and lets the soul itself fight. (Canon)
+
+### Who teaches it
+- Rulers and armies, who train who they need. Families and bloodlines, who keep their techniques to their own. And special schools, monasteries and the like, which teach different types. (Canon)
+- The trades and the faith of the Seven weren't picked as holders of the teaching. (Noted; trades still have their magic by knowing their material)
+
+### The Oracle
+- A true exception. Abnu made the Oracle able to really see what will happen, and nobody else ever can. (Canon)
+
 ### After the moon fell
 - Anyone can still learn, but weaker souls mean the dials top out lower and climb slower. The old heroes' feats are out of reach for most, and reborn souls start ahead. (Canon)
 
@@ -85,10 +98,11 @@ All four are in. (Canon)
 
 ## Open
 - What the special procedure for trapping a soul in Abnu is, and who knows it.
-- What the returned dead can do that the living can't, now there are no awakenings.
-- How a user senses soul: soul eyes, or something else.
-- Who teaches it, who's kept from learning, and what a farmer sees of it in a year.
-- The Oracle sees the future, beside no time magic.
+- What the schools' "different types" are, under one craft.
+- What a free soul's weakness is.
+- What passes over a link between people.
+- What healing can and can't do.
+- What a farmer sees of it in a year.
 - Whether soul eyes and the fourth awakening (soul outside the body) survive in the fresh build.
 - How Abnu the rock sits in this: it stills soul.
 - How the magic sits on the game's Body, Mind and Soul and its archetypes.
