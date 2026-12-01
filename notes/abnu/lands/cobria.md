@@ -17,10 +17,10 @@ The rainforest people, close to beast folk, who each bond for life with an anima
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- A tribe looks like what it bonds with: generations of bonding with serpents make a snakish tribe. That's why the tribes differ. (Proposed, Claude)
-- Bonded pairs share senses: the Cobrian can see, smell and hear through the companion. (Proposed, Claude)
-- Cost: when the companion dies the Cobrian is wounded in the soul and lessened until they bond again. (Proposed, Claude)
-- The bond is the empathetic soul. Every Cobrian adult has, in effect, awakened that far. (Proposed, Claude)
+- A tribe looks like what it bonds with: generations of bonding with serpents make a snakish tribe. That's why the tribes differ. (Parked, Claude)
+- Bonded pairs share senses: the Cobrian can see, smell and hear through the companion. (Parked, Claude)
+- Cost: when the companion dies the Cobrian is wounded in the soul and lessened until they bond again. (Parked, Claude)
+- The bond is the empathetic soul. Every Cobrian adult has, in effect, awakened that far. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

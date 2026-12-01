@@ -16,10 +16,10 @@ A kingdom on an archipelago. The islands are what the Queen's meteor shower left
 - Mo pictures elves here or in Orza, undecided. (Canon)
 - Montia stands in direct opposition to Alysta: he left the Seven and they're really upset about it, so the two are constantly at odds, or even at war. (Canon, 2 Dec)
 
-## Proposed
-- An inner compass and a feel for weather coming: a Montian always knows north and never loses their feet on a deck. (Proposed, Claude)
-- They look the most human after the Alystans, since they're the youngest people and came from everywhere. So Orza gets the elves. (Proposed, Claude)
-- Cost: far inland they're uneasy and lose their bearings. (Proposed, Claude)
+## Parked
+- An inner compass and a feel for weather coming: a Montian always knows north and never loses their feet on a deck. (Parked, Claude)
+- They look the most human after the Alystans, since they're the youngest people and came from everywhere. So Orza gets the elves. (Parked, Claude)
+- Cost: far inland they're uneasy and lose their bearings. (Parked, Claude)
 - Parked with the other gifts: Mo isn't a fan of the three lines above. (Parked)
 
 ## Open

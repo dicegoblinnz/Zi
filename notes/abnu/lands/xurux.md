@@ -23,8 +23,8 @@ A city of the dead who didn't go up, built from the forged souls of those who ch
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- They need no food, sleep or air, and a blade means little to them. (Proposed, Claude)
-- Cost: the Abnu that keeps them whole also stills them, so in Xurux they can't work soul. Away from it they can, and they start to fray. (Proposed, Claude)
+- They need no food, sleep or air, and a blade means little to them. (Parked, Claude)
+- Cost: the Abnu that keeps them whole also stills them, so in Xurux they can't work soul. Away from it they can, and they start to fray. (Parked, Claude)
 
 
 ## Ties

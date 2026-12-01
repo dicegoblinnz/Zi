@@ -13,9 +13,9 @@ The people under the water. Spelling confirmed by Mo on 2 Dec; dictation writes 
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- Breathe water and air, take the pressure of the deep, and see in murk. (Proposed, Claude)
-- Cost: they dry out. A day or so on land without soaking and they sicken. (Proposed, Claude)
-- They live nearest the fallen moon, so they're the people likeliest to know what's on the seabed. (Proposed, Claude)
+- Breathe water and air, take the pressure of the deep, and see in murk. (Parked, Claude)
+- Cost: they dry out. A day or so on land without soaking and they sicken. (Parked, Claude)
+- They live nearest the fallen moon, so they're the people likeliest to know what's on the seabed. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

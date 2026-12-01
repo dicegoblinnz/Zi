@@ -15,10 +15,10 @@ The mountain people, goat-like, who each want to be remembered as the best at so
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- Sure feet on any slope, a standing leap, and lungs for thin air. (Proposed, Claude)
-- A head for heights: they don't fall, and they don't fear falling. (Proposed, Claude)
-- Cost: thick lowland air and flat ground leave them heavy and restless. (Proposed, Claude)
-- Their records matter: somewhere there's a list of who is best at what, and who keeps it has power. (Proposed, Claude)
+- Sure feet on any slope, a standing leap, and lungs for thin air. (Parked, Claude)
+- A head for heights: they don't fall, and they don't fear falling. (Parked, Claude)
+- Cost: thick lowland air and flat ground leave them heavy and restless. (Parked, Claude)
+- Their records matter: somewhere there's a list of who is best at what, and who keeps it has power. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

@@ -17,10 +17,10 @@ Forest tribes, each radically different from the next, who live by acceptance. S
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- A nose and tongue that read a person: health, mood, kin, and whether they're lying. So smelling feet and sharing spit are how they truly know each other. (Proposed, Claude)
-- A stomach nothing turns: they don't catch what others would from it. (Proposed, Claude)
-- Cost: among strangers who wash, mask and perfume, they're half blind and uneasy. (Proposed, Claude)
-- Each tribe's own body differs past that, as its custom does. (Proposed, Claude)
+- A nose and tongue that read a person: health, mood, kin, and whether they're lying. So smelling feet and sharing spit are how they truly know each other. (Parked, Claude)
+- A stomach nothing turns: they don't catch what others would from it. (Parked, Claude)
+- Cost: among strangers who wash, mask and perfume, they're half blind and uneasy. (Parked, Claude)
+- Each tribe's own body differs past that, as its custom does. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

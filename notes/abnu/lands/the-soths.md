@@ -14,9 +14,9 @@ The big people of the Hinterlands, where the strong are right. Known as the sava
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- Size, thick hide and bone, and bodies that take cold and wounds and mend quickly. (Proposed, Claude)
-- Cost: they eat a great deal, so they can't leave abundant land for long or gather in cities. (Proposed, Claude)
-- "Savages" is what Alystarian maps call them, not what they are. (Proposed, Claude)
+- Size, thick hide and bone, and bodies that take cold and wounds and mend quickly. (Parked, Claude)
+- Cost: they eat a great deal, so they can't leave abundant land for long or gather in cities. (Parked, Claude)
+- "Savages" is what Alystarian maps call them, not what they are. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

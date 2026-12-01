@@ -14,9 +14,9 @@ A people who prize leisure and work four-hour days, helped by a plant that sharp
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- Orza are the elves: generations of the plant have made them long-lived, slow to age and light eaters. (Proposed, Claude)
-- Cost: they need it. Without the plant an Orzaini is foggy and slow, and the whole nation is tied to one crop. (Proposed, Claude)
-- Everyone else wants the plant to do more with. Orza won't sell much of it. (Proposed, Claude)
+- Orza are the elves: generations of the plant have made them long-lived, slow to age and light eaters. (Parked, Claude)
+- Cost: they need it. Without the plant an Orzaini is foggy and slow, and the whole nation is tied to one crop. (Parked, Claude)
+- Everyone else wants the plant to do more with. Orza won't sell much of it. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

@@ -17,9 +17,9 @@ The desert people, lizard-like, of the city of gold, where anything can be bough
 
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
-- Scales that shrug off heat, days without water, and eyes for the night. (Proposed, Claude)
-- Cost: cold slows them to a stupor. (Proposed, Claude)
-- A long memory for debts fits them better than fire-breathing would. (Proposed, Claude)
+- Scales that shrug off heat, days without water, and eyes for the night. (Parked, Claude)
+- Cost: cold slows them to a stupor. (Parked, Claude)
+- A long memory for debts fits them better than fire-breathing would. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

@@ -18,8 +18,8 @@ A union of the world's best minds, with the best schools and the newest machines
 ## Parked
 Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 
-- Ezkin gifts: fine hands, a memory that keeps everything, and little need for sleep. (Proposed, Claude)
-- Cost: small and slight, and poor at letting a problem go. (Proposed, Claude)
+- Ezkin gifts: fine hands, a memory that keeps everything, and little need for sleep. (Parked, Claude)
+- Cost: small and slight, and poor at letting a problem go. (Parked, Claude)
 
 ## Ties
 - [[the-changing]]

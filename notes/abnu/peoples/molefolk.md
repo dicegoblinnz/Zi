@@ -13,9 +13,9 @@ Working label. A people buried underground with their whole town, who live by th
 - Long, sharp nails for digging, and massive long whiskers on their faces to find their way in the dark. (Canon, 2 Dec)
 - They're one of the peoples made by [[the-changing]]. (Canon)
 
-## Proposed
-- Whiskers that feel air and tremor, so they know a tunnel's shape and who's moving in it. (Proposed, Claude)
-- Cost: daylight blinds them. (Proposed, Claude)
+## Parked
+- Whiskers that feel air and tremor, so they know a tunnel's shape and who's moving in it. (Parked, Claude)
+- Cost: daylight blinds them. (Parked, Claude)
 
 ## Ties
 - [[the-farmer]]: his orb is their sun.
