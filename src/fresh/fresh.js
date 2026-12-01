@@ -44,7 +44,9 @@ function where() {
   return c ? { view: m[1] === "b" ? "build" : "play", c } : { view: "list" };
 }
 // What a screen holds between draws that isn't worth saving.
-const ui = { ideas: "", tie: { skill: "", fits: [] , rolled: null }, hit: { a: "", d: "" }, summon: { pool: "body", n: 1, last: null }, undo: null };
+const ui = { ideas: "", tie: { skill: "", fits: [], rolled: null }, hit: { a: "", d: "" }, summon: { pool: "body", n: 1, last: null }, undo: null, drop: [], said: "" };
+// A button for each pool that can pay, for a cost that can come from any of them.
+const payRow = (c, what, cost, extra = "") => R.GROUPS.map((g) => `<button class="button" type="button" id="${what}-${g.key}" data-do="${what}" data-g="${g.key}"${extra}${c.play.pools[g.key] < cost ? " disabled" : ""}>${cost} ${g.pool}</button>`).join("");
 
 const say = (t) => {
   live.textContent = "";
@@ -161,6 +163,7 @@ function buildView(c) {
           <details><summary>How it works</summary><ul>${a.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>
         </div>`).join("")}
       </div>
+      ${c.arch === "shifter" ? formsHtml(c) : ""}
     </section>
 
     <section class="fr-step" aria-labelledby="st-items">
@@ -215,7 +218,71 @@ function archPanel(c) {
       </form>
       ${p.minions.length ? `<ul class="fr-minions">${p.minions.map((m, i) => `<li><span><b>${m.n}</b> ${esc(m.name)}</span><button class="button" type="button" id="use-${i}" data-do="use" data-i="${i}" aria-label="Use or lose one ${esc(m.name)}">Use one</button></li>`).join("")}</ul>` : `<p class="fr-hint">No minions out.</p>`}`;
   }
+  if (c.arch === "gambler") {
+    const h = p.hand;
+    if (!h) return `<p class="fr-row"><button class="button primary" type="button" id="g-roll" data-do="g-roll">Roll your hand</button></p><p class="fr-hint">Roll at the start of your round.</p>`;
+    const hand = R.handOf(h.dice);
+    const left = R.REROLLS - h.rerolls;
+    return `<p class="fr-row" role="group" aria-label="Your dice. Tap the ones to roll again.">${h.dice.map((d, i) => `<button type="button" class="fr-die${ui.drop.includes(i) ? " is-drop" : ""}" id="gd-${i}" data-do="g-drop" data-i="${i}" aria-pressed="${ui.drop.includes(i)}" aria-label="A ${d}${ui.drop.includes(i) ? ", rolling again" : ""}"${left ? "" : " disabled"}>${d}</button>`).join("")}</p>
+      <p class="fr-result fr-hand" role="status"><b>${hand.name}.</b> ${hand.gives}</p>
+      ${left ? `<p class="fr-hint">${ui.drop.length ? `Roll ${ui.drop.length} again for 1 point.` : "Tap the dice you want to roll again."} ${left} of ${R.REROLLS} left.</p>${ui.drop.length ? `<p class="fr-row">${payRow(c, "g-reroll", 1)}</p>` : ""}` : `<p class="fr-hint">That's your hand for the round.</p>`}
+      <p class="fr-row"><button class="button" type="button" id="g-roll" data-do="g-roll">New round, roll again</button></p>`;
+  }
+  if (c.arch === "warden") {
+    const max = R.wallMax(c);
+    return `<p class="fr-count" aria-live="polite">Wall <b>${p.wall}</b> of ${max}</p>
+      <p class="fr-row"><button class="button primary" type="button" id="wl-hit" data-do="wall" data-n="-1"${p.wall < 1 ? " disabled" : ""}>Stopped a hit, 1 off</button>
+      <button class="button" type="button" id="wl-brace" data-do="wall" data-n="${R.BRACE}"${p.wall >= max ? " disabled" : ""}>Brace, ${R.BRACE} back</button>
+      <button class="button" type="button" id="wl-full" data-do="wall" data-n="99"${p.wall >= max ? " disabled" : ""}>New round</button></p>
+      <p class="fr-hint">A new round fills it.</p>`;
+  }
+  if (c.arch === "shade") {
+    return p.hidden
+      ? `<p class="fr-note"><b>You're hidden.</b> Telegraphs can't target you, and you can't defend or help anyone.</p>
+        <p class="fr-row"><button class="button primary" type="button" id="sh-strike" data-do="strike">Strike, a shift of ${R.STRIKE}</button></p>
+        <p>Or pay ${R.STRIKE_MORE.cost} and strike with a shift of ${R.STRIKE_MORE.shift}.</p>
+        <p class="fr-row">${payRow(c, "strike", R.STRIKE_MORE.cost)}</p>
+        <p class="fr-row"><button class="fr-link" type="button" id="sh-out" data-do="hide">I've been seen</button></p>`
+      : `${ui.said ? `<p class="fr-result" role="status">${esc(ui.said)}</p>` : ""}<p class="fr-row"><button class="button primary" type="button" id="sh-in" data-do="hide">Vanish</button></p><p class="fr-hint">Vanishing takes an action.</p>`;
+  }
+  if (c.arch === "shifter") {
+    if (!c.forms.some((f) => f.perms.length)) return `<p class="fr-hint">No forms yet. Write one on <a href="#b=${c.id}">Change</a>.</p>`;
+    if (p.form < 0) return `<p>You're yourself. Shifting takes an action.</p><p class="fr-row">${c.forms.map((f, i) => (f.perms.length ? `<button class="button" type="button" id="fm-${i}" data-do="f-in" data-i="${i}">Shift into ${esc(f.name)}</button>` : "")).join("")}</p>`;
+    const f = c.forms[p.form];
+    const next = f.perms[p.formN];
+    const pool = next && R.groupOf(next.s);
+    return `<p class="fr-note"><b>You're ${esc(f.name)}.</b> ${p.formN} of ${f.perms.length} of its permissions.</p>
+      <ul class="fr-minions">${f.perms.slice(0, p.formN).map((x) => `<li><span><i>${esc(x.t)}</i>, ${x.s} +1</span></li>`).join("")}</ul>
+      <p class="fr-row">${next ? `<button class="button primary" type="button" id="fm-more" data-do="f-more"${p.pools[pool.key] < 1 ? " disabled" : ""}>Add ${esc(next.t)}, 1 ${pool.pool}</button>` : ""}
+      <button class="button" type="button" id="fm-lose" data-do="f-lose">Lose one for 1 of a hit</button>
+      <button class="button" type="button" id="fm-out" data-do="f-out">Shift back</button></p>`;
+  }
+  if (c.arch === "broker") {
+    return `<h3 id="bk-s">Secrets</h3>
+      ${p.secrets.length ? `<ul class="fr-minions" aria-labelledby="bk-s">${p.secrets.map((x, i) => `<li><span><b>${esc(x.who)}</b>${x.what ? ` ${esc(x.what)}` : ""}<br /><span class="fr-hint">+1 against them</span></span><button class="button" type="button" id="sb-${i}" data-do="sec-burn" data-i="${i}" aria-label="Burn the secret on ${esc(x.who)} for +${R.SECRET_BURN}">Burn, +${R.SECRET_BURN}</button></li>`).join("")}</ul>` : `<p class="fr-hint">None yet.</p>`}
+      ${p.secrets.length >= R.MAX_SECRETS ? `<p class="fr-hint">That's ${R.MAX_SECRETS}, as many as you can hold.</p>` : `<form class="fr-add fr-add-2" data-form="secret">
+        <label class="fr-vh" for="sc-who">Who it's about</label><input id="sc-who" name="t" type="text" maxlength="40" autocomplete="off" placeholder="Who it's about" />
+        <label class="fr-vh" for="sc-what">The secret</label><input id="sc-what" name="what" type="text" maxlength="140" autocomplete="off" placeholder="The secret" />
+        <button class="button" type="submit">Add</button></form>`}
+      <h3 id="bk-d">Debts</h3>
+      ${p.debts.length ? `<ul class="fr-minions" aria-labelledby="bk-d">${p.debts.map((x, i) => `<li><span><b>${esc(x)}</b> owes you</span><span class="fr-row"><button class="button" type="button" id="db-s-${i}" data-do="debt-cash" data-i="${i}" data-for="secret" aria-label="Cash ${esc(x)}'s Debt for a secret"${p.secrets.length >= R.MAX_SECRETS ? " disabled" : ""}>For a secret</button><button class="button" type="button" id="db-b-${i}" data-do="debt-cash" data-i="${i}" data-for="back" aria-label="Cash ${esc(x)}'s Debt to back your action">To back you</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">Nobody owes you.</p>`}
+      ${p.debts.length >= R.MAX_DEBTS ? "" : `<form class="fr-add" data-form="debt"><label class="fr-vh" for="db-who">Who owes you</label><input id="db-who" name="t" type="text" maxlength="40" autocomplete="off" placeholder="Who owes you" /><button class="button" type="submit">Add</button></form>`}`;
+  }
   return `<p class="fr-hint">No archetype yet. Pick one on <a href="#b=${c.id}">Change</a>.</p>`;
+}
+
+// A Shifter's forms, written on the build screen.
+function formsHtml(c) {
+  return `<div class="fr-forms"><h3 id="st-forms">Your forms</h3>
+    <p>Each form has up to ${R.FORM_PERMS} permissions, in the order you grow into them.</p>
+    ${c.forms.map((f, i) => `<div class="fr-group card"><div class="fr-group-h"><h4 id="fm-h-${i}">${esc(f.name)}</h4><button type="button" class="fr-x" data-do="form-off" data-i="${i}" aria-label="Take off ${esc(f.name)}">×</button></div>
+      ${f.perms.length ? `<ol class="fr-formperms">${f.perms.map((x, j) => `<li><span><i>${esc(x.t)}</i>, ${x.s}</span><button type="button" class="fr-x" data-do="fperm-off" data-i="${i}" data-j="${j}" aria-label="Take off ${esc(x.t)}">×</button></li>`).join("")}</ol>` : ""}
+      ${f.perms.length >= R.FORM_PERMS ? "" : `<form class="fr-add fr-add-2" data-form="fperm" data-i="${i}">
+        <label class="fr-vh" for="fp-t-${i}">A permission ${esc(f.name)} gives</label><input id="fp-t-${i}" name="t" type="text" maxlength="${R.MAX_TEXT}" autocomplete="off" placeholder="What this form can do" />
+        <label class="fr-vh" for="fp-s-${i}">Its skill</label><select id="fp-s-${i}" name="s">${R.SKILLS.map((k) => `<option>${k}</option>`).join("")}</select>
+        <button class="button" type="submit">Add</button></form>`}
+    </div>`).join("")}
+    ${c.forms.length >= R.MAX_FORMS ? `<p class="fr-hint">That's ${R.MAX_FORMS} forms, as many as the sheet holds.</p>` : `<form class="fr-add" data-form="form" style="grid-template-columns:minmax(0,1fr) auto"><label class="fr-vh" for="fm-new">A new form's name</label><input id="fm-new" name="t" type="text" maxlength="30" autocomplete="off" placeholder="A wolf, a storm crow" /><button class="button" type="submit">Add a form</button></form>`}</div>`;
 }
 
 function playView(c) {
@@ -224,7 +291,8 @@ function playView(c) {
   const out = R.isOut(c);
   const t = ui.tie;
   const skill = R.SKILLS.includes(t.skill) ? t.skill : "";
-  const things = skill ? [...c.perms[skill].map((x) => ["p", x]), ...c.items.map((x) => ["i", x])] : [];
+  const formed = R.formPerms(c);
+  const things = skill ? [...c.perms[skill].map((x) => ["p", x]), ...formed.filter((x) => x.s === skill).map((x) => ["f", x.t]), ...c.items.map((x) => ["i", x])] : [];
   const fits = things.filter(([k, x]) => t.fits.includes(k + x)).length;
   const die = R.tieDie(fits);
   const cost = ui.hit.a !== "" && ui.hit.d !== "" ? R.costOf(ui.hit.a, ui.hit.d) : null;
@@ -240,7 +308,7 @@ function playView(c) {
           <div class="fr-group-h"><h3>${g.name}</h3>
             <p class="fr-step-n"><button class="fr-sq" type="button" id="pd-${g.key}" data-do="pool" data-g="${g.key}" data-n="-1" aria-label="Spend 1 ${g.pool}"${p.pools[g.key] < 1 ? " disabled" : ""}>−</button><span aria-live="polite">${g.pool} <b>${p.pools[g.key]}</b> of ${max}</span><button class="fr-sq" type="button" id="pu-${g.key}" data-do="pool" data-g="${g.key}" data-n="1" aria-label="Get 1 ${g.pool} back"${p.pools[g.key] >= max ? " disabled" : ""}>+</button></p>
           </div>
-          <dl class="fr-sheet">${g.skills.map((s) => `<div><dt><span class="fr-lvl">${R.levelOf(c, s)}</span>${s}</dt><dd>${c.perms[s].map(esc).join(" · ") || "No permissions"}</dd></div>`).join("")}</dl>
+          <dl class="fr-sheet">${g.skills.map((s) => `<div><dt><span class="fr-lvl">${R.levelOf(c, s)}</span>${s}</dt><dd>${[...c.perms[s], ...R.formPerms(c).filter((x) => x.s === s).map((x) => x.t)].map(esc).join(" · ") || "No permissions"}</dd></div>`).join("")}</dl>
         </div>`;
       }).join("")}
       <p class="fr-row"><button class="button" type="button" id="scene" data-do="scene">New scene</button></p>
@@ -379,6 +447,87 @@ function act(el) {
     }
     case "buy":
       return buy(c, d.name, Number(d.cost), id);
+    case "g-roll":
+      play({ hand: { dice: Array.from({ length: R.HAND_DICE }, () => roll(6)), rerolls: 0 } });
+      ui.drop = [];
+      draw();
+      return refocus("gd-0", "g-roll");
+    case "g-drop": {
+      const i = Number(d.i);
+      ui.drop = ui.drop.includes(i) ? ui.drop.filter((x) => x !== i) : [...ui.drop, i];
+      return draw(id);
+    }
+    case "g-reroll": {
+      const h = c.play.hand;
+      if (!h || h.rerolls >= R.REROLLS || !ui.drop.length || c.play.pools[d.g] < 1) return;
+      play({ pools: { ...c.play.pools, [d.g]: c.play.pools[d.g] - 1 }, hand: { dice: h.dice.map((x, i) => (ui.drop.includes(i) ? roll(6) : x)), rerolls: h.rerolls + 1 } });
+      ui.drop = [];
+      draw();
+      return refocus("gd-0", "g-roll");
+    }
+    case "wall":
+      play({ wall: Math.max(0, Math.min(R.wallMax(c), c.play.wall + Number(d.n))) });
+      draw();
+      return refocus(id, "wl-hit", "wl-brace");
+    case "hide":
+      ui.said = "";
+      play({ hidden: !c.play.hidden });
+      draw();
+      return refocus("sh-strike", "sh-in");
+    case "strike": {
+      if (d.g && c.play.pools[d.g] < R.STRIKE_MORE.cost) return;
+      const pools = d.g ? { ...c.play.pools, [d.g]: c.play.pools[d.g] - R.STRIKE_MORE.cost } : c.play.pools;
+      play({ pools, hidden: false });
+      ui.said = `You struck with a shift of ${d.g ? R.STRIKE_MORE.shift : R.STRIKE}. You're seen.`;
+      draw();
+      return refocus("sh-in");
+    }
+    case "f-in":
+      play({ form: Number(d.i), formN: 1 });
+      draw();
+      return refocus("fm-more", "fm-lose");
+    case "f-more": {
+      const next = c.forms[c.play.form]?.perms[c.play.formN];
+      const g = next && R.groupOf(next.s).key;
+      if (!next || c.play.pools[g] < 1) return;
+      play({ pools: { ...c.play.pools, [g]: c.play.pools[g] - 1 }, formN: c.play.formN + 1 });
+      draw();
+      return refocus("fm-more", "fm-lose");
+    }
+    case "f-lose":
+      play({ formN: c.play.formN - 1 });
+      if (c.play.formN <= 1) say("That was the last one. You're yourself again.");
+      draw();
+      return refocus("fm-lose", "fm-0", "fm-1", "fm-2");
+    case "f-out":
+      play({ form: -1, formN: 0 });
+      draw();
+      return refocus("fm-0", "fm-1", "fm-2");
+    case "form-off":
+      put({ ...c, forms: c.forms.filter((_, i) => i !== Number(d.i)), play: { ...c.play, form: -1, formN: 0 } });
+      return draw("fm-new");
+    case "fperm-off":
+      put({ ...c, forms: c.forms.map((f, i) => (i === Number(d.i) ? { ...f, perms: f.perms.filter((_, j) => j !== Number(d.j)) } : f)), play: { ...c.play, form: -1, formN: 0 } });
+      draw();
+      return refocus(`fp-t-${d.i}`);
+    case "sec-burn":
+      say(`Burned for +${R.SECRET_BURN} against ${c.play.secrets[Number(d.i)]?.who}.`);
+      play({ secrets: c.play.secrets.filter((_, i) => i !== Number(d.i)) });
+      draw();
+      return refocus("sc-who");
+    case "debt-cash": {
+      const who = c.play.debts[Number(d.i)];
+      const debts = c.play.debts.filter((_, i) => i !== Number(d.i));
+      if (d.for === "secret") {
+        play({ debts, secrets: [...c.play.secrets, { who, what: "" }] });
+        say(`${who} gave up a secret.`);
+      } else {
+        play({ debts });
+        say(`${who} backs your action. That Debt's paid.`);
+      }
+      draw();
+      return refocus("db-who");
+    }
     case "use": {
       const minions = c.play.minions.map((m, i) => (i === Number(d.i) ? { ...m, n: m.n - 1 } : m));
       play({ minions });
@@ -426,6 +575,31 @@ app.addEventListener("submit", (e) => {
     put({ ...c, items: [...c.items, t] });
     return draw("in-item");
   }
+  if (f.dataset.form === "form") {
+    if (!t) return;
+    put({ ...c, forms: [...c.forms, { name: t, perms: [] }] });
+    draw();
+    return refocus(`fp-t-${c.forms.length}`, "fm-new");
+  }
+  if (f.dataset.form === "fperm") {
+    if (!t) return;
+    const i = Number(f.dataset.i);
+    put({ ...c, forms: c.forms.map((x, k) => (k === i ? { ...x, perms: [...x.perms, { t, s: new FormData(f).get("s") }] } : x)) });
+    draw();
+    return refocus(`fp-t-${i}`, "fm-new");
+  }
+  if (f.dataset.form === "secret") {
+    if (!t) return say("Say who it's about.");
+    put({ ...c, play: { ...c.play, secrets: [...c.play.secrets, { who: t, what: new FormData(f).get("what") }] } });
+    draw();
+    return refocus("sc-who");
+  }
+  if (f.dataset.form === "debt") {
+    if (!t) return;
+    put({ ...c, play: { ...c.play, debts: [...c.play.debts, t] } });
+    draw();
+    return refocus("db-who");
+  }
   if (f.dataset.form === "minion") return buy(c, t, Math.floor(Number(new FormData(f).get("cost"))), "mn-name");
 });
 // Typing saves as it goes and doesn't redraw, so the keyboard stays up.
@@ -451,6 +625,8 @@ addEventListener("hashchange", () => {
   ui.tie = { skill: "", fits: [], rolled: null };
   ui.hit = { a: "", d: "" };
   ui.summon = { pool: "body", n: 1, last: null };
+  ui.drop = [];
+  ui.said = "";
   draw();
   scrollTo(0, 0);
   document.getElementById("main")?.focus();

@@ -91,10 +91,56 @@ ok("summoning: a d6 a point, added up", () => {
   assert.equal(R.summon(0, () => 6).total, 0);
 });
 
-ok("the three archetypes, and one that isn't comes off", () => {
-  assert.deepEqual(R.ARCHETYPES.map((a) => a.key), ["summoner", "blade", "seer"]);
+ok("the eight archetypes, and one that isn't comes off", () => {
+  assert.deepEqual(R.ARCHETYPES.map((a) => a.key), ["summoner", "blade", "seer", "gambler", "warden", "shade", "shifter", "broker"]);
   assert.equal(R.normal({ id: "a", arch: "warrior" }).arch, "");
   assert.deepEqual(R.MOMENTUM_SPENDS.map((s) => s.cost), [1, 2, 3]);
+});
+
+ok("a Gambler's hands, low and high, up to five 6s", () => {
+  const h = (d) => R.handOf(d);
+  assert.equal(h([1, 2, 3, 4, 6]).key, "none");
+  assert.deepEqual([h([6, 6, 1, 2, 3]).key, h([6, 6, 1, 2, 3]).high], ["pair", true]);
+  assert.deepEqual([h([2, 2, 1, 5, 6]).key, h([2, 2, 1, 5, 6]).high], ["pair", false]);
+  assert.deepEqual([h([5, 5, 2, 2, 1]).key, h([5, 5, 2, 2, 1]).high], ["two", true]);
+  assert.equal(h([3, 3, 3, 1, 6]).gives, "A shift of 2.");
+  assert.equal(h([4, 4, 4, 1, 6]).gives, "A shift of 3.");
+  assert.deepEqual([h([1, 2, 3, 4, 5]).key, h([1, 2, 3, 4, 5]).high, h([6, 5, 4, 3, 2]).high], ["straight", false, true]);
+  assert.deepEqual([h([4, 4, 4, 2, 2]).key, h([4, 4, 4, 2, 2]).high, h([2, 2, 2, 6, 6]).high], ["full", true, false]);
+  assert.equal(h([2, 2, 2, 2, 5]).key, "four");
+  assert.deepEqual([h([3, 3, 3, 3, 3]).key, h([3, 3, 3, 3, 3]).sixes, h([6, 6, 6, 6, 6]).sixes], ["five", false, true]);
+  assert.match(h([6, 6, 6, 6, 6]).gives, /nobody can answer/);
+});
+
+ok("a Warden's Wall is the three Body skills added up, and a new scene fills it", () => {
+  const c = R.normal({ id: "a", arch: "warden", perms: { Fight: ["Soldier"], Move: ["Rider"], Endure: ["Labourer", "Mountaineer"] }, play: { wall: 2 } });
+  assert.equal(R.wallMax(c), 7);
+  assert.equal(c.play.wall, 2);
+  assert.equal(R.newScene(c).play.wall, 7);
+  assert.equal(R.normal({ ...c, play: { wall: 40 } }).play.wall, 7);
+});
+
+ok("a Shifter's form adds its permissions to a skill, never to a pool, and only while it's on", () => {
+  const forms = [{ name: "Wolf", perms: [{ t: "Tracker", s: "Notice" }, { t: "Pack hunter", s: "Fight" }, { t: "No skill", s: "Magic" }, { t: "a", s: "Move" }, { t: "b", s: "Move" }, { t: "c", s: "Move" }] }];
+  const c = R.normal({ id: "a", arch: "shifter", forms, play: { form: 0, formN: 2 } });
+  assert.equal(c.forms[0].perms.length, R.FORM_PERMS);
+  assert.deepEqual([R.levelOf(c, "Notice"), R.levelOf(c, "Fight"), R.levelOf(c, "Move")], [2, 2, 1]);
+  assert.equal(R.poolMax(c, "body"), 3);
+  const one = R.normal({ ...c, play: { ...c.play, formN: 1 } });
+  assert.deepEqual([R.levelOf(one, "Notice"), R.levelOf(one, "Fight")], [2, 1]);
+  assert.equal(R.normal({ ...c, play: { ...c.play, formN: 0 } }).play.form, -1);
+  assert.equal(R.levelOf(R.normal({ ...c, arch: "blade" }), "Notice"), 1);
+  assert.equal(R.newScene(c).play.form, -1);
+  assert.ok(R.checks(R.normal({ id: "a", arch: "shifter" })).some((t) => t.includes("form")));
+});
+
+ok("a Broker holds five secrets, and a Shade's hiding ends with the scene", () => {
+  const c = R.normal({ id: "a", arch: "broker", play: { secrets: Array.from({ length: 8 }, (_, i) => ({ who: `N${i}`, what: "x" })), debts: ["Orla", "orla", "Dace"], hidden: true } });
+  assert.equal(c.play.secrets.length, R.MAX_SECRETS);
+  assert.deepEqual(c.play.debts, ["Orla", "Dace"]);
+  const next = R.newScene(c);
+  assert.equal(next.play.hidden, false);
+  assert.equal(next.play.secrets.length, 5);
 });
 
 console.log(`\n${n} checks passed.`);

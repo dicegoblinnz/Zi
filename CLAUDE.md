@@ -41,7 +41,7 @@ Built on `rules/2026-11-18-abilities` and live on 18 Nov (Mo's "make it live"). 
 
 ## The fresh builder (2 Dec)
 
-`/fresh/` is a character builder and play sheet on the fresh direction Mo started on 29 Nov (levels compared with no roll, nine skills, permissions, three pools, a tie die, conditions and archetypes). It sits beside the companion and shares nothing with it: its rules are `src/fresh/rules.js`, its characters are kept as `zi-fresh`, and the book, the Learn deck and the companion are untouched and still the live game. Read `notes/fresh-builder.md` before any work on it. Check it with `node tests/check-fresh.mjs` and, after a build, `node tests/check-fresh-ui.mjs`.
+Live on 2 Dec, when Mo said to make it all live. `/fresh/` is a character builder and play sheet on the fresh direction Mo started on 29 Nov (levels compared with no roll, nine skills, permissions, three pools, a tie die, conditions and eight archetypes). It sits beside the companion and shares nothing with it: its rules are `src/fresh/rules.js`, its characters are kept as `zi-fresh`, and the book, the Learn deck and the companion are untouched and still the live game. Read `notes/fresh-builder.md` before any work on it. Check it with `node tests/check-fresh.mjs` and, after a build, `node tests/check-fresh-ui.mjs`.
 
 ## Where things are
 

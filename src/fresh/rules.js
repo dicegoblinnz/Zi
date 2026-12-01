@@ -70,6 +70,58 @@ export const ARCHETYPES = [
       "A fact can open a door or give a shift. It can't beat a threat on its own.",
     ],
   },
+  {
+    key: "gambler", name: "Gambler",
+    line: "You roll 5 dice at the start of your round and play the hand you make.",
+    how: [
+      "At the start of your round, roll 5d6.",
+      "Pay 1 from a pool to roll any of them again. You can do that twice.",
+      "Your hand says what you get this round, from a pair up to five of a kind.",
+      "A set of 1s, 2s or 3s is low. A set of 4s, 5s or 6s is high, and a high hand's bigger or can go to a friend.",
+    ],
+  },
+  {
+    key: "warden", name: "Warden",
+    line: "No dice. You're a wall, and anyone near you defends on it.",
+    how: [
+      "Your Wall's your three Body skills added up, and it's full every round.",
+      "Anyone near you defends on your Wall, and it costs you no action.",
+      "Each hit it stops wears it down 1 for the round.",
+      "Spend an action to brace for 2 more, or to pull a telegraph onto yourself.",
+    ],
+  },
+  {
+    key: "shade", name: "Shade",
+    line: "No dice. You vanish, and the strike when you come back is the deadly one.",
+    how: [
+      "Spend an action to vanish.",
+      "While you're hidden, telegraphs can't target you. You can't defend or help anyone either.",
+      "A strike from hidden is a shift of 2, and then you're seen.",
+      "Pay 2 from a pool and it's a shift of 4.",
+    ],
+  },
+  {
+    key: "shifter", name: "Shifter",
+    line: "No dice. You change shape, and each form brings its own permissions.",
+    how: [
+      "You write your forms, each with up to 4 permissions.",
+      "Shifting is an action and gives you the form's first permission.",
+      "Each point you pay from a pool adds the next one.",
+      "When a hit costs you, you can lose a permission in place of each point.",
+      "With none left, you're yourself again.",
+    ],
+  },
+  {
+    key: "broker", name: "Broker",
+    line: "No dice. You collect debts and secrets, and spend them on people.",
+    how: [
+      "Do someone a favour that costs you something and they owe you a Debt.",
+      "You get a secret by beating someone on a Soul skill or Notice and taking it as your win, by cashing a Debt, or by digging between sessions.",
+      "A secret's a standing +1 against that person. You can hold 5.",
+      "Burn a secret for +3 once, or hand it to a friend.",
+      "Cash a Debt for a secret, or to have them back your action.",
+    ],
+  },
 ];
 export const archOf = (key) => ARCHETYPES.find((a) => a.key === key) || null;
 
@@ -82,6 +134,41 @@ export const MOMENTUM_SPENDS = [
 export const SEER_TOKENS = 3;
 export const SEER_USES = ["See every telegraph", "Shift a task", "Make a fact"];
 export const FODDER_COST = 2;
+export const HAND_DICE = 5;
+export const REROLLS = 2;
+export const STRIKE = 2;
+export const STRIKE_MORE = { cost: 2, shift: 4 };
+export const BRACE = 2;
+export const MAX_FORMS = 3;
+export const FORM_PERMS = 4;
+export const MAX_SECRETS = 5;
+export const MAX_DEBTS = 10;
+export const SECRET_BURN = 3;
+
+// A Gambler's hand off 5 dice. A set of 4s, 5s or 6s is high (a straight with a 6 in it too).
+const HANDS = {
+  none: ["Nothing", "Nothing this round. Roll some again, or play it straight.", ""],
+  pair: ["A pair", "1 shift, on your own action.", "1 shift, yours or a friend's."],
+  two: ["Two pair", "2 shifts, on different actions of yours.", "2 shifts on different actions, yours or a friend's."],
+  three: ["Three of a kind", "A shift of 2.", "A shift of 3."],
+  straight: ["A straight", "An extra action.", "An extra action, yours or a friend's."],
+  full: ["A full house", "A shift of 2 and an extra action.", "A shift of 3 and an extra action."],
+  four: ["Four of a kind", "A shift of 3, and one cost this round is free.", "A shift of 4, and one cost this round is free."],
+  five: ["Five of a kind", "Win one comparison outright.", "Win one comparison outright."],
+};
+export function handOf(dice) {
+  const by = {};
+  for (const d of dice) by[d] = (by[d] || 0) + 1;
+  const groups = Object.entries(by).map(([f, n]) => [n, Number(f)]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const shape = groups.map((g) => g[0]).join("");
+  const run = groups.length === 5 && Math.max(...dice) - Math.min(...dice) === 4;
+  const key = shape === "5" ? "five" : shape === "41" ? "four" : shape === "32" ? "full" : run ? "straight" : shape === "311" ? "three" : shape === "221" ? "two" : shape === "2111" ? "pair" : "none";
+  const face = key === "straight" ? Math.max(...dice) : key === "none" ? 0 : groups[0][1];
+  const high = key === "straight" ? face === 6 : face >= 4;
+  const [name, low, hi] = HANDS[key];
+  const sixes = key === "five" && face === 6;
+  return { key, face, high, sixes, name: sixes ? "Five 6s" : key === "none" || key === "straight" ? name : `${name}, ${high ? "high" : "low"}`, gives: sixes ? "Win one comparison outright, and nobody can answer it." : high ? hi : low };
+}
 export const SUMMON_KINDS = { body: "Warriors", mind: "Ranged", soul: "Not named yet" };
 
 // Ideas for anyone without one: a job or a training, never a whole skill.
@@ -121,13 +208,22 @@ export function normal(c = {}) {
     .map((t) => text(t))
     .filter((t) => t && !seen.has(key(t)) && seen.add(key(t)))
     .slice(0, MAX_ITEMS);
-  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), concept: text(c.concept, 140), perms, items, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
+  const forms = (Array.isArray(c.forms) ? c.forms : [])
+    .map((f) => ({ name: text(f?.name, 30), perms: (Array.isArray(f?.perms) ? f.perms : []).map((x) => ({ t: text(x?.t), s: SKILLS.includes(x?.s) ? x.s : "" })).filter((x) => x.t && x.s).slice(0, FORM_PERMS) }))
+    .filter((f) => f.name)
+    .slice(0, MAX_FORMS);
+  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), concept: text(c.concept, 140), perms, items, forms, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
   out.play = normalPlay(out, c.play);
   return out;
 }
 
-export const levelOf = (c, skill) => BASE + (c.perms[skill]?.length || 0);
-export const poolMax = (c, g) => GROUPS.find((x) => x.key === g).skills.reduce((n, s) => n + levelOf(c, s), 0);
+// A skill as it's written, and as it is right now with a Shifter's form on top.
+export const ownLevel = (c, skill) => BASE + (c.perms[skill]?.length || 0);
+export const formPerms = (c) => (c.arch === "shifter" && c.play?.form >= 0 ? (c.forms[c.play.form]?.perms || []).slice(0, c.play.formN) : []);
+export const levelOf = (c, skill) => ownLevel(c, skill) + formPerms(c).filter((x) => x.s === skill).length;
+// A pool's your own three skills added up. A form never moves it.
+export const poolMax = (c, g) => GROUPS.find((x) => x.key === g).skills.reduce((n, s) => n + ownLevel(c, s), 0);
+export const wallMax = (c) => poolMax(c, "body");
 export const permCount = (c) => SKILLS.reduce((n, s) => n + c.perms[s].length, 0);
 
 // Where play's got to: what's left in each pool, conditions, and the archetype's own track.
@@ -142,7 +238,18 @@ export function normalPlay(c, p = {}) {
     .map((m) => ({ name: text(m?.name, 30), cost: whole(m?.cost, 1, 99), n: whole(m?.n, 0, 999) }))
     .filter((m) => m.name && m.n > 0)
     .slice(0, 12);
+  const dice = Array.isArray(p?.hand?.dice) ? p.hand.dice.map((d) => whole(d, 1, 6)) : [];
+  const form = c.forms[p?.form] ? whole(p.form, 0, c.forms.length - 1) : -1;
+  const formN = form < 0 ? 0 : whole(p?.formN, 0, c.forms[form].perms.length);
+  const seen = new Set();
   return {
+    wall: p?.wall == null ? wallMax(c) : whole(p.wall, 0, wallMax(c)),
+    hidden: !!p?.hidden,
+    hand: dice.length === HAND_DICE ? { dice, rerolls: whole(p.hand.rerolls, 0, REROLLS) } : null,
+    form: formN ? form : -1,
+    formN,
+    secrets: (Array.isArray(p?.secrets) ? p.secrets : []).map((x) => ({ who: text(x?.who, 40), what: text(x?.what, 140) })).filter((x) => x.who).slice(0, MAX_SECRETS),
+    debts: (Array.isArray(p?.debts) ? p.debts : []).map((x) => text(x, 40)).filter((x) => x && !seen.has(key(x)) && seen.add(key(x))).slice(0, MAX_DEBTS),
     pools,
     conds,
     momentum: whole(p?.momentum, 0, MOMENTUM_MAX),
@@ -164,7 +271,7 @@ export const isOut = (c) => c.play.conds.length > CARRY;
 
 // A new scene: the pools fill, and the archetype's track starts again. Conditions stay till they're cleared.
 export function newScene(c) {
-  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), momentum: 0, tokens: SEER_TOKENS };
+  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), momentum: 0, tokens: SEER_TOKENS, wall: wallMax(c), hidden: false, hand: null, form: -1, formN: 0 };
   return { ...c, play };
 }
 
@@ -178,8 +285,9 @@ export function checks(c) {
   const n = permCount(c);
   if (n < START_PERMS) out.push(`${START_PERMS - n} more ${START_PERMS - n === 1 ? "permission" : "permissions"} to write. A new character has ${START_PERMS}.`);
   if (n > START_PERMS) out.push(`That's ${n} permissions. A new character has ${START_PERMS}, so the rest are growth.`);
-  for (const s of SKILLS) if (levelOf(c, s) > START_LEVEL) out.push(`${s} is ${levelOf(c, s)}. Nothing's above ${START_LEVEL} on a new character.`);
+  for (const s of SKILLS) if (ownLevel(c, s) > START_LEVEL) out.push(`${s} is ${ownLevel(c, s)}. Nothing's above ${START_LEVEL} on a new character.`);
   if (!c.arch) out.push("Pick an archetype.");
+  if (c.arch === "shifter" && !c.forms.some((f) => f.perms.length)) out.push("Write a form with a permission in it.");
   return out;
 }
 

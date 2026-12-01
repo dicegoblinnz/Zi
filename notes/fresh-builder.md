@@ -17,13 +17,24 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 - Play: skills and permissions, each pool spent and got back, New scene (pools fill, conditions stay), what a hit costs (theirs less yours), the tie die (a d4, up a size for each permission or item that fits, rolled on the phone), the five conditions with the fourth taking you out, the archetype's own track, and notes.
 - Blade: momentum 0 to 5, +1 for engaging, spend 1, 2 or 3. Seer: three tokens and their three uses. Summoner: spend from a pool, roll that many d6 into summoning points, buy Fodder at 2 or a minion of your own with its cost, and use them one at a time.
 
+## The second five (2 Dec, Mo's calls)
+
+- Gambler: 5d6 at the start of the round, 1 point a reroll and two rerolls at most, read as a poker hand (`handOf()`). A set of 4s to 6s is high. The table of what each hand gives is Claude's and Mo said he loves it.
+- Warden: the Wall is the three Body skills added up (Mo's change from Fight plus Endure), full every round, 1 off for each hit it stops, 2 back for bracing.
+- Shade: a strike from hidden is a shift of 2, or pay 2 for a shift of 4 (Mo's, in place of Marks).
+- Shifter: up to 3 forms of up to 4 permissions each, written on the build screen. Shifting gives the first, each point paid adds the next, and one permission lost stands in for 1 point of a hit (Mo's: a dragon's 7 is seven permissions). A form's permissions raise the skill and never the pool.
+- Broker: Debts and secrets. A secret's +1 against its person, burned for +3, five held. A Debt's cashed for a secret or to back an action.
+- Bloodsworn was proposed and Mo cut it.
+
 ## Calls made to build it, all Mo's to change
 
 - "Max 3 on each" is read as level 3, so two permissions a skill on a new character. The builder warns past it and allows up to 5.
 - A new character has 8 permissions (`START_PERMS`).
 - The Mind pool is called Focus.
 - One resource cost is 1 point.
-- New scene sets momentum to 0 and gives every Seer token back. When either really comes back isn't settled.
+- New scene sets momentum to 0, gives every Seer token back, fills the Wall, ends hiding and a form, and clears the Gambler's hand. When each really comes back isn't settled.
+- Which pool a Shifter's next permission costs: the pool of that permission's skill. A Gambler's reroll and a Shade's 2 come from any pool the player picks.
+- A form can take a skill past 5.
 - Exposed still reads "you lose every tie", and the tie card says so.
 - The Summoner's other minions have no prices yet, so the player types a name and a cost. The third kind has no name.
 - The 36 permission ideas in `IDEAS` are Claude's draft. Mo hasn't read them.

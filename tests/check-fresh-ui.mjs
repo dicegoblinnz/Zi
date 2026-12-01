@@ -158,6 +158,87 @@ await look("play-summoner");
 await page.click("#use-0");
 assert.equal(await page.locator(".fr-minions").count(), 0);
 
+// A Gambler: a hand, two dice rolled again for 1 Focus, twice at most.
+const become = async (k) => { await page.click('a:has-text("Change them")'); await page.click(`#ar-${k}`); await page.click('a:has-text("Play them")'); };
+await become("gambler");
+await page.click("#g-roll");
+assert.equal(await page.locator(".fr-die").count(), 5);
+assert.ok((await text(".fr-hand")).length > 5);
+await page.click("#gd-0");
+await page.click("#gd-1");
+await page.click("#g-reroll-mind");
+assert.match(await text(".fr-group:has(#pd-mind) .fr-step-n"), /Focus 4 of 5/);
+await look("play-gambler");
+await page.click("#gd-2");
+await page.click("#g-reroll-soul");
+assert.ok(await page.locator("#gd-0").isDisabled());
+assert.match(await text(".fr-step:has(#pl-arch)"), /your hand for the round/);
+
+// A Warden: the Wall is Stamina's 7, worn down and braced.
+await become("warden");
+assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 7 of 7/);
+await page.click("#wl-hit");
+await page.click("#wl-hit");
+await page.click("#wl-hit");
+await page.click("#wl-brace");
+assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 6 of 7/);
+await look("play-warden");
+await page.click("#wl-full");
+assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 7 of 7/);
+
+// A Shade: vanish, then 2 Confidence for a shift of 4.
+await become("shade");
+await page.click("#sh-in");
+await look("play-shade");
+await page.click("#strike-soul");
+assert.match(await text(".fr-step:has(#pl-arch) .fr-result"), /shift of 4/);
+assert.match(await text(".fr-group:has(#pd-soul) .fr-step-n"), /Confidence 2 of 5/);
+await page.click("#sh-in");
+await page.click("#sh-strike");
+assert.match(await text(".fr-step:has(#pl-arch) .fr-result"), /shift of 2/);
+
+// A Shifter: a wolf written with two permissions, grown into and lost one at a time.
+await page.click('a:has-text("Change them")');
+await page.click("#ar-shifter");
+assert.match(await text("#fr-checks"), /Write a form/);
+await page.fill("#fm-new", "Wolf");
+await page.press("#fm-new", "Enter");
+await page.fill("#fp-t-0", "Tracker");
+await page.selectOption("#fp-s-0", "Notice");
+await page.press("#fp-t-0", "Enter");
+await page.fill("#fp-t-0", "Pack hunter");
+await page.selectOption("#fp-s-0", "Fight");
+await page.press("#fp-t-0", "Enter");
+assert.match(await text("#fr-checks"), /ready/);
+await look("build-shifter");
+await page.click('a:has-text("Play them")');
+await page.click("#fm-0");
+assert.match(await text(".fr-sheet div:has-text('Notice') dt"), /4/);
+await page.click("#fm-more");
+assert.match(await text(".fr-sheet div:has-text('Fight') dt"), /4/);
+assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 3 of 7/);
+await look("play-shifter");
+await page.click("#fm-lose");
+assert.match(await text(".fr-sheet div:has-text('Fight') dt"), /3/);
+await page.click("#fm-lose");
+assert.match(await text(".fr-step:has(#pl-arch)"), /You're yourself/);
+
+// A Broker: a Debt cashed for a secret, and the secret burned.
+await become("broker");
+await page.fill("#db-who", "Orla Strand");
+await page.press("#db-who", "Enter");
+await page.fill("#sc-who", "Dace");
+await page.fill("#sc-what", "Skims the harbour toll");
+await page.press("#sc-what", "Enter");
+await look("play-broker");
+await page.click("#db-s-0");
+assert.equal(await page.locator('[data-do="sec-burn"]').count(), 2);
+assert.equal(await page.locator('[data-do="debt-cash"]').count(), 0);
+await page.click("#sb-0");
+assert.equal(await page.locator('[data-do="sec-burn"]').count(), 1);
+await page.reload();
+assert.match(await text(".fr-step:has(#pl-arch)"), /Orla Strand/);
+
 // The list, a delete and putting them back.
 await page.click('a:has-text("All characters")');
 assert.match(await text(".fr-list"), /Sera Voss/);
