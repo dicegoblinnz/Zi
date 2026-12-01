@@ -13,19 +13,14 @@ Mo wants the regions cemented before magic. Each land's entry has its own open l
 - Montia and the empire: at odds or at war, over what, and who's winning.
 - Parked: each people's abilities. Mo wasn't a fan of Claude's first lists and will revisit.
 
-## Then: the magic session
-Mo wants to sit down and build the magic properly. The first pass is in `cosmos/the-soul.md`.
-- What soul-work costs and what it can't do.
-- How someone awakens, and what moves them up.
-- One school each or several, chosen or who you are.
-- "Divine" in a world with no gods.
-- Four schools beside the game's three Roots.
-- Is there something past the fourth?
-- Better names for the four awakenings, and for the divine soul.
-- Destroying a soul by giving your own.
-- Soul containers (orb, gourd, amulet, moon) and Abnu gear.
-- Where nature sits in the schools.
-- Staying on the earth with no body.
+## The magic: what's left
+Built on 2 Dec in `cosmos/the-magic.md`.
+- Names for the craft, its users, the four dials and the shadow scar.
+- The named schools and monasteries, one or two to a land, each by what it bends, its dial, its fuel and its purpose.
+- What a farmer sees of it in a year, and what rulers forbid.
+- The special procedure for trapping a soul in Abnu, and who knows it.
+- Moving a wound onto the unwilling.
+- How it sits on the game: Body, Mind and Soul, the pools and the spellcaster archetypes.
 
 ## Next
 - The Alystarian Empire: how it's ruled by an emperor who never really changes.

@@ -1,7 +1,7 @@
 # The soul and what it can do
 
 **Kind:** cosmos
-**Status:** Canon, first pass. Mo isn't married to the awakenings or the schools and wants a session to build the magic properly.
+**Status:** Reference only since 2 Dec 2026. The magic was rebuilt from zero in [[the-magic]], which wins wherever the two differ. The four awakenings and four schools here are the old first pass, not canon.
 **Changed:** 2026-11-24
 
 Soul is power. A person who awakens their soul can bend it, and what it becomes depends on who they are. How much of it they can bend goes up through four awakenings, and what they bend it into falls into four schools.

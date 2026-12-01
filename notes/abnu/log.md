@@ -2,6 +2,14 @@
 
 Newest first. What became canon, what's still proposed, and where to pick up.
 
+## 2 Dec 2026, the magic session
+
+Mo asked to be grilled with multiple-choice rounds and, after the first round, to start from zero with the old awakenings and schools as reference only. Seven rounds. Canon now, all in `cosmos/the-magic.md`: soul in everything and magic as bending what's there; one craft learned by training; four walls (it pushes back, nothing is free, you must know it, you must reach it); four dials (Grip, Reach, Span, Depth); small work run on the body and four fuels for the huge feats; burning the soul and its shadow scar, a bad omen and a weak point; the body guarded by its own soul; minds reached through state and knowing; changes fading unless soul stays; the dead back into an empty body, a living one only by force; Abnu cutting every link, with trapping a soul in it a special procedure; the fall as a lower ceiling; soul sight; the returned dead untied from the body, weak to their body's death and to Abnu; links passing strength, senses and harm but not knowing; healing as mending and, for the great, moving a wound; rulers, bloodlines and special schools holding the teaching; the Oracle a true exception.
+
+Retired: vows and living your truth as power. `cosmos/the-soul.md` is reference only.
+
+Pick up with names for the craft and the dials, the named schools by land, what a farmer sees of it, and then how it sits on the game's rules.
+
 ## 2 Dec 2026
 
 Mo told the peoples before magic. Canon: the changing (people evolve in hundreds of years, so each land has its own body), and first tellings of Thelis, Montia, Cobria and its animal bonds, Echily, Inkhal and its city of gold, the Polythusian Marshes, the Soths, the Etweil tribes, the Ezkin Union and its airship, Orza and its plant, Xurux the city of forged souls, and the Alystarian Empire as the human, Roman-esque land of "your word is your bond". Ezkin's spelling is his. There's Abnu on the ground, at Xurux.

@@ -79,8 +79,19 @@ All four are in. (Canon)
 ### The returned dead
 - A soul that has died and come back isn't tied down. It left a body once, so the whole soul can leave again and the body is just something it holds. That takes the limit off Reach and lets the soul itself fight. (Canon)
 
+- A soul that's out has two weaknesses. Kill the body it left and it has nothing to come back to, so it's cast up to the dead. And Abnu cuts links, so a net, blade or dust of it can sever the soul from its body or pin it. (Canon)
+
+### Links between people
+- Strength passes over a link: the one at the centre spends everyone's effort and can drain them dry. So do senses and thoughts. So does harm: what hurts one is felt by all, and breaking the centre staggers the circle. (Canon)
+- Knowing doesn't pass. Linking to a smith doesn't lend you a smith's Depth. (Canon; Mo left it out)
+
+### Healing
+- Ordinary healing speeds the body's own mending, paid from the patient's or the healer's strength. It can't regrow what's gone or fix a soul burn. (Canon)
+- The great healers can also move a wound elsewhere: onto themselves, a willing other, a beast, or spread across a linked circle. (Canon)
+
 ### Who teaches it
 - Rulers and armies, who train who they need. Families and bloodlines, who keep their techniques to their own. And special schools, monasteries and the like, which teach different types. (Canon)
+- A school's type is set by four things together: what it bends (generations of Depth in stone, water, the body or the mind), which dial it pushes, how it fuels its work, and what the work is for (war, healing, building, spying). (Canon)
 - The trades and the faith of the Seven weren't picked as holders of the teaching. (Noted; trades still have their magic by knowing their material)
 
 ### The Oracle
@@ -98,11 +109,8 @@ All four are in. (Canon)
 
 ## Open
 - What the special procedure for trapping a soul in Abnu is, and who knows it.
-- What the schools' "different types" are, under one craft.
-- What a free soul's weakness is.
-- What passes over a link between people.
-- What healing can and can't do.
+- Names: the craft itself, its users, the four dials and the shadow scar are working labels.
+- The named schools and monasteries, one or two to a land.
+- Whether a wound can be moved onto the unwilling.
 - What a farmer sees of it in a year.
-- Whether soul eyes and the fourth awakening (soul outside the body) survive in the fresh build.
-- How Abnu the rock sits in this: it stills soul.
 - How the magic sits on the game's Body, Mind and Soul and its archetypes.
