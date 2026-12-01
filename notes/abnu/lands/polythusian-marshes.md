@@ -14,8 +14,8 @@ Small tribes in a poisoned marsh with little to live on. The older map has "Poly
 - They always stay in small tribes and never grow to a town, because you can only feed so many mouths. (Canon)
 - Mo hasn't decided their racial features. (Canon)
 
-## Proposed
-What the people can do, Claude's suggestions for Mo to pick from. None of it's canon till he says.
+## Parked
+Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 - Proof against poison and venom, and poisonous themselves: skin, spit or blood. (Proposed, Claude)
 - Nobody's born proof. Children earn it dose by dose, which is why so many die. (Proposed, Claude)
 - They taste or smell what's poisonous, and a gut sense for danger is their famous intuition. (Proposed, Claude)

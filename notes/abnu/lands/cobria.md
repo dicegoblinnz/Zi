@@ -15,8 +15,8 @@ The rainforest people, close to beast folk, who each bond for life with an anima
 - The animal may not live long. They stay with it until it passes, then go out and find another. (Canon)
 - Once bonded, the two communicate on a deep soul level. (Canon)
 
-## Proposed
-What the people can do, Claude's suggestions for Mo to pick from. None of it's canon till he says.
+## Parked
+Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 - A tribe looks like what it bonds with: generations of bonding with serpents make a snakish tribe. That's why the tribes differ. (Proposed, Claude)
 - Bonded pairs share senses: the Cobrian can see, smell and hear through the companion. (Proposed, Claude)
 - Cost: when the companion dies the Cobrian is wounded in the soul and lessened until they bond again. (Proposed, Claude)

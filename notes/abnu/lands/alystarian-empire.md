@@ -17,9 +17,8 @@ The empire [[alysta]] built and rules, where worship of the Seven is banned.
 - Mo pictures it Roman-esque. (Canon)
 - What it cares most about: your word is your bond. That philosophy is ingrained in the entire country. (Canon)
 
-## Proposed
-- They stayed human because the empire is steeped in Abnu, which stills the soul, so their bodies stopped changing. See [[the-changing]]. (Proposed, Claude)
-- No gift and no cost: an Alystan is at home anywhere, which is how you build an empire. (Proposed, Claude)
+- They stayed human because Abnu stills the soul, and the soul is what shapes the body. See [[the-changing]]. (Canon, Mo's yes on 2 Dec)
+- Montia is in direct opposition to it for leaving the Seven. They're constantly at odds, or even at war. See [[montia]]. (Canon)
 
 ## Open
 - Everything else: its lands, its factions, how it's ruled when the emperor never really changes, and who's noticed.

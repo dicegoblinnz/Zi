@@ -4,7 +4,7 @@
 **Status:** Canon, first telling
 **Changed:** 2026-12-02
 
-The desert people, lizard-like, of the city of gold, where anything can be bought and sold. Dictated as "Inchalians"; held as Inkhal and Inkhalian till Mo says.
+The desert people, lizard-like, of the city of gold, where anything can be bought and sold. Spelling confirmed by Mo on 2 Dec; dictation writes it differently.
 
 ## What's true
 - Mo pictures them as lizardly, dragonborn-style. (Canon)
@@ -15,8 +15,8 @@ The desert people, lizard-like, of the city of gold, where anything can be bough
 - There are no kings. A super-wealthy person can become a peasant overnight if someone smartly takes all their wealth and power. (Canon)
 - Without money you can't do much there. (Canon)
 
-## Proposed
-What the people can do, Claude's suggestions for Mo to pick from. None of it's canon till he says.
+## Parked
+Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 - Scales that shrug off heat, days without water, and eyes for the night. (Proposed, Claude)
 - Cost: cold slows them to a stupor. (Proposed, Claude)
 - A long memory for debts fits them better than fire-breathing would. (Proposed, Claude)

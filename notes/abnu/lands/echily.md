@@ -4,7 +4,7 @@
 **Status:** Canon, first telling
 **Changed:** 2026-12-02
 
-The mountain people, goat-like, who each want to be remembered as the best at something. Dictated as "Chileans"; held as Echily and Echilian from the older map till Mo says.
+The mountain people, goat-like, who each want to be remembered as the best at something. Spelling confirmed by Mo on 2 Dec; dictation writes it differently.
 
 ## What's true
 - Mo pictures them as rabbit or goat people, and thinks goat is the better comparison. (Canon)
@@ -13,8 +13,8 @@ The mountain people, goat-like, who each want to be remembered as the best at so
 - They care for their city and people, but of all the peoples they care least about that next to their own name. (Canon)
 - When someone finds they can't be the best at their thing, say fighting, they quickly pivot to something they believe they can be best at. (Canon)
 
-## Proposed
-What the people can do, Claude's suggestions for Mo to pick from. None of it's canon till he says.
+## Parked
+Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 - Sure feet on any slope, a standing leap, and lungs for thin air. (Proposed, Claude)
 - A head for heights: they don't fall, and they don't fear falling. (Proposed, Claude)
 - Cost: thick lowland air and flat ground leave them heavy and restless. (Proposed, Claude)

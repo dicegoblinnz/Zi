@@ -11,7 +11,7 @@ The idea Abnu grew from: the Anunnaki theory, that visitors came to Earth, chang
 - He isn't sure yet how much this matters to the world as it stands. (Canon)
 - The twins' people were the first civilisation, the way the Sumerians were. There were "people" before them, but nothing that was a civilisation. (Canon)
 - In his second telling Mo uses the name Anunnaki for the people who followed the Queen and can reach the fourth awakening. See [[anunnaki]]. (Canon)
-- 2 Dec: Mo said every creature "infused with the Anunnaki" is humanoid, and those specifically infused were the ancients. What that means beside the Anunnaki as the returned dead is open. See [[the-changing]]. (Canon as said)
+- 2 Dec: Mo said every creature "infused with the Anunnaki" is humanoid, and those specifically infused were the ancients. He meant the body's origin, a leap that made people out of what came before and started souls growing stronger. The Anunnaki stay the returned dead. See [[the-changing]]. (Canon)
 
 ## Open
 - Are the Anunnaki the first people, or is it only the name that's shared?

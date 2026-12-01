@@ -10,6 +10,10 @@ Proposed and waiting: a gift and a cost for every people (in each land's entry),
 
 Raised: "infused with the Anunnaki" beside the returned dead; soul-forging beside Abnu storage; ordinary dead lingering. Pick up with Mo's answers, then the locations.
 
+Mo's answers, same day. Canon now: "infused" was the body's origin, a leap that made people from what came before and started souls growing stronger, separate from the Anunnaki as the returned dead; the soul drives the changing and Abnu kept the Alystans human; soul-forging is never Abnu, and every magical item is a soul-infused ordinary thing, made by Xurux; the Ezkin Union is multicultural with a smaller native people who brought in knowledge as the future; the old map's spellings stand; Montia and Alysta are at odds or at war over the Seven. Parked: every gift and cost Claude proposed (Mo isn't a fan).
+
+Pick up with where each land is, then the magic session. One thing to confirm first: Abnu-made gear beside "Abnu can't be forged".
+
 ## 24 Nov 2026
 
 Mo answered the round. Canon now: memory loss is purely the moon's fall (the seal version is retired); the Seven only take a soul at death, and trapping the Anunnaki was easy because it was long planned; killing the body severs a fourth-awakening soul to the Garden; about ten thirds can take a fourth, and Alysta once took one with no soul and anti-soul Abnu items; the brother was destroyed for good earlier, taking a soul-destroying blow meant for her, and she became the mad queen; she's still in the moon on the seabed; the Prophet suffered first because he keeps living lives. New: the Spymaster, an Anunnaki plotting over a thousand years to free her, and Dimitri, the lead of Mo's planned story, whose second chronicle starts with her release. Alysta's spelling confirmed.

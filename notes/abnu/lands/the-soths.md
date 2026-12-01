@@ -12,8 +12,8 @@ The big people of the Hinterlands, where the strong are right. Known as the sava
 - They live in bigger tribes, really villages, with a few places bigger than a village. (Canon)
 - They value strength above all else. If you're strong, you're right. (Canon)
 
-## Proposed
-What the people can do, Claude's suggestions for Mo to pick from. None of it's canon till he says.
+## Parked
+Parked. Mo read these gifts and costs on 2 Dec and isn't a fan, so none are in. The peoples' abilities are to be revisited later, fresh.
 - Size, thick hide and bone, and bodies that take cold and wounds and mend quickly. (Proposed, Claude)
 - Cost: they eat a great deal, so they can't leave abundant land for long or gather in cities. (Proposed, Claude)
 - "Savages" is what Alystarian maps call them, not what they are. (Proposed, Claude)

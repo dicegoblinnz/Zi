@@ -2,18 +2,16 @@
 
 Most load-bearing first. A question leaves this list when Mo answers it and the answer's in an entry.
 
-## Next up: the peoples (2 Dec)
+## Next up: the peoples
 Mo wants the regions cemented before magic. Each land's entry has its own open list.
-- What "infused with the Anunnaki" means, and who the ancients are.
-- What drives the changing. Claude's pick: the soul shapes the body.
-- Each people's gifts and costs: Claude's lists are Proposed in each land's entry.
-- Soul-forging in Xurux beside storing a soul in Abnu being near impossible.
-- Ordinary dead lingering beside only a strong soul staying.
-- The spellings in `names.md`.
-- Ezkin: natives who host, or a mix?
-- Elves: Orza or Montia?
 - Where each land is. Mo's to give.
+- Abnu "can't be forged or infused into a thing" beside the Abnu dagger, amulets and dust-laced gear. Read as no soul goes into Abnu. To confirm.
+- Ordinary dead lingering and fraying, beside only a strong soul staying with no body.
+- Who made the leap that turned what came before into people, and how it's told.
+- Elves: Orza or Montia?
 - A second voice in each land, so no people is one idea.
+- Montia and the empire: at odds or at war, over what, and who's winning.
+- Parked: each people's abilities. Mo wasn't a fan of Claude's first lists and will revisit.
 
 ## Then: the magic session
 Mo wants to sit down and build the magic properly. The first pass is in `cosmos/the-soul.md`.
@@ -57,7 +55,6 @@ Mo wants to sit down and build the magic properly. The first pass is in `cosmos/
 - Where the first queen's realm was.
 - Why the four stand above the Seven, and what they're called.
 - How the published game tells the Queen's childhood.
-- Montia's spelling, and everything else about it.
 - The twins' names. No rush, Mo's call.
 - Who or what the "people" before the first civilisation were.
 - Whether Alysta's soul was ever anything but pure.
