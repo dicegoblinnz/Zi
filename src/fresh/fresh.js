@@ -107,7 +107,7 @@ const say = (t) => {
 function draw(focus) {
   const c = current();
   const t = tab();
-  document.title = `${c.name || "New character"} · Fresh rules · Zi’Dara`;
+  document.title = `${c.name || "New character"} · Character sheet · Zi’Dara`;
   app.innerHTML = band(c, t) + `<div class="fs-view">${t === "roll" ? rollView(c) : t === "rules" ? rulesView() : sheetView(c)}</div>`;
   if (focus) refocus(focus);
 }
@@ -888,7 +888,7 @@ app.addEventListener("input", (e) => {
   else if (el.dataset.field) {
     const next = put({ ...c, [el.dataset.field]: el.value });
     document.getElementById("fs-who").textContent = next.name || "New character";
-    document.title = `${next.name || "New character"} · Fresh rules · Zi’Dara`;
+    document.title = `${next.name || "New character"} · Character sheet · Zi’Dara`;
     const opt = document.querySelector(`#pick option[value="${CSS.escape(next.id)}"]`);
     if (opt) opt.textContent = (next.name || "No name yet") + (next.player ? ` (${next.player})` : "");
     document.getElementById("b-del")?.removeAttribute("disabled");
