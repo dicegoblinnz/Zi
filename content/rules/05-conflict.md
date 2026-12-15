@@ -810,7 +810,7 @@ Two of her dice won and one was its top face, so that's 3 Aura back, and she's o
 
 Bram ties the bundle on and heaves it up the rope, and Vesk puts her action into the same thing, hauling from the top. Bram rolls, and Vesk brings her Body, since she's hauling. It's her line they're hauling on, so it's her one item, tier 2, and *Anywhere I can throw a hook* fits. Body 9 + Body 11 + line 2 + *Anywhere I can throw a hook* 2 = 24 steps: four d12s, against the stake's d8. They roll 7, 2, 5 and 1 against its 3. *Heavy Load* is gone, and the paintings are theirs. Two of Bram's dice won, so that's 2 Aura for him.
 
-Isolde is a point down on her Mind, but the butler matters more. She says a Resource first: she lifted an apron and a cap off the laundry line on the way in, so she ticks 1 of her 3. A Resource is never steps, but it's why the butler sees a housekeeper. She meets him at the foot of the main stair with a smile and a story about the wind and a loose shutter.
+Dorrie leaves the canvases to them, because the butler matters more. She says a Resource first: she lifted an apron and a cap off the laundry line on the way in, so she ticks 1 of her 3. A Resource is never steps, but it's why the butler sees a housekeeper. She meets him at the foot of the main stair with a smile and a story about the wind and a loose shutter.
 
 -   Her Mind: 7 steps.
 -   Her Soul: talking her way past him is *talk my way past a door*, so she pays a point of Soul and brings it in, 6 more.

@@ -419,7 +419,7 @@ Down in the vault she says she's got 50 feet of rope, and ticks another. The rop
 
 ### Resource ideas: 20 {#consumables-20}
 
-Any ordinary thing can be a Resource. These are ones you use up: each does what it says, then it's gone.
+Any ordinary thing can be a Resource. Most of these get used up: each does what it says, then it's gone. Rope's the exception, since it's still yours after.
 
 | Resource | What it does |
 | --- | --- |
@@ -489,7 +489,7 @@ An attuned thing grows in three stages. **Each new stage needs a material**, fou
 | Tempered | 2 | 2 more with a Burden (the Catch becomes the Burden) | 4 |
 | Perfected | 3 | 3 more with a Burden and a Catch | 6 |
 
-That's six awakenings at most, with one Catch and one Burden. Each awakening locks its point, so a thing that's grown a long way takes a lot of you with it. You can't take a Burden before Tempered, so there aren't any when you make your character. A material is whatever makes sense for the thing, like steel from a vault door your picks have beaten.
+That's six awakenings at most, with one Catch and one Burden: the Catch you took at Awakened becomes the Burden at Tempered, and Perfected takes a new Catch. Each awakening locks its point, so a thing that's grown a long way takes a lot of you with it. You can't take a Burden before Tempered, so there aren't any when you make your character. A material is whatever makes sense for the thing, like steel from a vault door your picks have beaten.
 
 A **Burden** is a permanent cost from the list in [Burdens](#s-boons), like *Bad Knee* (stride −2). It's always on, and it's worth two awakenings on that thing.
 

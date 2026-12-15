@@ -45,7 +45,7 @@ updated: 2026-11-18
 -   You roll the threat's die too, in another colour. The GM almost never rolls in a round.
 -   A threat rolls its defence once a round, the first time anyone goes at it, and every die at it that round has to beat that roll.
 -   **Beat it:** you did it. **Tie:** the defender wins (you when it comes at you, them when you act). If you're acting, answering included, 1 Aura wins it. An Illusionist meets or beats. **Under:** you didn't, and it only costs you when it matters.
--   **Aura:** 1 for every die of yours that wins, and 1 for every top face, defence and recovery included. Never for what a heal heals, and not for a summon's top face, a die something added to after you rolled, a number an Oracle swapped in or a flipped die.
+-   **Aura:** 1 for every die of yours that wins, and 1 for every top face, defence and recovery included. Never for what a heal heals, and not for the top face of a summon or of a die something added to after you rolled. A number an Oracle swapped in and a flipped die pay none at all.
 -   **Failed?** A point of Soul rerolls it, all your dice or just one. The threat's dice stay where they landed.
 
 ## Your action {#s-qr-action}
@@ -108,7 +108,7 @@ A hit, soak first, then a point off the Root it's at · something breaks, crosse
 -   A win: strip a tag, or tick one off its multiplier · take it down · a condition · move it · learn something · stop a telegraph. An opening: one win ends a Mook or Named, and a Boss loses two whole tags (only its weak point ends it).
 -   **Vulnerabilities:** when a win strips a tag or lands a hit, each one that fits adds one more tick. You choose where it goes: the same tag, or another one the hit could reach, so one vulnerability can strip two plain tags. On you, it's one more hit. The same one never counts twice. *Prone* and *Exposed* are vulnerabilities, and a hidden one is a hidden tag.
 -   **Forms:** when a form's last keeps-it-going tag goes, it changes. It takes 3 to 5 tags from its Forms list, and its multipliers come back on whichever of them matter most. Its weak point ends it in any form.
--   **Threat budget:** the crew's Roots added up, so 64 for a starting four (16 each), and 6 more for every new Title. It sizes the round budget and how long a scene runs. Multipliers are built for four characters and stay as written as the crew grows. A threat's Challenge less 2 is a good start for your own. A crew of four lands three or four wins a round.
+-   **Threat budget:** the crew's Roots added up, so 64 for a starting four (16 each), 6 more for every new Title, and 1 more for every new permission. It sizes the round budget and how long a scene runs. Multipliers are built for four characters and stay as written as the crew grows. A threat's Challenge less 2 is a good start for your own. A crew of four lands three or four wins a round.
 -   **Round budget:** three quarters of the threat budget, in steps of telegraphs a round, so 48 for a starting four, with one die at each of the crew from each threat. A Breather is about half that, and Hard is about half again, with more piled on whoever's hurting from round 2. It's the most you can spend, and you don't have to spend it all. A telegraph costs its die's steps once for each target, plus half again for each hit past the first, and says Body, Mind or Soul.
 -   **The fight of the session:** about 45 minutes at Hard, about four rounds, with the first of the crew Bloodied in round 3 or 4.
 
@@ -155,7 +155,7 @@ Each ability is 1 Aura, or 2 or 3 for a few big ones, and they stack. A **held**
 -   **Elementalist:** one of your dice can be an area, a burst, a cone or a line, for no Aura. *Eye of the Storm:* your areas and your loose element never hurt you.
 -   **Face:** any of your dice can go on a threat unrolled, as influence, and roll them before one of its telegraphs lands: each of its dice your best one beats does what you say. *I Know a Guy:* once a scene, someone you know turns up and helps.
 -   **Gambler:** once a round, flip any die you can see after it lands: its size plus 1, less what it rolled. *Bad Luck Pays:* 1 Aura for each 1 of yours, on a d4 or bigger, that stays a 1.
--   **Guardian:** you intercept for free, for every friend within your stride. *Better Me Than You:* 1 Aura for each blow you intercept for a friend.
+-   **Guardian:** you intercept for free, for every friend within your stride. *Better Me Than You:* each blow you intercept for a friend gives you 1 Aura.
 -   **Healer:** only you make heal rolls: a Root, unsplit, and they get back what it rolls, less 5 for each Toll. *Good Hands:* your heals ignore a step of Toll.
 -   **Hunter:** once a roll, a die of yours that wins against a creature Marks it with that die, and anyone acting against it rolls your Mark die too, which jumps when it falls. *Good Hunting:* 1 Aura for each die a friend wins against your Mark, a Marked stake or event included.
 -   **Illusionist:** any of your dice can be an illusion, rolled once: meet or beat the highest Challenge among whoever it's meant to fool, and they believe your illusion till they interact with it or try to get through. *Made You Look:* 1 Aura when a threat swings at, talks to or walks into one.

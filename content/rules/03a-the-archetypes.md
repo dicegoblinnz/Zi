@@ -780,12 +780,12 @@ Catching souls and summoning belong to the Summoner, and nobody else can do them
 :::
 
 :::example[Sable calls them out]
-Sable has three souls in her summoning attunement: a rat swarm (d4), a hound (d6) and the harbour Warden (d8). The Warden is her pocket summon.
+Sable has three souls in her summoning attunement: a rat swarm (d4), a hound (d6) and the harbour sentinel (d8). The sentinel is her pocket summon.
 
--   The watch is coming down the alley, so before anyone's moved the Warden is out at her side as a d8, with no action and no Aura, guarding her.
+-   The watch is coming down the alley, so before anyone's moved the sentinel is out at her side as a d8, with no action and no Aura, guarding her.
 -   On her action she pays 2 Aura for the rats, as two swarms of d4, so her Aura maximum is 3 while they're out.
--   Her throw is her Soul's d12 and d2, with the Warden's d8 and the two d4s, each with its own intent.
--   When the first club comes at her, it comes at the Warden instead. The Warden rolls 3 against the club's 5, so it drops to a d4.
+-   Her throw is her Soul's d12 and d2, with the sentinel's d8 and the two d4s, each with its own intent.
+-   When the first club comes at her, it comes at the sentinel instead. The sentinel rolls 3 against the club's 5, so it drops to a d4.
 
 Nothing fades, so the rats are still d4s next round.
 :::

@@ -155,7 +155,7 @@ It works differently for you when telegraphs land. You roll your Body once, at f
 
 A wall you need to climb or a book you've got to get through before dawn doesn't fight back, but it's still a **Challenge**: you roll its die and you have to beat it. A Challenge's die is twice its number, so Challenge 2 is a d4 and Challenge 6 is a d12. Threats also have **tags**, like *Armoured* or *Loyal*, and your wins strip them off. A win can also leave a **condition**, like *Burning*, that carries your die. Both are in [Conflict](#s-challenges).
 
-**Every one of your dice that wins gives you 1 Aura, and so does every die that lands on its top face, win or lose.** A die that beats three men at once still pays once, and a die that wins on its top face pays twice. This counts on every roll you make, your defence and your recovery included. A summon's top face doesn't pay, though its wins do. Neither does a die that something added to after you rolled, a number an Oracle swapped in, or a die a Gambler flipped.
+**Every one of your dice that wins gives you 1 Aura, and so does every die that lands on its top face, win or lose.** A die that beats three men at once still pays once, and a die that wins on its top face pays twice. This counts on every roll you make, your defence and your recovery included. A summon's top face doesn't pay, though its wins do, and neither does the top face of a die that something added to after you rolled. A number an Oracle swapped in and a die a Gambler flipped pay no Aura at all, win or top face.
 
 Small dice hit their top face more often, so you'll see players split off a tiny die they don't really need, just to fish for Aura. That die still needs an intent, and a d2 that has to beat a d8 hardly ever does. It's their call.
 
@@ -337,14 +337,14 @@ Trouble is yours to bring. Letting your Catches bite is up to you, and the GM do
 
 There's no special action for helping. To help a friend, put your action into the same thing they're doing. That's a **combo**: two or more actions going into the same thing at the same time, rolled once between you.
 
--   **Every action brings its Root.** Whoever rolls brings theirs, and every friend who puts their action in brings the Root that fits how they're helping, all of it, the same as if they were rolling it on their own.
+-   **Every action brings its Root.** Whoever rolls brings theirs, and every friend who puts their action in brings the Root that fits how they're helping, all of it, and the one item doing their part, the same as if they were rolling it on their own.
 -   **Each of you can bring a Root in on top**, with your own permission and your own point or 3 Aura, and an awakening of yours that fits is 2 steps as usual.
 -   **Nobody pays Aura for the combo itself**, but it has to be one thing in the story, and you've got to be able to join in from where you are. Any number of friends can join one roll.
 -   **Whoever rolls gets the Aura** for every die that wins and every top face, friends' dice included.
 -   **Joining a friend's roll** takes your action, and brings any steps a Leader's handed you as well.
 
 :::example[Back at the study door]
-Vesk's at the study door, picking the lock with her Body, 11 steps. Dorrie joins in by spinning the guard a story at the foot of the stairs, and she brings her Mind, 7 more. That's 18 steps between them: a d12 for the lock, a d12 to keep it quiet, and a d12 to keep the guard talking.
+Vesk's at the study door, picking the lock with her Body, 11 steps, and her picks are the item doing the work, 3 more. Dorrie joins in by spinning the guard a story at the foot of the stairs, and she brings her Mind, 7 more. She's got nothing in her hands for talking, so there's no item from her. That's 21 steps between them: a d12 for the lock, a d12 to keep it quiet, a d12 to keep the guard talking, and the d6 on the lock as well.
 :::
 
 ### Leading and inspiring {#leading-and-inspiring}

@@ -36,7 +36,7 @@ You'll pick it up fast, but a few things work differently.
 -   Most threats don't have hit points. They have tags, and every win strips one. The big ones carry multipliers, like *Armoured ×4*, which takes four wins.
 -   There's no initiative. The GM shows you everything that's coming first, then everyone takes one action, in any order.
 
-If you want a proper side-by-side, there's a free guide called *Crossing Over*.
+A proper side-by-side guide, *Crossing Over*, is on its way.
 
 ## What it looks like at the table {#s-at-the-table}
 
@@ -78,7 +78,7 @@ There are worked examples all the way through: a character built from scratch, a
 
 **If you're the GM**, read the lot, in order. Everyone skips *The Party Sheet*, so don't. *Running the Game* is the chapter you'll keep coming back to.
 
-**If you're all new to Zi'Dara**, start with the free starter adventure, *Ironjaw*. It teaches the whole table the game while you play it, and the GM only needs to read it through once.
+**If you're all new to Zi'Dara**, go through [Learn the rules](/learn/) on the website together first. It's the core rules as cards, one idea to a card, each with the crew's real dice, and every card opens the full rule.
 
 **If you've been away for a while**, read *The Core* again, skim the *Quick Reference* at the back, then jump back into whatever chapter you were up to.
 

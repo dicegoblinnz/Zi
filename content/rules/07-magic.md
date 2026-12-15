@@ -122,7 +122,7 @@ Only a [Summoner](#a-summoner) catches souls and summons. She catches souls, the
 | Stage | Souls | It can hold more | In all |
 | --- | --- | --- | --- |
 | Awakened | 1 | 1 more with a Catch | 2 |
-| Tempered | 2 | 2 more with a Burden | 4 |
+| Tempered | 2 | 2 more with a Burden (the Catch becomes the Burden) | 4 |
 | Perfected | 3 | 3 more with a Burden and a Catch | 6 |
 
 Like anything you attune, it starts at Awakened and costs 5 points when you make your character. That's one soul, or two if you give it its Catch. A starting soul is a d8. A soul sits in an awakening's place, but it isn't steps, so it doesn't lock a point the way an awakening does.
@@ -139,24 +139,24 @@ Like anything you attune, it starts at Awakened and costs 5 points when you make
 
 **They roll in your throw.** Whenever you act, every summon moves its stride and its die goes in your roll, with an intent of its own that the soul could do from where it stands. Summons never act at any other time. If your action hasn't got a roll, their dice are thrown on their own. Summons of one soul do the same thing, each at its own target if you like. A summon's die is never split, merged or added to, except by a *Push*. One that wins pays you 1 Aura like any die of yours, and its top face doesn't pay anything.
 
-**A soul is what it was.** A caught courtier talks, a hound tracks and a Warden fights, and that's what its die can be put to.
+**A soul is what it was.** A caught courtier talks, a hound tracks and a sentinel fights, and that's what its die can be put to.
 
 **Guarding.** Each summon can guard one person within its stride. Say who as you call it or as you act. Once a round, the first blow that would land on that person's Body comes at the summon instead, for free. A summon never takes what's aimed at a Mind or a Soul.
 
 **Harm.** When anything lands on a summon, it rolls its die, and meeting or beating stops it. Anything that gets through knocks it down a size, whatever it was meant to do. A d12 or a d10 drops to a d8, a d8 or a d6 drops to a d4, and a d4 is gone. Each size down frees 1 of the Aura it held. Gone means back in your attunement, ready to call again. Summons don't have Roots, soak, wounds or conditions.
 
 :::example[Summoning at the table]
-Sable is a Summoner with three souls: a rat swarm (d4), a hound (d6) and the harbour Warden (d8). The Warden is her pocket summon, so it comes out free as a d8 the moment she calls it, holding nothing, and she has it guard her.
+Sable is a Summoner with three souls: a rat swarm (d4), a hound (d6) and the harbour sentinel (d8). The sentinel is her pocket summon, so it comes out free as a d8 the moment she calls it, holding nothing, and she has it guard her.
 
 Two dockhands come at her with clubs. On her action she pays 2 Aura for two d4 rat swarms, so her maximum is 3 while they're out. Her throw is:
 
 -   her Soul, 7 steps: a d12 and a d2
--   the Warden's d8
+-   the sentinel's d8
 -   the two rat swarms' d4s.
 
 The swarms go at the dockhands' feet.
 
-The clubs land, and the first one comes at the Warden instead of her. The club rolls 5 and the Warden rolls 3, so it gets through and the Warden drops to a d4. The Warden held nothing, so there's no Aura to free. Nothing fades at the end of the round, and the rats are still out.
+The clubs land, and the first one comes at the sentinel instead of her. The club rolls 5 and the sentinel rolls 3, so it gets through and the sentinel drops to a d4. The sentinel held nothing, so there's no Aura to free. Nothing fades at the end of the round, and the rats are still out.
 
 Later the dock boss falls. On her next action Sable puts her d12 on catching his soul, which *catch a soul as it leaves* lets her do. He's Challenge 3, a d6. Her d12 rolls 7 against his 4, so she's carrying his soul, a d6, and she ticks one of her 3 Resources for it. In downtime she can put him in her attunement if there's room, or swap him for the rats.
 :::
