@@ -447,7 +447,7 @@ export function unpack(txt, id) {
     const odd = Object.keys(c.perms).filter((s) => !SKILLS.includes(s) && Array.isArray(c.perms[s]) && c.perms[s].length);
     const kept = odd.length ? `From the old sheet: ${odd.map((s) => `${s}: ${c.perms[s].map((t) => text(t)).filter(Boolean).join(", ")}`).join(". ")}.` : "";
     if (c.play && typeof c.play === "object") {
-      const notes = [text(c.play.notes, 2000), kept].filter(Boolean).join("\n");
+      const notes = [(typeof c.play.notes === "string" ? c.play.notes.slice(0, 2000) : ""), kept].filter(Boolean).join("\n");
       return normal({ ...c, id, play: { ...c.play, notes } });
     }
     const arch = typeof c.arch === "string" ? c.arch.toLowerCase() : "";

@@ -155,18 +155,18 @@
 .fresh .fs-gtop h3, .fresh .fs-gtop h4 { margin: 0; color: var(--g); font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
 
 .fs-pool {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.35rem 0.7rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.7rem;
   padding: 0.55rem 0.7rem; margin-bottom: 0.3rem; background: var(--panel); border-radius: 8px;
 }
-.fs-pool-h { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
-.fs-pool-h h4 { font-size: 1rem; }
-.fs-big { grid-area: 1 / 2; margin: 0 !important; font-family: var(--display); line-height: 1; white-space: nowrap; }
+.fs-pool-h { grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
+.fs-pool-h h4 { font-size: 1rem; white-space: nowrap; }
+.fs-big { grid-area: 2 / 1; margin: 0 !important; font-family: var(--display); line-height: 1; white-space: nowrap; }
 .fs-big b { font-size: 1.9rem; font-weight: 800; color: var(--ink); }
 .fs-big span { font-size: 1rem; color: var(--muted); }
 .fs-pool.is-down .fs-big b { color: var(--ember); }
-.fs-meter { grid-area: 2 / 1 / 3 / 3; height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
+.fs-meter { grid-area: 3 / 1 / 4 / 2; height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
 .fs-meter i { display: block; height: 100%; background: var(--g, var(--ember)); transition: width 0.25s; }
-.fs-two { grid-area: 1 / 3 / 3 / 4; display: flex; gap: 0.4rem; margin: 0 !important; }
+.fs-two { grid-area: 2 / 2 / 4 / 3; display: flex; gap: 0.4rem; margin: 0 !important; }
 .fs-pool .fs-tip { grid-column: 1 / -1; }
 
 .fs-sklist { list-style: none; padding: 0 !important; margin: 0 !important; }
@@ -261,6 +261,7 @@
 .fresh .fs-more > summary { font-family: var(--display); font-size: 1.05rem; font-weight: 600; }
 .fs-more[open] > summary { margin-bottom: 0.6rem; }
 .fr-rich li { align-items: flex-start; }
+.fr-rich li > div { min-width: 0; overflow-wrap: anywhere; }
 .fr-rich .fr-track { margin-top: 0.3rem; }
 
 /* An archetype's own track (the panels the old builder had) */

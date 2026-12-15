@@ -204,7 +204,7 @@ const head = (id, title, line, aside = "") => `<div class="fs-head"><div><h2 id=
 
 /* An archetype's own track */
 const pips = (n, max, label, cls = "") => `<p class="fr-track" role="img" aria-label="${label}">${Array.from({ length: max }, (_, i) => `<span class="fr-pip${cls}${i < n ? " is-on" : ""}"></span>`).join("")}<b>${n}</b></p>`;
-const said = () => (ui.said ? `<p class="fr-result" role="status">${esc(ui.said)}</p>` : "");
+const said = () => (ui.said ? `<p class="fr-result">${esc(ui.said)}</p>` : "");
 const pay = (c, g, n = 1) => c.play.pools[g] < n;
 function archPanel(c) {
   const p = c.play;
@@ -313,7 +313,7 @@ function archPanel(c) {
       <form class="fr-add" data-form="call"><label class="fr-vh" for="cl-who">${p.call ? "A new target" : "The target"}</label><input id="cl-who" name="t" type="text" maxlength="60" autocomplete="off" placeholder="${p.call ? "A new target" : "Who or what"}" /><button class="button" type="submit"${p.call && pay(c, "soul") ? " disabled" : ""}>${p.call ? "Move it, 1 Confidence" : "Call it"}</button></form>`;
   }
   if (c.arch === "whisper") {
-    return `${p.rumours.length ? `<ul class="fr-minions fr-rich">${p.rumours.map((x, i) => `<li><span><b>${esc(x.who)}</b>${x.what ? ` ${esc(x.what)}` : ""}<br />${pips(x.size, R.RUMOUR_MAX, `Size ${x.size} of ${R.RUMOUR_MAX}`)}</span><span class="fr-row">
+    return `${p.rumours.length ? `<ul class="fr-minions fr-rich">${p.rumours.map((x, i) => `<li><div><b>${esc(x.who)}</b>${x.what ? ` ${esc(x.what)}` : ""}<br />${pips(x.size, R.RUMOUR_MAX, `Size ${x.size} of ${R.RUMOUR_MAX}`)}</div><span class="fr-row">
         <button class="button" type="button" id="rm-cash-${i}" data-do="rum-cash" data-i="${i}">Cash, a shift of ${x.size}</button>
         ${x.size >= R.RUMOUR_MAX ? `<button class="button" type="button" id="rm-break-${i}" data-do="rum-break" data-i="${i}">Break it</button>` : `<button class="button" type="button" id="rm-grow-${i}" data-do="rum-grow" data-i="${i}"${pay(c, "soul") ? " disabled" : ""}>Grow it, 1 Confidence</button>`}</span></li>`).join("")}</ul>` : `<p class="fr-hint">No rumours going.</p>`}
       ${said()}
@@ -324,8 +324,8 @@ function archPanel(c) {
       <p class="fr-hint">A new round or a new scene grows them all by 1.</p>`;
   }
   if (c.arch === "hunter") {
-    return `${p.traps.length ? `<ul class="fr-minions fr-rich">${p.traps.map((x, i) => `<li><span>${ui.edit === i ? "" : `<b>${esc(x.t)}</b><br />`}<span class="fr-hint">${x.ready ? "Ready" : "Ready next round"}</span>
-        ${ui.edit === i ? `<form class="fr-add" data-form="trap-re" data-i="${i}"><label class="fr-vh" for="tp-re">What sets it off now</label><input id="tp-re" name="t" type="text" maxlength="140" autocomplete="off" value="${esc(x.t)}" /><button class="button" type="submit"${pay(c, "mind") ? " disabled" : ""}>Rewrite, 1 Focus</button></form>` : ""}</span>
+    return `${p.traps.length ? `<ul class="fr-minions fr-rich">${p.traps.map((x, i) => `<li><div>${ui.edit === i ? "" : `<b>${esc(x.t)}</b><br />`}<span class="fr-hint">${x.ready ? "Ready" : "Ready next round"}</span>
+        ${ui.edit === i ? `<form class="fr-add" data-form="trap-re" data-i="${i}"><label class="fr-vh" for="tp-re">What sets it off now</label><input id="tp-re" name="t" type="text" maxlength="140" autocomplete="off" value="${esc(x.t)}" /><button class="button" type="submit"${pay(c, "mind") ? " disabled" : ""}>Rewrite, 1 Focus</button></form>` : ""}</div>
         <span class="fr-row">${x.ready ? `<button class="button primary" type="button" id="tp-go-${i}" data-do="trap-go" data-i="${i}">Spring it</button>` : ""}${ui.edit === i ? "" : `<button class="button" type="button" id="tp-ed-${i}" data-do="trap-edit" data-i="${i}">Rewrite</button>`}<button type="button" class="fr-x" data-do="trap-off" data-i="${i}" aria-label="Take the trap off">×</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">No traps set.</p>`}
       ${said()}
       ${p.traps.length >= R.MAX_TRAPS ? `<p class="fr-hint">That's ${R.MAX_TRAPS} set, as many as you can have.</p>` : `<form class="fr-add" data-form="trap"><label class="fr-vh" for="tp-new">What sets it off</label><input id="tp-new" name="t" type="text" maxlength="140" autocomplete="off" placeholder="When the captain draws" /><button class="button" type="submit">Set it</button></form>`}`;
@@ -339,7 +339,7 @@ function archPanel(c) {
       ${said()}`;
   }
   if (c.arch === "scholar") {
-    return `${p.studies.length ? `<ul class="fr-minions fr-rich">${p.studies.map((x, i) => `<li><span><b>${esc(x.what)}</b><br />${pips(x.pages, R.PAGES, `${x.pages} of ${R.PAGES} pages`)}</span><span class="fr-row">
+    return `${p.studies.length ? `<ul class="fr-minions fr-rich">${p.studies.map((x, i) => `<li><div><b>${esc(x.what)}</b><br />${pips(x.pages, R.PAGES, `${x.pages} of ${R.PAGES} pages`)}</div><span class="fr-row">
         <button class="button" type="button" id="st-use-${i}" data-do="page-use" data-i="${i}"${x.pages < 1 ? " disabled" : ""}>A shift of 1, 1 page</button>
         ${x.pages >= R.PAGES ? `<button class="button primary" type="button" id="st-weak-${i}" data-do="weak" data-i="${i}">Its weak point</button>` : `<button class="button" type="button" id="st-add-${i}" data-do="page-add" data-i="${i}">Studied it, +1 page</button>`}
         <button type="button" class="fr-x" data-do="study-off" data-i="${i}" aria-label="Take off ${esc(x.what)}">×</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">Nothing studied yet.</p>`}
@@ -948,7 +948,7 @@ function act(el) {
       return refocus("db-who");
     }
     case "pick-arch":
-      put({ ...c, arch: d.k, play: { ...c.play, form: -1, formN: 0 } });
+      put({ ...c, arch: d.k, play: { ...c.play, form: -1, formN: 0, hidden: false, heat: 0, wrecked: false, call: "", callN: 0, hand: null } });
       ui.said = "";
       ui.change = false;
       say(`You're a ${R.archOf(d.k).name}.`);
@@ -1032,6 +1032,7 @@ function act(el) {
     case "trap-go": {
       if (!c.play.traps[Number(d.i)]?.ready) return;
       play({ traps: c.play.traps.filter((_, k) => k !== Number(d.i)), extra: Math.min(9, c.play.extra + 1) });
+      ui.edit = -1;
       ui.said = `Sprung. A free action with a shift of ${R.TRAP_SHIFT}. It's on your round as an extra one.`;
       say(ui.said);
       draw();
@@ -1261,7 +1262,7 @@ app.addEventListener("change", (e) => {
     return draw("pick");
   }
   if (el.id === "f-arch") {
-    put({ ...c, arch: el.value, play: { ...c.play, form: -1, formN: 0 } });
+    put({ ...c, arch: el.value, play: { ...c.play, form: -1, formN: 0, hidden: false, heat: 0, wrecked: false, call: "", callN: 0, hand: null } });
     ui.said = "";
     return draw("f-arch");
   }
