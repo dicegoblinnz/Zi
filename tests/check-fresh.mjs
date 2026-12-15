@@ -91,8 +91,9 @@ ok("summoning: a d6 a point, added up", () => {
   assert.equal(R.summon(0, () => 6).total, 0);
 });
 
-ok("the eight archetypes, and one that isn't comes off", () => {
-  assert.deepEqual(R.ARCHETYPES.map((a) => a.key), ["summoner", "blade", "seer", "gambler", "warden", "shade", "shifter", "broker"]);
+ok("the fifteen archetypes, and one that isn't comes off", () => {
+  assert.deepEqual(R.ARCHETYPES.map((a) => a.key), ["summoner", "blade", "seer", "gambler", "warden", "shade", "shifter", "broker", "mender", "tinker", "marshal", "whisper", "hunter", "bard", "scholar"]);
+  for (const a of R.ARCHETYPES) assert.ok(a.line && a.how.length >= 2, a.key);
   assert.equal(R.normal({ id: "a", arch: "warrior" }).arch, "");
   assert.deepEqual(R.MOMENTUM_SPENDS.map((s) => s.cost), [1, 2, 3]);
 });
@@ -186,5 +187,48 @@ ok("a saved sheet that's odd or broken never throws", () => {
     if (c) assert.equal(c.id, "x");
   }
   assert.match(R.unpack('{"perms":{"Will":["Stubborn"]}}', "x").play.notes, /Will: Stubborn/);
+});
+ok("the Tinker's Rig: Heat climbs to 3, the shift is the Heat, and it blows on a d6 at or under it", () => {
+  assert.deepEqual(R.rigUse(0, 5), { heat: 1, shift: 1, blew: false });
+  assert.deepEqual(R.rigUse(1, 2), { heat: 2, shift: 3, blew: true });
+  assert.deepEqual(R.rigUse(3, 6), { heat: 3, shift: 3, blew: false });
+  assert.deepEqual(R.rigUse(2, null), { heat: 3, shift: 3, blew: false }); // paid Focus, no roll
+  const t = R.normal({ id: "a", name: "Bram", arch: "tinker" });
+  assert.ok(R.checks(t).includes("Name your Rig."));
+  assert.ok(!R.checks(R.normal({ ...t, rig: { name: "Spring-gun", does: "Throws a hook" } })).includes("Name your Rig."));
+});
+
+ok("a new round grows rumours, readies traps and clears the call", () => {
+  const c = R.normal({ id: "a", play: { call: "The gate guard", callN: 2, rumours: [{ who: "Steward", what: "owes money", size: 1 }, { who: "Captain", size: 3 }], traps: [{ t: "When the door opens", ready: false }] } });
+  const r = R.newRound(c).play;
+  assert.equal(r.call, "");
+  assert.equal(r.callN, 0);
+  assert.deepEqual(r.rumours.map((x) => x.size), [2, 3]);
+  assert.equal(r.traps[0].ready, true);
+});
+
+ok("a new scene refills the Well to 1, cools the Rig, clears traps, and keeps verses and studies", () => {
+  const c = R.normal({ id: "a", play: { well: 5, heat: 3, wrecked: true, traps: [{ t: "x", ready: true }], verses: 2, hero: "Dorrie", studies: [{ what: "The warden", pages: 2 }], rumours: [{ who: "Isolde", size: 2 }] } });
+  const s = R.newScene(c).play;
+  assert.equal(s.well, R.WELL_START);
+  assert.equal(s.heat, 0);
+  assert.equal(s.wrecked, false);
+  assert.deepEqual(s.traps, []);
+  assert.equal(s.verses, 2);
+  assert.equal(s.hero, "Dorrie");
+  assert.deepEqual(s.studies, [{ what: "The warden", pages: 2 }]);
+  assert.equal(s.rumours[0].size, 3);
+});
+
+ok("the new tracks never go past what they hold", () => {
+  const p = R.normal({ id: "a", play: { well: 40, heat: 9, verses: 9, rumours: Array.from({ length: 6 }, () => ({ who: "x", size: 9 })), traps: Array.from({ length: 5 }, () => ({ t: "x" })), studies: Array.from({ length: 5 }, () => ({ what: "x", pages: 9 })) } }).play;
+  assert.equal(p.well, R.WELL_MAX);
+  assert.equal(p.heat, R.HEAT_MAX);
+  assert.equal(p.verses, R.VERSES);
+  assert.equal(p.rumours.length, R.MAX_RUMOURS);
+  assert.ok(p.rumours.every((x) => x.size === R.RUMOUR_MAX));
+  assert.equal(p.traps.length, R.MAX_TRAPS);
+  assert.equal(p.studies.length, R.MAX_STUDIES);
+  assert.ok(p.studies.every((x) => x.pages === R.PAGES));
 });
 console.log(`\n${n} checks passed.`);

@@ -1,9 +1,11 @@
-// /fresh/: the character sheet on the fresh direction, laid out the way Mo
-// designed it on 8 Dec (his "Zi'Dara Character Sheet" on claude.ai): one sheet
-// you build and play from, a Roll tab for clashes and dice, and the rules to
-// hand. It sits beside the live companion and shares nothing with it.
-// Characters are kept on this phone under their own key (zi-fresh), so nothing
-// here can touch a character in zi-characters. The rules are src/fresh/rules.js.
+// /fresh/: the character sheet on the fresh direction. Rebuilt from the ground
+// up on 16 Dec 2026 when Mo asked for proper tabs in place of one long scroll,
+// and for each skill in Body, Mind and Soul to show its permissions under it at
+// a glance. Six tabs: Sheet (the round, then the three groups with their pools,
+// skills and permissions), the archetype's own tab, Gear, Roll, Build and Rules.
+// It sits beside the live companion and shares nothing with it. Characters are
+// kept on this phone under their own key (zi-fresh), so nothing here can touch
+// a character in zi-characters. The rules are src/fresh/rules.js.
 import * as R from "./rules.js";
 
 const KEY = "zi-fresh";
@@ -54,6 +56,8 @@ function switched() {
   ui.confirm = false;
   ui.drop = [];
   ui.said = "";
+  ui.edit = -1;
+  ui.change = false;
   ui.summon = { pool: "body", n: 1, last: null };
   ui.clash = { ...ui.clash, skill: "", fits: [], lv: "", res: null };
 }
@@ -76,9 +80,9 @@ function put(c) {
   return next;
 }
 
-// Which tab: #sheet to play, #build to write them, #roll and #rules. An old link to a character (#b= or #p=) opens their sheet.
-// A character nobody's written on yet opens on Build.
-const TABS = [["sheet", "Sheet"], ["build", "Build"], ["roll", "Roll"], ["rules", "Rules"]];
+// Which tab: #sheet to play from, #arch for the archetype, #gear, #roll, #build to write them and #rules.
+// An old link to a character (#b= or #p=) opens their sheet. A character nobody's written on yet opens on Build.
+const TABS = [["sheet", "Sheet"], ["arch", "Archetype"], ["gear", "Gear"], ["roll", "Roll"], ["build", "Build"], ["rules", "Rules"]];
 function tab() {
   const old = /^#[bp]=([\w-]+)$/.exec(location.hash);
   if (old && list.some((c) => c.id === old[1])) {
@@ -99,7 +103,7 @@ const ui = {
   tip: "", ideas: "", confirm: false, undo: null, msg: "", pasted: "",
   summon: { pool: "body", n: 1, last: null }, drop: [], said: "",
   clash: { role: "att", skill: "", fits: [], lv: "", help: 0, their: 2, tsteps: 0, texp: false, res: null },
-  lead: 3, pot: 5, free: null, after: "",
+  lead: 3, pot: 5, free: null, after: "", rule: "roll", ruleArch: "", edit: -1, change: false,
 };
 // A button for each pool that can pay, for a cost that can come from any of them.
 const payRow = (c, what, cost, extra = "") => R.GROUPS.map((g) => `<button class="button" type="button" id="${what}-${g.key}" data-do="${what}" data-g="${g.key}"${extra}${c.play.pools[g.key] < cost ? " disabled" : ""}>${cost} ${g.pool}</button>`).join("");
@@ -113,7 +117,8 @@ function draw(focus) {
   const c = current();
   const t = tab();
   document.title = `${c.name || "New character"} · Character sheet · Zi’Dara`;
-  app.innerHTML = band(c, t) + `<div class="fs-view">${t === "roll" ? rollView(c) : t === "rules" ? rulesView() : t === "build" ? buildView(c) : sheetView(c)}</div>`;
+  const view = { arch: archView, gear: gearView, roll: rollView, rules: rulesView, build: buildView }[t] || sheetView;
+  app.innerHTML = band(c, t) + `<div class="fs-view" id="fs-view" aria-labelledby="tab-${t}">${view(c)}</div>`;
   if (focus) refocus(focus);
 }
 // Back on the button that was tapped, or the next one that still works.
@@ -154,7 +159,7 @@ const tipOf = (k) => TIPS[k] || R.archOf(k)?.line || "";
 const ib = (k, name = k) => `<button class="fs-i" type="button" id="i-${slug(k)}" data-do="tip" data-t="${esc(k)}" aria-expanded="${ui.tip === k}" aria-label="What's ${esc(name)}?"><span aria-hidden="true">i</span></button>`;
 const tip = (k) => (ui.tip === k ? `<p class="fs-tip">${esc(tipOf(k))}</p>` : "");
 
-/* The band across the top: whose sheet it is and which of your characters, then the tabs, which stay in reach */
+/* The band across the top: whose sheet it is, how they're doing right now, and the tabs, which stay in reach */
 const subOf = (c) => [R.archOf(c.arch)?.name, c.concept].filter(Boolean).join(" · ");
 function picker(c) {
   const kept = list.some((x) => x.id === c.id);
@@ -162,7 +167,26 @@ function picker(c) {
   if (!kept) opts.unshift(`<option value="${esc(c.id)}" selected>New character</option>`);
   return `<p class="fs-switch"><label class="fr-vh" for="pick">Your characters</label><select id="pick">${opts.join("")}</select></p>`;
 }
+// Small drawings for the tabs, so each one's easy to find again.
+const ICONS = {
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  arch: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  gear: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 016 0"/>',
+  roll: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  build: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  rules: '<path d="M5 4h6a2 2 0 012 2v14a2 2 0 00-2-2H5z"/><path d="M19 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>',
+};
+function vitals(c) {
+  if (!list.some((x) => x.id === c.id)) return "";
+  const p = c.play;
+  const left = Math.max(0, R.ACTIONS + p.extra - p.acts);
+  return `<ul class="fs-vitals" aria-label="Right now">${R.GROUPS.map((g) => {
+    const max = R.poolMax(c, g.key);
+    return `<li class="${p.pools[g.key] < max ? "is-down" : ""}"><b>${p.pools[g.key]}</b><span>/${max}</span> ${g.pool}</li>`;
+  }).join("")}<li class="${p.conds.length ? "is-down" : ""}"><b>${p.conds.length}</b><span>/${R.CARRY}</span> conditions</li><li><b>${left}</b> ${left === 1 ? "action" : "actions"} left</li></ul>`;
+}
 function band(c, t) {
+  const arch = R.archOf(c.arch);
   return `<div class="fs-band">
     <div class="fs-crest" aria-hidden="true">${esc((c.name.trim()[0] || "?").toUpperCase())}</div>
     <div class="fs-idt">
@@ -171,20 +195,26 @@ function band(c, t) {
       <p class="fs-sub" id="fs-sub">${esc(subOf(c))}</p>
     </div>
     ${picker(c)}
+    ${vitals(c)}
   </div>
-  <nav class="fs-tabs" aria-label="Sheet sections">${TABS.map(([k, n]) => `<a href="#${k}" id="tab-${k}"${t === k ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
+  <nav class="fs-tabs" aria-label="Parts of the sheet">${TABS.map(([k, n]) => `<a href="#${k}" id="tab-${k}"${t === k ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${k === "arch" && arch ? esc(arch.name) : n}</span></a>`).join("")}</nav>`;
 }
+// Each tab opens on its name and one line on what it's for.
+const head = (id, title, line, aside = "") => `<div class="fs-head"><div><h2 id="${id}">${title}</h2>${line ? `<p class="fr-hint">${line}</p>` : ""}</div>${aside}</div>`;
 
 /* An archetype's own track */
+const pips = (n, max, label, cls = "") => `<p class="fr-track" role="img" aria-label="${label}">${Array.from({ length: max }, (_, i) => `<span class="fr-pip${cls}${i < n ? " is-on" : ""}"></span>`).join("")}<b>${n}</b></p>`;
+const said = () => (ui.said ? `<p class="fr-result">${esc(ui.said)}</p>` : "");
+const pay = (c, g, n = 1) => c.play.pools[g] < n;
 function archPanel(c) {
   const p = c.play;
   if (c.arch === "blade") {
-    return `<p class="fr-track" role="img" aria-label="Momentum ${p.momentum} of ${R.MOMENTUM_MAX}">${Array.from({ length: R.MOMENTUM_MAX }, (_, i) => `<span class="fr-pip${i < p.momentum ? " is-on" : ""}"></span>`).join("")}<b>${p.momentum}</b></p>
+    return `${pips(p.momentum, R.MOMENTUM_MAX, `Momentum ${p.momentum} of ${R.MOMENTUM_MAX}`)}
       <p class="fr-row"><button class="button primary" type="button" id="mo-gain" data-do="mo" data-n="1"${p.momentum >= R.MOMENTUM_MAX ? " disabled" : ""}>I engaged, +1</button></p>
       <p class="fr-row">${R.MOMENTUM_SPENDS.map((s) => `<button class="button" type="button" id="mo-${s.cost}" data-do="mo" data-n="-${s.cost}"${p.momentum < s.cost ? " disabled" : ""}>${s.name}, ${s.cost}</button>`).join("")}</p>`;
   }
   if (c.arch === "seer") {
-    return `<p class="fr-track" role="img" aria-label="${p.tokens} of ${R.SEER_TOKENS} tokens left">${Array.from({ length: R.SEER_TOKENS }, (_, i) => `<span class="fr-pip is-gem${i < p.tokens ? " is-on" : ""}"></span>`).join("")}<b>${p.tokens}</b></p>
+    return `${pips(p.tokens, R.SEER_TOKENS, `${p.tokens} of ${R.SEER_TOKENS} tokens left`, " is-gem")}
       <p class="fr-row">${R.SEER_USES.map((u, i) => `<button class="button" type="button" id="tk-${i}" data-do="token" data-n="-1"${p.tokens < 1 ? " disabled" : ""}>${u}</button>`).join("")}</p>
       <p class="fr-row"><button class="fr-link" type="button" id="tk-back" data-do="token" data-n="1"${p.tokens >= R.SEER_TOKENS ? " disabled" : ""}>Give one back</button></p>`;
   }
@@ -223,8 +253,7 @@ function archPanel(c) {
     const max = R.wallMax(c);
     return `<p class="fr-count" aria-live="polite">Wall <b>${p.wall}</b> of ${max}</p>
       <p class="fr-row"><button class="button primary" type="button" id="wl-hit" data-do="wall" data-n="-1"${p.wall < 1 ? " disabled" : ""}>Stopped a hit, 1 off</button>
-      <button class="button" type="button" id="wl-brace" data-do="wall" data-n="${R.BRACE}"${p.wall >= max ? " disabled" : ""}>Brace, ${R.BRACE} back</button>
-      <button class="button" type="button" id="wl-full" data-do="wall" data-n="99"${p.wall >= max ? " disabled" : ""}>New round</button></p>
+      <button class="button" type="button" id="wl-brace" data-do="wall" data-n="${R.BRACE}"${p.wall >= max ? " disabled" : ""}>Brace, ${R.BRACE} back</button></p>
       <p class="fr-hint">A new round fills it.</p>`;
   }
   if (c.arch === "shade") {
@@ -234,10 +263,10 @@ function archPanel(c) {
         <p>Or pay ${R.STRIKE_MORE.cost} and strike with a shift of ${R.STRIKE_MORE.shift}.</p>
         <p class="fr-row">${payRow(c, "strike", R.STRIKE_MORE.cost)}</p>
         <p class="fr-row"><button class="fr-link" type="button" id="sh-out" data-do="hide">I've been seen</button></p>`
-      : `${ui.said ? `<p class="fr-result" role="status">${esc(ui.said)}</p>` : ""}<p class="fr-row"><button class="button primary" type="button" id="sh-in" data-do="hide">Vanish</button></p><p class="fr-hint">Vanishing takes an action.</p>`;
+      : `${said()}<p class="fr-row"><button class="button primary" type="button" id="sh-in" data-do="hide">Vanish</button></p><p class="fr-hint">Vanishing takes an action.</p>`;
   }
   if (c.arch === "shifter") {
-    if (!c.forms.some((f) => f.perms.length)) return `<p class="fr-hint">No forms yet. Write them on <a href="#build">the Build tab</a>.</p>`;
+    if (!c.forms.some((f) => f.perms.length)) return `<p class="fr-hint">No forms yet. Write them under Set up, below.</p>`;
     if (p.form < 0) return `<p>You're yourself. Shifting takes an action.</p><p class="fr-row">${c.forms.map((f, i) => (f.perms.length ? `<button class="button" type="button" id="fm-${i}" data-do="f-in" data-i="${i}">Shift into ${esc(f.name)}</button>` : "")).join("")}</p>`;
     const f = c.forms[p.form];
     const next = f.perms[p.formN];
@@ -259,12 +288,70 @@ function archPanel(c) {
       ${p.debts.length ? `<ul class="fr-minions" aria-labelledby="bk-d">${p.debts.map((x, i) => `<li><span><b>${esc(x)}</b> owes you</span><span class="fr-row"><button class="button" type="button" id="db-s-${i}" data-do="debt-cash" data-i="${i}" data-for="secret" aria-label="Cash ${esc(x)}'s Debt for a secret"${p.secrets.length >= R.MAX_SECRETS ? " disabled" : ""}>For a secret</button><button class="button" type="button" id="db-b-${i}" data-do="debt-cash" data-i="${i}" data-for="back" aria-label="Cash ${esc(x)}'s Debt to back your action">To back you</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">Nobody owes you.</p>`}
       ${p.debts.length >= R.MAX_DEBTS ? "" : `<form class="fr-add" data-form="debt"><label class="fr-vh" for="db-who">Who owes you</label><input id="db-who" name="t" type="text" maxlength="40" autocomplete="off" placeholder="Who owes you" /><button class="button" type="submit">Add</button></form>`}`;
   }
-  return `<p class="fr-hint">No archetype yet. Pick one on <a href="#build">the Build tab</a>.</p>`;
+  if (c.arch === "mender") {
+    return `${pips(p.well, R.WELL_MAX, `Well ${p.well} of ${R.WELL_MAX}`, " is-gem")}
+      <p class="fr-row"><button class="button primary" type="button" id="wl-fill" data-do="well"${p.well >= R.WELL_MAX ? " disabled" : ""}>Someone got hurt, +1</button></p>
+      <h3 id="pr-h">Pour, an action</h3>
+      <ul class="fr-minions" aria-labelledby="pr-h">${R.POURS.map((x) => `<li><span>${x.name}</span><button class="button" type="button" id="pr-${x.key}" data-do="pour" data-k="${x.key}"${p.well < x.cost ? " disabled" : ""}>Pour ${x.cost}</button></li>`).join("")}</ul>
+      ${said()}<p class="fr-hint">A new scene starts the Well on ${R.WELL_START} again.</p>`;
+  }
+  if (c.arch === "tinker") {
+    if (!c.rig.name) return `<p class="fr-hint">Name your Rig under Set up.</p>`;
+    return `<p class="fr-note"><b>${esc(c.rig.name)}.</b> ${esc(c.rig.does)}</p>
+      ${pips(p.heat, R.HEAT_MAX, `Heat ${p.heat} of ${R.HEAT_MAX}`)}
+      ${p.wrecked
+        ? `<p class="fs-warn">It's wrecked.</p><p class="fr-row"><button class="button primary" type="button" id="rg-fix" data-do="rig-fix"${pay(c, "mind") ? " disabled" : ""}>Rebuild it, 1 Focus</button></p>`
+        : `<p class="fr-row"><button class="button primary" type="button" id="rg-use" data-do="rig-use">Use it, roll the d6</button><button class="button" type="button" id="rg-safe" data-do="rig-use" data-safe="1"${pay(c, "mind") ? " disabled" : ""}>Use it, 1 Focus, no roll</button></p>
+          <p class="fr-row"><button class="button" type="button" id="rg-vent" data-do="rig-vent"${p.heat < 1 ? " disabled" : ""}>Vent it to 0</button></p>`}
+      ${said()}`;
+  }
+  if (c.arch === "marshal") {
+    return `${p.call ? `<p class="fr-note">The call: <b>${esc(p.call)}</b>. Every action on it gets a shift of 1.</p>
+        ${pips(p.callN, R.CALL_CREW, `${p.callN} of ${R.CALL_CREW} people have acted on it`)}
+        <p class="fr-row"><button class="button primary" type="button" id="cl-hit" data-do="call-hit"${p.callN >= R.CALL_CREW ? " disabled" : ""}>Someone new acted on it</button><button class="fr-link" type="button" id="cl-off" data-do="call-off">Clear the call</button></p>` : `<p class="fr-hint">No call this round. Calling the play takes an action.</p>`}
+      ${said()}
+      <form class="fr-add" data-form="call"><label class="fr-vh" for="cl-who">${p.call ? "A new target" : "The target"}</label><input id="cl-who" name="t" type="text" maxlength="60" autocomplete="off" placeholder="${p.call ? "A new target" : "Who or what"}" /><button class="button" type="submit"${p.call && pay(c, "soul") ? " disabled" : ""}>${p.call ? "Move it, 1 Confidence" : "Call it"}</button></form>`;
+  }
+  if (c.arch === "whisper") {
+    return `${p.rumours.length ? `<ul class="fr-minions fr-rich">${p.rumours.map((x, i) => `<li><div><b>${esc(x.who)}</b>${x.what ? ` ${esc(x.what)}` : ""}<br />${pips(x.size, R.RUMOUR_MAX, `Size ${x.size} of ${R.RUMOUR_MAX}`)}</div><span class="fr-row">
+        <button class="button" type="button" id="rm-cash-${i}" data-do="rum-cash" data-i="${i}">Cash, a shift of ${x.size}</button>
+        ${x.size >= R.RUMOUR_MAX ? `<button class="button" type="button" id="rm-break-${i}" data-do="rum-break" data-i="${i}">Break it</button>` : `<button class="button" type="button" id="rm-grow-${i}" data-do="rum-grow" data-i="${i}"${pay(c, "soul") ? " disabled" : ""}>Grow it, 1 Confidence</button>`}</span></li>`).join("")}</ul>` : `<p class="fr-hint">No rumours going.</p>`}
+      ${said()}
+      ${p.rumours.length >= R.MAX_RUMOURS ? `<p class="fr-hint">That's ${R.MAX_RUMOURS} going, as many as you can keep.</p>` : `<form class="fr-add fr-add-2" data-form="rumour">
+        <label class="fr-vh" for="rm-who">Who it's about</label><input id="rm-who" name="t" type="text" maxlength="40" autocomplete="off" placeholder="Who it's about" />
+        <label class="fr-vh" for="rm-what">What's being said</label><input id="rm-what" name="what" type="text" maxlength="140" autocomplete="off" placeholder="What's being said" />
+        <button class="button" type="submit">Plant it</button></form>`}
+      <p class="fr-hint">A new round or a new scene grows them all by 1.</p>`;
+  }
+  if (c.arch === "hunter") {
+    return `${p.traps.length ? `<ul class="fr-minions fr-rich">${p.traps.map((x, i) => `<li><div>${ui.edit === i ? "" : `<b>${esc(x.t)}</b><br />`}<span class="fr-hint">${x.ready ? "Ready" : "Ready next round"}</span>
+        ${ui.edit === i ? `<form class="fr-add" data-form="trap-re" data-i="${i}"><label class="fr-vh" for="tp-re">What sets it off now</label><input id="tp-re" name="t" type="text" maxlength="140" autocomplete="off" value="${esc(x.t)}" /><button class="button" type="submit"${pay(c, "mind") ? " disabled" : ""}>Rewrite, 1 Focus</button></form>` : ""}</div>
+        <span class="fr-row">${x.ready ? `<button class="button primary" type="button" id="tp-go-${i}" data-do="trap-go" data-i="${i}">Spring it</button>` : ""}${ui.edit === i ? "" : `<button class="button" type="button" id="tp-ed-${i}" data-do="trap-edit" data-i="${i}">Rewrite</button>`}<button type="button" class="fr-x" data-do="trap-off" data-i="${i}" aria-label="Take the trap off">×</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">No traps set.</p>`}
+      ${said()}
+      ${p.traps.length >= R.MAX_TRAPS ? `<p class="fr-hint">That's ${R.MAX_TRAPS} set, as many as you can have.</p>` : `<form class="fr-add" data-form="trap"><label class="fr-vh" for="tp-new">What sets it off</label><input id="tp-new" name="t" type="text" maxlength="140" autocomplete="off" placeholder="When the captain draws" /><button class="button" type="submit">Set it</button></form>`}`;
+  }
+  if (c.arch === "bard") {
+    return `<p><label class="fs-f" for="bd-hero">Your hero this round</label><input id="bd-hero" data-play="hero" type="text" maxlength="40" autocomplete="off" value="${esc(p.hero)}" placeholder="A friend's name" /></p>
+      <p class="fr-row"><button class="fr-link" type="button" id="bd-swap" data-do="hero-pay"${pay(c, "soul") ? " disabled" : ""}>Changed it mid-round, pay 1 Confidence</button></p>
+      ${pips(p.verses, R.VERSES, `${p.verses} of ${R.VERSES} Verses`, " is-gem")}
+      <p class="fr-row"><button class="button primary" type="button" id="vs-gain" data-do="verse"${p.verses >= R.VERSES ? " disabled" : ""}>My hero won, +1 Verse</button></p>
+      <p class="fr-row"><button class="button" type="button" id="vs-tie" data-do="verse-use" data-for="tie"${p.verses < 1 ? " disabled" : ""}>Tie die up 2 sizes, 1</button><button class="button" type="button" id="vs-calm" data-do="verse-use" data-for="calm"${p.verses < 1 ? " disabled" : ""}>Clear Afraid or Shaken, 1</button><button class="button" type="button" id="vs-ballad" data-do="ballad"${p.verses < R.VERSES ? " disabled" : ""}>The Ballad, all ${R.VERSES}</button></p>
+      ${said()}`;
+  }
+  if (c.arch === "scholar") {
+    return `${p.studies.length ? `<ul class="fr-minions fr-rich">${p.studies.map((x, i) => `<li><div><b>${esc(x.what)}</b><br />${pips(x.pages, R.PAGES, `${x.pages} of ${R.PAGES} pages`)}</div><span class="fr-row">
+        <button class="button" type="button" id="st-use-${i}" data-do="page-use" data-i="${i}"${x.pages < 1 ? " disabled" : ""}>A shift of 1, 1 page</button>
+        ${x.pages >= R.PAGES ? `<button class="button primary" type="button" id="st-weak-${i}" data-do="weak" data-i="${i}">Its weak point</button>` : `<button class="button" type="button" id="st-add-${i}" data-do="page-add" data-i="${i}">Studied it, +1 page</button>`}
+        <button type="button" class="fr-x" data-do="study-off" data-i="${i}" aria-label="Take off ${esc(x.what)}">×</button></span></li>`).join("")}</ul>` : `<p class="fr-hint">Nothing studied yet.</p>`}
+      ${said()}
+      ${p.studies.length >= R.MAX_STUDIES ? `<p class="fr-hint">That's ${R.MAX_STUDIES} studies, as many as you can keep.</p>` : `<form class="fr-add" data-form="study"><label class="fr-vh" for="st-new">What you're studying</label><input id="st-new" name="t" type="text" maxlength="60" autocomplete="off" placeholder="The harbour golem" /><button class="button" type="submit">Study it</button></form>`}`;
+  }
+  return "";
 }
 
-// A Shifter's forms, written on the build screen.
+// What an archetype needs written before play: a Shifter's forms and a Tinker's Rig.
 function formsHtml(c) {
-  return `<div class="fr-forms"><h3 id="st-forms">Your forms</h3>
+  return `<div class="fr-forms">
     <p>Each form has up to ${R.FORM_PERMS} permissions, in the order you grow into them.</p>
     ${c.forms.map((f, i) => `<div class="fr-group card"><div class="fr-group-h"><h4 id="fm-h-${i}">${esc(f.name)}</h4><button type="button" class="fr-x" data-do="form-off" data-i="${i}" aria-label="Take off ${esc(f.name)}">×</button></div>
       ${f.perms.length ? `<ol class="fr-formperms">${f.perms.map((x, j) => `<li><span><i>${esc(x.t)}</i>, ${x.s}</span><button type="button" class="fr-x" data-do="fperm-off" data-i="${i}" data-j="${j}" aria-label="Take off ${esc(x.t)}">×</button></li>`).join("")}</ol>` : ""}
@@ -273,15 +360,125 @@ function formsHtml(c) {
         <label class="fr-vh" for="fp-s-${i}">Its skill</label><select id="fp-s-${i}" name="s">${R.SKILLS.map((k) => `<option>${k}</option>`).join("")}</select>
         <button class="button" type="submit">Add</button></form>`}
     </div>`).join("")}
-    ${c.forms.length >= R.MAX_FORMS ? `<p class="fr-hint">That's ${R.MAX_FORMS} forms, as many as the sheet holds.</p>` : `<form class="fr-add" data-form="form" style="grid-template-columns:minmax(0,1fr) auto"><label class="fr-vh" for="fm-new">A new form's name</label><input id="fm-new" name="t" type="text" maxlength="30" autocomplete="off" placeholder="A wolf, a storm crow" /><button class="button" type="submit">Add a form</button></form>`}</div>`;
+    ${c.forms.length >= R.MAX_FORMS ? `<p class="fr-hint">That's ${R.MAX_FORMS} forms, as many as the sheet holds.</p>` : `<form class="fr-add" data-form="form"><label class="fr-vh" for="fm-new">A new form's name</label><input id="fm-new" name="t" type="text" maxlength="30" autocomplete="off" placeholder="A wolf, a storm crow" /><button class="button" type="submit">Add a form</button></form>`}</div>`;
+}
+function setUp(c) {
+  if (c.arch === "shifter") return formsHtml(c);
+  if (c.arch === "tinker") {
+    return `<div class="fs-grid2">
+      <p><label class="fs-f" for="rg-name">Your Rig's name</label><input id="rg-name" data-rig="name" type="text" maxlength="40" autocomplete="off" value="${esc(c.rig.name)}" placeholder="The Kettle" /></p>
+      <p><label class="fs-f" for="rg-does">What it does</label><input id="rg-does" data-rig="does" type="text" maxlength="140" autocomplete="off" value="${esc(c.rig.does)}" placeholder="A smoke kettle that blinds a room" /></p></div>`;
+  }
+  return "";
 }
 
+// Every archetype as a card to pick from. Spellcasters wait on how magic works in Abnu.
+function archPicker(c) {
+  return `<ul class="fs-archs">${R.ARCHETYPES.map((a) => `<li class="${c.arch === a.key ? "is-on" : ""}"><h3 id="ap-${a.key}">${a.name}</h3><p>${esc(a.line)}</p>
+    <button class="button${c.arch === a.key ? "" : " primary"}" type="button" id="ap-go-${a.key}" data-do="pick-arch" data-k="${a.key}" aria-describedby="ap-${a.key}"${c.arch === a.key ? " disabled" : ""}>${c.arch === a.key ? "Yours" : "Pick"}</button></li>`).join("")}</ul>
+    <p class="fr-hint fs-tight">The spellcasters come once it's settled how magic works in Abnu.</p>`;
+}
+function archView(c) {
+  const arch = R.archOf(c.arch);
+  if (!arch) return `${head("ar-h", "Pick an archetype", "It's what makes your character play differently from everyone else's. Each one has its own track, and only you need to know how it works.")}${archPicker(c)}`;
+  const setup = setUp(c);
+  return `${head("ar-h", arch.name, esc(arch.line))}
+    <div class="fs-cols2">
+      <section class="fs-card fs-arch" aria-label="Your ${esc(arch.name)} track">${archPanel(c)}</section>
+      <div>
+        <section class="fs-card" aria-labelledby="hw-h"><h3 id="hw-h">How it works</h3><ul class="fs-how">${arch.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>
+        ${setup ? `<section class="fs-card" aria-labelledby="su-h"><h3 id="su-h">Set up</h3>${setup}</section>` : ""}
+      </div>
+    </div>
+    <details class="fs-card fs-more"${ui.change ? " open" : ""}><summary>Change archetype</summary>${archPicker(c)}</details>`;
+}
 
-/* The sheet */
+/* Sheet: what you play from. The round on top, then Body, Mind and Soul, each skill with its permissions written under it. */
+function roundCard(c) {
+  const p = c.play;
+  const n = R.ACTIONS + p.extra;
+  const held = p.conds.length;
+  return `<section class="fs-card fs-round" aria-labelledby="rd-h">
+    <div class="fs-card-h"><h3 id="rd-h" class="fs-with-i">This round ${ib("Actions", "an action")}</h3><p class="fr-row fs-roundb"><button class="button" type="button" id="b-round" data-do="round">New round</button><button class="button" type="button" id="b-scene" data-do="scene">End scene</button></p></div>${tip("Actions")}
+    <div class="fs-roundg">
+      <div><p class="fs-f">Actions <span class="fr-hint">tap one when it's used</span></p>
+      <p class="fs-dots" role="group" aria-label="Actions this round">${Array.from({ length: n }, (_, k) => `<button type="button" class="fs-dot${k < p.acts ? " is-used" : ""}" id="act-${k}" data-do="act" data-k="${k}" aria-pressed="${k < p.acts}" aria-label="Action ${k + 1}${k < p.acts ? ", used" : ""}">${k + 1}</button>`).join("")}<button class="fr-link" type="button" id="b-extra" data-do="extra">+ an extra one</button></p></div>
+      <div><p class="fs-f fs-with-i">Conditions <span class="fr-hint">${held} of ${R.CARRY}</span> ${ib("Conditions")}</p>${tip("Conditions")}
+      <p class="fs-chips">${R.CONDITIONS.map((k) => `<button type="button" class="fs-chip${p.conds.includes(k.key) ? " is-on" : ""}" id="cd-${k.key}" aria-pressed="${p.conds.includes(k.key)}" data-do="cond" data-k="${k.key}">${k.name}</button>`).join("")}</p></div>
+    </div>
+    ${held ? `<ul class="fs-effects" aria-label="What your conditions do">${R.CONDITIONS.filter((k) => p.conds.includes(k.key)).map((k) => `<li><b>${k.name}</b> ${esc(k.does)}</li>`).join("")}</ul>` : ""}
+    ${held > R.CARRY ? `<p class="fs-warn" role="status">That's ${held} conditions. You're out of the scene.</p>` : held === R.CARRY ? `<p class="fs-warn">You're carrying ${R.CARRY}. One more takes you out of the scene.</p>` : ""}
+  </section>`;
+}
+// One group: its pool up top, then its three skills, each with what it's allowed to do under it.
+function groupCard(c, g) {
+  const max = R.poolMax(c, g.key);
+  const now = c.play.pools[g.key];
+  return `<section class="fs-gcard is-${g.key}" aria-labelledby="gp-${g.key}">
+    <div class="fs-gtop"><h3 id="gp-${g.key}">${g.name}</h3>${ib(g.name)}</div>${tip(g.name)}
+    <div class="fs-pool${now < max ? " is-down" : ""}">
+      <div class="fs-pool-h"><h4 id="pl-${g.key}">${g.pool}</h4>${ib(g.pool)}</div>
+      <p class="fs-big" aria-live="polite"><b>${now}</b><span> / ${max}</span></p>
+      <div class="fs-meter" aria-hidden="true"><i style="width:${max ? (now / max) * 100 : 0}%"></i></div>
+      <p class="fs-two"><button class="fr-sq" type="button" id="pd-${g.key}" data-do="pool" data-g="${g.key}" data-n="-1" aria-label="Spend 1 ${g.pool}"${now < 1 ? " disabled" : ""}>−</button><button class="fr-sq" type="button" id="pu-${g.key}" data-do="pool" data-g="${g.key}" data-n="1" aria-label="Get 1 ${g.pool} back"${now >= max ? " disabled" : ""}>+</button></p>
+      ${tip(g.pool)}
+    </div>
+    <ul class="fs-sklist">${g.skills.map((s) => {
+      const id = slug(s);
+      const own = c.perms[s];
+      const formed = R.formPerms(c).filter((x) => x.s === s);
+      return `<li class="fs-skill">
+        <button type="button" class="fs-skh" data-do="to-roll" data-s="${s}" aria-label="${s} ${R.levelOf(c, s)}, roll it"><span class="fs-lv">${R.levelOf(c, s)}</span><span class="fs-skn" id="sk-${id}">${s}</span><span class="fs-go" aria-hidden="true">Roll</span></button>
+        ${own.length || formed.length ? `<ul class="fs-perms" aria-label="What ${s} lets you do">${own.map((t) => `<li>${esc(t)}</li>`).join("")}${formed.map((x) => `<li class="is-form">${esc(x.t)} <span class="fr-hint">from your form</span></li>`).join("")}</ul>` : `<p class="fs-none">No permissions. Anyone can try it.</p>`}
+      </li>`;
+    }).join("")}</ul>
+  </section>`;
+}
+function sheetView(c) {
+  if (!list.some((x) => x.id === c.id)) {
+    return `<section class="fs-card fs-start" aria-labelledby="st-h"><h2 id="st-h">Nobody here yet</h2>
+      <p>Write your character on Build first: a name, eight permissions and an archetype. Then this is the sheet you play them from.</p>
+      <p class="fs-tight"><a class="button primary" href="#build" id="b-start">Build a character</a></p></section>`;
+  }
+  return `${head("sh-h", "Sheet", "Your skills and what each one lets you do. Tap a skill to roll it. Actions and conditions are underneath.")}
+    ${R.isOut(c) ? `<p class="fr-note is-harm" role="status">That's a fourth condition. You're out of the scene.</p>` : ""}
+    <div class="fs-groups">${R.GROUPS.map((g) => groupCard(c, g)).join("")}</div>
+    ${roundCard(c)}
+    <p class="fr-hint fs-center"><a href="#build">Change permissions on Build</a></p>`;
+}
+
+/* Gear: items, secrets and notes, written where you read them */
+function listCard(what, title, tipKey, line, items, max, hint, placeholder) {
+  return `<section class="fs-card" aria-labelledby="${what}-h">
+    <h3 id="${what}-h" class="fs-with-i">${title} ${ib(tipKey, title.toLowerCase())}</h3>${tip(tipKey)}
+    <p class="fr-hint">${line}</p>
+    ${items.length ? `<ul class="fs-list">${items.map((t, i) => `<li><span>${esc(t)}</span><button type="button" class="fr-x" data-do="${what}-off" data-i="${i}" aria-label="Take off ${esc(t)}">×</button></li>`).join("")}</ul>` : `<p class="fr-hint">Nothing yet.</p>`}
+    ${items.length >= max ? `<p class="fr-hint fs-tight">That's ${max}, as many as the sheet holds.</p>` : `<form class="fs-add fs-add-1" data-form="${what}">
+      <label class="fr-vh" for="in-${what}">${hint}</label>
+      <input id="in-${what}" name="t" type="text" maxlength="${what === "item" ? R.MAX_TEXT : 140}" autocomplete="off" placeholder="${placeholder}" />
+      <button class="button" type="submit">Add</button>
+    </form>`}
+  </section>`;
+}
+function gearView(c) {
+  return `${head("gr-h", "Gear", "What you carry, what you know about people, and anything else worth writing down.")}
+    <div class="fs-cols2">
+      <div>
+        ${listCard("item", "Items", "Items", "An item that fits steps up your tie die, same as a permission. It never adds to a skill.", c.items, R.MAX_ITEMS, "An item", "A good sword, a forged pass")}
+        ${listCard("want", "Secrets and hidden wants", "Secrets", "What you've learnt about people. Each one works as a shift against them.", c.wants, R.MAX_WANTS, "A secret or a hidden want", "The captain owes the Steward money")}
+      </div>
+      <section class="fs-card" aria-labelledby="nt-h"><h3 id="nt-h">Notes</h3>
+        <label class="fr-vh" for="f-notes">Notes</label>
+        <textarea id="f-notes" data-field="notes" rows="10" maxlength="2000" placeholder="Allies, debts, names, anything else.">${esc(c.play.notes)}</textarea>
+      </section>
+    </div>`;
+}
+
+/* Build: writing them */
 function charBar(c) {
   const kept = list.some((x) => x.id === c.id);
   return `<section class="fs-card fs-bar" aria-labelledby="ch-h">
-    <h2 id="ch-h">Your characters</h2>
+    <h3 id="ch-h">Your characters</h3>
     <p class="fr-row"><button class="button" type="button" id="b-new" data-do="new">New character</button><button class="button fs-bad" type="button" id="b-del" data-do="del-ask"${kept ? "" : " disabled"}>Delete</button></p>
     ${ui.confirm ? `<div class="fs-confirm" role="group" aria-labelledby="del-q"><p id="del-q">Delete ${esc(c.name || "this character")} for good?</p><p class="fr-row"><button class="button fs-danger" type="button" id="del-yes" data-do="del-yes">Delete it</button><button class="button" type="button" id="del-no" data-do="del-no">Keep them</button></p></div>` : ""}
     ${ui.undo ? `<p class="fr-note" role="status">${esc(ui.undo.name || "That character")} is gone. <button class="fr-link" type="button" id="b-undo" data-do="undelete">Put them back</button></p>` : ""}
@@ -296,60 +493,25 @@ function charBar(c) {
     <p class="fr-hint fs-tight">Every change saves on this phone by itself. Save to file gives you a copy to keep or send to someone, and Load from file brings one back in as a new character.</p>
   </section>`;
 }
-
 function whoCard(c) {
-  const arch = R.archOf(c.arch);
-  return `<section class="fs-card" aria-labelledby="who-h"><h2 id="who-h">Who they are</h2><div class="fs-grid2">
+  return `<section class="fs-card" aria-labelledby="who-h"><h3 id="who-h">Who they are</h3><div class="fs-grid2">
       <p><label class="fs-f" for="f-name">Character name</label><input id="f-name" data-field="name" type="text" maxlength="${R.MAX_TEXT}" autocomplete="off" value="${esc(c.name)}" /></p>
       <p><label class="fs-f" for="f-player">Player</label><input id="f-player" data-field="player" type="text" maxlength="40" autocomplete="off" value="${esc(c.player)}" /></p>
       <p><label class="fs-f" for="f-concept">Who they are, in a line</label><input id="f-concept" data-field="concept" type="text" maxlength="140" autocomplete="off" value="${esc(c.concept)}" placeholder="A retired duellist who owes the wrong people" /></p>
       <p><label class="fs-f" for="f-arch">Archetype</label><select id="f-arch"><option value="">Pick one</option>${R.ARCHETYPES.map((a) => `<option value="${a.key}"${c.arch === a.key ? " selected" : ""}>${a.name}</option>`).join("")}</select></p>
     </div>
-    ${arch ? `<p class="fr-hint fs-tight">${esc(arch.line)}</p><details><summary>How a ${esc(arch.name)} works</summary><ul>${arch.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
+    ${R.archOf(c.arch) ? `<p class="fr-hint fs-tight">${esc(R.archOf(c.arch).line)} <a href="#arch">More on the Archetype tab</a></p>` : `<p class="fr-hint fs-tight">Not sure? <a href="#arch">See them all side by side</a></p>`}
   </section>`;
 }
-
-function poolCards(c) {
-  return `<div class="fs-pools">${R.GROUPS.map((g) => {
-    const max = R.poolMax(c, g.key);
-    const now = c.play.pools[g.key];
-    return `<section class="fs-pool${now < max ? " is-down" : ""}" aria-labelledby="pl-${g.key}">
-      <div class="fs-pool-h"><h2 id="pl-${g.key}">${g.pool}</h2>${ib(g.pool)}<span class="fs-of">${g.name}</span></div>
-      <p class="fs-big" aria-live="polite"><b>${now}</b><span> / ${max}</span></p>
-      <div class="fs-meter" aria-hidden="true"><i style="width:${max ? (now / max) * 100 : 0}%"></i></div>
-      <p class="fs-two"><button class="fr-sq" type="button" id="pd-${g.key}" data-do="pool" data-g="${g.key}" data-n="-1" aria-label="Spend 1 ${g.pool}"${now < 1 ? " disabled" : ""}>−</button><button class="fr-sq" type="button" id="pu-${g.key}" data-do="pool" data-g="${g.key}" data-n="1" aria-label="Get 1 ${g.pool} back"${now >= max ? " disabled" : ""}>+</button></p>
-      ${tip(g.pool)}
-    </section>`;
-  }).join("")}</div>`;
-}
-
-function roundCard(c) {
-  const p = c.play;
-  const n = R.ACTIONS + p.extra;
-  const held = p.conds.length;
-  return `<section class="fs-card" aria-labelledby="rd-h">
-    <div class="fs-card-h"><h2 id="rd-h">This round</h2><p class="fr-row fs-roundb"><button class="button" type="button" id="b-round" data-do="round">New round</button><button class="button" type="button" id="b-scene" data-do="scene">End scene</button></p></div>
-    <p class="fr-hint fs-with-i">Tap an action when you've used it.${p.extra ? ` You've got ${p.extra} extra this round.` : ""} ${ib("Actions", "an action")}</p>${tip("Actions")}
-    <p class="fs-dots" role="group" aria-label="Actions this round">${Array.from({ length: n }, (_, k) => `<button type="button" class="fs-dot${k < p.acts ? " is-used" : ""}" id="act-${k}" data-do="act" data-k="${k}" aria-pressed="${k < p.acts}" aria-label="Action ${k + 1}${k < p.acts ? ", used" : ""}">${k + 1}</button>`).join("")}<button class="fr-link" type="button" id="b-extra" data-do="extra">Got an extra one</button></p>
-    <h3 class="fs-with-i">Conditions <span class="fr-hint">${held} of ${R.CARRY}</span> ${ib("Conditions")}</h3>${tip("Conditions")}
-    <p class="fs-chips">${R.CONDITIONS.map((k) => `<button type="button" class="fs-chip${p.conds.includes(k.key) ? " is-on" : ""}" id="cd-${k.key}" aria-pressed="${p.conds.includes(k.key)}" data-do="cond" data-k="${k.key}">${k.name}</button>`).join("")}</p>
-    ${held ? `<ul class="fs-effects" aria-label="What your conditions do">${R.CONDITIONS.filter((k) => p.conds.includes(k.key)).map((k) => `<li><b>${k.name}</b> ${esc(k.does)}</li>`).join("")}</ul>` : ""}
-    ${held > R.CARRY ? `<p class="fs-warn" role="status">That's ${held} conditions. You're out of the scene.</p>` : held === R.CARRY ? `<p class="fs-warn">You're carrying ${R.CARRY}. One more takes you out of the scene.</p>` : ""}
-    <p class="fr-hint fs-tight"><span class="fs-trial">Trial</span>A cost is 1 point from the pool you're using, and costs stack. End scene refills your pools and clears your actions. Conditions stay till they're cleared.</p>
-  </section>`;
-}
-
 function skillRow(c, s) {
   const perms = c.perms[s];
-  const lvl = R.levelOf(c, s);
   const full = perms.length >= R.MAX_LEVEL - R.BASE;
   const id = slug(s);
   const open = ui.ideas === s;
   const ideas = R.IDEAS[s].filter((t) => !perms.some((p) => p.toLowerCase() === t.toLowerCase()));
-  const formed = R.formPerms(c).filter((x) => x.s === s);
-  return `<div class="fs-skill${R.ownLevel(c, s) > R.START_LEVEL ? " is-over" : ""}">
-      <div class="fs-sk"><h4 id="sk-${id}">${s}</h4>${ib(s)}<span class="fs-lv"><span class="fr-vh">Level </span>${lvl}</span></div>${tip(s)}
-      ${perms.length || formed.length ? `<ul class="fs-perms" aria-labelledby="sk-${id}">${perms.map((p, i) => `<li><span>${esc(p)}</span><button type="button" class="fr-x" data-do="perm-off" data-s="${s}" data-i="${i}" aria-label="Take off ${esc(p)}">×</button></li>`).join("")}${formed.map((x) => `<li class="is-form"><span>${esc(x.t)}</span></li>`).join("")}</ul>` : ""}
+  return `<div class="fs-skill is-build${R.ownLevel(c, s) > R.START_LEVEL ? " is-over" : ""}">
+      <div class="fs-sk"><span class="fs-lv"><span class="fr-vh">Level </span>${R.ownLevel(c, s)}</span><h4 id="sk-${id}">${s}</h4>${ib(s)}</div>${tip(s)}
+      ${perms.length ? `<ul class="fs-perms is-edit" aria-labelledby="sk-${id}">${perms.map((p, i) => `<li><span>${esc(p)}</span><button type="button" class="fr-x" data-do="perm-off" data-s="${s}" data-i="${i}" aria-label="Take off ${esc(p)}">×</button></li>`).join("")}</ul>` : ""}
       ${full ? `<p class="fr-hint fs-tight">That's as high as it goes.</p>` : `<form class="fs-add" data-form="perm" data-s="${s}">
         <label class="fr-vh" for="in-${id}">A permission under ${s}</label>
         <input id="in-${id}" name="t" type="text" maxlength="${R.MAX_TEXT}" autocomplete="off" placeholder="Add a permission" />
@@ -359,104 +521,26 @@ function skillRow(c, s) {
       ${open ? `<div class="fr-ideas">${ideas.map((t) => `<button type="button" class="fr-chip" data-do="idea" data-s="${s}" data-t="${esc(t)}">${esc(t)}</button>`).join("") || `<span class="fr-hint">You've used them all.</span>`}</div>` : ""}`}
     </div>`;
 }
-
 function skillsCard(c) {
   const n = R.permCount(c);
-  const over = R.SKILLS.filter((s) => R.ownLevel(c, s) > R.START_LEVEL);
   return `<section class="fs-card" aria-labelledby="sk-h">
-    <h2 id="sk-h" class="fs-with-i">Skills ${ib("Permissions", "a permission")}</h2>${tip("Permissions")}
-    <p class="fr-hint">Every skill starts at 1 and each permission adds 1. Nothing above ${R.START_LEVEL} when you make your character.</p>
+    <h3 id="sk-h" class="fs-with-i">Permissions ${ib("Permissions", "a permission")}</h3>${tip("Permissions")}
+    <p class="fr-hint">Every skill starts at 1 and each permission you write under it adds 1. Nothing above ${R.START_LEVEL} when you make your character.</p>
     <p class="fr-count" id="fr-count"><b>${n}</b> of ${R.START_PERMS} permissions written.</p>
-    <div class="fs-groups">${R.GROUPS.map((g) => `<div class="fs-group">
-      <div class="fs-gname"><h3>${g.name}</h3>${ib(g.name)}<span class="fs-of">${g.pool} ${R.poolMax(c, g.key)}</span></div>${tip(g.name)}
+    <div class="fs-groups">${R.GROUPS.map((g) => `<div class="fs-gcard is-${g.key}">
+      <div class="fs-gtop"><h4>${g.name}</h4><span class="fs-of">${g.pool} ${R.poolMax(c, g.key)}</span></div>
       ${g.skills.map((s) => skillRow(c, s)).join("")}
     </div>`).join("")}</div>
-    ${over.length ? `<p class="fs-warn">${over.join(" and ")} ${over.length > 1 ? "are" : "is"} above ${R.START_LEVEL}. That's fine later on, but not for a brand new character.</p>` : ""}
   </section>`;
 }
-
-function archCard(c) {
-  const arch = R.archOf(c.arch);
-  if (!arch) return `<section class="fs-card fs-arch" aria-labelledby="ar-h"><h2 id="ar-h">Archetype</h2><p class="fr-hint fs-tight">Pick an archetype on <a href="#build">the Build tab</a> and its tracker shows up here.</p></section>`;
-  return `<section class="fs-card fs-arch" aria-labelledby="ar-h">
-    <h2 id="ar-h" class="fs-with-i">${arch.name} ${ib(arch.key, arch.name)}</h2>${tip(arch.key)}
-    ${archPanel(c)}
-    <details><summary>How it works</summary><ul>${arch.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>
-  </section>`;
-}
-
-function listCard(c, what, title, tipKey, line, items, max, hint, placeholder) {
-  return `<section class="fs-card" aria-labelledby="${what}-h">
-    <h2 id="${what}-h" class="fs-with-i">${title} ${ib(tipKey, title.toLowerCase())}</h2>${tip(tipKey)}
-    <p class="fr-hint">${line}</p>
-    ${items.length ? `<ul class="fs-list">${items.map((t, i) => `<li><span>${esc(t)}</span><button type="button" class="fr-x" data-do="${what}-off" data-i="${i}" aria-label="Take off ${esc(t)}">×</button></li>`).join("")}</ul>` : `<p class="fr-hint">Nothing yet.</p>`}
-    ${items.length >= max ? `<p class="fr-hint fs-tight">That's ${max}, as many as the sheet holds.</p>` : `<form class="fs-add fs-add-1" data-form="${what}">
-      <label class="fr-vh" for="in-${what}">${hint}</label>
-      <input id="in-${what}" name="t" type="text" maxlength="${what === "item" ? R.MAX_TEXT : 140}" autocomplete="off" placeholder="${placeholder}" />
-      <button class="button" type="submit">Add</button>
-    </form>`}
-  </section>`;
-}
-
-/* Sheet: what you play from, read at a glance. Skills tap through to a roll. */
-function playSkills(c) {
-  return `<section class="fs-card" aria-labelledby="sk-h">
-    <div class="fs-card-h"><h2 id="sk-h">Skills</h2><p class="fr-hint">Tap one to roll it.</p></div>
-    <div class="fs-groups">${R.GROUPS.map((g) => `<div class="fs-group" role="group" aria-labelledby="gp-${g.key}">
-      <div class="fs-gname"><h3 id="gp-${g.key}">${g.name}</h3></div>
-      ${g.skills.map((s) => {
-        const id = slug(s);
-        const lines = [...c.perms[s].map(esc), ...R.formPerms(c).filter((x) => x.s === s).map((x) => `<i>${esc(x.t)}</i>`)];
-        return `<button type="button" class="fs-skill is-play" data-do="to-roll" data-s="${s}" aria-describedby="sp-${id}"><span class="fs-lv">${R.levelOf(c, s)}</span><span class="fs-skn"><span id="sk-${id}">${s}</span><span class="fs-skp" id="sp-${id}">${lines.join(", ")}</span></span></button>`;
-      }).join("")}
-    </div>`).join("")}</div>
-  </section>`;
-}
-function gearCard(c) {
-  const ul = (xs) => (xs.length ? `<ul class="fs-list is-read">${xs.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="fr-hint">Nothing yet.</p>`);
-  return `<section class="fs-card" aria-label="Items and secrets">
-    <h2 class="fs-with-i">Items ${ib("Items", "an item")}</h2>${tip("Items")}${ul(c.items)}
-    <h2 class="fs-with-i fs-gap">Secrets and hidden wants ${ib("Secrets", "a secret")}</h2>${tip("Secrets")}${ul(c.wants)}
-    <p class="fs-tight"><a class="fr-link" href="#build">Change them on Build</a></p>
-  </section>`;
-}
-function sheetView(c) {
-  if (!list.some((x) => x.id === c.id)) {
-    return `<section class="fs-card fs-start" aria-labelledby="st-h"><h2 id="st-h">Nobody here yet</h2>
-      <p>Write your character on Build first: a name, eight permissions and an archetype. Then this is the sheet you play them from.</p>
-      <p class="fs-tight"><a class="button primary" href="#build" id="b-start">Build a character</a></p></section>`;
-  }
-  return `${R.isOut(c) ? `<p class="fr-note is-harm" role="status">That's a fourth condition. You're out of the scene.</p>` : ""}
-    <div class="fs-play">
-      <div class="fs-main">
-        ${poolCards(c)}
-        ${roundCard(c)}
-        ${archCard(c)}
-        ${playSkills(c)}
-      </div>
-      <div class="fs-aside">
-        ${gearCard(c)}
-        <section class="fs-card" aria-labelledby="nt-h"><h2 id="nt-h">Notes</h2>
-          <label class="fr-vh" for="f-notes">Notes</label>
-          <textarea id="f-notes" data-field="notes" rows="6" maxlength="2000" placeholder="Allies, debts, names, anything else.">${esc(c.play.notes)}</textarea>
-        </section>
-      </div>
-    </div>`;
-}
-
-/* Build: writing them, one part after another */
 function buildView(c) {
-  return `<div class="fs-build">
+  const todo = R.checks(c);
+  return `${head("bd-h", "Build", "Write who they are, what they can do and which archetype they play.")}
+    ${todo.length ? `<section class="fs-card fs-todo" aria-labelledby="td-h"><h3 id="td-h">Before you play</h3><ul>${todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>` : ""}
     ${whoCard(c)}
     ${skillsCard(c)}
-    ${c.arch === "shifter" ? `<section class="fs-card" aria-labelledby="st-forms">${formsHtml(c)}</section>` : ""}
-    <div class="fs-pair">
-      ${listCard(c, "item", "Items", "Items", "An item that fits steps up your tie die, same as a permission. It never adds to a skill.", c.items, R.MAX_ITEMS, "An item", "A good sword, a forged pass")}
-      ${listCard(c, "want", "Secrets and hidden wants", "Secrets", "What you've learnt about people. Each one works as a shift against them.", c.wants, R.MAX_WANTS, "A secret or a hidden want", "The captain owes the Steward money")}
-    </div>
     <p class="fs-done"><a class="button primary" href="#sheet" id="b-done">Play them</a></p>
-    ${charBar(c)}
-  </div>`;
+    ${charBar(c)}`;
 }
 
 /* Roll: a clash, a group's level, and any die */
@@ -489,13 +573,13 @@ function rollView(c) {
   const steps = things.filter(([t, x]) => k.fits.includes(t + x)).length;
   const lv = k.lv === "" ? (skill ? R.levelOf(c, skill) : 1) : k.lv;
   const me = c.play.conds.includes("exposed");
-  return `<section class="fs-card" aria-labelledby="cl-h">
-      <h2 id="cl-h">Clash</h2>
-      <p class="fr-hint">Higher number wins outright. Only a tie gets rolled.</p>
+  return `${head("rl-h", "Roll", "Higher number wins outright. Only a tie gets rolled.")}
+    <section class="fs-card" aria-labelledby="cl-h">
+      <h3 id="cl-h">Clash</h3>
       <p class="fs-seg" role="group" aria-label="Which side you're on"><button type="button" id="c-att" data-do="c-role" data-v="att" aria-pressed="${k.role === "att"}">I'm attacking</button><button type="button" id="c-def" data-do="c-role" data-v="def" aria-pressed="${k.role === "def"}">I'm defending</button></p>
       <div class="fs-grid2">
         <div class="fs-side is-me">
-          <h3>You</h3>
+          <h4>You</h4>
           <p><label class="fs-f" for="c-skill">Skill</label><select id="c-skill"><option value="">Pick a skill</option>${R.SKILLS.map((s) => `<option value="${s}"${s === skill ? " selected" : ""}>${s} ${R.levelOf(c, s)}</option>`).join("")}</select></p>
           <p><label class="fs-f" for="c-lv">Level</label><input id="c-lv" data-clash="lv" type="number" inputmode="numeric" min="0" max="99" value="${esc(lv)}" /></p>
           <p><label class="fs-f" for="c-help">Helpers add</label><input id="c-help" data-clash="help" type="number" inputmode="numeric" min="0" max="99" value="${esc(k.help)}" /></p>
@@ -504,7 +588,7 @@ function rollView(c) {
           ${me ? `<p class="fr-hint">You're Exposed, so you lose any tie.</p>` : ""}
         </div>
         <div class="fs-side">
-          <h3>Them</h3>
+          <h4>Them</h4>
           <p><label class="fs-f" for="c-their">Level, with potential added</label><input id="c-their" data-clash="their" type="number" inputmode="numeric" min="0" max="99" value="${esc(k.their)}" /></p>
           <p><label class="fs-f" for="c-tsteps">Their steps</label><input id="c-tsteps" data-clash="tsteps" type="number" inputmode="numeric" min="0" max="8" value="${esc(k.tsteps)}" /></p>
           <p class="fs-check"><input id="c-texp" data-clash="texp" type="checkbox"${k.texp ? " checked" : ""} /><label for="c-texp">They're Exposed</label></p>
@@ -514,8 +598,8 @@ function rollView(c) {
       <div id="c-out" aria-live="polite">${clashOut(c)}</div>
     </section>
 
-    <section class="fs-card" aria-labelledby="gp-h">
-      <h2 id="gp-h">Group level</h2>
+    <section class="fs-card" aria-labelledby="gq-h">
+      <h3 id="gq-h">Group level</h3>
       <p class="fr-hint">Highest level in the group, plus 1 for every 5 potential among the rest.</p>
       <div class="fs-grid2">
         <p><label class="fs-f" for="g-lead">Highest level</label><input id="g-lead" data-group="lead" type="number" inputmode="numeric" min="0" max="99" value="${esc(ui.lead)}" /></p>
@@ -525,7 +609,7 @@ function rollView(c) {
     </section>
 
     <section class="fs-card" aria-labelledby="fd-h">
-      <h2 id="fd-h">Just roll a die</h2>
+      <h3 id="fd-h">Just roll a die</h3>
       <p class="fs-roller">${R.TIE_DICE.map((d) => `<button class="button" type="button" id="fd-${d}" data-do="free" data-d="${d}">d${d}</button>`).join("")}</p>
       <p class="fs-verdict" id="fd-out" role="status">${ui.free ? `${ui.free.n} <span class="fr-hint">on a d${ui.free.d}</span>` : ""}</p>
     </section>`;
@@ -557,41 +641,51 @@ function clash(c) {
   ui.clash.res = r;
 }
 
-/* The rules to hand, in Mo's sheet's words */
-function rulesView() {
-  const part = (title, body, open = false) => `<details class="fs-rule"${open ? " open" : ""}><summary>${title}</summary><div>${body}</div></details>`;
-  const trial = `<span class="fs-trial">Trial</span>`;
-  return `<p class="fr-hint">You're as good as your sheet says. The dice never decide whether you're competent. Rules marked ${trial}aren't locked in yet, so play them as written and see how they go.</p>
-    ${part("The roll", `<p>Compare your skill level with what you're up against. The higher number wins outright, no roll.</p>
+/* The rules to hand, in Mo's sheet's words, one part at a time */
+const trial = `<span class="fs-trial">Trial</span>`;
+const RULES = [
+  ["roll", "The roll", () => `<p>Compare your skill level with what you're up against. The higher number wins outright, no roll.</p>
       <p class="fs-ex">Vesk sneaks past a guard. His Guile 3 beats the guard's Notice 2, so he's past.</p>
       <p>On equal numbers, both sides roll a tie die and high wins. Everyone starts on a d4, and each permission or item that fits steps your die up one size.</p>
       <p class="fs-ladder">${R.TIE_DICE.map((d) => `<span>d${d}</span>`).join("")}</p>
       <p class="fs-ex">Bram's Fight 3 meets a bandit's Fight 3. Bram has Soldier under Fight and he's carrying a good sword, so he rolls a d8. The bandit rolls a d4.</p>
       <p>A d12 beats a d8 about 6 times in 10, so stacking gives you an edge rather than a sure thing.</p>
-      <p>${trial}If the tie dice tie as well, the defender holds.</p>`, true)}
-    ${part("A round", `<p>Each player gets 3 actions a round. The GM telegraphs first, showing what's coming, then players spend actions to answer it.</p>
+      <p>${trial}If the tie dice tie as well, the defender holds.</p>`],
+  ["round", "A round", () => `<p>Each player gets 3 actions a round. The GM telegraphs first, showing what's coming, then players spend actions to answer it.</p>
       <p>${trial}A telegraph shows who's targeted, how, and which condition it causes, but not always how strong it is.</p>
-      <p>${trial}An action is Attack, Defend or Shift. A shift moves one number up or down by 1 before you compare.</p>`)}
-    ${part("Helping and groups", `<p>Players helping on one action add their levels together.</p>
+      <p>${trial}An action is Attack, Defend or Shift. A shift moves one number up or down by 1 before you compare.</p>`],
+  ["groups", "Helping and groups", () => `<p>Players helping on one action add their levels together.</p>
       <p class="fs-ex">A dragon breathes on the crew. Isolde (Endure 3), Dorrie (2) and Ash (4) defend together at 9.</p>
       <p>Every creature and challenge has a level and a potential. A group acts at its highest level, plus 1 for every 5 potential among the rest of them.</p>
-      <p class="fs-ex">A goblin is level 1, potential 1. A cyclops is level 3, potential 5. A dragon is level 10, potential 10. Two cyclopes act at 4, a cyclops with five goblins acts at 4, and two dragons act at 12.</p>`)}
-    ${part("Pools and taking a hit", `<p>Stamina is your Body skills added up, Focus is your Mind skills, Confidence is your Soul skills. Spending never lowers a skill, so getting hurt doesn't make you worse at things.</p>
+      <p class="fs-ex">A goblin is level 1, potential 1. A cyclops is level 3, potential 5. A dragon is level 10, potential 10. Two cyclopes act at 4, a cyclops with five goblins acts at 4, and two dragons act at 12.</p>`],
+  ["pools", "Pools and hits", () => `<p>Stamina is your Body skills added up, Focus is your Mind skills, Confidence is your Soul skills. Spending never lowers a skill, so getting hurt doesn't make you worse at things.</p>
       <p>When an attack beats your defence, pay the difference from that pool or take the condition.</p>
       <p class="fs-ex">A dragon's 10 against Isolde's Endure 3 costs her 7 Stamina. With Dorrie and Ash defending alongside her at 9, it costs 1.</p>
       <p>${trial}Pools refill when the scene ends.</p>
-      <p>${trial}Bosses pay the same way so one hit doesn't drop them. Ordinary enemies are out once they're beaten.</p>`)}
-    ${part("Conditions", `<p>${R.CONDITIONS.map((k) => `<b>${k.name}:</b> ${esc(k.does)}`).join(" ")}</p>
+      <p>${trial}Bosses pay the same way so one hit doesn't drop them. Ordinary enemies are out once they're beaten.</p>`],
+  ["conds", "Conditions", () => `<ul class="fs-how">${R.CONDITIONS.map((k) => `<li><b>${k.name}:</b> ${esc(k.does)}</li>`).join("")}</ul>
       <p>Costs stack with each other and with whatever the enemy or the place is doing, so a task can cost 3 or more just to have a go. You can carry ${R.CARRY} conditions, and a 4th takes you out of the scene.</p>
-      <p>${trial}One cost is 1 point from the pool you're using.</p>`)}
-    ${part("Making a character", `<p>Every skill starts at 1. Write permissions straight under your skills. A permission is a job or a training. It adds 1 to that skill and lets you do that thing. Nothing above ${R.START_LEVEL} when you make your character, and skills top out at ${R.MAX_LEVEL}. Then pick an archetype. No points to buy and no packages to pick.</p>
+      <p>${trial}One cost is 1 point from the pool you're using.</p>`],
+  ["making", "Making a character", () => `<p>Every skill starts at 1. Write permissions straight under your skills. A permission is a job or a training. It adds 1 to that skill and lets you do that thing. Nothing above ${R.START_LEVEL} when you make your character, and skills top out at ${R.MAX_LEVEL}. Then pick an archetype. No points to buy and no packages to pick.</p>
       <p class="fs-ex">A Thief under Guile can pick locks. A Liar under Guile can't, but they'll talk their way past the guard who has the key.</p>
-      <p>${trial}Take ${R.START_PERMS === 8 ? "eight" : R.START_PERMS} permissions in total.</p>`)}
-    ${part("Items, people and secrets", `<p>An item that fits steps up your tie die, same as a permission.</p>
+      <p>${trial}Take ${R.START_PERMS === 8 ? "eight" : R.START_PERMS} permissions in total.</p>`],
+  ["items", "Items and people", () => `<p>An item that fits steps up your tie die, same as a permission.</p>
       <p>${trial}Ordinary gear lets you attempt things. Armour or a shield can be broken to cancel a condition. Rare named items carry a permission of their own. Gear never adds flat levels.</p>
-      <p>In social scenes, secrets and hidden wants are your weapons. Learning one works as a shift. Allies are never spent like a resource.</p>`)}
-    ${part("Archetypes", R.ARCHETYPES.map((a) => `<h3>${a.name}</h3><p>${esc(a.line)}</p><ul>${a.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`).join(""))}
-    ${part("Still open", `<p>The GM makes a call on the night for these and notes how it went: when conditions clear, when a Seer's tokens come back, how you get a skill to 4, what a shift can target and how long it lasts, the Summoner's Confidence minions and prices past fodder, how magic works in Abnu, and whether scenes outside fights use rounds.</p>`)}`;
+      <p>In social scenes, secrets and hidden wants are your weapons. Learning one works as a shift. Allies are never spent like a resource.</p>`],
+  ["archs", "Archetypes", () => {
+    const a = R.archOf(ui.ruleArch) || R.ARCHETYPES[0];
+    return `<p class="fs-chips" role="group" aria-label="Which archetype">${R.ARCHETYPES.map((x) => `<button type="button" class="fr-chip${x.key === a.key ? " is-on" : ""}" id="ra-${x.key}" data-do="rule-arch" data-k="${x.key}" aria-pressed="${x.key === a.key}">${x.name}</button>`).join("")}</p>
+      <h4>${a.name}</h4><p>${esc(a.line)}</p><ul class="fs-how">${a.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  }],
+  ["open", "Still open", () => `<p>The GM makes a call on the night for these and notes how it went: when conditions clear, when a Seer's tokens come back, how you get a skill to 4, what a shift can target and how long it lasts, the Summoner's Confidence minions and prices past fodder, how magic works in Abnu, and whether scenes outside fights use rounds.</p>`],
+];
+function rulesView() {
+  const r = RULES.find(([k]) => k === ui.rule) || RULES[0];
+  return `${head("ru-h", "Rules", `You're as good as your sheet says. The dice never decide whether you're competent. Rules marked ${trial}aren't locked in yet, so play them as written and see how they go.`)}
+    <div class="fs-rules">
+      <nav class="fs-subnav" aria-label="Parts of the rules"><ul>${RULES.map(([k, t]) => `<li><button type="button" id="ru-${k}" data-do="rule" data-k="${k}" aria-current="${k === r[0] ? "true" : "false"}">${t}</button></li>`).join("")}</ul></nav>
+      <section class="fs-card fs-rule" aria-labelledby="rp-h"><h3 id="rp-h">${r[1]}</h3>${r[2]()}</section>
+    </div>`;
 }
 
 /* What a tap does */
@@ -853,6 +947,151 @@ function act(el) {
       draw();
       return refocus("db-who");
     }
+    case "pick-arch":
+      put({ ...c, arch: d.k, play: { ...c.play, form: -1, formN: 0, hidden: false, heat: 0, wrecked: false, call: "", callN: 0, hand: null } });
+      ui.said = "";
+      ui.change = false;
+      say(`You're a ${R.archOf(d.k).name}.`);
+      draw();
+      return refocus("tab-arch");
+    case "rule":
+      ui.rule = d.k;
+      return draw(id);
+    case "rule-arch":
+      ui.ruleArch = d.k;
+      return draw(id);
+    case "well":
+      play({ well: Math.min(R.WELL_MAX, c.play.well + 1) });
+      draw();
+      return refocus(id, "pr-pool");
+    case "pour": {
+      const x = R.POURS.find((k) => k.key === d.k);
+      if (!x || c.play.well < x.cost) return;
+      play({ well: c.play.well - x.cost });
+      ui.said = { pool: "Poured 1. Give someone 2 points back in one pool.", ward: "Poured 2. Your friend's next defence gets a shift of 1.", clear: "Poured 3. Clear one condition off someone.", up: "Poured 5. They're back in the scene, carrying 3." }[x.key];
+      say(ui.said);
+      draw();
+      return refocus(id, "wl-fill");
+    }
+    case "rig-use": {
+      if (c.play.wrecked) return;
+      const safe = !!d.safe;
+      if (safe && c.play.pools.mind < 1) return;
+      const d6 = safe ? null : roll(6);
+      const r = R.rigUse(c.play.heat, d6);
+      const pools = safe ? { ...c.play.pools, mind: c.play.pools.mind - 1 } : c.play.pools;
+      const conds = r.blew && !c.play.conds.includes("exposed") ? [...c.play.conds, "exposed"] : c.play.conds;
+      play({ pools, heat: r.blew ? 0 : r.heat, wrecked: r.blew, conds });
+      ui.said = safe ? `Heat ${r.heat}. That's a shift of ${r.shift}.` : r.blew ? `Rolled ${d6}. It blew. That's a shift of ${r.shift}, the Rig's wrecked and you're Exposed.` : `Rolled ${d6}. It held at Heat ${r.heat}. That's a shift of ${r.shift}.`;
+      say(ui.said);
+      draw();
+      return refocus(id, "rg-fix", "rg-use");
+    }
+    case "rig-vent":
+      play({ heat: 0 });
+      ui.said = "Vented. Heat's back to 0.";
+      draw();
+      return refocus("rg-use");
+    case "rig-fix":
+      if (c.play.pools.mind < 1) return;
+      play({ pools: { ...c.play.pools, mind: c.play.pools.mind - 1 }, wrecked: false, heat: 0 });
+      ui.said = "Rebuilt. It's cold and ready.";
+      draw();
+      return refocus("rg-use");
+    case "call-hit": {
+      const n = Math.min(R.CALL_CREW, c.play.callN + 1);
+      play({ callN: n });
+      ui.said = n >= R.CALL_CREW ? `That's ${R.CALL_CREW}. Whoever just acted gets an extra action straight away.` : n === 2 ? "That's 2. With only two of you, the second gets an extra action straight away." : "";
+      if (ui.said) say(ui.said);
+      draw();
+      return refocus(id, "cl-off");
+    }
+    case "call-off":
+      play({ call: "", callN: 0 });
+      ui.said = "";
+      draw();
+      return refocus("cl-who");
+    case "rum-grow": {
+      const i = Number(d.i);
+      if (c.play.pools.soul < 1 || !c.play.rumours[i]) return;
+      play({ pools: { ...c.play.pools, soul: c.play.pools.soul - 1 }, rumours: c.play.rumours.map((x, k) => (k === i ? { ...x, size: Math.min(R.RUMOUR_MAX, x.size + 1) } : x)) });
+      ui.said = "";
+      draw();
+      return refocus(`rm-break-${i}`, id, `rm-cash-${i}`);
+    }
+    case "rum-cash":
+    case "rum-break": {
+      const x = c.play.rumours[Number(d.i)];
+      if (!x) return;
+      play({ rumours: c.play.rumours.filter((_, k) => k !== Number(d.i)) });
+      ui.said = d.do === "rum-cash" ? `Cashed. A shift of ${x.size} against ${x.who}.` : `Broken. ${x.who} takes Shaken or Afraid, or their group loses its potential for the round.`;
+      say(ui.said);
+      draw();
+      return refocus("rm-who", "rm-cash-0");
+    }
+    case "trap-go": {
+      if (!c.play.traps[Number(d.i)]?.ready) return;
+      play({ traps: c.play.traps.filter((_, k) => k !== Number(d.i)), extra: Math.min(9, c.play.extra + 1) });
+      ui.edit = -1;
+      ui.said = `Sprung. A free action with a shift of ${R.TRAP_SHIFT}. It's on your round as an extra one.`;
+      say(ui.said);
+      draw();
+      return refocus("tp-new", "tp-go-0");
+    }
+    case "trap-edit":
+      ui.edit = Number(d.i);
+      return draw("tp-re");
+    case "trap-off":
+      ui.edit = -1;
+      play({ traps: c.play.traps.filter((_, k) => k !== Number(d.i)) });
+      return draw("tp-new");
+    case "hero-pay":
+      if (c.play.pools.soul < 1) return;
+      play({ pools: { ...c.play.pools, soul: c.play.pools.soul - 1 } });
+      say("Paid 1 Confidence for a new hero.");
+      return draw(id);
+    case "verse":
+      play({ verses: Math.min(R.VERSES, c.play.verses + 1) });
+      draw();
+      return refocus(id, "vs-ballad");
+    case "verse-use":
+      if (c.play.verses < 1) return;
+      play({ verses: c.play.verses - 1 });
+      ui.said = d.for === "tie" ? "A friend's tie die goes up 2 sizes before they roll." : "Clear Afraid or Shaken off a friend.";
+      say(ui.said);
+      draw();
+      return refocus(id, "vs-gain");
+    case "ballad":
+      if (c.play.verses < R.VERSES) return;
+      play({ verses: 0 });
+      ui.said = `The Ballad. ${c.play.hero || "Your hero"} takes an extra action straight away, with a shift of 1.`;
+      say(ui.said);
+      draw();
+      return refocus("vs-gain");
+    case "page-add":
+    case "page-use": {
+      const i = Number(d.i);
+      const x = c.play.studies[i];
+      if (!x) return;
+      const n = d.do === "page-add" ? 1 : -1;
+      play({ studies: c.play.studies.map((s, k) => (k === i ? { ...s, pages: Math.max(0, Math.min(R.PAGES, s.pages + n)) } : s)) });
+      ui.said = n < 0 ? `A shift of 1 on ${x.what}, for whoever's acting on it.` : "";
+      if (ui.said) say(ui.said);
+      draw();
+      return refocus(id, `st-weak-${i}`, `st-add-${i}`, `st-use-${i}`);
+    }
+    case "weak": {
+      const x = c.play.studies[Number(d.i)];
+      if (!x || x.pages < R.PAGES) return;
+      play({ studies: c.play.studies.filter((_, k) => k !== Number(d.i)) });
+      ui.said = `${x.what} is Exposed till the end of the scene, so it loses every tie.`;
+      say(ui.said);
+      draw();
+      return refocus("st-new");
+    }
+    case "study-off":
+      play({ studies: c.play.studies.filter((_, k) => k !== Number(d.i)) });
+      return draw("st-new");
     case "use": {
       const minions = c.play.minions.map((m, i) => (i === Number(d.i) ? { ...m, n: m.n - 1 } : m));
       play({ minions });
@@ -943,6 +1182,46 @@ app.addEventListener("submit", (e) => {
     draw();
     return refocus("db-who");
   }
+  const pt = { ...c.play };
+  if (f.dataset.form === "call") {
+    if (!t) return;
+    if (pt.call && pt.pools.soul < 1) return say("Moving the call costs 1 Confidence.");
+    put({ ...c, play: { ...pt, call: t, callN: 0, pools: pt.call ? { ...pt.pools, soul: pt.pools.soul - 1 } : pt.pools } });
+    ui.said = "";
+    say(`The call's on ${t}.`);
+    draw();
+    return refocus("cl-hit");
+  }
+  if (f.dataset.form === "rumour") {
+    if (!t) return say("Say who it's about.");
+    put({ ...c, play: { ...pt, rumours: [...pt.rumours, { who: t, what: new FormData(f).get("what"), size: 1 }] } });
+    ui.said = "";
+    draw();
+    return refocus("rm-who", "rm-cash-0");
+  }
+  if (f.dataset.form === "trap") {
+    if (!t) return;
+    put({ ...c, play: { ...pt, traps: [...pt.traps, { t, ready: false }] } });
+    ui.said = "";
+    draw();
+    return refocus("tp-new", "tp-ed-0");
+  }
+  if (f.dataset.form === "trap-re") {
+    const i = Number(f.dataset.i);
+    if (!t || pt.pools.mind < 1 || !pt.traps[i]) return;
+    put({ ...c, play: { ...pt, pools: { ...pt.pools, mind: pt.pools.mind - 1 }, traps: pt.traps.map((x, k) => (k === i ? { ...x, t } : x)) } });
+    ui.edit = -1;
+    say("Rewritten for 1 Focus.");
+    draw();
+    return refocus(`tp-ed-${i}`);
+  }
+  if (f.dataset.form === "study") {
+    if (!t) return;
+    put({ ...c, play: { ...pt, studies: [...pt.studies, { what: t, pages: 1 }] } });
+    ui.said = "";
+    draw();
+    return refocus("st-new", "st-add-0");
+  }
   if (f.dataset.form === "minion") return buy(c, t, Math.floor(Number(new FormData(f).get("cost"))), "mn-name");
 });
 // Typing saves as it goes and doesn't redraw, so the keyboard stays up.
@@ -950,6 +1229,8 @@ app.addEventListener("input", (e) => {
   const c = current();
   const el = e.target;
   if (el.dataset.field === "notes") put({ ...c, play: { ...c.play, notes: el.value } });
+  else if (el.dataset.rig) put({ ...c, rig: { ...c.rig, [el.dataset.rig]: el.value } });
+  else if (el.dataset.play === "hero") put({ ...c, play: { ...c.play, hero: el.value } });
   else if (el.dataset.field) {
     const next = put({ ...c, [el.dataset.field]: el.value });
     document.getElementById("fs-who").textContent = next.name || "New character";
@@ -981,7 +1262,8 @@ app.addEventListener("change", (e) => {
     return draw("pick");
   }
   if (el.id === "f-arch") {
-    put({ ...c, arch: el.value, play: { ...c.play, form: -1, formN: 0 } });
+    put({ ...c, arch: el.value, play: { ...c.play, form: -1, formN: 0, hidden: false, heat: 0, wrecked: false, call: "", callN: 0, hand: null } });
+    ui.said = "";
     return draw("f-arch");
   }
   if (el.id === "c-skill") {
@@ -996,10 +1278,12 @@ app.addEventListener("change", (e) => {
 });
 app.addEventListener("toggle", (e) => {
   if (e.target.classList?.contains("fs-paste")) ui.paste = e.target.open;
+  if (e.target.classList?.contains("fs-more")) ui.change = e.target.open;
 }, true);
 addEventListener("hashchange", () => {
   ui.tip = ui.ideas = "";
   ui.confirm = false;
+  ui.edit = -1;
   draw();
   scrollTo(0, 0);
   const after = ui.after;

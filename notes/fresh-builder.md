@@ -1,8 +1,32 @@
 # The fresh character sheet (`/fresh/`)
 
-15 Dec 2026: Mo asked for the site to use the character sheet he designed (his claude.ai artifact "Zi'Dara Character Sheet", 8 Dec) and to make it live. `/fresh/` is now that sheet: one page you build and play from, with Sheet, Roll and Rules tabs. The list, builder and play views below are gone; what they did lives on the one sheet.
+16 Dec 2026: Mo asked for the rest of the archetypes on the new system, and for the sheet to be reworked from the ground up: a proper tab structure instead of one long scroll, and Body, Mind and Soul showing the permissions under each skill so you can read them at a glance. Not merged until Mo says yes.
 
-## The 15 Dec sheet
+## The 16 Dec sheet
+
+- Six tabs, stuck under the band on every screen, each with a drawing over its name so it's easy to find again: Sheet, Archetype (named for yours once you've picked), Gear, Roll, Build and Rules (`#sheet`, `#arch`, `#gear`, `#roll`, `#build`, `#rules`). All six fit across a 320px phone.
+- The band shows who it is, the character picker, and the numbers that move in play (each pool now and most, conditions carried, actions left), so you see them on every tab.
+- Sheet: This round (actions, conditions and what they do), then Body, Mind and Soul as three cards, each in its own colour: the pool on top, then the three skills, each with its permissions listed one to a line under it (a form's marked "from your form"), or "No permissions. Anyone can try it." Tap a skill to roll it.
+- Archetype: no archetype yet shows all fifteen as cards to pick from. Once picked, its track, How it works, and Set up (a Shifter's forms, a Tinker's Rig), with Change archetype folded away under them.
+- Gear: items, secrets and hidden wants, notes.
+- Build: Before you play (the checks, which nothing showed before), who they are, permissions under the nine skills in the same three coloured cards, then the character bar (new, delete, files, paste).
+- Rules: one part at a time, picked from a list (buttons on a phone). The archetypes part has all fifteen.
+
+## The seven new archetypes (16 Dec, Claude's designs on Mo's 2 Dec rules, all Mo's to change)
+
+Mo's 2 Dec list needed a healer, a maker, a leader and intrigue, with spellcasters held until magic in Abnu is settled. Each has a track only its player needs, outputs only core things (shifts, tie die sizes, pool points, conditions, extra actions, potential), and costs 1 pool point where it costs anything.
+
+- Mender (healer): a Well of 5, on 1 at the start of each scene, +1 whenever you or a friend pays for a hit or takes a condition. Pour, an action: 1 gives 2 points back in one pool, 2 a shift of 1 on a friend's next defence, 3 clears a condition, 5 stands a friend taken out this scene back up, carrying 3.
+- Tinker (maker): one Rig, named with what it does. Using it on an action adds 1 Heat (most 3) and gives a shift of the Heat, then a d6: at or under the Heat it blows (+1 shift, the Rig's wrecked, you're Exposed). 1 Focus skips the roll. Venting to 0 is an action, rebuilding is an action and 1 Focus, a new scene cools and patches it.
+- Marshal (leader): Call the play on a target, an action. Every crew action on it this round gets a shift of 1, and the third different person to act gets an extra action straight away (the second, with two of you). 1 Confidence moves the call.
+- Whisper (intrigue): plant up to 3 rumours, an action each. Each starts at 1 and grows 1 each round and each scene, to 3. 1 Confidence grows one now. Cash one for a shift of its size, or break one at 3: a person takes Shaken or Afraid, or a group loses its potential for the round.
+- Hunter: up to 2 traps, each with a written trigger, ready from the next round. Springing one is a free action with a shift of 2. 1 Focus rewrites a trigger once you've seen the telegraph. A new scene clears them.
+- Bard: names a friend as their hero each round (1 Confidence to change it mid-round). When the hero wins a clash, +1 Verse, three held across scenes. 1 Verse steps a friend's tie die up two sizes or clears Afraid or Shaken, and all three is the Ballad, an extra action for the hero with a shift of 1.
+- Scholar: Study a thing, an action, a page a study up to 3, three studies kept across scenes. Spend a page for a shift of 1 for anyone acting on it, or all 3 for its weak point, Exposed till the end of the scene.
+- Not built: the spellcasters (Elementalist, Illusionist, Teleporter) until magic in Abnu is settled, and the Mimic.
+- In the live book, "Warden" now means the threats a summon guards against (main, 5b2fc3e). The fresh Warden archetype has the same name. Mo's call.
+
+## The 15 Dec sheet (replaced on 16 Dec)
 
 - Sheet: your characters (a picker, New, Delete that asks first and can be undone, Save to file, Load from file, paste or copy as text), who they are (name, player, a line, the archetype), three big pool cards with meters, This round (3 action dots, an extra one, New round, End scene, the five conditions as chips), the skills in Body, Mind and Soul with permissions written inline, the archetype's own track, items, secrets and hidden wants, and notes. Each "i" opens a short tip in Mo's sheet's words.
 - Roll: a clash (attacking or defending, your skill and level, helpers, what fits steps your tie die up, their level, steps and Exposed, then Compare; a losing defender pays the cost or takes a condition), group level, and any die.
@@ -19,7 +43,7 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 ## What's where
 
 - `src/fresh/rules.js`: the rules a character needs, pure. Every number Mo might change is a constant at the top.
-- `src/fresh/fresh.js`: the page, the one sheet with its Sheet, Roll and Rules tabs (`#sheet`, `#roll`, `#rules`).
+- `src/fresh/fresh.js`: the page, the one sheet with its six tabs.
 - `src/styles/fresh.css`, `src/pages/fresh.astro`.
 - Characters are kept on the phone as `zi-fresh`, a list at `v: 1` with `cur`, the one open. Nothing reads or writes `zi-characters`, and there's no account sync yet.
 - The Characters page links to it from its intro (the static page and `app.js`).
@@ -56,4 +80,4 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 
 ## Not built
 
-Accounts and campaigns (so no Crew tab), printing, a second archetype, progression between sessions, enemies and potential, telegraphs.
+Accounts and campaigns (so no Crew tab), printing, a second archetype, the spellcasters, progression between sessions, enemies and potential, telegraphs.

@@ -126,6 +126,84 @@ export const ARCHETYPES = [
       "Cash a Debt for a secret, or to have them back your action.",
     ],
   },
+  {
+    key: "mender", name: "Mender",
+    line: "No dice. Every hurt in the scene fills your Well, and you pour it back into people.",
+    how: [
+      "Your Well holds 5 and starts each scene with 1 in it.",
+      "It fills 1 whenever you or a friend pays for a hit or takes a condition.",
+      "Pouring is an action. Pour 1 to give anyone 2 points back in one pool, yourself included.",
+      "Pour 2 and a friend's next defence gets a shift of 1.",
+      "Pour 3 to clear a condition.",
+      "Pour 5 to stand a friend back up who's been taken out this scene. They're back in, carrying 3.",
+    ],
+  },
+  {
+    key: "tinker", name: "Tinker",
+    line: "You build one Rig, and the hotter it runs the harder it hits, till it blows.",
+    how: [
+      "Name your Rig and say what it does. A grapple gun, a smoke kettle, a clockwork arm.",
+      "Use it on an action and its Heat goes up 1, to 3 at most. It gives a shift the size of its Heat.",
+      "Then roll a d6. If it's at or under the Heat, the Rig blows. That action gets 1 more shift, the Rig's wrecked and you're Exposed.",
+      "Pay 1 Focus to skip the roll.",
+      "Venting it back to 0 is an action. Rebuilding a wrecked Rig is an action and 1 Focus.",
+      "Lending it to a friend is an action. They use it on their next action, and the Heat and the roll are still yours.",
+      "A new scene cools it and you've patched it up.",
+    ],
+  },
+  {
+    key: "marshal", name: "Marshal",
+    line: "No dice. You call the play, and the whole crew piles onto it.",
+    how: [
+      "Calling the play is an action. Name one target.",
+      "Till the end of the round, every action anyone in your crew takes against it gets a shift of 1, yours included.",
+      "Once 3 different people have acted on it, the third gets an extra action straight away. With only two of you, it's the second.",
+      "Pay 1 Confidence to move the call to a new target without spending an action.",
+      "A new round clears the call.",
+    ],
+  },
+  {
+    key: "whisper", name: "Whisper",
+    line: "No dice. You start rumours, and they grow till they're big enough to hurt.",
+    how: [
+      "Planting a rumour is an action. Write who it's about and what's being said. You can keep 3 going.",
+      "A rumour starts at 1 and grows 1 every new round and every new scene, up to 3.",
+      "Pay 1 Confidence to grow one now.",
+      "You or a friend can cash a rumour once, for a shift the size of it against that person. Then it's spent.",
+      "At 3 you can break it instead. The person takes Shaken or Afraid, or a group loses its potential for the round.",
+    ],
+  },
+  {
+    key: "hunter", name: "Hunter",
+    line: "No dice. You set traps, for beasts or people, and they go off when you said they would.",
+    how: [
+      "Setting a trap is an action. Write what sets it off, like \"when the captain draws\" or \"the moment she lies\". You can have 2 set.",
+      "A trap's ready from next round, never the round you set it.",
+      "When the thing happens, spring it. You get a free action with a shift of 2, and it doesn't count against your 3.",
+      "Pay 1 Focus to rewrite what sets a trap off, once you've seen the telegraph.",
+      "Traps you haven't sprung stay behind when the scene ends.",
+    ],
+  },
+  {
+    key: "bard", name: "Bard",
+    line: "No dice. You sing about a friend, and the song makes what they do bigger.",
+    how: [
+      "At the start of each round, name a friend as your hero. Pay 1 Confidence to change your mind mid-round.",
+      "Every time your hero wins a clash, you get a Verse. You can hold 3, and they last from scene to scene.",
+      "Spend a Verse to step a friend's tie die up 2 sizes before they roll, or to clear Afraid or Shaken off a friend.",
+      "Spend all 3 for the Ballad. Your hero takes an extra action straight away, with a shift of 1.",
+    ],
+  },
+  {
+    key: "scholar", name: "Scholar",
+    line: "No dice. You study a thing till you know where it breaks.",
+    how: [
+      "Studying is an action. Name a thing in front of you, a beast, a lock, a person, a ruin, and add a page on it. Up to 3 pages a study, and 3 studies.",
+      "Your studies stay with you from scene to scene.",
+      "Spend a page and anyone acting on that thing gets a shift of 1. It costs nobody an action.",
+      "Spend all 3 pages of one study to find its weak point. It's Exposed till the end of the scene, so it loses every tie.",
+    ],
+  },
 ];
 export const archOf = (key) => ARCHETYPES.find((a) => a.key === key) || null;
 
@@ -148,6 +226,30 @@ export const FORM_PERMS = 4;
 export const MAX_SECRETS = 5;
 export const MAX_DEBTS = 10;
 export const SECRET_BURN = 3;
+// The seven built on 16 Dec 2026, Claude's numbers till Mo plays them (notes/fresh-builder.md).
+export const WELL_MAX = 5;
+export const WELL_START = 1;
+export const POURS = [
+  { key: "pool", cost: 1, name: "2 points back" },
+  { key: "ward", cost: 2, name: "A shift of 1 on their next defence" },
+  { key: "clear", cost: 3, name: "Clear a condition" },
+  { key: "up", cost: 5, name: "Stand them back up" },
+];
+export const HEAT_MAX = 3;
+export const CALL_CREW = 3;
+export const MAX_RUMOURS = 3;
+export const RUMOUR_MAX = 3;
+export const MAX_TRAPS = 2;
+export const TRAP_SHIFT = 2;
+export const VERSES = 3;
+export const MAX_STUDIES = 3;
+export const PAGES = 3;
+// A Rig's use: Heat goes up, and the d6 says whether it blows. Pay 1 Focus and there's no roll.
+export function rigUse(heat, d6) {
+  const h = Math.min(HEAT_MAX, whole(heat, 0, HEAT_MAX) + 1);
+  const blew = d6 != null && whole(d6, 1, 6) <= h;
+  return { heat: h, shift: h + (blew ? 1 : 0), blew };
+}
 
 // A Gambler's hand off 5 dice. A set of 4s, 5s or 6s is high (a straight with a 6 in it too).
 const HANDS = {
@@ -221,7 +323,8 @@ export function normal(c = {}) {
     .map((t) => text(t, 140))
     .filter((t) => t && !seenW.has(key(t)) && seenW.add(key(t)))
     .slice(0, MAX_WANTS);
-  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), player: text(c.player, 40), concept: text(c.concept, 140), perms, items, wants, forms, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
+  const rig = { name: text(c.rig?.name, 40), does: text(c.rig?.does, 140) };
+  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), player: text(c.player, 40), concept: text(c.concept, 140), perms, items, wants, forms, rig, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
   out.play = normalPlay(out, c.play);
   return out;
 }
@@ -251,7 +354,18 @@ export function normalPlay(c, p = {}) {
   const form = Number.isInteger(p?.form) && c.forms[p.form] ? p.form : -1;
   const formN = form < 0 ? 0 : whole(p?.formN, 0, c.forms[form].perms.length);
   const seen = new Set();
+  const list = (v, n, f) => (Array.isArray(v) ? v : []).map(f).filter(Boolean).slice(0, n);
   return {
+    well: p?.well == null ? WELL_START : whole(p.well, 0, WELL_MAX),
+    heat: whole(p?.heat, 0, HEAT_MAX),
+    wrecked: !!p?.wrecked,
+    call: text(p?.call, 60),
+    callN: p?.call ? whole(p?.callN, 0, CALL_CREW) : 0,
+    rumours: list(p?.rumours, MAX_RUMOURS, (x) => (text(x?.who, 40) ? { who: text(x.who, 40), what: text(x?.what, 140), size: whole(x?.size, 1, RUMOUR_MAX) } : null)),
+    traps: list(p?.traps, MAX_TRAPS, (x) => (text(x?.t, 140) ? { t: text(x.t, 140), ready: !!x?.ready } : null)),
+    hero: text(p?.hero, 40),
+    verses: whole(p?.verses, 0, VERSES),
+    studies: list(p?.studies, MAX_STUDIES, (x) => (text(x?.what, 60) ? { what: text(x.what, 60), pages: whole(x?.pages, 0, PAGES) } : null)),
     wall: p?.wall == null ? wallMax(c) : whole(p.wall, 0, wallMax(c)),
     hidden: !!p?.hidden,
     hand: dice.length === HAND_DICE ? { dice, rerolls: whole(p.hand.rerolls, 0, REROLLS) } : null,
@@ -280,14 +394,20 @@ export function withPerms(c, perms) {
 
 export const isOut = (c) => c.play.conds.length > CARRY;
 
-// A new round: your actions come back, and a Warden's Wall fills.
+// A rumour grows 1, to 3 at most.
+const grown = (rs) => rs.map((r) => ({ ...r, size: Math.min(RUMOUR_MAX, r.size + 1) }));
+
+// A new round: your actions come back, a Warden's Wall fills, a Marshal's call
+// clears, a Whisper's rumours grow and a Hunter's traps are ready.
 export function newRound(c) {
-  return { ...c, play: { ...c.play, acts: 0, extra: 0, wall: wallMax(c), hand: null } };
+  const p = c.play;
+  return { ...c, play: { ...p, acts: 0, extra: 0, wall: wallMax(c), hand: null, call: "", callN: 0, rumours: grown(p.rumours), traps: p.traps.map((t) => ({ ...t, ready: true })) } };
 }
 
 // A new scene: the pools fill, and the archetype's track starts again. Conditions stay till they're cleared.
 export function newScene(c) {
-  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), acts: 0, extra: 0, momentum: 0, tokens: SEER_TOKENS, wall: wallMax(c), hidden: false, hand: null, form: -1, formN: 0 };
+  // A Bard's Verses and a Scholar's studies carry on. Rumours keep growing.
+  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), acts: 0, extra: 0, momentum: 0, tokens: SEER_TOKENS, wall: wallMax(c), hidden: false, hand: null, form: -1, formN: 0, well: WELL_START, heat: 0, wrecked: false, call: "", callN: 0, rumours: grown(c.play.rumours), traps: [] };
   return { ...c, play };
 }
 
@@ -304,6 +424,7 @@ export function checks(c) {
   for (const s of SKILLS) if (ownLevel(c, s) > START_LEVEL) out.push(`${s} is ${ownLevel(c, s)}. Nothing's above ${START_LEVEL} on a new character.`);
   if (!c.arch) out.push("Pick an archetype.");
   if (c.arch === "shifter" && !c.forms.some((f) => f.perms.length)) out.push("Write a form with a permission in it.");
+  if (c.arch === "tinker" && !c.rig.name) out.push("Name your Rig.");
   return out;
 }
 
@@ -326,7 +447,7 @@ export function unpack(txt, id) {
     const odd = Object.keys(c.perms).filter((s) => !SKILLS.includes(s) && Array.isArray(c.perms[s]) && c.perms[s].length);
     const kept = odd.length ? `From the old sheet: ${odd.map((s) => `${s}: ${c.perms[s].map((t) => text(t)).filter(Boolean).join(", ")}`).join(". ")}.` : "";
     if (c.play && typeof c.play === "object") {
-      const notes = [text(c.play.notes, 2000), kept].filter(Boolean).join("\n");
+      const notes = [(typeof c.play.notes === "string" ? c.play.notes.slice(0, 2000) : ""), kept].filter(Boolean).join("\n");
       return normal({ ...c, id, play: { ...c.play, notes } });
     }
     const arch = typeof c.arch === "string" ? c.arch.toLowerCase() : "";

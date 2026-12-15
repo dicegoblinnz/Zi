@@ -1,17 +1,21 @@
-/* /fresh/: the character sheet. Rebuilt on 16 Dec 2026 after Mo asked for the
-   layout to be done again from the ground up. Four tabs: Sheet is what you play
-   from at a glance (pools, the round, your archetype's track, skills that tap
-   through to a roll, items, secrets and notes), Build is where you write them,
-   then Roll and Rules. The Field guide's tokens from site.css, so both themes
-   work. One column on a phone; on a desk the Sheet gets a side column. */
-.fresh { --ember: #ff8a5c; max-width: 68rem; margin: 0 auto; padding-block: 0 5rem; overflow-wrap: anywhere; }
-/* Something focused after a redraw clears the sticky band. */
-.fs-view * { scroll-margin-top: 6rem; }
-:root[data-theme="light"] .fresh { --ember: #c24e1b; }
+/* /fresh/: the character sheet. Rebuilt from the ground up on 16 Dec 2026 after
+   Mo asked for a proper tab structure instead of one long scroll, and for Body,
+   Mind and Soul to show each skill's permissions under it at a glance.
+   Six tabs, stuck under the band so you always know where you are: Sheet (play
+   from it), your Archetype, Gear, Roll, Build (write it) and Rules. Built on
+   the Field guide's tokens from site.css, so both themes work. Each group has
+   its own colour, the same on every tab. */
+.fresh {
+  --ember: #ff8a5c; --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0;
+  max-width: 72rem; margin: 0 auto; padding-block: 0 5rem; overflow-wrap: anywhere;
+}
+:root[data-theme="light"] .fresh { --ember: #c24e1b; --g-body: #c24e1b; --g-mind: #3b3fa8; --g-soul: #1f7a57; }
+/* Something focused after a redraw clears the sticky tabs. */
+.fs-view * { scroll-margin-top: 8rem; }
 .fresh:focus { outline: none; }
 .fresh h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
-.fresh h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0 0 0.5rem; }
-.fresh h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 0; }
+.fresh h2 { font-family: var(--display); font-weight: 600; font-size: 1.4rem; margin: 0; }
+.fresh h3 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; margin: 0 0 0.4rem; }
 .fresh h4 { font-size: 1.05rem; font-weight: 700; margin: 0; }
 .fresh p { margin: 0 0 0.7rem; }
 .fresh ul { margin: 0 0 0.7rem; padding-left: 1.2rem; }
@@ -25,68 +29,86 @@
 .fresh .button { cursor: pointer; font-size: 0.9rem; }
 .fresh .button:disabled { opacity: 0.45; cursor: default; }
 .fresh .button.primary:disabled { filter: grayscale(0.6); }
-.fr-note { padding: 0.7rem 0.9rem; border: 1px solid var(--line); background: var(--surface); }
+.fr-note { padding: 0.7rem 0.9rem; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
 .fr-note.is-harm { border-color: var(--ember); color: var(--ember); font-weight: 700; }
 
-/* The band: who they are and which of your characters, in the site's indigo.
-   Only the tabs stay stuck to the top, so the band never eats the screen. */
+/* The band: who this is, which of your characters, and the numbers that move
+   in play. The tabs under it stay stuck to the top. */
 .fs-band, .fs-tabs {
   --bg: var(--band); --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.16); --ember: #ff9d76;
   background: var(--band); color: var(--band-ink); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax);
 }
-.fs-band { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.3rem 0.9rem; padding: 1rem 0 0.6rem; }
+.fs-band { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.4rem 0.9rem; padding: 1rem 0 0.7rem; }
 .fs-crest {
-  width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px;
-  background: var(--ember); color: #1c0c05; font: 800 1.8rem/1 var(--display);
+  width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--ember); color: #1c0c05; font: 800 1.7rem/1 var(--display);
 }
 .fs-idt { min-width: 0; }
 .fs-kicker { margin: 0 !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .fs-sub { margin: 0.15rem 0 0 !important; color: var(--muted); font-size: 0.97rem; }
 .fs-sub:empty { display: none; }
-.fs-switch { grid-column: 1 / -1; margin: 0.3rem 0 0 !important; }
+.fs-switch { grid-column: 1 / -1; margin: 0 !important; }
 .fresh .fs-switch select { min-height: 44px; background: rgb(255 255 255 / 0.07); border-color: var(--line); color: var(--ink); }
 .fresh .fs-switch select option { background: var(--surface); color: var(--ink); }
+.fs-vitals { grid-column: 1 / -1; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0 !important; margin: 0.1rem 0 0 !important; }
+.fs-vitals li { display: inline-flex; align-items: baseline; gap: 0.15rem; padding: 0.2rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; color: var(--muted); }
+.fs-vitals b { font: 800 1.05rem/1 var(--display); color: var(--ink); }
+.fs-vitals span { margin-right: 0.2rem; }
+.fs-vitals li.is-down b { color: var(--ember); }
 @media (min-width: 720px) {
   .fs-band { grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 17rem); padding-top: 1.4rem; }
-  .fs-switch { grid-column: auto; margin: 0 !important; }
+  .fs-switch { grid-column: auto; }
   .fs-crest { width: 64px; height: 64px; font-size: 2.1rem; }
 }
-.fs-tabs { position: sticky; top: var(--bar); z-index: 10; display: flex; gap: 0.1rem; margin: 0 0 1.1rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+
+/* Six tabs. On a phone they share the width evenly, a drawing over each name,
+   so all six fit at 320px without scrolling sideways. */
+.fs-tabs {
+  position: sticky; top: var(--bar); z-index: 10; margin: 0 -16px 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
 @media (max-width: 640px) { .fs-tabs { top: 0; } }
-.fs-tabs a { flex: 1 0 auto; display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 0 1rem; color: var(--muted); font-weight: 700; text-decoration: none; border-bottom: 3px solid transparent; }
+.fs-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fs-tabs a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-width: 0; min-height: 56px;
+  padding: 0.3rem 0.1rem; color: var(--muted); font-size: clamp(0.62rem, 3vw, 0.8rem); font-weight: 700; line-height: 1.1;
+  text-decoration: none; border-bottom: 3px solid transparent;
+}
+.fs-tabs a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-tabs svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fs-tabs a:hover { color: var(--ink); }
 .fs-tabs a[aria-current="page"] { color: var(--ink); border-color: var(--ember); }
+.fs-tabs a[aria-current="page"] svg { color: var(--ember); }
 .fs-tabs a:focus-visible { outline: 2px solid var(--band-ink); outline-offset: -3px; }
-@media (min-width: 720px) { .fs-tabs a { flex: none; padding: 0 1.3rem; } }
+@media (min-width: 720px) {
+  .fs-tabs { margin-inline: 0; display: flex; gap: 0.2rem; }
+  .fs-tabs a { flex-direction: row; gap: 0.45rem; min-height: 52px; padding: 0 1.1rem; font-size: 0.95rem; }
+  .fs-tabs svg { width: 20px; height: 20px; }
+}
 
-/* Cards */
+/* Each tab opens with its name and one line on what it's for. */
+.fs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.3rem 1rem; margin: 0 0 0.9rem; }
+.fs-head .fr-hint { margin: 0.2rem 0 0 !important; max-width: 60ch; }
+
+/* Cards and columns */
 .fs-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-bottom: 0.9rem; min-width: 0; }
-:root[data-theme="light"] .fs-card { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
+:root[data-theme="light"] .fs-card, :root[data-theme="light"] .fs-gcard { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
 .fs-card-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.3rem 1rem; margin-bottom: 0.5rem; }
-.fs-card-h h2, .fs-card-h p { margin: 0; }
+.fs-card-h h2, .fs-card-h h3, .fs-card-h p { margin: 0; }
 .fs-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 @media (max-width: 600px) { .fs-grid2 { grid-template-columns: minmax(0, 1fr); } }
+.fs-cols2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+@media (min-width: 860px) { .fs-cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fs-gap { margin-top: 0.9rem !important; }
 .fs-tight { margin-bottom: 0 !important; }
 .fs-center { text-align: center; }
 .fs-wide { width: 100%; justify-content: center; }
 .fs-of { margin-left: auto; color: var(--muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-
-/* Sheet: a main column, and a side column on a desk */
-.fs-main, .fs-aside { min-width: 0; container-type: inline-size; }
-@media (min-width: 960px) {
-  .fs-play { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 0 1.1rem; align-items: start; }
-  .fs-aside { position: sticky; top: calc(var(--bar) + 4rem); }
-}
 .fs-start { text-align: center; padding: 2rem 1.2rem; }
 .fs-start p { max-width: 32rem; margin-inline: auto; }
-
-/* Build */
-.fs-pair { display: grid; gap: 0 0.9rem; }
-@media (min-width: 760px) { .fs-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.fs-done { display: flex; justify-content: flex-end; margin: 0.4rem 0 1.4rem !important; }
-.fs-done .button { min-width: 12rem; justify-content: center; }
-.fs-bar h2 { margin-bottom: 0.4rem; }
+.fs-how { margin: 0 !important; padding-left: 1.2rem; }
+.fs-how li { margin-bottom: 0.45rem; max-width: 68ch; }
+.fs-how li::marker { color: var(--ember); }
 
 /* Fields */
 .fs-f { display: block; font-weight: 700; font-size: 0.95rem; margin: 0.6rem 0 0.25rem; }
@@ -119,29 +141,93 @@
 .fs-tip { margin: 0.4rem 0 0.7rem !important; padding: 0.6rem 0.8rem; background: var(--panel); border-left: 3px solid var(--ember); font-size: 0.97rem; }
 .fs-with-i { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
 
-/* Pools: one card, a row each on a phone and side by side when there's room */
-.fs-pools { display: grid; gap: 0; margin-bottom: 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-:root[data-theme="light"] .fs-pools { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
-.fs-pool { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem 0.8rem; padding: 0.7rem 0.9rem 0.8rem; min-width: 0; }
-.fs-pool + .fs-pool { border-top: 1px solid var(--line-soft); }
-.fs-pool-h { display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
-.fs-pool-h h2 { margin: 0; font-size: 1.1rem; }
-.fs-pool-h .fs-of { margin-left: 0.3rem; }
-.fs-big { margin: 0 !important; font-family: var(--display); line-height: 1; text-align: right; white-space: nowrap; }
-.fs-big b { font-size: 2.1rem; font-weight: 800; color: var(--ink); }
-.fs-big span { font-size: 1.05rem; color: var(--muted); }
-.fs-pool.is-down .fs-big b { color: var(--ember); }
-.fs-meter { height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
-.fs-meter i { display: block; height: 100%; background: var(--ember); transition: width 0.25s; }
-.fs-two { display: flex; gap: 0.4rem; margin: 0 !important; }
-.fs-pool .fs-tip { grid-column: 1 / -1; }
-@container (min-width: 34rem) {
-  .fs-pools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fs-pool { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; gap: 0.5rem; padding: 0.9rem 1rem 1rem; }
-  .fs-pool + .fs-pool { border-top: 0; border-left: 1px solid var(--line-soft); }
-  .fs-big { text-align: left; }
-  .fs-big b { font-size: 2.6rem; }
+/* Body, Mind and Soul. Each is a card in its own colour: the pool on top,
+   then the three skills, each with its permissions listed one to a line
+   under it, so you can read what you're allowed to do at a glance. */
+.fs-gcard.is-body { --g: var(--g-body); }
+.fs-gcard.is-mind { --g: var(--g-mind); }
+.fs-gcard.is-soul { --g: var(--g-soul); }
+.fs-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin-bottom: 0.9rem; }
+@media (min-width: 960px) { .fs-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.fs-gcard { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--g); border-radius: 12px; padding: 0.8rem 0.9rem 0.4rem; }
+.fs-card .fs-gcard { background: var(--bg); }
+.fs-gtop { display: flex; align-items: center; gap: 0.2rem; margin-bottom: 0.5rem; }
+.fresh .fs-gtop h3, .fresh .fs-gtop h4 { margin: 0; color: var(--g); font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+
+.fs-pool {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.7rem;
+  padding: 0.55rem 0.7rem; margin-bottom: 0.3rem; background: var(--panel); border-radius: 8px;
 }
+.fs-pool-h { grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
+.fs-pool-h h4 { font-size: 1rem; white-space: nowrap; }
+.fs-big { grid-area: 2 / 1; margin: 0 !important; font-family: var(--display); line-height: 1; white-space: nowrap; }
+.fs-big b { font-size: 1.9rem; font-weight: 800; color: var(--ink); }
+.fs-big span { font-size: 1rem; color: var(--muted); }
+.fs-pool.is-down .fs-big b { color: var(--ember); }
+.fs-meter { grid-area: 3 / 1 / 4 / 2; height: 8px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
+.fs-meter i { display: block; height: 100%; background: var(--g, var(--ember)); transition: width 0.25s; }
+.fs-two { grid-area: 2 / 2 / 4 / 3; display: flex; gap: 0.4rem; margin: 0 !important; }
+.fs-pool .fs-tip { grid-column: 1 / -1; }
+
+.fs-sklist { list-style: none; padding: 0 !important; margin: 0 !important; }
+.fs-sklist > .fs-skill { padding: 0.15rem 0 0.6rem; border-bottom: 1px solid var(--line-soft); }
+.fs-sklist > .fs-skill:last-child { border-bottom: 0; }
+/* The skill's own line is a button: tap it to roll that skill. */
+.fs-skh {
+  display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 48px;
+  padding: 0.2rem 0.2rem 0.2rem 0; background: none; border: 0; border-radius: 6px; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.fs-skh:hover { background: var(--panel); }
+.fs-skh:focus-visible { outline: 2px solid var(--violet); outline-offset: 0; }
+.fs-skh .fs-lv { margin: 0; text-align: center; color: var(--g); font-size: 1.8rem; }
+.fs-skn { font-weight: 700; font-size: 1.08rem; }
+.fs-go { padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.fs-skh:hover .fs-go { border-color: var(--g); color: var(--ink); }
+.fs-lv { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--gold-ink); }
+.fs-perms, .fs-list { list-style: none; padding: 0 !important; }
+/* Permissions read as a list under the skill's name, lined up with it. */
+.fs-perms { margin: 0 0 0 3rem !important; }
+.fs-perms li { position: relative; padding: 0.12rem 0 0.12rem 0.9rem; line-height: 1.35; overflow-wrap: anywhere; }
+.fs-perms li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--g, var(--ember)); }
+.fs-perms li.is-form { font-style: italic; }
+.fs-perms li.is-form::before { background: none; border: 1.5px solid var(--g, var(--ember)); }
+.fs-perms li.is-form .fr-hint { font-size: 0.85rem; font-style: normal; }
+.fs-none { margin: 0 0 0 3rem !important; color: var(--muted); font-size: 0.95rem; font-style: italic; }
+
+/* Build: the same three cards, with a way to write and take off permissions. */
+.fs-skill.is-build { padding: 0.6rem 0 0.8rem; border-bottom: 1px solid var(--line-soft); }
+.fs-skill.is-build:last-child { border-bottom: 0; }
+.fs-sk { display: flex; align-items: center; gap: 0.6rem; }
+.fs-sk .fs-lv { width: 2.4rem; text-align: center; color: var(--g); }
+.fs-skill.is-over .fs-lv { color: var(--ember); }
+.fs-perms.is-edit { margin: 0.2rem 0 0 3rem !important; }
+.fs-perms.is-edit li { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; padding-block: 0; border-bottom: 1px dashed var(--line-soft); }
+.fs-perms.is-edit li::before { top: calc(50% - 0.2rem); }
+.fs-perms.is-edit li span { flex: 1; }
+.fr-x { width: 44px; height: 44px; flex: none; background: none; border: 0; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.fr-x:hover { color: var(--ink); }
+.fs-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.45rem; margin-top: 0.5rem; }
+.fs-add-1 { grid-template-columns: minmax(0, 1fr) auto; }
+.fs-add .button { padding: 0 0.8rem; }
+@media (min-width: 960px), (max-width: 379px) {
+  .fs-groups .fs-add:not(.fs-add-1) { grid-template-columns: 1fr 1fr; }
+  .fs-groups .fs-add:not(.fs-add-1) input { grid-column: 1 / -1; }
+}
+.fr-ideas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.fr-ideas[hidden] { display: none; }
+.fr-chip { min-height: 44px; padding: 0 0.85rem; font: inherit; font-size: 0.97rem; color: var(--ink); cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 999px; }
+.fr-chip:hover { border-color: var(--gold); }
+.fr-chip.is-on { background: var(--button); color: var(--on-gold); border-color: transparent; font-weight: 700; }
+.fs-todo { border-left: 4px solid var(--ember); }
+.fs-todo ul { margin: 0 !important; }
+.fs-done { display: flex; justify-content: flex-end; margin: 0.4rem 0 1.4rem !important; }
+.fs-done .button { min-width: 12rem; justify-content: center; }
+.fs-bar h2, .fs-bar h3 { margin-bottom: 0.4rem; }
+
+/* Gear */
+.fs-list { margin: 0.3rem 0 0.4rem !important; }
+.fs-list li { display: flex; align-items: center; gap: 0.5rem; padding-left: 0.2rem; border-bottom: 1px solid var(--line-soft); }
+.fs-list li span { flex: 1; overflow-wrap: anywhere; }
 
 /* The round */
 .fs-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.2rem 0 1rem !important; }
@@ -159,55 +245,24 @@
 .fs-warn p:last-child { margin-bottom: 0; }
 .fs-trial { display: inline-block; margin-right: 0.4rem; padding: 0 0.35rem; border: 1px solid var(--ember); border-radius: 3px; color: var(--ember); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: 0.12em; font-style: normal; }
 
-/* Skills, in their three groups */
-.fs-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin-top: 0.6rem; }
-@media (min-width: 861px) { .fs-build .fs-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (min-width: 36rem) { .fs-main .fs-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
-.fs-group { min-width: 0; }
-.fs-gname { display: flex; align-items: center; gap: 0.3rem; border-bottom: 2px solid var(--ember); padding-bottom: 0.1rem; }
-.fs-gname h3 { color: var(--ember); }
-/* A skill on the Sheet is one button: its level, its name and what's written under it */
-.fs-skill.is-play {
-  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 0.6rem; width: 100%; min-height: 52px;
-  padding: 0.45rem 0.4rem; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0;
-  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-}
-.fs-skill.is-play:last-child { border-bottom: 0; }
-.fs-skill.is-play:hover { background: var(--panel); }
-.fs-skill.is-play:focus-visible { outline: 2px solid var(--violet); outline-offset: -2px; border-radius: 6px; }
-.fs-skill.is-play .fs-lv { margin: 0; text-align: center; font-size: 1.7rem; }
-.fs-skn { display: flex; flex-direction: column; min-width: 0; }
-.fs-skn > span:first-child { font-weight: 700; }
-.fs-skp { color: var(--muted); font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; }
-.fs-skp:empty { display: none; }
-.fs-skill { padding: 0.7rem 0; border-bottom: 1px solid var(--line-soft); }
-.fs-skill:last-child { border-bottom: 0; }
-.fs-sk { display: flex; align-items: center; gap: 0.3rem; }
-.fs-lv { margin-left: auto; font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--gold-ink); }
-.fs-skill.is-over .fs-lv { color: var(--ember); }
-.fs-perms, .fs-list { list-style: none; padding: 0 !important; }
-.fs-perms { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.3rem 0 0 !important; }
-.fs-perms li { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding-left: 0.85rem; }
-.fs-perms li span { overflow-wrap: anywhere; }
-.fs-perms li.is-form { padding-right: 0.85rem; min-height: 44px; font-style: italic; border-style: dashed; }
-.fr-x { width: 44px; height: 44px; flex: none; background: none; border: 0; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; }
-.fr-x:hover { color: var(--ink); }
-.fs-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.45rem; margin-top: 0.5rem; }
-.fs-add-1 { grid-template-columns: minmax(0, 1fr) auto; }
-.fs-add .button { padding: 0 0.8rem; }
-@media (min-width: 861px), (max-width: 379px) {
-  .fs-groups .fs-add:not(.fs-add-1) { grid-template-columns: 1fr 1fr; }
-  .fs-groups .fs-add:not(.fs-add-1) input { grid-column: 1 / -1; }
-}
-.fr-ideas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.fr-ideas[hidden] { display: none; }
-.fr-chip { min-height: 44px; padding: 0 0.85rem; font: inherit; font-size: 0.97rem; color: var(--ink); cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 999px; }
-.fr-chip:hover { border-color: var(--gold); }
-.fr-chip.is-on { background: var(--button); color: var(--on-gold); border-color: transparent; font-weight: 700; }
-.fs-list { margin: 0.3rem 0 0 !important; }
-.fs-list li { display: flex; align-items: center; gap: 0.5rem; padding-left: 0.2rem; border-bottom: 1px solid var(--line-soft); }
-.fs-list li span { flex: 1; overflow-wrap: anywhere; }
-.fs-list.is-read li { min-height: 2.4rem; padding: 0.3rem 0.2rem; }
+@media (min-width: 720px) { .fs-roundg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 2rem; } }
+
+/* Archetype: every one as a card to pick from, then your track beside how it works */
+.fs-archs { list-style: none; padding: 0 !important; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; margin: 0 0 0.8rem !important; }
+@media (min-width: 600px) { .fs-archs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .fs-archs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fs-archs li { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.fs-archs li.is-on { border-color: var(--ember); }
+.fs-archs h3 { margin: 0; }
+.fs-archs p { flex: 1; color: var(--muted); }
+.fs-archs .button { align-self: flex-start; }
+.fs-card .fs-archs li { background: var(--bg); }
+.fs-arch h3 { margin-top: 0.2rem; }
+.fresh .fs-more > summary { font-family: var(--display); font-size: 1.05rem; font-weight: 600; }
+.fs-more[open] > summary { margin-bottom: 0.6rem; }
+.fr-rich li { align-items: flex-start; }
+.fr-rich li > div { min-width: 0; overflow-wrap: anywhere; }
+.fr-rich .fr-track { margin-top: 0.3rem; }
 
 /* An archetype's own track (the panels the old builder had) */
 .fr-step-n { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0; }
@@ -274,15 +329,21 @@
 .fs-roller { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.45rem; margin-bottom: 0.6rem !important; }
 .fs-roller .button { justify-content: center; padding: 0; }
 
-/* Rules */
-.fs-rule { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 0.6rem; }
-.fresh .fs-rule summary { padding: 0.5rem 1rem; font-family: var(--display); font-weight: 600; font-size: 1.1rem; color: var(--ink); list-style: none; justify-content: space-between; }
-.fs-rule summary::-webkit-details-marker { display: none; }
-.fs-rule summary::after { content: "+"; color: var(--ember); font-size: 1.4rem; }
-.fs-rule[open] summary::after { content: "\2013"; }
-.fs-rule > div { padding: 0 1rem 0.6rem; }
+/* Rules: a list of the parts on the left (a row of buttons on a phone), one part at a time */
+.fs-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 1rem; align-items: start; }
+@media (min-width: 860px) { .fs-rules { grid-template-columns: 13rem minmax(0, 1fr); } }
+.fs-subnav ul { list-style: none; padding: 0 !important; margin: 0 !important; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+@media (min-width: 860px) { .fs-subnav ul { flex-direction: column; gap: 0.1rem; position: sticky; top: calc(var(--bar) + 5rem); } }
+.fs-subnav button {
+  min-height: 44px; padding: 0 0.85rem; font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--ink); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; text-align: left;
+}
+@media (min-width: 860px) { .fs-subnav button { width: 100%; border-color: transparent; border-radius: 6px; } }
+.fs-subnav button:hover { border-color: var(--ember); }
+.fs-subnav button[aria-current="true"] { background: var(--ink); color: var(--bg); border-color: transparent; }
+.fs-subnav button:focus-visible, .fs-chip:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .fs-rule p, .fs-rule ul { max-width: 68ch; }
-.fs-rule h3 { margin: 0.9rem 0 0.3rem; }
+.fs-rule h4 { margin: 1rem 0 0.3rem; }
 .fs-ex { border-left: 3px solid var(--line); padding-left: 0.7rem; color: var(--muted); font-style: italic; }
 .fs-ladder { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .fs-ladder span { border: 1px solid var(--line); border-radius: 4px; padding: 0 0.5rem; font-size: 0.95rem; }
