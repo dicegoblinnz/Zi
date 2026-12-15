@@ -59,9 +59,11 @@ await page.goto(BASE + "/fresh/");
 await page.evaluate(() => localStorage.setItem("zi-characters", '{"keep":"me"}'));
 await page.reload();
 assert.equal(await text("#fs-who"), "New character");
-await look("sheet-empty");
+// Nobody's been written yet, so it opens on Build.
+assert.equal(await page.getAttribute("#tab-build", "aria-current"), "page");
+await look("build-empty");
 
-// Build a Blade on the sheet.
+// Build a Blade.
 await page.fill("#f-name", "Sera Voss");
 assert.equal(await text("#fs-who"), "Sera Voss");
 await page.fill("#f-player", "Mo");
@@ -79,7 +81,6 @@ for (const [s, t] of [["move", "Acrobat"], ["move", "Rider"], ["notice", "Sentry
 }
 assert.match(await text("#fr-count"), /8 of 8/);
 const pool = (g) => text(`.fs-pool:has(#pl-${g}) .fs-big`);
-assert.match(await pool("body"), /7 \/ 7/);
 // The same one twice doesn't count.
 await page.fill("#in-guile", "liar");
 await page.press("#in-guile", "Enter");
@@ -88,6 +89,11 @@ await page.fill("#in-item", "Rapier");
 await page.press("#in-item", "Enter");
 await page.fill("#in-want", "The captain owes the Steward money");
 await page.press("#in-want", "Enter");
+await look("build-blade");
+await page.click("#b-done");
+assert.equal(await page.getAttribute("#tab-sheet", "aria-current"), "page");
+assert.match(await pool("body"), /7 \/ 7/);
+assert.match(await text(".fs-aside"), /Rapier/);
 await page.click("#i-stamina");
 assert.equal(await page.locator(".fs-tip").count(), 1);
 await look("sheet-blade");
@@ -151,8 +157,17 @@ assert.ok((await page.locator(".fs-rule").count()) >= 4);
 await look("rules");
 await page.click("#tab-sheet");
 assert.match(await pool("body"), /5 \/ 7/);
+// A skill on the sheet opens Roll with it picked.
+await page.click(".fs-skill:has(#sk-guile)");
+assert.equal(await page.getAttribute("#tab-roll", "aria-current"), "page");
+assert.equal(await page.inputValue("#c-skill"), "Guile");
+await page.click("#tab-sheet");
 
-const become = async (k) => { await page.selectOption("#f-arch", k); };
+const become = async (k) => {
+  await page.click("#tab-build");
+  await page.selectOption("#f-arch", k);
+  await page.click("#tab-sheet");
+};
 const arch = (sel = "") => text(`section:has(#ar-h) ${sel}`.trim());
 
 // A Seer's tokens.
@@ -205,6 +220,7 @@ assert.match(await pool("soul"), /3 \/ 5/);
 // A Shifter: a wolf written with two permissions, grown into and lost one at a time.
 await page.click("#b-scene");
 await become("shifter");
+await page.click("#tab-build");
 await page.fill("#fm-new", "Wolf");
 await page.press("#fm-new", "Enter");
 await page.fill("#fp-t-0", "Tracker");
@@ -213,6 +229,7 @@ await page.press("#fp-t-0", "Enter");
 await page.fill("#fp-t-0", "Pack hunter");
 await page.selectOption("#fp-s-0", "Fight");
 await page.press("#fp-t-0", "Enter");
+await page.click("#tab-sheet");
 await page.click("#fm-0");
 assert.match(await lv("notice"), /4/);
 await page.click("#fm-more");
@@ -237,6 +254,7 @@ await page.reload();
 assert.match(await arch(), /Orla Strand/);
 
 // Save as text, a second character, then the first pasted back in as a copy.
+await page.click("#tab-build");
 await page.click(".fs-paste summary");
 await page.click("#b-copy");
 await page.waitForFunction(() => document.querySelector("#paste-in").value.includes("ZiDara"));
@@ -254,11 +272,13 @@ await page.fill("#paste-in", JSON.stringify({ game: "ZiDara", kind: "character",
 await page.click("#b-paste");
 assert.equal(await text("#fs-who"), "Allarina");
 assert.match(await lv("notice"), /2/);
+await page.click("#tab-sheet");
 assert.match(await pool("body"), /2 \/ 3/);
 assert.match(await page.inputValue("#f-notes"), /Will: Stubborn/);
 await look("loaded");
 
 // A delete asks first, and can be put back.
+await page.click("#tab-build");
 await page.click("#b-del");
 await page.click("#del-yes");
 assert.equal(await page.locator("#pick option").count(), 3);

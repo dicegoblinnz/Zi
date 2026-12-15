@@ -310,8 +310,3 @@ footer.site nav a:hover { color: var(--ink); }
 :root .toc a[aria-current="page"] { color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); padding-left: 0.6rem; margin-left: -0.6rem; }
 :root .chip { color: var(--ink); background: var(--select); border-color: transparent; border-radius: 999px; }
 :root .new-mark, :root .new-dot { background: var(--gold); color: var(--on-gold); }
-/* The sheet's band joins the site's: one indigo block with the tabs in it. */
-:root .fs-band { --bg: var(--band); --ink: var(--band-ink); --muted: var(--band-muted); --gold-ink: #ffb08f; --line: transparent; --ember: #ff8a5c; color: var(--band-ink); padding-top: 0.4rem; }
-:root :is(.fs-card, .fs-pool) { border-radius: 12px; }
-:root[data-theme="light"] :is(.fs-card, .fs-pool) { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
-:root .fs-big { font-weight: 800; }

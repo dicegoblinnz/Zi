@@ -1,6 +1,8 @@
 ---
 // /fresh/: the character sheet on the fresh direction (Mo's 29 Nov to 1 Dec
-// 2026 chats, laid out as his 8 Dec sheet design), beside the live companion at /characters/ and
+// 2026 chats, first laid out as his 8 Dec sheet design and rebuilt on 16 Dec
+// with a Sheet to play from and a Build tab to write on), beside the live
+// companion at /characters/ and
 // sharing nothing with it. src/fresh/fresh.js draws it and src/fresh/rules.js
 // is its rules. Kept out of search, since the book doesn't teach these rules
 // yet. notes/fresh-builder.md has what's settled and what isn't.
@@ -12,8 +14,11 @@ import "../styles/fresh.css";
   <main id="main" class="fresh frame" tabindex="-1">
     <div id="fresh">
       <div class="fs-band">
-        <p class="fs-kicker">Character sheet · the fresh rules</p>
-        <h1>Character sheet</h1>
+        <div class="fs-crest" aria-hidden="true">?</div>
+        <div class="fs-idt">
+          <p class="fs-kicker">Character sheet · the fresh rules</p>
+          <h1>Character sheet</h1>
+        </div>
       </div>
       <noscript><p class="fr-note">The sheet needs JavaScript.</p></noscript>
     </div>
