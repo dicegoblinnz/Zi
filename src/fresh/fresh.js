@@ -440,10 +440,10 @@ function sheetView(c) {
       <p>Write your character on Build first: a name, eight permissions and an archetype. Then this is the sheet you play them from.</p>
       <p class="fs-tight"><a class="button primary" href="#build" id="b-start">Build a character</a></p></section>`;
   }
-  return `${head("sh-h", "Sheet", "Your skills, what each one lets you do, and what you've got left. Tap a skill to roll it.")}
+  return `${head("sh-h", "Sheet", "Your skills and what each one lets you do. Tap a skill to roll it. Actions and conditions are underneath.")}
     ${R.isOut(c) ? `<p class="fr-note is-harm" role="status">That's a fourth condition. You're out of the scene.</p>` : ""}
-    ${roundCard(c)}
     <div class="fs-groups">${R.GROUPS.map((g) => groupCard(c, g)).join("")}</div>
+    ${roundCard(c)}
     <p class="fr-hint fs-center"><a href="#build">Change permissions on Build</a></p>`;
 }
 
