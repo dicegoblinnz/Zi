@@ -1,51 +1,55 @@
-/* Zi'Dara: the Sigil look, picked by Mo on 16 Oct 2026.
-   Plum-black with gold corners and violet links. Dark by default, with a
-   light switch each visitor's browser remembers (data-theme="light").
+/* Zi'Dara: the Field guide look, picked by Mo on 16 Dec 2026 (it replaced
+   Sigil, his 16 Oct pick). Ink-black with an indigo bar, ember for what
+   matters and periwinkle links. Dark by default, with a light switch each
+   visitor's browser remembers (data-theme="light").
    Layout: a sticky contents rail beside one reading column. On a phone the
    contents fold into a drop-down above the chapter. */
 :root {
-  --bg: #120d18;
-  --pattern: rgba(217, 180, 90, 0.055);
-  --surface: #1a1422;
-  --panel: #231b2e;
-  --line: rgba(217, 180, 90, 0.28);
-  --line-soft: rgba(217, 180, 90, 0.15);
-  --ink: #f0e9f6;
-  --muted: #b9adc8;
-  --gold: #d9b45a;
-  --gold-ink: #e5c677;
-  --on-gold: #1a1208;
-  --button: #d9b45a;
-  --violet: #b596f5;
-  --select: #2a2036;
-  --bracket: #d9b45a;
-  --bar-bg: rgba(18, 13, 24, 0.92);
-  --display: "Cinzel", "Trajan Pro", Georgia, serif;
-  --body: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --bg: #101118;
+  --pattern: transparent;
+  --surface: #1a1c26;
+  --panel: #212433;
+  --line: #2f3242;
+  --line-soft: #252836;
+  --ink: #ecebe6;
+  --muted: #a3a6b3;
+  --gold: #ff8a5c;
+  --gold-ink: #ff9d76;
+  --on-gold: #1c0c05;
+  --button: #ff8a5c;
+  --violet: #aeb2ff;
+  --select: #33284a;
+  --bracket: transparent;
+  --bar-bg: rgba(16, 17, 24, 0.94);
+  --display: "Bitter", Georgia, serif;
+  --body: "Fira Sans", "Segoe UI", system-ui, sans-serif;
   --measure: 68ch;
   --rail: 18.5rem;
   --bar: 3.75rem;
   --hex: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
   --chamfer: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  --band: #23264a;
+  --band-ink: #f4f2ec;
+  --band-muted: #b8bbd8;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f5f2f7;
-  --pattern: rgba(122, 90, 18, 0.06);
+  --bg: #f6f6f4;
+  --pattern: transparent;
   --surface: #ffffff;
-  --panel: #efeaf3;
-  --line: rgba(122, 90, 18, 0.26);
-  --line-soft: rgba(122, 90, 18, 0.14);
-  --ink: #1d1526;
-  --muted: #5a4f66;
-  --gold: #d7ae4b;
-  --gold-ink: #6e5110;
-  --on-gold: #1a1208;
-  --button: #c99a2e;
-  --violet: #5b36b0;
-  --select: #f3ecdd;
-  --bracket: #b8892a;
-  --bar-bg: rgba(245, 242, 247, 0.94);
+  --panel: #f0f0ed;
+  --line: #dcdde2;
+  --line-soft: #e8e8ec;
+  --ink: #17181d;
+  --muted: #5d606c;
+  --gold: #e0602b;
+  --gold-ink: #b2461a;
+  --on-gold: #ffffff;
+  --button: #c24e1b;
+  --violet: #3b3fa8;
+  --select: #fbe3d8;
+  --bracket: transparent;
+  --bar-bg: rgba(246, 246, 244, 0.94);
   color-scheme: light;
 }
 
@@ -54,9 +58,6 @@ html { scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 10
 body {
   margin: 0; color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.6;
   background-color: var(--bg);
-  background-image:
-    repeating-linear-gradient(45deg, var(--pattern) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(-45deg, var(--pattern) 0 1px, transparent 1px 28px);
 }
 img { max-width: 100%; height: auto; }
 a { color: var(--violet); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
@@ -65,20 +66,11 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 0.5rem; z-index: 50; background: var(--surface); color: var(--ink); padding: 0.4rem 0.7rem; }
 
-/* The gold-cornered card everything sits on */
+/* The card everything sits on */
 .card, .box-example, .box-sheet, .box-threat, .box-place, .pager a, .part {
-  background:
-    linear-gradient(var(--bracket), var(--bracket)) left top / 14px 1px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) left top / 1px 14px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) right top / 14px 1px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) right top / 1px 14px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) left bottom / 14px 1px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) left bottom / 1px 14px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) right bottom / 14px 1px no-repeat,
-    linear-gradient(var(--bracket), var(--bracket)) right bottom / 1px 14px no-repeat,
-    var(--surface);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 12px;
 }
 
 /* The mark: a die's outline in violet with a gold diamond at its heart */
@@ -118,7 +110,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
   color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 2px;
 }
 .button:hover { border-color: var(--gold); }
-.button.primary { background: var(--button); color: var(--on-gold); border-color: transparent; clip-path: var(--chamfer); padding: 0 1.9rem; }
+.button.primary { background: var(--button); color: var(--on-gold); border-color: transparent; padding: 0 1.9rem; }
 .button.primary:hover { filter: brightness(1.07); }
 .button.primary:focus-visible { outline: 2px solid var(--on-gold); outline-offset: -6px; }
 
@@ -152,7 +144,6 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
 .prose h2 {
   font-family: var(--display); font-weight: 600; font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem); line-height: 1.22; letter-spacing: 0.02em;
   margin: 2.8rem 0 0.8rem; padding-bottom: 0.55rem; text-wrap: balance;
-  background: linear-gradient(var(--gold), var(--gold)) left bottom / 3.5rem 1px no-repeat;
 }
 .prose h3 { font-weight: 700; font-size: 1.14rem; letter-spacing: 0.01em; margin: 2rem 0 0.4rem; color: var(--gold-ink); }
 .prose h4 { font-weight: 700; font-size: 1rem; margin: 1.4rem 0 0.3rem; color: var(--muted); }
@@ -281,3 +272,46 @@ footer.site nav a:hover { color: var(--ink); }
   .pager .next { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* ════════════════════════════════════════════════════════════════════════
+   The Field guide look, picked by Mo on 16 Dec 2026: his 8 Dec character
+   sheet grown into the whole site. An ink-indigo band (--band) for the bar,
+   one ember accent, clean paper. Bitter for names and numbers, Fira Sans to
+   read. Rounded, plain, quick. The tokens above carry its colours; these
+   rules redraw the shared pieces. Each starts at :root so it outranks the
+   plain class rules in the stylesheets pages load after this one. */
+:root body { font-size: 17px; line-height: 1.62; }
+:root .topbar { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgba(255,255,255,0.16); --violet: #c9cbff; background: var(--band); border-bottom: 0; backdrop-filter: none; }
+:root .brand { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.12em; text-transform: uppercase; }
+:root .mark .edge { stroke: var(--band-muted); }
+:root .mark .core { fill: #ff8a5c; }
+:root footer.site .mark .edge { stroke: var(--muted); }
+:root footer.site .mark .core { fill: var(--gold); }
+:root .topnav a { font-weight: 600; }
+:root .topnav a[aria-current="page"] { box-shadow: inset 0 -3px 0 #ff8a5c; }
+:root :is(.bar-icon, .theme-toggle) { border-radius: 10px; border-color: transparent; background: rgba(255,255,255,0.08); }
+:root :is(.bar-icon, .theme-toggle):hover { background: rgba(255,255,255,0.16); border-color: transparent; }
+:root .bar-icon[aria-current="page"] { box-shadow: inset 0 -3px 0 #ff8a5c; }
+:root[data-theme="light"] :is(.card, .box-example, .box-sheet, .box-threat, .box-place, .pager a, .part) { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
+:root .button { font-family: var(--body); font-weight: 600; font-size: 1rem; letter-spacing: 0; border-radius: 10px; }
+:root .button.primary { padding: 0 1.5rem; }
+:root :is(.prose h1, .chapter-head h1, .home h1, .hm h1) { font-weight: 800; letter-spacing: -0.01em; }
+:root :is(.prose h2, .hm h2, .part h2, .crew h3) { font-weight: 700; letter-spacing: -0.005em; }
+:root .prose h2 { margin-top: 2.6rem; padding: 0; }
+:root .prose h3 { color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+:root :is(.eyebrow, .kicker, .toc-part, .box-kind, .fs-kicker, .hm-tile .k, .hm-answer-k, .pager span) { letter-spacing: 0.06em; }
+:root .box-rule { border: 0; border-radius: 12px; background: color-mix(in srgb, var(--gold) 12%, var(--surface)); box-shadow: inset 4px 0 0 var(--gold); }
+:root .box-note { border-radius: 12px; }
+:root .box-name { font-weight: 700; }
+:root :is(.table-wrap, .toc-mobile, .whats-new, .chip, .hm-ways a, .hm-tile, .hm-make, .fr-group, .fs-rule, .fs-seg) { border-radius: 10px; }
+:root .whats-new { border-left-width: 1px; box-shadow: inset 4px 0 0 var(--gold); }
+:root .prose th { letter-spacing: 0.04em; }
+:root .rail { border-right-color: var(--line); }
+:root .toc a[aria-current="page"] { color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); padding-left: 0.6rem; margin-left: -0.6rem; }
+:root .chip { color: var(--ink); background: var(--select); border-color: transparent; border-radius: 999px; }
+:root .new-mark, :root .new-dot { background: var(--gold); color: var(--on-gold); }
+/* The sheet's band joins the site's: one indigo block with the tabs in it. */
+:root .fs-band { --bg: var(--band); --ink: var(--band-ink); --muted: var(--band-muted); --gold-ink: #ffb08f; --line: transparent; --ember: #ff8a5c; color: var(--band-ink); padding-top: 0.4rem; }
+:root :is(.fs-card, .fs-pool) { border-radius: 12px; }
+:root[data-theme="light"] :is(.fs-card, .fs-pool) { box-shadow: 0 1px 2px rgb(23 24 29 / 0.05); }
+:root .fs-big { font-weight: 800; }

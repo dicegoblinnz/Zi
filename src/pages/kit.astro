@@ -4,13 +4,13 @@
 // crew off the chapter, like the companion does, so every number here is the
 // book's. Not linked from anywhere, and kept out of search and the offline
 // cache.
-import "@fontsource/cinzel/600.css";
-import "@fontsource/cinzel/700.css";
-import "@fontsource/alegreya-sans/400.css";
-import "@fontsource/alegreya-sans/400-italic.css";
-import "@fontsource/alegreya-sans/700.css";
-import "@fontsource/alegreya-sans/700-italic.css";
-import "@fontsource/alegreya-sans/800.css";
+import "@fontsource/bitter/700.css";
+import "@fontsource/bitter/800.css";
+import "@fontsource/fira-sans/400.css";
+import "@fontsource/fira-sans/400-italic.css";
+import "@fontsource/fira-sans/700.css";
+import "@fontsource/fira-sans/700-italic.css";
+import "@fontsource/fira-sans/800.css";
 import "../styles/site.css";
 import "../styles/kit.css";
 import book from "../generated/book.json";
@@ -617,7 +617,7 @@ const glyphWords = { agenda: doesOf(/agenda/i), crew: doesOf(/crew/i) };
 
   .kbtn { min-height: 48px; min-width: 48px; padding: 0 1.2rem; font: 700 1rem/1 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; transition: transform 140ms ease-out; }
   .kbtn:active { transform: scale(0.97); }
-  .kbtn.primary { margin-top: 0.4rem; background: var(--button); color: var(--on-gold); border-color: transparent; font-family: var(--display); letter-spacing: 0.04em; padding: 0 2rem; clip-path: var(--chamfer); }
+  .kbtn.primary { margin-top: 0.4rem; background: var(--button); color: var(--on-gold); border-color: transparent; font-family: var(--display); letter-spacing: 0.04em; padding: 0 2rem; border-radius: 10px; }
   .kbtn:disabled { opacity: 0.6; }
   .kbtns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0 0.4rem; }
 

@@ -9,7 +9,7 @@
 - Rules: the sheet's rules text, folded into sections, with Trial marks on what isn't settled.
 - Saved files are `{game:"ZiDara",kind:"character",version:1,character}`, the same as Mo's sheet, and `R.unpack()` reads one saved off his claude.ai sheet too.
 - Old `#b=<id>` and `#p=<id>` links open that character's sheet.
-- Calls made: the site's Sigil look (Cinzel, Alegreya Sans, plum and gold) rather than the design's indigo and Bitter, with its ember kept for accents; all eight archetypes kept, since the design had fewer; the Summoner's minions stay the site's buy list; actions a round are a trial number (`ACTIONS`).
+- Calls made: the site's look (since 16 Dec 2026 the Field guide, which is close to the design's own indigo, Bitter and ember); all eight archetypes kept, since the design had fewer; the Summoner's minions stay the site's buy list; actions a round are a trial number (`ACTIONS`).
 - Not matched: the design's Crew tab (a live shared table), since `/fresh/` has no accounts.
 
 ## Before 15 Dec

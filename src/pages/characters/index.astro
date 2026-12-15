@@ -9,7 +9,7 @@ import book from "../../generated/book.json";
 // Each archetype once, "twice" for one taken twice, the way the companion says it.
 const archNames = (c) => [...c.archetypes.reduce((m, a) => m.set(a.name, (m.get(a.name) ?? 0) + 1), new Map())].map(([n, k]) => (k > 1 ? `${n} twice` : n));
 import wholes from "../../generated/worlds-index.json";
-import "@fontsource/alegreya-sans/800.css";
+import "@fontsource/fira-sans/800.css";
 import "../../styles/kit.css";
 import "../../styles/companion.css";
 import "../../styles/mapview.css";

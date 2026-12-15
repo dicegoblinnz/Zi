@@ -4,16 +4,16 @@
    GM's and the threats', and ember is harm. Everything else is ink. */
 
 :root {
-  --zd-you: #d9b45a; --zd-you-line: #d9b45a; --zd-you-ink: #e5c677; --zd-on-you: #1a1208;
-  --zd-them: #b596f5; --zd-them-line: #b596f5; --zd-them-ink: #c6aef8; --zd-on-them: #120d18;
-  --zd-harm: #ef7d5c; --zd-harm-line: #ef7d5c; --zd-harm-ink: #f39a7f; --zd-on-harm: #1c0c07;
-  --zd-token: #2a2135; --zd-slot: #3b3048; --zd-slot-line: #5a4c6b;
+  --zd-you: #ff8a5c; --zd-you-line: #ff8a5c; --zd-you-ink: #ff9d76; --zd-on-you: #1c0c05;
+  --zd-them: #a5a6ff; --zd-them-line: #a5a6ff; --zd-them-ink: #b9baff; --zd-on-them: #101118;
+  --zd-harm: #ff6b78; --zd-harm-line: #ff6b78; --zd-harm-ink: #ff8790; --zd-on-harm: #1d0507;
+  --zd-token: #212433; --zd-slot: #2b2e3f; --zd-slot-line: #4a4e66;
 }
 :root[data-theme="light"] {
-  --zd-you: #d7ae4b; --zd-you-line: #8f6a12; --zd-you-ink: #6e5110; --zd-on-you: #1a1208;
-  --zd-them: #5b36b0; --zd-them-line: #47288f; --zd-them-ink: #5b36b0; --zd-on-them: #ffffff;
-  --zd-harm: #b8432a; --zd-harm-line: #933219; --zd-harm-ink: #a03a22; --zd-on-harm: #ffffff;
-  --zd-token: #ffffff; --zd-slot: #ece5f1; --zd-slot-line: #a99bb8;
+  --zd-you: #e0602b; --zd-you-line: #b2461a; --zd-you-ink: #a8400f; --zd-on-you: #ffffff;
+  --zd-them: #4a4cc0; --zd-them-line: #3b3da0; --zd-them-ink: #3b3fa8; --zd-on-them: #ffffff;
+  --zd-harm: #c22f3c; --zd-harm-line: #9e1f2b; --zd-harm-ink: #a8232f; --zd-on-harm: #ffffff;
+  --zd-token: #ffffff; --zd-slot: #f0f0ed; --zd-slot-line: #b9bbc4;
 }
 /* Paper: what it looks like printed in one ink, the way the sheets come out. */
 :root[data-theme="paper"] {

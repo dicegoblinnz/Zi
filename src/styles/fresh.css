@@ -3,10 +3,10 @@
    the skills in their three groups and the archetype's own track. Sigil's tokens
    from site.css so both themes work, with the sheet's ember for its accents.
    One column on a phone, wider on a desk. */
-.fresh { --ember: #ff8a66; max-width: 68rem; margin: 0 auto; padding-block: 0 5rem; overflow-wrap: anywhere; }
+.fresh { --ember: #ff8a5c; max-width: 68rem; margin: 0 auto; padding-block: 0 5rem; overflow-wrap: anywhere; }
 /* Something focused after a redraw clears the sticky band. */
 .fs-view * { scroll-margin-top: 10rem; }
-:root[data-theme="light"] .fresh { --ember: #a8320f; }
+:root[data-theme="light"] .fresh { --ember: #c24e1b; }
 .fresh:focus { outline: none; }
 .fresh h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
 .fresh h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0 0 0.5rem; }
