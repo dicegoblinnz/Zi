@@ -88,7 +88,10 @@ function tab() {
   }
   const t = location.hash.slice(1);
   if (TABS.some(([k]) => k === t)) return t;
-  return t || list.some((c) => c.id === cur) ? "sheet" : "build";
+  // Pinned in the address, so the first thing written on a new character doesn't jump to Sheet.
+  const go = list.some((c) => c.id === cur) ? "sheet" : "build";
+  history.replaceState(null, "", "#" + go);
+  return go;
 }
 
 // What a screen holds between draws that isn't worth saving.
