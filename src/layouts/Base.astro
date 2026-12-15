@@ -8,7 +8,19 @@ import "@fontsource/alegreya-sans/400-italic.css";
 import "@fontsource/alegreya-sans/500.css";
 import "@fontsource/alegreya-sans/700.css";
 import "@fontsource/alegreya-sans/700-italic.css";
+import "@fontsource/bitter/400.css";
+import "@fontsource/bitter/700.css";
+import "@fontsource/bitter/800.css";
+import "@fontsource/fira-sans/400.css";
+import "@fontsource/fira-sans/400-italic.css";
+import "@fontsource/fira-sans/600.css";
+import "@fontsource/fira-sans/700.css";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/archivo/wdth-italic.css";
 import "../styles/site.css";
+import "../styles/looks.css";
 
 interface Props {
   title: string;
@@ -42,6 +54,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f5f2f7");
           }
         } catch (e) {}
+        // Preview branch only: ?look= picks one of the three looks to try.
+        try {
+          if (location.hostname !== "zidara.world") {
+            root.setAttribute("data-look-preview", "");
+            var q = new URLSearchParams(location.search).get("look");
+            if (q) localStorage.setItem("zi-look", q);
+            var look = localStorage.getItem("zi-look");
+            if (look === "field" || look === "codex" || look === "night") root.setAttribute("data-look", look);
+          }
+        } catch (e) {}
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -49,6 +71,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
+    <nav class="look-strip" aria-label="Preview looks">
+      <span>Look</span>
+      <a href="?look=now" data-look="now">Now</a>
+      <a href="?look=field" data-look="field">A Field guide</a>
+      <a href="?look=codex" data-look="codex">B Codex</a>
+      <a href="?look=night" data-look="night">C Night table</a>
+    </nav>
     <header class="topbar">
       <a class="brand" href="/">
         <svg class="mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path class="edge" d="M16 2.5 L29.5 16 L16 29.5 L2.5 16 Z"></path><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"></path></svg>
@@ -109,6 +138,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           show();
         });
         show();
+      })();
+      // The preview strip keeps the page you're on and marks the look in use.
+      (function () {
+        var cur = document.documentElement.getAttribute("data-look") || "now";
+        document.querySelectorAll(".look-strip a").forEach(function (a) {
+          var u = new URL(location.href);
+          u.searchParams.set("look", a.dataset.look);
+          a.href = u.pathname + u.search + u.hash;
+          if (a.dataset.look === cur) a.setAttribute("aria-current", "true");
+        });
       })();
       // Keep the rules and the Characters page on this phone, so they open with no signal.
       if ("serviceWorker" in navigator) {
