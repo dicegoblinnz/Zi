@@ -149,7 +149,7 @@
 :root[data-look="codex"] .new-mark { border-radius: 0; background: none; color: var(--gold-ink); border: 1px solid currentColor; }
 :root[data-look="codex"] .fresh { --ember: #ea7b62; }
 :root[data-look="codex"][data-theme="light"] .fresh { --ember: #a3271f; }
-:root[data-look="codex"] .fs-band { border-bottom: 3px double var(--line); }
+:root[data-look="codex"] .fs-band { border-bottom: 0; }
 :root[data-look="codex"] :is(.fs-card, .fs-pool) { background: transparent; border: 0; border-top: 1px solid var(--ink); padding-inline: 0; }
 :root[data-look="codex"] .fs-big { font-weight: 500; }
 
