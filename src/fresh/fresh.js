@@ -23,7 +23,17 @@ let memory = null;
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (raw && raw.v === 1 && Array.isArray(raw.list)) return { list: raw.list.map((c) => R.normal(c)), cur: String(raw.cur || "") };
+    if (raw && raw.v === 1 && Array.isArray(raw.list)) {
+      // One bad entry is skipped, never the whole list.
+      const kept = raw.list.flatMap((c) => {
+        try {
+          return [R.normal(c)];
+        } catch (e) {
+          return [];
+        }
+      });
+      return { list: kept, cur: String(raw.cur || "") };
+    }
   } catch (e) {}
   return memory || { list: [], cur: "" };
 }
@@ -38,6 +48,15 @@ const newId = () => "f" + Date.now().toString(36) + Math.floor(Math.random() * 1
 // A sheet nobody's written on yet isn't kept till something goes on it.
 let draft = null;
 const byAt = () => list.slice().sort((a, b) => b.at - a.at);
+// What belongs to the sheet that was open goes when another one opens.
+function switched() {
+  ui.tip = ui.ideas = "";
+  ui.confirm = false;
+  ui.drop = [];
+  ui.said = "";
+  ui.summon = { pool: "body", n: 1, last: null };
+  ui.clash = { ...ui.clash, skill: "", fits: [], lv: "", res: null };
+}
 function current() {
   const c = list.find((x) => x.id === cur) || (draft && draft.id === cur ? draft : null) || byAt()[0];
   if (c) {
@@ -72,7 +91,7 @@ function tab() {
 
 // What a screen holds between draws that isn't worth saving.
 const ui = {
-  tip: "", ideas: "", confirm: false, undo: null, msg: "",
+  tip: "", ideas: "", confirm: false, undo: null, msg: "", pasted: "",
   summon: { pool: "body", n: 1, last: null }, drop: [], said: "",
   clash: { role: "att", skill: "", fits: [], lv: "", help: 0, their: 2, tsteps: 0, texp: false, res: null },
   lead: 3, pot: 5, free: null,
@@ -143,12 +162,12 @@ function band(c, t) {
 function archPanel(c) {
   const p = c.play;
   if (c.arch === "blade") {
-    return `<p class="fr-track" aria-label="Momentum ${p.momentum} of ${R.MOMENTUM_MAX}">${Array.from({ length: R.MOMENTUM_MAX }, (_, i) => `<span class="fr-pip${i < p.momentum ? " is-on" : ""}"></span>`).join("")}<b>${p.momentum}</b></p>
+    return `<p class="fr-track" role="img" aria-label="Momentum ${p.momentum} of ${R.MOMENTUM_MAX}">${Array.from({ length: R.MOMENTUM_MAX }, (_, i) => `<span class="fr-pip${i < p.momentum ? " is-on" : ""}"></span>`).join("")}<b>${p.momentum}</b></p>
       <p class="fr-row"><button class="button primary" type="button" id="mo-gain" data-do="mo" data-n="1"${p.momentum >= R.MOMENTUM_MAX ? " disabled" : ""}>I engaged, +1</button></p>
       <p class="fr-row">${R.MOMENTUM_SPENDS.map((s) => `<button class="button" type="button" id="mo-${s.cost}" data-do="mo" data-n="-${s.cost}"${p.momentum < s.cost ? " disabled" : ""}>${s.name}, ${s.cost}</button>`).join("")}</p>`;
   }
   if (c.arch === "seer") {
-    return `<p class="fr-track" aria-label="${p.tokens} of ${R.SEER_TOKENS} tokens left">${Array.from({ length: R.SEER_TOKENS }, (_, i) => `<span class="fr-pip is-gem${i < p.tokens ? " is-on" : ""}"></span>`).join("")}<b>${p.tokens}</b></p>
+    return `<p class="fr-track" role="img" aria-label="${p.tokens} of ${R.SEER_TOKENS} tokens left">${Array.from({ length: R.SEER_TOKENS }, (_, i) => `<span class="fr-pip is-gem${i < p.tokens ? " is-on" : ""}"></span>`).join("")}<b>${p.tokens}</b></p>
       <p class="fr-row">${R.SEER_USES.map((u, i) => `<button class="button" type="button" id="tk-${i}" data-do="token" data-n="-1"${p.tokens < 1 ? " disabled" : ""}>${u}</button>`).join("")}</p>
       <p class="fr-row"><button class="fr-link" type="button" id="tk-back" data-do="token" data-n="1"${p.tokens >= R.SEER_TOKENS ? " disabled" : ""}>Give one back</button></p>`;
   }
@@ -257,7 +276,7 @@ function charBar(c) {
     <p class="fs-msg" id="fs-msg" role="status">${esc(ui.msg)}</p>
     <details class="fs-paste"${ui.paste ? " open" : ""}><summary>Or paste a saved sheet</summary>
       <label class="fr-vh" for="paste-in">A saved sheet, as text</label>
-      <textarea id="paste-in" rows="4" placeholder="Paste the text from a saved sheet here"></textarea>
+      <textarea id="paste-in" rows="4" placeholder="Paste the text from a saved sheet here">${esc(ui.pasted || "")}</textarea>
       <p class="fr-row fs-gap"><button class="button" type="button" id="b-paste" data-do="paste">Load it</button><button class="button" type="button" id="b-copy" data-do="copy">Copy this sheet as text</button></p>
     </details>
     <p class="fr-hint fs-tight">Every change saves on this phone by itself. Save to file gives you a copy to keep or send to someone, and Load from file brings one back in as a new character.</p>
@@ -528,7 +547,7 @@ function act(el) {
     case "new": {
       draft = R.fresh(newId());
       cur = draft.id;
-      ui.confirm = false;
+      switched();
       ui.undo = null;
       ui.msg = "";
       draw("f-name");
@@ -546,10 +565,12 @@ function act(el) {
       list = list.filter((x) => x.id !== c.id);
       cur = byAt()[0]?.id || "";
       save();
+      switched();
       return draw("b-undo");
     case "undelete":
       if (ui.undo) put(ui.undo);
       ui.undo = null;
+      switched();
       return draw("pick");
     case "to-file": {
       const name = (c.name.replace(/[^\p{L}\p{N} _.-]/gu, "").trim() || "character") + ".zidara.json";
@@ -567,15 +588,16 @@ function act(el) {
       return document.getElementById("file-in").click();
     case "paste":
       ui.paste = true;
-      return loadText(document.getElementById("paste-in").value, id);
+      ui.pasted = document.getElementById("paste-in").value;
+      return loadText(ui.pasted, id);
     case "copy": {
       // The text always lands in the box too, since a phone may not let the page copy it.
       const txt = R.packed(c);
       const show = (m) => {
         ui.msg = m;
         ui.paste = true;
+        ui.pasted = txt;
         draw(id);
-        document.getElementById("paste-in").value = txt;
       };
       if (!navigator.clipboard) return show("It's in the box below. Select it and copy it.");
       return navigator.clipboard.writeText(txt).then(() => show("Copied, and it's in the box below too."), () => show("It's in the box below. Select it and copy it."));
@@ -779,6 +801,7 @@ function buy(c, name, cost, focus) {
   if (!name || !(cost >= 1)) return say("Give it a name and what it costs.");
   if (c.play.points < cost) return say(`That's ${cost} and you've got ${c.play.points}.`);
   const has = c.play.minions.find((m) => m.name.toLowerCase() === name.toLowerCase() && m.cost === cost);
+  if (!has && c.play.minions.length >= 12) return say("That's 12 kinds of minion out. Use some up first.");
   const minions = has ? c.play.minions.map((m) => (m === has ? { ...m, n: m.n + 1 } : m)) : [...c.play.minions, { name, cost, n: 1 }];
   put({ ...c, play: { ...c.play, points: c.play.points - cost, minions } });
   say(`One ${name} for ${cost}.`);
@@ -805,10 +828,11 @@ function loadText(txt, focus) {
     return draw(focus);
   }
   put(c);
+  switched();
   ui.msg = `Loaded ${c.name || "that character"}. They're on your list now.`;
   ui.paste = false;
-  ui.confirm = false;
-  draw(focus);
+  ui.pasted = "";
+  draw("pick");
 }
 
 app.addEventListener("click", (e) => {
@@ -868,6 +892,8 @@ app.addEventListener("input", (e) => {
     const opt = document.querySelector(`#pick option[value="${CSS.escape(next.id)}"]`);
     if (opt) opt.textContent = (next.name || "No name yet") + (next.player ? ` (${next.player})` : "");
     document.getElementById("b-del")?.removeAttribute("disabled");
+  } else if (el.id === "paste-in") {
+    ui.pasted = el.value;
   } else if (el.dataset.clash) {
     ui.clash[el.dataset.clash] = el.type === "checkbox" ? el.checked : el.value;
     ui.clash.res = null;
@@ -883,12 +909,8 @@ app.addEventListener("change", (e) => {
   if (el.id === "pick") {
     cur = el.value;
     save();
-    ui.tip = ui.ideas = "";
-    ui.confirm = false;
+    switched();
     ui.msg = "";
-    ui.drop = [];
-    ui.said = "";
-    ui.summon = { pool: "body", n: 1, last: null };
     return draw("pick");
   }
   if (el.id === "f-arch") {
@@ -905,6 +927,9 @@ app.addEventListener("change", (e) => {
     el.value = "";
   }
 });
+app.addEventListener("toggle", (e) => {
+  if (e.target.classList?.contains("fs-paste")) ui.paste = e.target.open;
+}, true);
 addEventListener("hashchange", () => {
   ui.tip = ui.ideas = "";
   ui.confirm = false;
@@ -914,7 +939,10 @@ addEventListener("hashchange", () => {
 });
 addEventListener("storage", (e) => {
   if (e.key === KEY) {
+    // Another tab changed the list. This tab keeps the sheet it has open, if that's still there.
+    const was = cur;
     ({ list, cur } = load());
+    if (list.some((x) => x.id === was) || (draft && draft.id === was)) cur = was;
     if (!document.activeElement || !app.contains(document.activeElement) || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) draw();
   }
 });

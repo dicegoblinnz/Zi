@@ -242,13 +242,13 @@ export function normalPlay(c, p = {}) {
     const max = poolMax(c, g.key);
     pools[g.key] = p?.pools?.[g.key] == null ? max : whole(p.pools[g.key], 0, max);
   }
-  const conds = CONDITIONS.map((k) => k.key).filter((k) => (p?.conds || []).includes(k));
+  const conds = CONDITIONS.map((k) => k.key).filter((k) => (Array.isArray(p?.conds) ? p.conds : []).includes(k));
   const minions = (Array.isArray(p?.minions) ? p.minions : [])
     .map((m) => ({ name: text(m?.name, 30), cost: whole(m?.cost, 1, 99), n: whole(m?.n, 0, 999) }))
     .filter((m) => m.name && m.n > 0)
     .slice(0, 12);
   const dice = Array.isArray(p?.hand?.dice) ? p.hand.dice.map((d) => whole(d, 1, 6)) : [];
-  const form = c.forms[p?.form] ? whole(p.form, 0, c.forms.length - 1) : -1;
+  const form = Number.isInteger(p?.form) && c.forms[p.form] ? p.form : -1;
   const formN = form < 0 ? 0 : whole(p?.formN, 0, c.forms[form].perms.length);
   const seen = new Set();
   return {
@@ -318,16 +318,26 @@ export const packed = (c) => JSON.stringify({ game: "ZiDara", kind: "character",
 // Reads a saved sheet, this page's or one from Mo's 8 Dec sheet on claude.ai
 // (arch "Blade", spent and cond by name, mom, seer, secrets). Null if it isn't one.
 export function unpack(txt, id) {
-  let o;
-  try { o = JSON.parse(txt); } catch (e) { return null; }
-  const c = o && typeof o.character === "object" ? o.character : o;
-  if (!c || typeof c !== "object" || typeof c.perms !== "object" || !c.perms) return null;
-  if (c.play && typeof c.play === "object") return normal({ ...c, id });
-  const arch = typeof c.arch === "string" ? c.arch.toLowerCase() : "";
-  const base = normal({ ...c, id, arch, wants: c.secrets, play: null });
-  const spent = c.spent && typeof c.spent === "object" ? c.spent : {};
-  const pools = Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(base, g.key) - whole(spent[g.pool], 0, 99)]));
-  const cond = c.cond && typeof c.cond === "object" ? c.cond : {};
-  const conds = CONDITIONS.filter((k) => cond[k.name]).map((k) => k.key);
-  return normal({ ...base, play: { pools, conds, acts: c.acts, extra: c.extra, momentum: c.mom, tokens: SEER_TOKENS - whole(c.seer, 0, SEER_TOKENS), points: c.sumPts, notes: c.notes } });
+  try {
+    const o = JSON.parse(txt);
+    const c = o && typeof o.character === "object" ? o.character : o;
+    if (!c || typeof c !== "object" || typeof c.perms !== "object" || !c.perms) return null;
+    // Permissions under a skill this sheet hasn't got go into the notes, so nothing's lost.
+    const odd = Object.keys(c.perms).filter((s) => !SKILLS.includes(s) && Array.isArray(c.perms[s]) && c.perms[s].length);
+    const kept = odd.length ? `From the old sheet: ${odd.map((s) => `${s}: ${c.perms[s].map((t) => text(t)).filter(Boolean).join(", ")}`).join(". ")}.` : "";
+    if (c.play && typeof c.play === "object") {
+      const notes = [text(c.play.notes, 2000), kept].filter(Boolean).join("\n");
+      return normal({ ...c, id, play: { ...c.play, notes } });
+    }
+    const arch = typeof c.arch === "string" ? c.arch.toLowerCase() : "";
+    const base = normal({ ...c, id, arch, wants: c.secrets, play: null });
+    const spent = c.spent && typeof c.spent === "object" ? c.spent : {};
+    const pools = Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(base, g.key) - whole(spent[g.pool], 0, 99)]));
+    const cond = c.cond && typeof c.cond === "object" ? c.cond : {};
+    const conds = CONDITIONS.filter((k) => cond[k.name] === true).map((k) => k.key);
+    const notes = [typeof c.notes === "string" ? c.notes : "", kept].filter(Boolean).join("\n");
+    return normal({ ...base, play: { pools, conds, acts: c.acts, extra: c.extra, momentum: c.mom, tokens: SEER_TOKENS - whole(c.seer, 0, SEER_TOKENS), points: c.sumPts, notes } });
+  } catch (e) {
+    return null;
+  }
 }

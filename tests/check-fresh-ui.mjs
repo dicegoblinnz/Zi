@@ -250,11 +250,12 @@ await page.click("#b-paste");
 assert.equal(await text("#fs-who"), "Sera Voss");
 assert.equal(await page.locator("#pick option").count(), 3);
 // One off Mo's claude.ai sheet loads too.
-await page.fill("#paste-in", JSON.stringify({ game: "ZiDara", kind: "character", version: 1, character: { name: "Allarina", arch: "Seer", perms: { Fight: [], Endure: [], Move: [], Notice: ["Hunter"], Lore: [], Craft: [], Sway: [], Guile: [], Will: [] }, secrets: ["The abbot lies"], spent: { Stamina: 1 }, seer: 1 } }));
+await page.fill("#paste-in", JSON.stringify({ game: "ZiDara", kind: "character", version: 1, character: { name: "Allarina", arch: "Seer", perms: { Fight: [], Endure: [], Move: [], Notice: ["Hunter"], Know: [], Make: [], Sway: [], Command: [], Guile: [], Will: ["Stubborn"] }, secrets: ["The abbot lies"], spent: { Stamina: 1 }, seer: 1 } }));
 await page.click("#b-paste");
 assert.equal(await text("#fs-who"), "Allarina");
 assert.match(await lv("notice"), /2/);
 assert.match(await pool("body"), /2 \/ 3/);
+assert.match(await page.inputValue("#f-notes"), /Will: Stubborn/);
 await look("loaded");
 
 // A delete asks first, and can be put back.

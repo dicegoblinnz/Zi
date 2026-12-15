@@ -3,7 +3,9 @@
    the skills in their three groups and the archetype's own track. Sigil's tokens
    from site.css so both themes work, with the sheet's ember for its accents.
    One column on a phone, wider on a desk. */
-.fresh { --ember: #ff8a66; max-width: 68rem; margin: 0 auto; padding-block: 0 5rem; }
+.fresh { --ember: #ff8a66; max-width: 68rem; margin: 0 auto; padding-block: 0 5rem; overflow-wrap: anywhere; }
+/* Something focused after a redraw clears the sticky band. */
+.fs-view * { scroll-margin-top: 10rem; }
 :root[data-theme="light"] .fresh { --ember: #a8320f; }
 .fresh:focus { outline: none; }
 .fresh h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
@@ -57,7 +59,7 @@
 .fresh input:focus-visible, .fresh textarea:focus-visible, .fresh select:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
 .fresh input::placeholder, .fresh textarea::placeholder { color: var(--muted); opacity: 1; }
 .fs-check { display: flex; align-items: center; gap: 0.6rem; }
-.fs-check input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--ember); }
+.fresh .fs-check input { width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; flex: none; accent-color: var(--ember); }
 .fs-check label { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 .fs-msg:empty { display: none; }
 .fs-msg { margin-top: 0.5rem !important; font-weight: 700; }

@@ -180,4 +180,11 @@ ok("a saved sheet comes back, this page's own or one off the claude.ai sheet", (
   assert.equal(R.unpack('{"name":"no perms"}', "d"), null);
 });
 
+ok("a saved sheet that's odd or broken never throws", () => {
+  for (const t of ['{"perms":{},"play":{"conds":{}}}', '{"perms":{},"play":{"conds":5}}', '{"perms":{},"play":{"form":"map"}}', '{"perms":{},"play":{"form":"__proto__"}}', '{"perms":{"Will":["Stubborn"]},"cond":5,"spent":"x"}', "[]", "null", "{"]) {
+    const c = R.unpack(t, "x");
+    if (c) assert.equal(c.id, "x");
+  }
+  assert.match(R.unpack('{"perms":{"Will":["Stubborn"]}}', "x").play.notes, /Will: Stubborn/);
+});
 console.log(`\n${n} checks passed.`);
