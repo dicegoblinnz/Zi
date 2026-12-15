@@ -143,4 +143,41 @@ ok("a Broker holds five secrets, and a Shade's hiding ends with the scene", () =
   assert.equal(next.play.secrets.length, 5);
 });
 
+ok("Mo's 8 Dec sheet: a player, secrets and hidden wants, and actions a round", () => {
+  const c = R.normal({ id: "a", player: "  Ana ", wants: ["The captain owes money", "the captain owes money", ""], play: { acts: 9, extra: 1 } });
+  assert.equal(c.player, "Ana");
+  assert.deepEqual(c.wants, ["The captain owes money"]);
+  assert.equal(c.play.extra, 1);
+  assert.equal(c.play.acts, R.ACTIONS + 1);
+  const r = R.newRound(R.normal({ ...c, arch: "warden", play: { ...c.play, wall: 0 } }));
+  assert.equal(r.play.acts, 0);
+  assert.equal(r.play.extra, 0);
+  assert.equal(r.play.wall, R.wallMax(r));
+  assert.equal(R.newScene(c).play.acts, 0);
+});
+
+ok("a saved sheet comes back, this page's own or one off the claude.ai sheet", () => {
+  const c = R.normal({ id: "a", name: "Wren", arch: "blade", perms: { Fight: ["Duellist"] }, items: ["Sword"], wants: ["Hates the Steward"], play: { momentum: 2, conds: ["afraid"] } });
+  const back = R.unpack(R.packed(c), "b");
+  assert.equal(back.id, "b");
+  assert.equal(back.name, "Wren");
+  assert.equal(back.play.momentum, 2);
+  assert.deepEqual(back.play.conds, ["afraid"]);
+  assert.deepEqual(back.wants, ["Hates the Steward"]);
+  const old = { game: "ZiDara", kind: "character", version: 1, character: { id: "x", name: "Allarina", player: "Mo", arch: "Seer", perms: { Know: ["Historian", "Lawyer"], Sway: ["Priest"] }, spent: { Stamina: 1, Focus: 2, Confidence: 0 }, cond: { Injured: true, Exposed: false }, acts: 2, extra: 0, mom: 0, seer: 1, items: ["Prayer beads"], secrets: ["The abbot lies"], notes: "Hi" } };
+  const a = R.unpack(JSON.stringify(old), "c");
+  assert.equal(a.arch, "seer");
+  assert.equal(a.player, "Mo");
+  assert.equal(R.levelOf(a, "Know"), 3);
+  assert.equal(a.play.pools.body, 2);
+  assert.equal(a.play.pools.mind, R.poolMax(a, "mind") - 2);
+  assert.deepEqual(a.play.conds, ["injured"]);
+  assert.equal(a.play.tokens, 2);
+  assert.equal(a.play.acts, 2);
+  assert.deepEqual(a.wants, ["The abbot lies"]);
+  assert.equal(a.play.notes, "Hi");
+  assert.equal(R.unpack("not json", "d"), null);
+  assert.equal(R.unpack('{"name":"no perms"}', "d"), null);
+});
+
 console.log(`\n${n} checks passed.`);

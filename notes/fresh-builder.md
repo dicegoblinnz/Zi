@@ -1,13 +1,27 @@
-# The fresh builder (`/fresh/`)
+# The fresh character sheet (`/fresh/`)
+
+15 Dec 2026: Mo asked for the site to use the character sheet he designed (his claude.ai artifact "Zi'Dara Character Sheet", 8 Dec) and to make it live. `/fresh/` is now that sheet: one page you build and play from, with Sheet, Roll and Rules tabs. The list, builder and play views below are gone; what they did lives on the one sheet.
+
+## The 15 Dec sheet
+
+- Sheet: your characters (a picker, New, Delete that asks first and can be undone, Save to file, Load from file, paste or copy as text), who they are (name, player, a line, the archetype), three big pool cards with meters, This round (3 action dots, an extra one, New round, End scene, the five conditions as chips), the skills in Body, Mind and Soul with permissions written inline, the archetype's own track, items, secrets and hidden wants, and notes. Each "i" opens a short tip in Mo's sheet's words.
+- Roll: a clash (attacking or defending, your skill and level, helpers, what fits steps your tie die up, their level, steps and Exposed, then Compare; a losing defender pays the cost or takes a condition), group level, and any die.
+- Rules: the sheet's rules text, folded into sections, with Trial marks on what isn't settled.
+- Saved files are `{game:"ZiDara",kind:"character",version:1,character}`, the same as Mo's sheet, and `R.unpack()` reads one saved off his claude.ai sheet too.
+- Old `#b=<id>` and `#p=<id>` links open that character's sheet.
+- Calls made: the site's Sigil look (Cinzel, Alegreya Sans, plum and gold) rather than the design's indigo and Bitter, with its ember kept for accents; all eight archetypes kept, since the design had fewer; the Summoner's minions stay the site's buy list; actions a round are a trial number (`ACTIONS`).
+- Not matched: the design's Crew tab (a live shared table), since `/fresh/` has no accounts.
+
+## Before 15 Dec
 
 Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living beside the current one, which stays as it is. The fresh direction is his 29 Nov to 1 Dec chats, written up in the doc "Zi'Dara: fresh direction (one page)". None of it is in the book yet, so `/fresh/` is kept out of search and the chapters, the Learn deck and the change log don't mention it.
 
 ## What's where
 
 - `src/fresh/rules.js`: the rules a character needs, pure. Every number Mo might change is a constant at the top.
-- `src/fresh/fresh.js`: the page. The list, the builder (`#b=<id>`) and the play sheet (`#p=<id>`).
+- `src/fresh/fresh.js`: the page, the one sheet with its Sheet, Roll and Rules tabs (`#sheet`, `#roll`, `#rules`).
 - `src/styles/fresh.css`, `src/pages/fresh.astro`.
-- Characters are kept on the phone as `zi-fresh`, a list at `v: 1`. Nothing reads or writes `zi-characters`, and there's no account sync yet.
+- Characters are kept on the phone as `zi-fresh`, a list at `v: 1` with `cur`, the one open. Nothing reads or writes `zi-characters`, and there's no account sync yet.
 - The Characters page links to it from its intro (the static page and `app.js`).
 - `tests/check-fresh.mjs` checks the rules with no browser, and `tests/check-fresh-ui.mjs` plays it on a phone after a build. `/fresh/` is in `tests/check-site.mjs`'s pages too.
 
@@ -42,4 +56,4 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 
 ## Not built
 
-Accounts and campaigns, printing, a second archetype, progression between sessions, enemies and potential, telegraphs.
+Accounts and campaigns (so no Crew tab), printing, a second archetype, progression between sessions, enemies and potential, telegraphs.

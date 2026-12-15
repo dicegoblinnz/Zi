@@ -22,6 +22,10 @@ export const MAX_LEVEL = 5;
 export const START_PERMS = 8;
 export const MAX_TEXT = 60;
 export const MAX_ITEMS = 12;
+// Secrets and hidden wants, for social scenes (Mo's 8 Dec sheet).
+export const MAX_WANTS = 12;
+// Actions a round, before any extra ones.
+export const ACTIONS = 3;
 
 // Ties: a d4, up a size for each permission or item that fits, d20 at most.
 export const TIE_DICE = [4, 6, 8, 10, 12, 14, 16, 18, 20];
@@ -212,7 +216,12 @@ export function normal(c = {}) {
     .map((f) => ({ name: text(f?.name, 30), perms: (Array.isArray(f?.perms) ? f.perms : []).map((x) => ({ t: text(x?.t), s: SKILLS.includes(x?.s) ? x.s : "" })).filter((x) => x.t && x.s).slice(0, FORM_PERMS) }))
     .filter((f) => f.name)
     .slice(0, MAX_FORMS);
-  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), concept: text(c.concept, 140), perms, items, forms, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
+  const seenW = new Set();
+  const wants = (Array.isArray(c.wants) ? c.wants : [])
+    .map((t) => text(t, 140))
+    .filter((t) => t && !seenW.has(key(t)) && seenW.add(key(t)))
+    .slice(0, MAX_WANTS);
+  const out = { v: 1, id: text(c.id, 40) || "c", name: text(c.name), player: text(c.player, 40), concept: text(c.concept, 140), perms, items, wants, forms, arch: archOf(c.arch)?.key || "", at: Number(c.at) || 0 };
   out.play = normalPlay(out, c.play);
   return out;
 }
@@ -252,6 +261,8 @@ export function normalPlay(c, p = {}) {
     debts: (Array.isArray(p?.debts) ? p.debts : []).map((x) => text(x, 40)).filter((x) => x && !seen.has(key(x)) && seen.add(key(x))).slice(0, MAX_DEBTS),
     pools,
     conds,
+    extra: whole(p?.extra, 0, 9),
+    acts: whole(p?.acts, 0, ACTIONS + whole(p?.extra, 0, 9)),
     momentum: whole(p?.momentum, 0, MOMENTUM_MAX),
     tokens: p?.tokens == null ? SEER_TOKENS : whole(p.tokens, 0, SEER_TOKENS),
     points: whole(p?.points, 0, 999),
@@ -269,9 +280,14 @@ export function withPerms(c, perms) {
 
 export const isOut = (c) => c.play.conds.length > CARRY;
 
+// A new round: your actions come back, and a Warden's Wall fills.
+export function newRound(c) {
+  return { ...c, play: { ...c.play, acts: 0, extra: 0, wall: wallMax(c), hand: null } };
+}
+
 // A new scene: the pools fill, and the archetype's track starts again. Conditions stay till they're cleared.
 export function newScene(c) {
-  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), momentum: 0, tokens: SEER_TOKENS, wall: wallMax(c), hidden: false, hand: null, form: -1, formN: 0 };
+  const play = { ...c.play, pools: Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(c, g.key)])), acts: 0, extra: 0, momentum: 0, tokens: SEER_TOKENS, wall: wallMax(c), hidden: false, hand: null, form: -1, formN: 0 };
   return { ...c, play };
 }
 
@@ -295,4 +311,23 @@ export function checks(c) {
 export function summon(points, roll) {
   const dice = Array.from({ length: whole(points, 0, 30) }, () => roll(6));
   return { dice, total: dice.reduce((a, b) => a + b, 0) };
+}
+
+// A sheet saved to a file, or pasted: { game: "ZiDara", kind: "character", version: 1, character }.
+export const packed = (c) => JSON.stringify({ game: "ZiDara", kind: "character", version: 1, character: c }, null, 1);
+// Reads a saved sheet, this page's or one from Mo's 8 Dec sheet on claude.ai
+// (arch "Blade", spent and cond by name, mom, seer, secrets). Null if it isn't one.
+export function unpack(txt, id) {
+  let o;
+  try { o = JSON.parse(txt); } catch (e) { return null; }
+  const c = o && typeof o.character === "object" ? o.character : o;
+  if (!c || typeof c !== "object" || typeof c.perms !== "object" || !c.perms) return null;
+  if (c.play && typeof c.play === "object") return normal({ ...c, id });
+  const arch = typeof c.arch === "string" ? c.arch.toLowerCase() : "";
+  const base = normal({ ...c, id, arch, wants: c.secrets, play: null });
+  const spent = c.spent && typeof c.spent === "object" ? c.spent : {};
+  const pools = Object.fromEntries(GROUPS.map((g) => [g.key, poolMax(base, g.key) - whole(spent[g.pool], 0, 99)]));
+  const cond = c.cond && typeof c.cond === "object" ? c.cond : {};
+  const conds = CONDITIONS.filter((k) => cond[k.name]).map((k) => k.key);
+  return normal({ ...base, play: { pools, conds, acts: c.acts, extra: c.extra, momentum: c.mom, tokens: SEER_TOKENS - whole(c.seer, 0, SEER_TOKENS), points: c.sumPts, notes: c.notes } });
 }

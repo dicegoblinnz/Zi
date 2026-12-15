@@ -1,7 +1,9 @@
-// /fresh/ played on a phone, after `npm run build`: node tests/check-fresh-ui.mjs [folder for screenshots]
-// Builds a Blade, plays her, then a Seer and a Summoner's own tracks, at 390 and
-// 320 wide in both themes with axe, and checks the companion's own characters
-// are never touched.
+// /fresh/, the character sheet, played on a phone after `npm run build`:
+// node tests/check-fresh-ui.mjs [folder for screenshots]
+// Builds a Blade on the sheet and plays her (pools, the round, conditions, a
+// clash), runs each archetype's own track, saves and loads a sheet as text, at
+// 390 and 320 wide in both themes with axe, and checks the companion's own
+// characters are never touched.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -56,151 +58,153 @@ const text = (sel) => page.locator(sel).innerText();
 await page.goto(BASE + "/fresh/");
 await page.evaluate(() => localStorage.setItem("zi-characters", '{"keep":"me"}'));
 await page.reload();
-await look("list-empty");
+assert.equal(await text("#fs-who"), "New character");
+await look("sheet-empty");
 
-// Build a Blade.
-await page.click('[data-do="new"]');
+// Build a Blade on the sheet.
 await page.fill("#f-name", "Sera Voss");
-assert.equal(await text(".fr-head h1"), "Sera Voss");
+assert.equal(await text("#fs-who"), "Sera Voss");
+await page.fill("#f-player", "Mo");
 await page.fill("#f-concept", "A retired duellist who owes the wrong people");
+await page.selectOption("#f-arch", "blade");
 await page.fill("#in-fight", "Duellist");
 await page.press("#in-fight", "Enter");
-await page.click('[data-do="ideas"][data-s="Fight"]');
+await page.click("#ib-fight");
 await page.click('[data-do="idea"][data-t="Soldier"]');
-assert.match(await text(".fr-skill:has(#sk-fight) .fr-lvl"), /3/);
+const lv = (s) => text(`.fs-skill:has(#sk-${s}) .fs-lv`);
+assert.match(await lv("fight"), /3/);
 for (const [s, t] of [["move", "Acrobat"], ["move", "Rider"], ["notice", "Sentry"], ["notice", "Gambler"], ["guile", "Liar"], ["sway", "Courtier"]]) {
   await page.fill(`#in-${s}`, t);
   await page.press(`#in-${s}`, "Enter");
 }
 assert.match(await text("#fr-count"), /8 of 8/);
-assert.match(await text(".fr-group:has(#sk-fight) .fr-pool"), /Stamina 7/);
+const pool = (g) => text(`.fs-pool:has(#pl-${g}) .fs-big`);
+assert.match(await pool("body"), /7 \/ 7/);
 // The same one twice doesn't count.
 await page.fill("#in-guile", "liar");
 await page.press("#in-guile", "Enter");
 assert.match(await text("#fr-count"), /8 of 8/);
-assert.match(await text("#fr-checks"), /Pick an archetype/);
-await page.click("#ar-blade");
-assert.match(await text("#fr-checks"), /ready/);
 await page.fill("#in-item", "Rapier");
 await page.press("#in-item", "Enter");
-await look("build");
+await page.fill("#in-want", "The captain owes the Steward money");
+await page.press("#in-want", "Enter");
+await page.click("#i-stamina");
+assert.equal(await page.locator(".fs-tip").count(), 1);
+await look("sheet-blade");
 
-// Play her.
-await page.click('a:has-text("Play them")');
-assert.match(await text(".fr-head h1"), /Sera Voss/);
+// Play her: pools, actions, Momentum and conditions.
 await page.click("#pd-body");
 await page.click("#pd-body");
-assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 5 of 7/);
-await page.fill("#h-a", "10");
-await page.fill("#h-d", "3");
-assert.match(await text("#h-out"), /Pay 7/);
-await page.fill("#h-d", "10");
-assert.match(await text("#h-out"), /tie/);
-// A tie on Fight: two permissions and the rapier is a d10.
-await page.click("#ts-fight");
-assert.match(await text("#t-roll"), /d4/);
-await page.click('[data-do="t-fit"]:has-text("Duellist")');
-await page.click('[data-do="t-fit"]:has-text("Soldier")');
-await page.click('[data-do="t-fit"]:has-text("Rapier")');
-assert.match(await text("#t-roll"), /d10/);
-await page.click("#t-roll");
-const rolled = Number((await text(".fr-big")).match(/\d+/)[0]);
-assert.ok(rolled >= 1 && rolled <= 10);
-// Momentum: three engages, then an extra action.
+assert.match(await pool("body"), /5 \/ 7/);
+await page.click("#act-0");
+await page.click("#act-1");
+assert.equal(await page.locator(".fs-dot.is-used").count(), 2);
 assert.ok(await page.locator("#mo-1").isDisabled());
 for (let i = 0; i < 3; i++) await page.click("#mo-gain");
 await page.click("#mo-3");
 assert.match(await page.locator(".fr-track").getAttribute("aria-label"), /Momentum 0 of 5/);
-await page.click("#mo-gain");
-// Conditions: the fourth takes her out.
+assert.equal(await page.locator(".fs-dot").count(), 4);
 for (const k of ["injured", "afraid", "dazed"]) await page.click(`#cd-${k}`);
 assert.equal(await page.locator(".fr-note.is-harm").count(), 0);
 await page.click("#cd-exposed");
-assert.match(await text(".fr-note.is-harm >> nth=0"), /out of the scene/);
+assert.match(await text(".fr-note.is-harm"), /out of the scene/);
 await page.fill("#f-notes", "Owes the Brass Court 40.");
-await look("play-blade");
+await look("sheet-play");
 await page.click("#cd-exposed");
-// A reload keeps it all, and a new scene fills the pools but not the conditions.
+// A reload keeps it all; a new round clears the actions, and End scene fills the pools but keeps the conditions.
 await page.reload();
-assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 5 of 7/);
+assert.match(await pool("body"), /5 \/ 7/);
 assert.equal(await page.inputValue("#f-notes"), "Owes the Brass Court 40.");
-await page.click("#scene");
-assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 7 of 7/);
-assert.equal(await page.locator(".fr-cond.is-on").count(), 3);
-assert.match(await page.locator(".fr-track").getAttribute("aria-label"), /Momentum 0/);
+await page.click("#b-round");
+assert.equal(await page.locator(".fs-dot.is-used").count(), 0);
+assert.equal(await page.locator(".fs-dot").count(), 3);
+await page.click("#b-scene");
+assert.match(await pool("body"), /7 \/ 7/);
+assert.equal(await page.locator(".fs-chip.is-on").count(), 3);
+for (const k of ["injured", "afraid", "dazed"]) await page.click(`#cd-${k}`);
+
+// A clash on the Roll tab: higher wins outright, a tie is rolled on Duellist, Soldier and the rapier.
+await page.click("#tab-roll");
+await page.selectOption("#c-skill", "Fight");
+await page.fill("#c-their", "2");
+await page.click("#c-go");
+assert.match(await text("#c-out"), /win/i);
+await page.click("#c-def");
+await page.fill("#c-their", "5");
+await page.click("#c-go");
+assert.match(await text("#c-out"), /Pay 2 Stamina/);
+await page.click("#c-pay");
+await page.fill("#c-their", "3");
+for (const i of [0, 1, 2]) await page.click(`#cf-${i}`);
+assert.match(await text(".fs-side.is-me .fr-count"), /d10/);
+await page.click("#c-go");
+assert.equal(await page.locator(".fs-die").count(), 2);
+await page.fill("#g-lead", "3");
+await page.fill("#g-pot", "10");
+assert.match(await text("#g-out"), /Acts at 5/);
+await page.click("#fd-20");
+const rolled = Number((await text("#fd-out")).match(/\d+/)[0]);
+assert.ok(rolled >= 1 && rolled <= 20);
+await look("roll");
+await page.click("#tab-rules");
+assert.ok((await page.locator(".fs-rule").count()) >= 4);
+await look("rules");
+await page.click("#tab-sheet");
+assert.match(await pool("body"), /5 \/ 7/);
+
+const become = async (k) => { await page.selectOption("#f-arch", k); };
+const arch = (sel = "") => text(`section:has(#ar-h) ${sel}`.trim());
 
 // A Seer's tokens.
-await page.click('a:has-text("Change them")');
-await page.click("#ar-seer");
-await page.click('a:has-text("Play them")');
-await page.click("#tk-0");
-await page.click("#tk-1");
-await page.click("#tk-2");
+await become("seer");
+for (const i of [0, 1, 2]) await page.click(`#tk-${i}`);
 assert.ok(await page.locator("#tk-0").isDisabled());
 await page.click("#tk-back");
 assert.match(await page.locator(".fr-track").getAttribute("aria-label"), /1 of 3/);
-await look("play-seer");
 
 // A Summoner: 3 Stamina for 3d6, fodder at 2, one used.
-await page.click('a:has-text("Change them")');
-await page.click("#ar-summoner");
-await page.click('a:has-text("Play them")');
+await page.click("#b-scene");
+await become("summoner");
 await page.click("#sn-up");
 await page.click("#sn-up");
 await page.click("#s-go");
-assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 4 of 7/);
-const pts = Number((await text(".fr-step:has(#pl-arch) .fr-count")).match(/\d+/)[0]);
+assert.match(await pool("body"), /4 \/ 7/);
+const pts = Number((await arch(".fr-count")).match(/\d+/)[0]);
 assert.ok(pts >= 3 && pts <= 18);
 await page.click("#buy-fodder");
 assert.match(await text(".fr-minions"), /1 Fodder/);
-assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), new RegExp(String(pts - 2)));
-await look("play-summoner");
+await look("summoner");
 await page.click("#use-0");
 assert.equal(await page.locator(".fr-minions").count(), 0);
 
-// A Gambler: a hand, two dice rolled again for 1 Focus, twice at most.
-const become = async (k) => { await page.click('a:has-text("Change them")'); await page.click(`#ar-${k}`); await page.click('a:has-text("Play them")'); };
+// A Gambler: a hand, two dice rolled again for 1 Focus.
 await become("gambler");
 await page.click("#g-roll");
 assert.equal(await page.locator(".fr-die").count(), 5);
-assert.ok((await text(".fr-hand")).length > 5);
 await page.click("#gd-0");
 await page.click("#gd-1");
 await page.click("#g-reroll-mind");
-assert.match(await text(".fr-group:has(#pd-mind) .fr-step-n"), /Focus 4 of 5/);
-await look("play-gambler");
-await page.click("#gd-2");
-await page.click("#g-reroll-soul");
-assert.ok(await page.locator("#gd-0").isDisabled());
-assert.match(await text(".fr-step:has(#pl-arch)"), /your hand for the round/);
+assert.match(await pool("mind"), /4 \/ 5/);
+await look("gambler");
 
-// A Warden: the Wall is Stamina's 7, worn down and braced.
+// A Warden's Wall.
 await become("warden");
-assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 7 of 7/);
-await page.click("#wl-hit");
-await page.click("#wl-hit");
-await page.click("#wl-hit");
+assert.match(await arch(".fr-count"), /Wall 7 of 7/);
+for (let i = 0; i < 3; i++) await page.click("#wl-hit");
 await page.click("#wl-brace");
-assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 6 of 7/);
-await look("play-warden");
-await page.click("#wl-full");
-assert.match(await text(".fr-step:has(#pl-arch) .fr-count"), /Wall 7 of 7/);
+assert.match(await arch(".fr-count"), /Wall 6 of 7/);
 
 // A Shade: vanish, then 2 Confidence for a shift of 4.
+await page.click("#b-scene");
 await become("shade");
 await page.click("#sh-in");
-await look("play-shade");
 await page.click("#strike-soul");
-assert.match(await text(".fr-step:has(#pl-arch) .fr-result"), /shift of 4/);
-assert.match(await text(".fr-group:has(#pd-soul) .fr-step-n"), /Confidence 2 of 5/);
-await page.click("#sh-in");
-await page.click("#sh-strike");
-assert.match(await text(".fr-step:has(#pl-arch) .fr-result"), /shift of 2/);
+assert.match(await arch(".fr-result"), /shift of 4/);
+assert.match(await pool("soul"), /3 \/ 5/);
 
 // A Shifter: a wolf written with two permissions, grown into and lost one at a time.
-await page.click('a:has-text("Change them")');
-await page.click("#ar-shifter");
-assert.match(await text("#fr-checks"), /Write a form/);
+await page.click("#b-scene");
+await become("shifter");
 await page.fill("#fm-new", "Wolf");
 await page.press("#fm-new", "Enter");
 await page.fill("#fp-t-0", "Tracker");
@@ -209,19 +213,14 @@ await page.press("#fp-t-0", "Enter");
 await page.fill("#fp-t-0", "Pack hunter");
 await page.selectOption("#fp-s-0", "Fight");
 await page.press("#fp-t-0", "Enter");
-assert.match(await text("#fr-checks"), /ready/);
-await look("build-shifter");
-await page.click('a:has-text("Play them")');
 await page.click("#fm-0");
-assert.match(await text(".fr-sheet div:has-text('Notice') dt"), /4/);
+assert.match(await lv("notice"), /4/);
 await page.click("#fm-more");
-assert.match(await text(".fr-sheet div:has-text('Fight') dt"), /4/);
-assert.match(await text(".fr-group:has(#pd-body) .fr-step-n"), /Stamina 3 of 7/);
-await look("play-shifter");
+assert.match(await lv("fight"), /4/);
+await look("shifter");
 await page.click("#fm-lose");
-assert.match(await text(".fr-sheet div:has-text('Fight') dt"), /3/);
 await page.click("#fm-lose");
-assert.match(await text(".fr-step:has(#pl-arch)"), /You're yourself/);
+assert.match(await arch(), /You're yourself/);
 
 // A Broker: a Debt cashed for a secret, and the secret burned.
 await become("broker");
@@ -230,24 +229,45 @@ await page.press("#db-who", "Enter");
 await page.fill("#sc-who", "Dace");
 await page.fill("#sc-what", "Skims the harbour toll");
 await page.press("#sc-what", "Enter");
-await look("play-broker");
 await page.click("#db-s-0");
 assert.equal(await page.locator('[data-do="sec-burn"]').count(), 2);
-assert.equal(await page.locator('[data-do="debt-cash"]').count(), 0);
 await page.click("#sb-0");
 assert.equal(await page.locator('[data-do="sec-burn"]').count(), 1);
 await page.reload();
-assert.match(await text(".fr-step:has(#pl-arch)"), /Orla Strand/);
+assert.match(await arch(), /Orla Strand/);
 
-// The list, a delete and putting them back.
-await page.click('a:has-text("All characters")');
-assert.match(await text(".fr-list"), /Sera Voss/);
-await look("list");
-await page.click('a:has-text("Change")');
-await page.click('[data-do="delete"]');
-assert.equal(await page.locator(".fr-list").count(), 0);
-await page.click('[data-do="undelete"]');
-assert.match(await text(".fr-list"), /Sera Voss/);
+// Save as text, a second character, then the first pasted back in as a copy.
+await page.click(".fs-paste summary");
+await page.click("#b-copy");
+await page.waitForFunction(() => document.querySelector("#paste-in").value.includes("ZiDara"));
+const saved = await page.inputValue("#paste-in");
+assert.match(saved, /"game": "ZiDara"/);
+await page.click("#b-new");
+assert.equal(await text("#fs-who"), "New character");
+await page.fill("#f-name", "Pip");
+await page.fill("#paste-in", saved);
+await page.click("#b-paste");
+assert.equal(await text("#fs-who"), "Sera Voss");
+assert.equal(await page.locator("#pick option").count(), 3);
+// One off Mo's claude.ai sheet loads too.
+await page.fill("#paste-in", JSON.stringify({ game: "ZiDara", kind: "character", version: 1, character: { name: "Allarina", arch: "Seer", perms: { Fight: [], Endure: [], Move: [], Notice: ["Hunter"], Lore: [], Craft: [], Sway: [], Guile: [], Will: [] }, secrets: ["The abbot lies"], spent: { Stamina: 1 }, seer: 1 } }));
+await page.click("#b-paste");
+assert.equal(await text("#fs-who"), "Allarina");
+assert.match(await lv("notice"), /2/);
+assert.match(await pool("body"), /2 \/ 3/);
+await look("loaded");
+
+// A delete asks first, and can be put back.
+await page.click("#b-del");
+await page.click("#del-yes");
+assert.equal(await page.locator("#pick option").count(), 3);
+await page.click("#b-undo");
+assert.equal(await text("#fs-who"), "Allarina");
+
+// An old link to a character opens their sheet.
+const id = await page.evaluate(() => JSON.parse(localStorage.getItem("zi-fresh")).list.find((x) => x.name === "Pip").id);
+await page.goto(`${BASE}/fresh/#p=${id}`);
+assert.equal(await text("#fs-who"), "Pip");
 
 assert.equal(await page.evaluate(() => localStorage.getItem("zi-characters")), '{"keep":"me"}');
 // The Characters page links here.
@@ -257,4 +277,4 @@ await page.waitForURL(/\/fresh\/$/);
 assert.deepEqual(errors, []);
 await browser.close();
 server.close();
-console.log("The fresh builder plays through on a phone.");
+console.log("The fresh character sheet plays through on a phone.");
