@@ -9,12 +9,14 @@ source: 2026-10-02 rulebook
 updated: 2026-10-26
 ---
 :::quote
-The Oracle is three d20s. It's how the world makes up its mind when nobody at the table wants to decide.
+The Oracle is three d20s. Roll it when there's a question about the world and nobody at the table wants to decide the answer.
 :::
 
-**Anyone at the table can roll it.** The GM rolls it for anything about the world she hasn't decided yet. A player rolls it to ask about the world when nobody at the table knows the answer. You don't have to be playing solo to use it. It's never how you *do* things, though: actions are always rolled with steps.
+**Anyone at the table can roll it.** The GM rolls it for anything about the world she hasn't decided yet. A player rolls it to ask about the world when nobody at the table knows the answer. You don't have to be playing solo to use it. It's never how you *do* things, though. Actions are always rolled with steps.
 
 ## The Three Dice {#the-three-dice}
+
+The Oracle is three d20s, and each one has its own job:
 
 -   **Fate** is the target: how hard the question is.
 -   **Boon** says whether the answer is *yes*.
@@ -32,13 +34,20 @@ Before you roll, say how likely the answer is. If nobody can say, it's even.
 -   **Likely.** Roll two Boon dice and keep the higher. Yes comes up about two times in three.
 -   **Unlikely.** Roll two Boon dice and keep the lower. Yes comes up about one time in three.
 
-Fate and Bane stay as they are, so Bane's just as likely to bite either way. Read the dice you kept, Harmony and all.
+Fate and Bane don't change, so Bane is just as likely to bite either way. Read the dice you kept, Harmony and all.
 
 :::example[Is the household asleep?]
-It's two in the morning, so the GM says it's likely. She rolls Fate 11 and Bane 6, and two Boon dice, 4 and 15. She keeps the 15. Boon beats Fate and Bane doesn't, so it's a yes: the house is dark and quiet.
+It's two in the morning, so the GM says it's likely. She rolls:
+
+-   Fate 11 and Bane 6.
+-   Two Boon dice, 4 and 15. She keeps the 15.
+
+Boon beats Fate and Bane doesn't, so it's a yes. The house is dark and quiet.
 :::
 
 ## The Four Readings {#the-four-readings}
+
+When no two dice match, compare Boon and Bane with Fate and read the answer off this table.
 
 | Result | The dice | What it means |
 | --- | --- | --- |
@@ -49,11 +58,13 @@ It's two in the morning, so the GM says it's likely. She rolls Fate 11 and Bane 
 
 ## Harmony {#harmony}
 
+When any two dice match, read Harmony instead of the four readings.
+
 | Result | The dice | What it means |
 | --- | --- | --- |
 | **Fate = Boon** | The dice agree on difficulty and answer. | Great Boon. Roll on the Boon table. |
 | **Fate = Bane** | The dice agree on difficulty and trouble. | Great Bane. Roll on the Twist table, and make it a big one. |
-| **Boon = Bane, both above Fate** | Both dice agree the answer's happening, and both agree it costs. | Great Boon with Great Bane. Roll on both tables. |
+| **Boon = Bane, both above Fate** | Both dice agree the answer is happening, and both agree it costs. | Great Boon with Great Bane. Roll on both tables. |
 | **Boon = Bane, both under Fate** | Both dice agree the answer isn't happening. | A definitive no. It's flat, so play it as the world refusing to be dramatic. |
 | **All three match** | Fate, Boon, and Bane all show the same number. | Scene-defining fact. Whoever asked introduces something true about the story. |
 
@@ -61,18 +72,22 @@ It's two in the morning, so the GM says it's likely. She rolls Fate 11 and Bane 
 
 **The GM rolls it** when she really doesn't know the answer to a question about the world.
 
-**A player rolls it** to ask a question about the world that nobody at the table can answer, like *is there a way up this wall?* Then, if there's one, they roll their steps to climb it.
+**A player rolls it** to ask a question about the world that nobody at the table can answer, like *is there a way up this wall?* If there is one, they then roll their steps to climb it.
 
 **A solo player rolls it** whenever they'd otherwise ask a GM a question.
 
 ## When Not to Roll It {#when-not-to-roll-it}
 
+Don't roll the Oracle when any of these is true:
+
 -   A permission on the sheet plainly covers it, so the GM just tells you.
--   The story's already decided.
+-   The story has already decided it.
 -   The stakes are so high that a bad roll would break the scene.
 -   You're trying to strip a tag, impose a condition, or do anything else another rule already handles.
 
 ## The Twist: d12 {#the-twist-d12}
+
+Roll a d12 here whenever a result tells you to roll on the Twist table.
 
 1.  It takes longer than you thought.
 2.  Someone notices.
@@ -89,6 +104,8 @@ It's two in the morning, so the GM says it's likely. She rolls Fate 11 and Bane 
 
 ## The Boon: d12 {#the-boon-d12}
 
+Roll a d12 here whenever a result tells you to roll on the Boon table.
+
 1.  You find something extra.
 2.  Someone owes you a favour.
 3.  You gain a piece of information.
@@ -104,12 +121,14 @@ It's two in the morning, so the GM says it's likely. She rolls Fate 11 and Bane 
 
 ## Six Worked Examples {#six-worked-examples}
 
+Here's the Oracle answering six questions, so you can see how each kind of result plays out.
+
 :::example
 **The question:** *Is the household asleep?*
 
 Fate rolls 11, Boon rolls 14 and Bane rolls 6.
 
-Boon beats Fate and Bane doesn't: **Yes.** The household's asleep, so in you go.
+Boon beats Fate and Bane doesn't: **Yes.** The household is asleep, so in you go.
 :::
 
 :::example
@@ -117,7 +136,7 @@ Boon beats Fate and Bane doesn't: **Yes.** The household's asleep, so in you go.
 
 Fate rolls 11, Boon rolls 15 and Bane rolls 18.
 
-Both beat Fate: **Yes, but.** They're asleep, but one of them is dreaming about you. Roll the Twist and it's a 7: it leaves a trace. Whoever's asleep upstairs is going to wake up tomorrow knowing something was wrong.
+Both beat Fate: **Yes, but.** They're asleep, but one of them is dreaming about you. The Twist roll is a 7: it leaves a trace. Whoever is asleep upstairs is going to wake up tomorrow knowing something was wrong.
 :::
 
 :::example
@@ -133,7 +152,11 @@ Neither beats Fate: **No.** Someone's awake inside, so move on.
 
 Fate rolls 8, Boon rolls 8 and Bane rolls 14.
 
-Fate and Boon match: **Great Boon.** Yes, and it went better than expected. Roll on the Boon table and it's a 3: you gain a piece of information. He's got a weapon, and now you know exactly what it is. You also know where he keeps it, and you know he doesn't think anyone can take it.
+Fate and Boon match: **Great Boon.** Yes, and it went better than expected. The Boon roll is a 3: you gain a piece of information. So you know three things:
+
+-   He's got a weapon, and you know exactly what it is.
+-   You know where he keeps it.
+-   You know he doesn't think anyone can take it.
 :::
 
 :::example
@@ -141,7 +164,7 @@ Fate and Boon match: **Great Boon.** Yes, and it went better than expected. Roll
 
 Fate rolls 15, Boon rolls 15 and Bane rolls 15.
 
-All three match: **Scene-defining fact.** Whoever asked introduces something true about the story. She says: "There's a hidden door in the far corner of the cellar. It was bricked over a hundred years ago to hide a passage, and it's still there, still open on the other side." It's true, with no roll and no cost, and the scene has changed.
+All three match: **Scene-defining fact.** Whoever asked introduces something true about the story. She says: "There's a hidden door in the far corner of the cellar. It was bricked over a hundred years ago to hide a passage, and it's still there, still open on the other side." That's now true, with no roll and no cost, and the scene has changed.
 :::
 
 :::example
@@ -149,5 +172,8 @@ All three match: **Scene-defining fact.** Whoever asked introduces something tru
 
 Fate rolls 6, Boon rolls 9 and Bane rolls 9.
 
-Boon and Bane match, and both are above Fate: **Great Boon with Great Bane.** Yes, there's a way, and something happens while you take it. Roll on the Boon table and the Twist table. The Boon's a 5: you gain an ally. The Twist is an 11: it works one time only. So you get up, you find someone on the other side who decides to help you, and this specific route will never work again.
+Boon and Bane match, and both are above Fate: **Great Boon with Great Bane.** Yes, there's a way, and something happens while you take it. Roll on the Boon table and the Twist table:
+
+-   The Boon is a 5: you gain an ally. Someone on the other side decides to help you.
+-   The Twist is an 11: it works one time only. You get up, and this route will never work again.
 :::

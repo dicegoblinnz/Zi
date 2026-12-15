@@ -9,14 +9,14 @@ source: 2026-10-02 rulebook
 updated: 2026-11-14
 ---
 :::quote
-You build everything else with the same tools you used to make your character.
+You build the rest of the world with the same tools you used to make your character.
 :::
 
-Everything's built the same way: a few plain sentences, something it wants and a secret. Roll on the tables below, or just read down them for ideas. Factions get their own chapter (see [Factions](#factions)).
+You build everything the same way: a few plain sentences, something it wants and a secret. Roll on the tables below, or just read down them for ideas. Factions get their own chapter (see [Factions](#factions)).
 
 ## Regions {#regions}
 
-Start with three questions:
+Build a region by answering three questions, then roll or pick its tension:
 
 -   **What holds it together, and what's pulling it apart?**
 -   **Who runs it, really?**
@@ -39,6 +39,8 @@ Start with three questions:
 
 ## Places {#s-world-places}
 
+Give a place a complication. Roll on this table or pick one.
+
 | d12 | The complication |
 | --- | --- |
 | 1 | It belongs to someone who shouldn't be crossed. |
@@ -55,6 +57,8 @@ Start with three questions:
 | 12 | The only place in the region where a certain thing is possible. |
 
 ## People {#people}
+
+Give a person something they want and something they're hiding. Roll on both tables or pick.
 
 | d12 | What they want |
 | --- | --- |
@@ -87,6 +91,8 @@ Start with three questions:
 | 12 | They're far more capable than they look, or far less. |
 
 ## Hooks {#hooks}
+
+A hook is the trouble that pulls the party in. Roll a d20 or pick one.
 
 | d20 | The trouble |
 | --- | --- |

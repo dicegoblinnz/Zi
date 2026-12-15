@@ -9,17 +9,17 @@ source: 2026-10-02 rulebook
 updated: 2026-11-09
 ---
 :::quote
-Every long campaign hits a week where it isn't working.
+Every long campaign has a week where it isn't working.
 :::
 
 ## When a Rule Feels Wrong {#when-a-rule-feels-wrong}
 
-Try ignoring it first: play without it for a session.
+Try ignoring it first, and play a session without it.
 
 ## When Fights Feel Too Easy, or Too Hard {#when-fights-feel-too-easy-or-too-hard}
 
--   **Too easy?** Check the budgets: are you actually spending the [round budget](#s-budget), and are the boss's multipliers as big as it needs, sized to the [threat budget](#s-threat-budget)? Count the dice too: each die a Root rolls stops one, and it splits its whole number to meet what's coming, so one die at each of them is a fair round, and two or three at the same Root, from different threats, is a hard one. Are your telegraphs aimed at stakes, clocks, Minds and Souls, or only at the crew's Bodies? Add a stake the crew can't ignore. Look at your threats' [vulnerabilities](#s-vulnerable) as well, because each one lets a single hit strip two tags.
--   **Too hard?** Run the next scene as a breather. Give the boss an obvious weak point. Make sure every threat that matters has something driving it, so fighting isn't the only way through. Check you're not stacking [vulnerabilities](#s-vulnerable) on the crew, because each one adds another hit to every hit it fits.
+-   **Too easy?** Check the budgets. Are you actually spending the [round budget](#s-budget)? Are the boss's multipliers as big as it needs, sized to the [threat budget](#s-threat-budget)? Count the dice too. Each die a Root rolls stops one, and the Root splits its whole number to meet what's coming. So one die at each of them is a fair round, and two or three at the same Root, from different threats, is a hard one. Are your telegraphs aimed at stakes, clocks, Minds and Souls, or only at the crew's Bodies? Add a stake the crew can't ignore. Look at your threats' [vulnerabilities](#s-vulnerable) as well, because each one lets a single hit strip two tags.
+-   **Too hard?** Run the next scene as a breather, and give the boss an obvious weak point. Make sure every threat that matters has something driving it, so fighting isn't the only way through. Check you're not stacking [vulnerabilities](#s-vulnerable) on the crew, because each one adds another hit to every hit it fits.
 -   **Too long?** Count the keeps-it-going tags and their multipliers. Four on every threat is a slog, and so is a multiplier on everything. Cut them, or make them findable.
 
 ## When a Player Is Checked Out {#when-a-player-is-checked-out}
@@ -30,7 +30,7 @@ Try ignoring it first: play without it for a session.
 
 ## When the Campaign Is Losing Steam {#when-the-campaign-is-losing-steam}
 
-Go for a hard reset. Kill an NPC, give the crew what they wanted, break the Goal, move the campaign, or skip ahead in time.
+Go for a hard reset: kill an NPC, give the crew what they wanted, break the Goal, move the campaign, or skip ahead in time.
 
 ## When a Mechanic Is Being Exploited {#when-a-mechanic-is-being-exploited}
 
@@ -38,8 +38,8 @@ Go for a hard reset. Kill an NPC, give the crew what they wanted, break the Goal
 -   **Make it cost something.** Aim a telegraph at the thing they keep leaning on.
 -   **Talk about it.**
 
-Some things look like exploits and aren't. Farming Aura with small dice is a strategy the game wants you to use. So is straining a bond thread for a point of Soul, and the thread keeps it honest: pull it again before it's mended and it snaps (see [Playing the strain](#s-playing-the-strain)). Answering a telegraph by taking out its source is the best way to answer it. And finding the weak point in round one and ending the fight is exactly what weak points are for.
+Some things look like exploits but aren't. Farming Aura with small dice is a strategy the game wants you to use. So is straining a bond thread for a point of Soul, and the thread keeps that honest: pull it again before it's mended and it snaps (see [Playing the strain](#s-playing-the-strain)). Taking out a telegraph's source is the best way to answer it. Finding the weak point in round one and ending the fight is what weak points are for.
 
 ## The Last Word {#the-last-word}
 
-If it still isn't working, end it. Calling time on a campaign is a legitimate ending.
+If it still isn't working, end it. Calling time on a campaign is a fair way for it to end.

@@ -12,7 +12,7 @@ There are three sheets: one for each character, one the whole crew shares, and a
 
 ## The character sheet {#s-sheet-character}
 
-The character sheet is one A4 sheet, printed back to back. The front's for play and the back's who you are. Type into it on screen and print it, or print it blank and fill it in with a pencil. It's on the [Sheets page](/sheets/), with the player reference. Here's what's on each side.
+The character sheet is one A4 sheet, printed back to back. The front is for play, and the back is who you are. Type into it on screen and print it, or print it blank and fill it in with a pencil. It's on the [Sheets page](/sheets/), with the player reference. Here's what's on each side.
 
 :::sheet-fields
 **Zi'Dara character sheet, front: play**
@@ -44,15 +44,27 @@ The character sheet is one A4 sheet, printed back to back. The front's for play 
 -   Notes (four lines: whatever your archetype's holding, like a Shadow's pool or a Shifter's animal tags, trouble that follows you, and anything that won't fit)
 :::
 
-Vesk's front says Body 11, with 5 from her first Title, 2 from her second and 4 from her permissions, so she rolls a d12 and a d10. Her hook's awakening locks 1, so her Body holds 10, and that's what she writes in her points when a scene starts. Mind's 5, with 3 from her second Title and 2 from her permissions, and Soul's 0.
+Here's the front of Vesk's sheet:
 
-Her items take five of the six cards. Her worn leathers are tier 2 with armour and B ringed, so two of their boxes are hers to tick off as they soak. Her knife's a tier 2 weapon, her soft-soled boots and her set of picks are tier 3 tools, and her grappling line's a tier 2 tool, attuned. When she picks a lock with her picks, that's Body 11 and 3 more, 14 steps, two d12s and a d4. Her Resources box says 3, and the lines under it stay empty till she needs something. The night she says she's got a smoke bomb on her, she ticks the first box and writes it in. Her keepsake's the first coin she ever stole.
+-   Body 11: 5 from her first Title + 2 from her second + 4 from her permissions. She rolls a d12 and a d10.
+-   Her hook's awakening locks 1, so her Body holds 10. That's what she writes in her points when a scene starts.
+-   Mind 5: 3 from her second Title + 2 from her permissions.
+-   Soul 0.
 
-Turn it over and her first Title's spread is Body 5, her second's is Mind 3 and Body 2, and every permission has its Root ringed beside it, so you can always see where a number came from. Her archetype card says Shadow, twice, with *Push*, +3 for taking it twice, and *Vanish* on its ability lines, each for 1 Aura.
+Her items take five of the six cards:
 
-Title cards don't have a Catch line. Your Catches live on your attuned things, and your Scars on their Roots, both on the front.
+-   Worn leathers: tier 2, with armour and B ringed, so two of their boxes are hers to tick off as they soak.
+-   A knife: a tier 2 weapon.
+-   Soft-soled boots and a set of picks: tier 3 tools.
+-   A grappling line: a tier 2 tool, attuned.
 
-The rest of what you reach for at the table, what Aura buys, the round and your action among them, is in the **player reference**, a separate four-page PDF on the [Sheets page](/sheets/). It's the [quick reference](#appendix-quick) in four parts, a page each, with what you reach for most first:
+When she picks a lock with her picks, that's Body 11 + picks 3 = 14 steps: two d12s and a d4. Her Resources box says 3, and the lines under it stay empty till she needs something. The night she says she's got a smoke bomb on her, she ticks the first box and writes it in. Her keepsake is the first coin she ever stole.
+
+On the back, her first Title's spread is Body 5, and her second Title's is Mind 3 and Body 2. Every permission has its Root ringed beside it, so you can always see where a number came from. Her archetype card says Shadow, twice. Its ability lines hold *Push*, +3 for taking it twice, and *Vanish*, each for 1 Aura.
+
+Title cards don't have a Catch line. Your Catches go on your attuned things and your Scars go on their Roots, both on the front.
+
+Everything else you reach for at the table, like what Aura buys, the round and your action, is in the **player reference**. That's a separate four-page PDF on the [Sheets page](/sheets/). It's the [quick reference](#appendix-quick) in four parts, a page each, with what you reach for most coming first:
 
 1.  **The round and rolling:** the round, your one action, building a roll with its item and the steps ladder, the roll, intents and splits, combos, and moving.
 2.  **Your points, defence and threats:** a Root's points from full to a Scar, drawn, then your points, hits and soak, spending, wounds, Scars, the Blaze, how they come back, healing and Toll, answering, dodging and guards, letting it ride, Defend, intercepting, consequences, conditions, and reading a threat, its multipliers and vulnerabilities, and what a win does.
@@ -63,7 +75,7 @@ The GM's side of the quick reference stays in the book: factions, the session, t
 
 ## The party sheet {#s-sheet-party}
 
-Two A4 sheets, printed double-sided. The fronts are faction board tiles A and B, and the backs are the crew page and the downtime page. Lay the tiles side by side in the middle of the table, any edge to any edge. The whole thing's explained in [The Party Sheet](#party-sheet).
+The party sheet is two A4 sheets, printed double-sided. The fronts are faction board tiles A and B, and the backs are the crew page and the downtime page. Lay the tiles side by side in the middle of the table, any edge to any edge. [The Party Sheet](#party-sheet) explains how it all works.
 
 :::sheet-fields
 **Zi'Dara: Party Sheet · the crew page**
@@ -82,11 +94,18 @@ Two A4 sheets, printed double-sided. The fronts are faction board tiles A and B,
 -   Crew assets to pick from (all twelve, with what each one does)
 :::
 
-The **downtime page** has the order a downtime runs in, how downtime rolls and ties work, the crew's moves on a faction, the faction turn with its d6, both tables for when a faction comes for the crew, and **What has changed**, a line for every agenda that happened.
+The **downtime page** has:
+
+-   the order a downtime runs in
+-   how downtime rolls and ties work
+-   the crew's moves on a faction
+-   the faction turn with its d6
+-   both tables for when a faction comes for the crew
+-   **What has changed**, a line for every agenda that happened.
 
 ## The faction board and the Faction Sheet {#s-sheet-faction}
 
-Each tile has **six seats**, three down each side. A seat holds one faction: its name and Power, its resources and assets, its Want, two agendas (each a die that climbs from d2 to d12), its face, its secret once the crew finds it, its threads, and a few lines of notes. There are no lines printed between seats. Draw your own, from anything to anything, because the crew decides who's tied to who.
+Each tile has **six seats**, three down each side. A seat holds one faction: its name and Power, its resources and assets, its Want, two agendas (each a die that climbs from d2 to d12), its face, its secret once the crew finds it, its threads, and a few lines of notes. There are no lines printed between seats. Draw your own, from anything to anything, because the crew decides who's tied to whom.
 
 The **Faction Sheet** is the same board on one A4 page, for tables that need more seats or a board of their own. Print as many as you like.
 

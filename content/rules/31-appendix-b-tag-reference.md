@@ -8,34 +8,34 @@ partNumber: "Part IV"
 source: 2026-10-02 rulebook
 updated: 2026-11-17
 ---
-Every tag in here tells you how it shows up in the story and what it opens up for the crew. Tags don't make a threat's dice bigger. A tag only changes dice when it says so. Players who know a tag can bring it into a roll for 1 Aura. A tag that takes more than one win to strip carries a [multiplier](#s-tough), like *Armoured ×3*, and a tag that makes a hit hurt more is a [vulnerability](#vulnerability-tags).
+Each tag here says how it shows up in the story and what it opens up for the crew. Tags don't make a threat's dice bigger. A tag only changes dice when it says so. Players who know a tag can bring it into a roll for 1 Aura. A tag that takes more than one win to strip carries a [multiplier](#s-tough), like *Armoured ×3*. A tag that makes a hit hurt more is a [vulnerability](#vulnerability-tags).
 
 ## How it comes at you {#how-it-comes-at-you}
 
-These tags say what its telegraphs can do to you.
+These tags say what a threat's telegraphs can do to you.
 
 | Tag | How it plays |
 | --- | --- |
-| **Ambush** | It strikes from where you are not looking. Its first telegraphs come a step bigger, from somewhere nobody was watching. A lookout ruins it. |
+| **Ambush** | It strikes from where you aren't looking. Its first telegraphs come a step bigger, from somewhere nobody was watching. A lookout ruins it. |
 | **Armed Anyway** | It doesn't want to fight. It has a weapon in its hand anyway, and scared people swing wild. |
 | **At Range** | Arrows, stones, spit. It hurts you from across the room. Cover works. So does getting close. |
 | **Belligerent** | It wants a fight and it wants one now. Any excuse will do. Refuse to give one and it looks foolish. |
 | **Belongs Here** | Nobody questions it. It walks where you'd be stopped. Wear its colours and you might too. |
-| **Bites** | Teeth, and it means it. It goes for hands and ankles. Something in its mouth is something not in you. |
+| **Bites** | Teeth, and it means it. It goes for hands and ankles. Give it something else to bite and it isn't biting you. |
 | **Burns** | Fire, acid, frost that blisters. What it touches keeps hurting. Water, sand and distance all help. |
 | **Calls for Help** | One shout and the house wakes. Gag it, charm it, or be done before help arrives. |
 | **Charming** | It's easy to like. People around it take its side, and so might you. Remember what it did, not what it said. |
 | **Commanding** | It gives orders and people obey. While it watches, the others telegraph a step bigger. Take it out of earshot and they waver. |
 | **Cornered is Worse** | Trap it and it gets more dangerous, not less. Leave it a way out and it might take it. |
-| **Deadly** | Every die of it that gets through is 2 hits, and *Deadly (3)* is 3. Its telegraphs say so, face up, and each one costs its steps and half again for each hit past the first. Don't let it land. |
-| **Fast** | It is on you before the sentence ends. It closes distance, takes the door first, gets the knife in. Slow the ground down and it loses its edge. |
+| **Deadly** | Each of its dice that gets through is 2 hits, or 3 for *Deadly (3)*. Its telegraphs say so, face up. Each one costs its steps, plus half again for each hit past the first. Don't let it land. |
+| **Fast** | It's on you before the sentence ends. It closes distance, takes the door first, gets the knife in. Slow the ground down and it loses its edge. |
 | **Fast Hands** | Your purse is lighter and you didn't feel it. It takes things mid-conversation. Watch the hands, not the face. |
 | **Faster Than You** | Whoever you are, it's faster. Racing it loses. Tricking it, blocking it or making it choose doesn't. |
 | **Fear** | It aims at your Mind, so your Mind rolls against it and a shield won't stop it. Something in the chest goes cold. Naming what it is takes some of that away. |
 | **Flurry** | Blow after blow. It can aim two dice at one person in a round, and each one has to be stopped on its own. Get out of its reach, or put a shield in front of it. |
 | **Grapple** | It grabs and doesn't let go. Its telegraphs can leave you *Grabbed*, at the die that lands. A friend can pry you loose. |
 | **Grasping** | It wants what you're holding, and it'll take it. Its hits steal as well as hurt: the GM can name one of your items as the cost, and it's no use to you till you get it back. |
-| **Heavy** | Big hands, big body, big lean. It shoves people through doors. It also can't climb, sneak or turn quickly. |
+| **Heavy** | Big hands and a big body, and it leans on things. It shoves people through doors. It also can't climb, sneak or turn quickly. |
 | **Hits Like a Wagon** | One swing and the wall behind you cracks. Nobody trades blows with this for long. Duck, dodge, or put something big between you. |
 | **Invisible** | You can't see it. Flour, rain, smoke and footprints can. |
 | **Knows a Guy** | Whatever you need, it knows who has it. Whatever you want to stop, it knows who can make it happen. |
@@ -43,34 +43,36 @@ These tags say what its telegraphs can do to you.
 | **Knows Your Plans** | It was in the room when you made them. Its first telegraph lands where you meant to be. Change the plan. |
 | **Loud** | It makes noise. Everyone within three rooms knows where it is and where you are. Quiet it first or be quick. |
 | **Never Shows the Knife** | Every threat is polite. Every favour has a hook. You won't see it strike, only that you've been struck. |
-| **One Strike** | It gets one chance, and it has made it count before. Its first telegraph comes a step bigger. Survive it and the fight changes. |
-| **Patient** | It waits for the right moment. It will not take the first bait. Give it a deadline and it has to move. |
+| **One Strike** | It gets one chance, and it's made it count before. Its first telegraph comes a step bigger. Survive it and the fight changes. |
+| **Patient** | It waits for the right moment. It won't take the first bait. Give it a deadline and it has to move. |
 | **Poisoned Words** | It says the one thing that makes you doubt your friends. It aims at your Mind, and at the bonds between you. |
 | **Reach** | Spear, whip, long arms. It hits you from further away than you can hit back. Get inside the reach and it's clumsy. |
 | **Ride as One** | Many riders, one will. Their telegraphs land together. Break one from the pack and the rest stumble. |
 | **Runs** | It doesn't fight if it can run. Beaten means gone, and it knows the streets better than you. |
 | **Shifting** | It changes shape, face, story. What worked a moment ago doesn't work now. Find the thing it can't change. |
-| **Silent** | No footsteps, no breath. Its telegraphs come only once it is close enough to strike. Bells, dust and dogs can hear what you cannot. |
+| **Silent** | No footsteps, no breath. Its telegraphs come only once it's close enough to strike. Bells, dust and dogs pick up what you can't. |
 | **Silver-Tongued** | It talks and the room tilts its way. Arguing with it in public loses. Proof doesn't. |
 | **Slow** | It moves like a landslide: unstoppable and late. Anyone quick gets two moves to its one. Anyone cornered is in trouble. |
-| **Stirs the Crowd** | It speaks and the crowd moves. Every telegraph it makes can come through the people around it. Quiet the crowd and it is one voice. |
-| **Swift** | Here, then there. It picks its ground, and it is never where you left it. Pin it to one place. |
+| **Stirs the Crowd** | It speaks and the crowd moves. Every telegraph it makes can come through the people around it. Quiet the crowd and it's just one voice. |
+| **Swift** | Here, then there. It picks its ground, and it's never where you left it. Pin it to one place. |
 | **Two Knives** | One knife for show, one for the kidney. Like *Flurry*, it can aim both at one person in a round. |
 | **Vengeful** | It remembers. Cross it and it'll come for you, maybe not today. Make peace, or make sure. |
 | **Venom** | A scratch that burns an hour later. Its hits leave *Poisoned* behind. Know the antidote and it's only pain. |
 
 ## What keeps it going {#what-keeps-it-going}
 
-These tags are its health. Each one's a reason it's still standing, and when you strip them all, it falls. A few, like *Crumbling*, *Forms* and *Layered*, change how the rest works.
+These tags are a threat's health. Each one is a reason it's still standing, and when you've stripped them all, it falls. A few, like *Crumbling*, *Forms* and *Layered*, change how the rest works.
 
-Any of them can carry a **multiplier** when it should take more than one win, like *Natural Armour ×4* or *Beloved ×3*. It's as big as the creature needs, and where it goes says what the creature is: a dragon's hide might be *Hide ×5*, and a dark paladin who's the villain of the arc might be *Plate Armour ×4* and *Shield ×3*. Every win ticks one off, and the GM says what's left every time, so nobody has to guess. A named one only ticks to what fits it: blades on the hide, or turning the crowd. Marked *(first)*, nothing under it can be stripped till it's gone. A spent condition that would strip a tag, like *Burning*, ticks one off, and *Piercing* still gets through *Armoured*, whatever its multiplier. An opening ends a Mook or a Named threat, and takes two whole tags off a Boss, multipliers and all, and a weak point still ends the threat at once. There's more in [Multipliers](#s-tough).
+Any of them can carry a **multiplier** when it should take more than one win, like *Natural Armour ×4* or *Beloved ×3*. The multiplier is as big as the creature needs, and where it goes says what the creature is. A dragon's hide might be *Hide ×5*. A dark paladin who's the villain of the arc might be *Plate Armour ×4* and *Shield ×3*.
+
+Every win ticks one off, and the GM says what's left every time, so nobody has to guess. A named one only ticks to what fits it: blades on the hide, or turning the crowd. When a tag is marked *(first)*, nothing under it can be stripped till it's gone. A spent condition that would strip a tag, like *Burning*, ticks one off. *Piercing* still gets through *Armoured*, whatever its multiplier. An opening ends a Mook or a Named threat. On a Boss it takes two whole tags off, multipliers and all, and a weak point still ends the threat at once. There's more in [Multipliers](#s-tough).
 
 | Tag | How it plays |
 | --- | --- |
 | **A Hundred Years of This** | It's stood here a century. It knows every step of this floor. It's also very, very tired. |
 | **Anchored** | Something holds it here: an object, a vow, a body. Find the anchor and it drifts. |
 | **Ancient** | It's done this for longer than your family has had a name. It knows the old tricks. It may not know the new ones. |
-| **Armoured** | Plate, shell, hide like old leather. Blades skid off, and it's one more win to bring down, or as many as its multiplier says. Lever it open, burn it, or hit where the armour is not. *Piercing* ignores it. |
+| **Armoured** | Plate, shell, hide like old leather. Blades skid off, and it's one more win to bring down, or as many as its multiplier says. Lever it open, burn it, or hit where the armour isn't. *Piercing* ignores it. |
 | **Beloved** | People love it. Attack it openly and the crowd turns on you. Turn the crowd first. |
 | **Bound** | Something holds it to its duty. It doesn't choose to be here. Break the binding and ask what it wants. |
 | **Bound by Rules** | It must obey something: an invitation, a bargain, a name spoken three times. Learn the rule, and a single roll ends it. |
@@ -85,7 +87,7 @@ Any of them can carry a **multiplier** when it should take more than one win, li
 | **Feeds** | It grows stronger on something: blood, fear, grief, attention. Starve it and it weakens. |
 | **Flies** | It's above you. You can't reach it with a sword. Bows, nets, bait and roofs can. |
 | **Forgets You** | Look away and it forgets you were there. So do you. Write things down. |
-| **Forms** | Beat one shape and it turns into another, once for *Forms (2)* and twice for *Forms (3)*. When the last tag keeping a form going is stripped, it changes instead of falling: the GM picks 3 to 5 tags for the new shape from its Forms list (more for a bigger change), puts its multipliers back on whichever of them matter most, and tells you what it's becoming. Tags you've already stripped can come back. *Forms* itself is never stripped, and its last form falls like anything else. Its weak point ends it in any shape, so Study it early. |
+| **Forms** | Beat one shape and it turns into another, once for *Forms (2)* and twice for *Forms (3)*. When the last tag keeping a form going is stripped, it changes instead of falling. The GM picks 3 to 5 tags for the new shape from its Forms list (more for a bigger change), puts its multipliers back on whichever of them matter most, and tells you what it's becoming. Tags you've already stripped can come back. *Forms* itself is never stripped, and its last form falls like anything else. Its weak point ends it in any shape, so Study it early. |
 | **Fortified** | Walls, a gate, a good position. Getting to it is the fight. Get inside and it's ordinary. |
 | **Holds the Line** | It doesn't step back. People behind it are safe while it stands. Go around, not through. |
 | **Hollow** | There's nothing inside. Hurting it does little. What moves it is somewhere else. |
@@ -93,32 +95,32 @@ Any of them can carry a **multiplier** when it should take more than one win, li
 | **Knows the Streets** | It has an alley for every problem and a friend on every corner. Chase it here and you lose. |
 | **Knows the Territory** | This is its ground. It knows the river crossings, the dens, the cliffs. Lead it somewhere new. |
 | **Knows the Waterfront** | Every pier, boat and dockhand. It can vanish into the harbour in a heartbeat. |
-| **Layered** | Built in layers, and every one holds. The first time it's attacked in a round, it rolls one Challenge die for every tag it has left keeping it going, and its best die is the roll that stands for the round. Strip one and it rolls one fewer. Layered itself is never stripped. For special encounters only. |
+| **Layered** | Built in layers, and every one holds. The first time it's attacked in a round, it rolls one Challenge die for every tag it has left keeping it going. Its best die is the roll that stands for the round. Strip one and it rolls one fewer. Layered itself is never stripped. For special encounters only. |
 | **Mournful** | It grieves. The grief makes it strong and slow. Speak to the grief and the strength goes out of it. |
 | **Never Beaten** | It has never lost, and it fights like it. The first real wound shakes it more than it should. |
 | **Not Really Here** | Your blade passes through. It's somewhere else, and this is its shadow. Find where it really is. |
 | **Old** | It has survived everything so far. Nothing it sees surprises it. Its joints are slower than its memory. |
 | **Out of Sight** | You can't hurt what you can't find. Until someone finds it, attacks are guesses. Light, noise and patience all help. |
-| **Overlooked** | Nobody looks at it. It passes through rooms like furniture. Once you notice it, it is ordinary. |
+| **Overlooked** | Nobody looks at it. It passes through rooms like furniture. Once you notice it, it's ordinary. |
 | **Politically Untouchable** | You can't touch it in public. The law, the court and the crowd protect it. In private, it's just a person. |
 | **Possessing** | It wears someone. Hurting it hurts them. Drive it out without breaking the host. |
 | **Reads a Feint** | It has seen every trick. The first clever move against it fails, and it smiles. The second clever move, or an honest one, gets through. |
 | **Regrows** | Wounds close. At the end of every round, one stripped tag comes back. Fire, salt or the right word, used on it this round, stops it. |
 | **Relentless** | It doesn't stop, doesn't rest, doesn't get bored. You can outlast almost anything except this. Outwit it instead. |
 | **Sees in the Dark** | Darkness doesn't hide you from it. Light doesn't help you as much as you think. Blinding it helps a lot. |
-| **Shield** | It blocks. Arrows stop, blows land on wood. Take the shield and it is half the threat. |
+| **Shield** | It blocks. Arrows stop, blows land on wood. Take the shield and it's half the threat. |
 | **Slippery** | It twists out of grips, arguments and nets. Pinning it takes two people or a clever trap. |
-| **Split** | It is in more than one place. Beat one and the others carry on. Strike them all at once. |
+| **Split** | It's in more than one place. Beat one and the others carry on. Strike them all at once. |
 | **Swarm** | Many small things. Stabbing one does nothing. Smoke, fire and walls do. |
 | **Trained** | It knows how to hold a weapon and stand its ground. Nothing fancy, nothing it hasn't drilled. |
-| **Unkillable** | You can beat it. You can't kill it. It'll get up. Put it somewhere it can't get out of. |
+| **Unkillable** | You can beat it, but you can't kill it. It'll get up. Put it somewhere it can't get out of. |
 | **Warded** | Old marks protect it against magic and the strange: one more win to bring down. Break the ward, scuff the chalk, or come at it plainly. |
 | **Well-Connected** | Cross it and someone important hears. It has friends in every room that matters. |
 | **Won't Back Down** | It won't back down, give ground or change its mind. Threats slide off. Respect might not. |
 
 ## Vulnerabilities {#vulnerability-tags}
 
-A vulnerability makes a hit hurt more. When a win strips one of its tags or lands a hit, every vulnerability that fits adds one more tick, and whoever won chooses where each one goes: another off the same tag, or a tick on another tag that keeps it going, which strips a plain one outright. So one vulnerability can strip two plain tags, or take two off one multiplier. It has to make sense, so the hit has to be able to reach what it takes, and nothing under a *first* tag can go till that tag's gone. On the crew, each one's another hit, so another point off the Root. The same one never counts twice, so a thing that's really weak to fire has two different ones. Plenty are hidden, and Study finds them. There's more in [Vulnerabilities](#s-vulnerable).
+A vulnerability makes a hit hurt more. When a win strips one of its tags or lands a hit, every vulnerability that fits adds one more tick. Whoever won chooses where each one goes: another off the same tag, or a tick on another tag that keeps it going, which strips a plain one outright. So one vulnerability can strip two plain tags, or take two off one multiplier. It has to make sense: the hit has to be able to reach what it takes, and nothing under a *first* tag can go till that tag's gone. On the crew, each vulnerability is another hit, so another point off the Root. The same one never counts twice, so a thing that's really weak to fire has two different ones. Plenty are hidden, and Study finds them. There's more in [Vulnerabilities](#s-vulnerable).
 
 | Tag | How it plays |
 | --- | --- |
@@ -128,7 +130,7 @@ A vulnerability makes a hit hurt more. When a win strips one of its tags or land
 | **Thin-Skinned** | Blades bite deep. Hammers just bruise it. |
 | **Bad Side** | An old wound never healed right. A hit on that side gets one more tick. |
 | **Silver-Shy** | Silver burns it. A silver blade, a coin, a ring on a fist. |
-| **Soft Underbelly** | Its belly's bare. Get underneath it, and every hit there gets one more tick. |
+| **Soft Underbelly** | Its belly is bare. Get underneath it, and every hit there gets one more tick. |
 | **Easily Shamed** | Shame works on it. A win that shames it in front of its people gets one more tick. |
 | **Holy Ground** | On holy ground, everything hurts it more. Lure it there. |
 | **Opened** | The Warrior's, for 1 Aura when a die of theirs explodes and wins: every hit on it gets one more tick till the round ends. |
@@ -170,10 +172,10 @@ These tags are what it wants, fears and loves, and they're how you talk to it, b
 | **Owes a Favour** | It owes someone at the table, or someone they know. Call it in. |
 | **Protects Someone** | Everything it does is for someone else. Threaten them and it breaks. Help them and it walks away. |
 | **Proud** | Insult it and it drops its guard to prove a point. Flatter it and it listens. It won't be seen to lose. |
-| **Scared** | It does not want to be here. A kind word or a clear threat will both work. Which one you choose says something about you. |
+| **Scared** | It doesn't want to be here. A kind word or a clear threat will both work. Which one you choose says something about you. |
 | **Secretly Kind** | Under the threat there's someone who hates this job. Give them a reason and they'll help. |
 | **Superstitious** | Omens, salt, broken mirrors. A bad sign will turn it back. So will a well-told lie. |
-| **Tired** | It has been doing this too long. Make it longer and it gives up. |
+| **Tired** | It's been doing this too long. Make it longer and it gives up. |
 | **Vain** | It cares how it looks. Ruin its coat, mock its hair, and it forgets the fight. |
 | **Wants Out** | It wants to leave this life, this place, this job. Offer it the door. |
 | **Wants to Be Needed** | It wants someone to need it. Let it help you and it won't hurt you. Refuse it and it takes it personally. |
@@ -206,7 +208,7 @@ The ground is the place itself, and anyone can use it. For a player, that means 
 | **Narrow Stair** | One at a time. Whoever holds the top holds the stair. |
 | **Old Wards** | Chalk and silver marks, older than the building. They stop something. Scuff them and find out what. |
 | **Pitch Dark** | You can't see your hands. Whoever brought light has the advantage, and everyone knows where they are. |
-| **Rain** | Everything's wet, loud and slippery. Footprints wash out. Bowstrings slacken. |
+| **Rain** | Everything is wet, loud and slippery. Footprints wash out. Bowstrings slacken. |
 | **Rising Water** | The water's coming up. Every round there's less floor. |
 | **Rooftops** | Tiles, chimneys, gaps between houses. Fast for the brave, deadly for the careless. |
 | **Rotten Floor** | The boards are soft. Heavy things go through. Light feet don't. |
@@ -220,7 +222,7 @@ The ground is the place itself, and anyone can use it. For a player, that means 
 
 ## In the way {#in-the-way}
 
-These tags go on a stake, for whatever's in the way. Every win strips one, and when you've stripped them all, the stake's yours.
+These tags go on a stake, for whatever's in the way. Every win strips one, and once you've stripped them all, the stake is yours.
 
 | Tag | How it plays |
 | --- | --- |
@@ -247,15 +249,15 @@ These tags go on a stake, for whatever's in the way. Every win strips one, and w
 
 ## Assets {#faction-strength}
 
-An asset is something a faction can do, and the crew's a faction too, so these work for either. Each one needs a resource paying for it, every downtime, and a Destroy ticks it off (see [Resources and Assets](#s-wealth)). The first lot are people who'll turn up when it calls, and each of those adds +1 Power. Nothing else adds Power, however big or old the faction is. The rest do one thing when the story fits, exactly what they say and no more. Where one says *it*, that's whoever holds it, the crew included.
+An asset is something a faction can do. The crew is a faction too, so these work for either. Each asset needs a resource paying for it every downtime, and a Destroy ticks it off (see [Resources and Assets](#s-wealth)). The first lot are people who'll turn up when it calls, and each of those adds +1 Power. Nothing else adds Power, however big or old the faction is. The rest each do one thing when the story fits: exactly what they say and no more. Where one says *it*, that's whoever holds it, the crew included.
 
 Any of them can carry a multiplier when it's big. It still does the same thing, so *Standing Army ×3* is still +1 Power, but it takes three wins to destroy or to take.
 
-Take one as it's written, change it to fit, or write your own in the same shape. Whatever a card says an asset does is what it does, even when it shares a name with one here. It only adds Power if it's people. A rich faction doesn't get an asset for being rich: it's got more resources, like *Silver Mine*, *Grain Fields* or *Harbour Tolls*. The twelve crew assets from [The Party Sheet](#s-crew-tags) are all here too, worded for the crew.
+Take one as it's written, change it to fit, or write your own in the same shape. Whatever a card says an asset does is what it does, even when it shares a name with one here. It only adds Power if it's people. A rich faction doesn't get an asset for being rich. It's got more resources instead, like *Silver Mine*, *Grain Fields* or *Harbour Tolls*. The twelve crew assets from [The Party Sheet](#s-crew-tags) are all here too, worded for the crew.
 
 ### People who turn up {#assets-people}
 
-Each of these is +1 Power whenever it fits the roll, and its people in a scene can carry the asset as a tag, like *Household Guard* on the men at the gate. Anyone or anything that comes when it calls counts, so the dead the Thing in the Fog calls up count the same as the Vane Estate's guard.
+Each of these is +1 Power whenever it fits the roll. Its people in a scene can carry the asset as a tag, like *Household Guard* on the men at the gate. Anyone or anything that comes when it calls counts, so the dead the Thing in the Fog calls up count the same as the Vane Estate's guard.
 
 | Asset | What it does |
 | --- | --- |
@@ -296,7 +298,7 @@ Each of these is +1 Power whenever it fits the roll, and its people in a scene c
 | **Safehouses** | Once a downtime, one of the crew lies low without spending a slot. |
 | **Rooted** | Once a session, anyone in the crew being chased through the crew's own streets gets away, with no roll. |
 | **A Workshop** | Once a downtime, mend a broken item without spending a slot. |
-| **A Ship** | The crew's own ship. A voyage on it needs no Supplies clock, and while nothing's paying for it, it stays tied up in harbour. |
+| **A Ship** | The crew's own ship. A voyage on it needs no Supplies clock, and while nothing is paying for it, it stays tied up in harbour. |
 | **Deep-Water Docks** | It can trade with anyone across the sea. |
 | **A Fortress** | Its people are *Fortified* while they're holding it from inside. |
 | **A Vault** | One of its resources is kept inside, and nobody can Destroy or Acquire it from downtime. Someone has to break in and do it, in a scene. |
@@ -318,7 +320,7 @@ Each of these is +1 Power whenever it fits the roll, and its people in a scene c
 | Asset | What it does |
 | --- | --- |
 | **Healers** | Once a session, between two scenes, everyone in the crew rests a second time: one Root each, rolled unsplit, and they get back what it rolls. It isn't a heal, so it gives no Toll. |
-| **Relic** | Something old and powerful. Its card says what it does, often through its Secret, and without it, the faction's just another power. |
+| **Relic** | Something old and powerful. Its card says what it does, often through its Secret, and without it, the faction is just another power. |
 | **A Curse on Its Goods** | Anyone who steals from it is *Hexed*, at its Power, at the start of every scene till they give it back. |
 | **A Bound Spirit** | Once a session, ask it about anything that happened inside the walls it haunts, and it tells the truth. |
 
@@ -326,14 +328,14 @@ Each of these is +1 Power whenever it fits the roll, and its people in a scene c
 
 Every condition carries a die. While it lasts, it's one step for or against, and it can be spent once for its big effect. It steps down one size at the end of every round, and an action that beats its die breaks it. You'll find the full rules, and what each one does, in [Conditions](#s-conditions).
 
-A condition you put on a friend, like a ward or a blessing, goes on one friend at the die you built, and the second die of a split can put it on another friend you can touch (see [Wards and blessings](#s-wards)).
+A condition you put on a friend, like a ward or a blessing, goes on one friend at the die you built. The second die of a split can put it on another friend you can touch (see [Wards and blessings](#s-wards)).
 
 **Against you: one step less while it lasts** (*Prone* and *Exposed* are vulnerabilities instead). *Burning* · *Bleeding* · *Poisoned* · *Exposed* · *Pinned* · *Prone* · *Staggered* · *Grabbed* · *Disarmed* · *Blinded* · *Deafened* · *Silenced* · *Frightened* · *Shaken* · *Stunned* · *Taunted* · *Charmed* · *Spotted* · *Hexed* · *Hunted*
 
 **For you: one step more while it lasts.** *Warded* · *Heartened* · *Covered* · *Braced* · *Unseen* · *Fleet* · *Blessed* · *Inspired* · *Rallied* · *Sighted* · *Guided* · *Disguised* · *Fortunate* · *Surging*
 
-Two of them move your Mind's points. Spend *Heartened* and you get a point of Mind back, and spend *Shaken* and you take a hit at your Mind.
+Two of them move your Mind's points. Spending *Heartened* gets you a point of Mind back, and spending *Shaken* gives you a hit at your Mind.
 
-Two of them bring a Root in for nothing when you spend them, where you'd otherwise pay a point of it or 3 Aura: *Unseen* on the roll you spend it on, and *Rallied* on a roll that answers a telegraph. You still need the permission that explains it.
+Two of them bring a Root in for free when you spend them, instead of the point of it or 3 Aura you'd otherwise pay: *Unseen* on the roll you spend it on, and *Rallied* on a roll that answers a telegraph. You still need the permission that explains it.
 
-**The Hunter's mark.** *Marked* is a special condition only a Hunter puts on, once a roll, when one of their dice wins against a creature, carrying that die, like *Marked d10*. It doesn't give a step and nobody spends it. Anyone who acts against whatever's *Marked* rolls the Mark die too, as one more die against it, and it fades a size every round like any condition. When what it's on falls, the Mark jumps to another creature the Hunter can see. See [Hunter](#a-hunter).
+**The Hunter's mark.** *Marked* is a special condition only a Hunter puts on. Once a roll, when one of their dice wins against a creature, the creature is *Marked* with that die, like *Marked d10*. It doesn't give a step, and nobody spends it. Anyone who acts against whatever's *Marked* rolls the Mark die too, as one more die against it. The Mark fades a size every round like any condition. When what it's on falls, the Mark jumps to another creature the Hunter can see. See [Hunter](#a-hunter).
