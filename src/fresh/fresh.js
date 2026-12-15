@@ -172,7 +172,7 @@ function band(c, t) {
     </div>
     ${picker(c)}
   </div>
-  <nav class="fs-tabs" aria-label="Sheet">${TABS.map(([k, n]) => `<a href="#${k}" id="tab-${k}"${t === k ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
+  <nav class="fs-tabs" aria-label="Sheet sections">${TABS.map(([k, n]) => `<a href="#${k}" id="tab-${k}"${t === k ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
 }
 
 /* An archetype's own track */
