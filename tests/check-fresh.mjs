@@ -1,6 +1,7 @@
 // The fresh direction's rules (src/fresh/rules.js), with no browser:
 // node tests/check-fresh.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as R from "../src/fresh/rules.js";
 import * as B from "../src/fresh/bring.js";
 
@@ -302,5 +303,19 @@ ok("bringing over: anything that isn't a brought character is turned away", () =
   const c = B.madeOf(B.planOf({ kind: "bring", name: "<b>x</b>", perms: [{ text: "  ", root: "Body" }, { text: "Run", root: "Nope" }] }), "f2");
   assert.equal(R.permCount(c), 1);
   assert.equal(c.name, "<b>x</b>");
+});
+ok("the characters page's Bring to the new sheet button has a handler of its own", () => {
+  // Two handlers under one name in ACT means the later one wins and the
+  // button does nothing, which is how "bring" went quiet the first time.
+  const src = readFileSync(new URL("../src/companion/app.js", import.meta.url), "utf8");
+  const body = src.slice(src.indexOf("const ACT = {"));
+  const keys = [];
+  for (const l of body.split("\n")) {
+    const m = l.match(/^  (?:async )?([A-Za-z_$][\w$]*)(?:\(|: )/);
+    if (m) keys.push(m[1]);
+    if (/^};/.test(l)) break;
+  }
+  assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), []);
+  assert.ok(keys.includes("bringover") && src.includes('data-act="bringover"'));
 });
 console.log(`\n${n} checks passed.`);

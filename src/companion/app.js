@@ -1258,7 +1258,7 @@ function sheetTab(ch, c) {
   const [, her] = PRONOUN[c.pronoun] ?? PRONOUN.them;
   const changeBtn = changeLink(ch);
   return `${putBackView(ch, c, s)}<div class="cc-changebar"><div class="cc-row">${changeBtn}<button type="button" class="button" data-act="print"${off(ui.printing)}>${ui.printing ? "Filling in the sheet…" : "Print the sheet"}</button>${changeBtn ? tip("sh-change", [`Add a Title, rewrite a permission or change anything else on ${her} sheet, whenever you like.`, "Print fills in the two-page sheet with everything here as it stands now."], "Changing and printing") : ""}</div>
-  <div class="cc-row cc-bringrow"><button type="button" class="button" data-act="bring">Bring to the new sheet</button>${tip("sh-bring", [`Makes a copy of ${esc(ch.name)} on the fresh rules’ sheet. You see where every permission goes and move any you like before anything’s made.`, `This sheet stays just as it is, so you can keep playing ${c.pronoun === "him" ? "him" : c.pronoun === "her" ? "her" : "them"} here.`], "Bringing them over")}</div></div>
+  <div class="cc-row cc-bringrow"><button type="button" class="button" data-act="bringover">Bring to the new sheet</button>${tip("sh-bring", [`Makes a copy of ${esc(ch.name)} on the fresh rules’ sheet. You see where every permission goes and move any you like before anything’s made.`, `This sheet stays just as it is, so you can keep playing ${c.pronoun === "him" ? "him" : c.pronoun === "her" ? "her" : "them"} here.`], "Bringing them over")}</div></div>
   <div class="cc-folds">${sheetFolds(ch, c)}</div>`;
 }
 
@@ -3211,7 +3211,7 @@ const ACT = {
   },
   // A copy on the fresh sheet: everything that's on this one, for /fresh/ to
   // show and make (fresh/bring.js). Nothing here changes.
-  bring() {
+  bringover() {
     const ch = current();
     const c = ch && normal(ch);
     if (!c) return ch && toast(`${ch.name} was made before the Roots change. Rebuild ${ch.name} on Roots in the builder first, then bring them over.`, false);
@@ -4249,7 +4249,7 @@ const bringing = asked.get("bring");
 if (playing != null || way != null) history.replaceState(null, "", "/characters/");
 if (bringing) history.replaceState(null, "", `/characters/?c=${encodeURIComponent(bringing)}`);
 route();
-if (bringing && current()) ACT.bring();
+if (bringing && current()) ACT.bringover();
 else if (bringing) toast("That character isn’t on this phone.", false);
 if (CREW.has(playing)) ACT.play({ dataset: { c: playing } });
 else if (way === "random" || way === "blank") {
