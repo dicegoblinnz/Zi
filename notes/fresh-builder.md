@@ -92,3 +92,5 @@ Mo asked for a clean way to convert a character on the current rules to the new 
 ## Not built
 
 Accounts and campaigns (so no Crew tab), printing, a second archetype, the spellcasters, progression between sessions, enemies and potential, telegraphs.
+
+Live 16 Dec (9ba58a9). The button's handler is ACT.bringover, not bring: ACT already had a bring(el) for bringing a Root in on a roll, and the later key silently won. tests/check-fresh.mjs now fails on any duplicate ACT key.
