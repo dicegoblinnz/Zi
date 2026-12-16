@@ -7,6 +7,7 @@
 // kept on this phone under their own key (zi-fresh), so nothing here can touch
 // a character in zi-characters. The rules are src/fresh/rules.js.
 import * as R from "./rules.js";
+import * as B from "./bring.js";
 
 const KEY = "zi-fresh";
 const app = document.getElementById("fresh");
@@ -108,12 +109,44 @@ const ui = {
 // A button for each pool that can pay, for a cost that can come from any of them.
 const payRow = (c, what, cost, extra = "") => R.GROUPS.map((g) => `<button class="button" type="button" id="${what}-${g.key}" data-do="${what}" data-g="${g.key}"${extra}${c.play.pools[g.key] < cost ? " disabled" : ""}>${cost} ${g.pool}</button>`).join("");
 
+// Something another page left in this browser, read safely.
+function readJson(k) {
+  try {
+    return JSON.parse(localStorage.getItem(k) || "null");
+  } catch (e) {
+    return null;
+  }
+}
+// The characters on the current rules, from the Characters page, to bring over.
+function oldChars() {
+  const raw = readJson("zi-characters");
+  return (Array.isArray(raw?.characters) ? raw.characters : []).filter((x) => x && typeof x.id === "string" && typeof x.name === "string" && x.name.trim()).slice(0, 8);
+}
+function bringCard(id = "bo-h") {
+  const old = oldChars();
+  return `<section class="fs-card fs-bring" aria-labelledby="${id}"><h3 id="${id}">Bring one over from the current rules</h3>
+    ${old.length ? `<p class="fr-hint fs-tight">Pick who. You'll see where everything goes before anything's made, and their old sheet stays just as it is.</p>
+    <p class="fr-row fs-gap">${old.map((x) => `<a class="button" href="/characters/?bring=${encodeURIComponent(x.id)}">${esc(x.name.trim().slice(0, 40))}</a>`).join("")}</p>`
+    : `<p class="fr-hint fs-tight">Got a character on the current rules? Open them on <a href="/characters/">Characters</a> and tap Bring to the new sheet.</p>`}
+  </section>`;
+}
+
 const say = (t) => {
   live.textContent = "";
   setTimeout(() => (live.textContent = t), 30);
 };
 
 function draw(focus) {
+  if (location.hash === "#bring") {
+    if (!ui.bring) ui.bring = B.planOf(readJson(B.BRING_KEY));
+    if (ui.bring) {
+      document.title = `Bring ${ui.bring.name || "a character"} over · Character sheet · Zi’Dara`;
+      app.innerHTML = bringView(ui.bring);
+      if (focus) refocus(focus);
+      return;
+    }
+    history.replaceState(null, "", list.length ? "#sheet" : "#build");
+  }
   const c = current();
   const t = tab();
   document.title = `${c.name || "New character"} · Character sheet · Zi’Dara`;
@@ -438,9 +471,11 @@ function sheetView(c) {
   if (!list.some((x) => x.id === c.id)) {
     return `<section class="fs-card fs-start" aria-labelledby="st-h"><h2 id="st-h">Nobody here yet</h2>
       <p>Write your character on Build first: a name, eight permissions and an archetype. Then this is the sheet you play them from.</p>
-      <p class="fs-tight"><a class="button primary" href="#build" id="b-start">Build a character</a></p></section>`;
+      <p class="fs-tight"><a class="button primary" href="#build" id="b-start">Build a character</a></p></section>
+      ${bringCard("bs-h")}`;
   }
   return `${head("sh-h", "Sheet", "Your skills and what each one lets you do. Tap a skill to roll it. Actions and conditions are underneath.")}
+    ${ui.brought === c.id ? `<p class="fr-note fs-welcome" role="status">${esc(c.name || "They")}'s on the new sheet. Everything the new rules have no place for is in their notes on Gear, and their old sheet's still on <a href="/characters/">Characters</a>, just as it was.</p>` : ""}
     ${R.isOut(c) ? `<p class="fr-note is-harm" role="status">That's a fourth condition. You're out of the scene.</p>` : ""}
     <div class="fs-groups">${R.GROUPS.map((g) => groupCard(c, g)).join("")}</div>
     ${roundCard(c)}
@@ -540,7 +575,8 @@ function buildView(c) {
     ${whoCard(c)}
     ${skillsCard(c)}
     <p class="fs-done"><a class="button primary" href="#sheet" id="b-done">Play them</a></p>
-    ${charBar(c)}`;
+    ${charBar(c)}
+    ${bringCard()}`;
 }
 
 /* Roll: a clash, a group's level, and any die */
@@ -689,12 +725,92 @@ function rulesView() {
 }
 
 /* What a tap does */
+/* Bring: a character from the current rules, checked before it's made */
+const HOW = {
+  same: (o, n) => `${o} is on the new rules too.`,
+  new: (o, n) => `Your ${o} is a ${n} on the new rules.`,
+  near: (o, n) => `There's no ${o} on the new rules. ${n} is the closest.`,
+};
+function bringArch(p) {
+  const { old, how } = p.archFrom;
+  const now = R.archOf(p.arch);
+  const said = how && HOW[how] ? HOW[how](old, R.archOf(B.ARCH_MAP[old][0]).name) : old ? `There's no ${old} on the new rules yet. Pick the one that suits them, or leave it for later.` : "Pick an archetype, or leave it for later.";
+  return `<section class="fs-card" aria-labelledby="ba-h"><h3 id="ba-h">Archetype</h3>
+    <p>${esc(said)}</p>
+    <p><label class="fs-f" for="bring-arch">On the new sheet</label><select id="bring-arch"><option value="">Pick later</option>${R.ARCHETYPES.map((a) => `<option value="${a.key}"${p.arch === a.key ? " selected" : ""}>${a.name}</option>`).join("")}</select></p>
+    ${now ? `<p class="fr-hint fs-tight">${esc(now.line)}</p>` : ""}
+  </section>`;
+}
+function bringGroup(p, g, counts) {
+  const pool = g.skills.reduce((n, s) => n + R.BASE + (counts[s] || 0), 0);
+  return `<section class="fs-gcard is-${g.key}" aria-labelledby="bg-${g.key}">
+    <div class="fs-gtop"><h3 id="bg-${g.key}">${g.name}</h3><span class="fs-of">${g.pool} ${pool}</span></div>
+    <ul class="fs-sklist">${g.skills.map((s) => {
+      const mine = p.perms.map((x, i) => ({ ...x, i })).filter((x) => x.skill === s);
+      const lv = R.BASE + mine.length;
+      return `<li class="fs-skill">
+        <div class="fs-skh is-still"><span class="fs-lv">${lv}</span><span class="fs-skn" id="bk-${slug(s)}">${s}</span></div>
+        ${mine.length ? `<ul class="fs-perms fb-perms" aria-labelledby="bk-${slug(s)}">${mine.map((x) => `<li><span class="fb-t">${esc(x.text)}${x.root && R.groupOf(s).name !== x.root ? ` <span class="fb-was">was ${esc(x.root)}</span>` : ""}</span>
+          <label class="fr-vh" for="mv-${x.i}">Move ${esc(x.text)} to another skill</label>
+          <select class="fb-move" id="mv-${x.i}" data-i="${x.i}">${R.GROUPS.map((h) => `<optgroup label="${h.name}">${h.skills.map((k) => `<option value="${k}"${k === s ? " selected" : ""}${k !== s && (counts[k] || 0) >= R.MAX_LEVEL - R.BASE ? " disabled" : ""}>${k}</option>`).join("")}</optgroup>`).join("")}</select></li>`).join("")}</ul>` : `<p class="fs-none">Nothing here yet.</p>`}
+      </li>`;
+    }).join("")}</ul>
+  </section>`;
+}
+function bringView(p) {
+  const counts = B.countsOf(p);
+  const n = p.perms.filter((x) => x.skill).length;
+  const left = p.perms.filter((x) => !x.skill);
+  const over = R.SKILLS.filter((s) => R.BASE + (counts[s] || 0) > R.START_LEVEL);
+  const twin = list.some((x) => x.name && x.name.toLowerCase() === p.name.toLowerCase());
+  const notes = B.notesOf(p);
+  const name = esc(p.name || "them");
+  return `<div class="fs-band fb-band">
+    <div class="fs-crest" aria-hidden="true">${esc((p.name.trim()[0] || "?").toUpperCase())}</div>
+    <div class="fs-idt"><p class="fs-kicker">Bringing over from the current rules</p><h1 id="fs-who">${esc(p.name || "Your character")}</h1>${p.concept ? `<p class="fs-sub">${esc(p.concept)}</p>` : ""}</div>
+  </div>
+  <div class="fs-view fb" id="fs-view" aria-labelledby="fb-h">
+    ${head("fb-h", `Here's ${name} on the new sheet`, "Each permission's under the skill it fits best. Move any that's in the wrong place, then bring them over. Their old sheet stays just as it is.")}
+    ${twin ? `<p class="fr-note" role="status">There's a ${name} on the new sheet already. This brings another one over beside them.</p>` : ""}
+    <p class="fr-count fb-count"><b>${n}</b> ${n === 1 ? "permission" : "permissions"}${n > R.START_PERMS ? `. A new character starts with ${R.START_PERMS}, so the rest are what they've grown` : ""}.${over.length ? ` ${over.join(", ")} ${over.length === 1 ? "is" : "are"} above ${R.START_LEVEL}, and that's fine for someone who's played a while.` : ""}</p>
+    <div class="fs-groups">${R.GROUPS.map((g) => bringGroup(p, g, counts)).join("")}</div>
+    ${left.length ? `<section class="fs-card" aria-labelledby="bl-h"><h3 id="bl-h">No room for these</h3><p class="fr-hint">Every skill they fit is full, so they go in the notes.</p><ul>${left.map((x) => `<li>${esc(x.full)}</li>`).join("")}</ul></section>` : ""}
+    ${bringArch(p)}
+    <section class="fs-card" aria-labelledby="bc-h"><h3 id="bc-h">Coming with them</h3>
+      ${p.items.length ? `<p class="fs-f">Items</p><p class="fb-chips">${p.items.slice(0, R.MAX_ITEMS).map((x) => `<span class="fr-chip is-still">${esc(x)}</span>`).join("")}</p>` : `<p class="fr-hint">No items to bring.</p>`}
+      ${notes ? `<p class="fs-f">Into their notes</p><p class="fr-hint fs-tight">${esc(["Their notes", ...p.kept.map((k) => k.head.toLowerCase())].filter((x, i) => i || p.notes.trim()).join(", "))}. The new rules have no place for these yet, so they're kept where you can read them.</p>
+      <details class="fb-notes"><summary>Read the notes</summary><pre>${esc(notes)}</pre></details>` : ""}
+    </section>
+    <p class="fr-row fs-done fb-go"><button class="button primary" type="button" id="bring-go" data-do="bring-go">Bring ${name} over</button><button class="button" type="button" id="bring-no" data-do="bring-no">Not now</button></p>
+  </div>`;
+}
+function bringDone(go) {
+  const p = ui.bring;
+  ui.bring = null;
+  try {
+    localStorage.removeItem(B.BRING_KEY);
+  } catch (e) {}
+  if (!go || !p) {
+    location.hash = list.length ? "sheet" : "build";
+    return say("Nothing's been brought over.");
+  }
+  const c = put(B.madeOf(p, newId()));
+  switched();
+  ui.brought = c.id;
+  location.hash = "sheet";
+  say(`${c.name || "They"}'s on the new sheet.`);
+}
+
 function act(el) {
   const d = el.dataset;
   const c = current();
   const id = el.id;
   const play = (patch) => put({ ...c, play: { ...c.play, ...patch } });
   switch (d.do) {
+    case "bring-go":
+      return bringDone(true);
+    case "bring-no":
+      return bringDone(false);
     case "tip":
       ui.tip = ui.tip === d.t ? "" : d.t;
       return draw(id);
@@ -1253,6 +1369,21 @@ app.addEventListener("input", (e) => {
 });
 app.addEventListener("change", (e) => {
   const el = e.target;
+  if (ui.bring && location.hash === "#bring") {
+    if (el.classList.contains("fb-move")) {
+      const p = ui.bring.perms[Number(el.dataset.i)];
+      if (p && R.SKILLS.includes(el.value)) {
+        p.skill = el.value;
+        say(`${p.text} is under ${el.value} now.`);
+      }
+      return draw(el.id);
+    }
+    if (el.id === "bring-arch") {
+      ui.bring.arch = R.archOf(el.value) ? el.value : "";
+      return draw("bring-arch");
+    }
+    return;
+  }
   const c = current();
   if (el.id === "pick") {
     cur = el.value;
@@ -1281,6 +1412,7 @@ app.addEventListener("toggle", (e) => {
   if (e.target.classList?.contains("fs-more")) ui.change = e.target.open;
 }, true);
 addEventListener("hashchange", () => {
+  if (location.hash !== "#sheet") ui.brought = "";
   ui.tip = ui.ideas = "";
   ui.confirm = false;
   ui.edit = -1;
@@ -1288,6 +1420,11 @@ addEventListener("hashchange", () => {
   scrollTo(0, 0);
   const after = ui.after;
   ui.after = "";
+  if (ui.bring && location.hash === "#bring") {
+    const h = document.getElementById("fb-h");
+    if (h) (h.tabIndex = -1), h.focus();
+    return;
+  }
   (document.getElementById(after) || document.getElementById(`tab-${tab()}`))?.focus();
 });
 addEventListener("storage", (e) => {

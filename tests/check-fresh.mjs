@@ -2,6 +2,7 @@
 // node tests/check-fresh.mjs
 import assert from "node:assert/strict";
 import * as R from "../src/fresh/rules.js";
+import * as B from "../src/fresh/bring.js";
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -230,5 +231,66 @@ ok("the new tracks never go past what they hold", () => {
   assert.equal(p.traps.length, R.MAX_TRAPS);
   assert.equal(p.studies.length, R.MAX_STUDIES);
   assert.ok(p.studies.every((x) => x.pages === R.PAGES));
+});
+
+// Bringing a character over from the current rules (src/fresh/bring.js).
+const OLD = {
+  name: "Kaela", title: "a duellist with debts",
+  titles: [
+    { text: "Duellist of the Low Quarter", permissions: [{ text: "Never lose a duel to a noble", root: "Body" }, { text: "Climb any wall in the old city", root: "Body" }, { text: "Talk a guard round", root: "Soul" }, { text: "Read the room before a fight starts and know exactly who to hit first", root: "Mind" }] },
+    { text: "Runaway heir", permissions: [{ text: "Command servants", root: "Soul" }, { text: "Lie to family", root: "Soul" }, { text: "Know the noble houses", root: "Mind" }, { text: "Shrug off a beating", root: "Body" }, { text: "Spot a forged seal", root: "Mind" }, { text: "talk a guard round", root: "Soul" }] },
+  ],
+  items: [{ name: "Rapier" }, { name: "Grappling hook" }], keepsake: "Mother's ring",
+  threads: [{ person: "Oru", threads: [{ text: "Saved my life", kind: "bond" }, { text: "Took my ship", kind: "hostile" }] }],
+  trouble: ["Owes the Ninefold"], aspiration: { text: "Win back the house" },
+};
+const OLD_CH = { id: "x1", name: "Kaela", state: { notes: "Hates boats.", scars: { Body: ["Burnt hand"], Mind: [], Soul: [] } } };
+const ARCHS = [{ name: "Warrior", times: 1, abilities: [{ name: "Second Skin" }] }, { name: "Face", times: 1, abilities: [] }];
+const brought = () => B.planOf(JSON.parse(JSON.stringify(B.bringOf(OLD_CH, OLD, ARCHS))));
+
+ok("bringing over: every permission lands under a skill in its own Root, once", () => {
+  const p = brought();
+  assert.equal(p.perms.length, 9);
+  for (const x of p.perms) assert.equal(R.groupOf(x.skill).name, x.root, x.text);
+  const s = (t) => p.perms.find((x) => x.text.startsWith(t)).skill;
+  assert.equal(s("Never lose a duel"), "Fight");
+  assert.equal(s("Climb any wall"), "Move");
+  assert.equal(s("Lie to family"), "Guile");
+  assert.equal(s("Command servants"), "Command");
+  assert.equal(s("Spot a forged seal"), "Notice");
+});
+
+ok("bringing over: nothing's above 3 while there's room, and a long permission's cut at a word", () => {
+  const p = brought();
+  for (const [k, v] of Object.entries(B.countsOf(p))) assert.ok(v <= 2, k);
+  const long = p.perms.find((x) => x.full.startsWith("Read the room"));
+  assert.ok(long.text.length <= R.MAX_TEXT && long.text.endsWith("…") && !/\s…$/.test(long.text));
+  const many = B.planOf({ kind: "bring", perms: Array.from({ length: 14 }, (_, i) => ({ text: `Strong thing ${i}`, root: "Body" })) });
+  assert.ok(many.perms.every((x) => x.skill));
+  const k = B.countsOf(many);
+  for (const s of ["Fight", "Move", "Endure"]) assert.equal(k[s], R.MAX_LEVEL - R.BASE);
+  assert.ok(Object.values(k).every((v) => v <= R.MAX_LEVEL - R.BASE));
+});
+
+ok("bringing over: the archetype carries across, and what has no place goes in the notes", () => {
+  const p = brought();
+  assert.equal(p.arch, "blade");
+  assert.deepEqual(p.archFrom, { old: "Warrior", how: "new" });
+  assert.equal(B.planOf({ kind: "bring", arch: ["Teleporter"] }).arch, "");
+  const c = B.madeOf(p, "f1");
+  assert.equal(c.name, "Kaela");
+  assert.equal(c.concept, "a duellist with debts");
+  assert.equal(c.arch, "blade");
+  assert.equal(R.permCount(c), 9);
+  assert.deepEqual(c.items, ["Rapier", "Grappling hook", "Mother's ring"]);
+  for (const t of ["Hates boats.", "Duellist of the Low Quarter", "Warrior: Second Skin", "Win back the house", "Oru: Took my ship (hostile)", "Owes the Ninefold", "Burnt hand", "know exactly who to hit first"]) assert.ok(c.play.notes.includes(t), t);
+  assert.ok(c.play.notes.startsWith("Hates boats."));
+});
+
+ok("bringing over: anything that isn't a brought character is turned away", () => {
+  for (const x of [null, "", 3, {}, { kind: "character" }, []]) assert.equal(B.planOf(x), null);
+  const c = B.madeOf(B.planOf({ kind: "bring", name: "<b>x</b>", perms: [{ text: "  ", root: "Body" }, { text: "Run", root: "Nope" }] }), "f2");
+  assert.equal(R.permCount(c), 1);
+  assert.equal(c.name, "<b>x</b>");
 });
 console.log(`\n${n} checks passed.`);

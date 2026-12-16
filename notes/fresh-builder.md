@@ -45,7 +45,7 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 - `src/fresh/rules.js`: the rules a character needs, pure. Every number Mo might change is a constant at the top.
 - `src/fresh/fresh.js`: the page, the one sheet with its six tabs.
 - `src/styles/fresh.css`, `src/pages/fresh.astro`.
-- Characters are kept on the phone as `zi-fresh`, a list at `v: 1` with `cur`, the one open. Nothing reads or writes `zi-characters`, and there's no account sync yet.
+- Characters are kept on the phone as `zi-fresh`, a list at `v: 1` with `cur`, the one open. The page only reads `zi-characters`, for the names to bring over, and never writes it. There's no account sync yet.
 - The Characters page links to it from its intro (the static page and `app.js`).
 - `tests/check-fresh.mjs` checks the rules with no browser, and `tests/check-fresh-ui.mjs` plays it on a phone after a build. `/fresh/` is in `tests/check-site.mjs`'s pages too.
 
@@ -63,6 +63,17 @@ Mo's ask, 2 Dec 2026: a character sheet builder on the fresh direction, living b
 - Shifter: up to 3 forms of up to 4 permissions each, written on the build screen. Shifting gives the first, each point paid adds the next, and one permission lost stands in for 1 point of a hit (Mo's: a dragon's 7 is seven permissions). A form's permissions raise the skill and never the pool.
 - Broker: Debts and secrets. A secret's +1 against its person, burned for +3, five held. A Debt's cashed for a secret or to back an action.
 - Bloodsworn was proposed and Mo cut it.
+
+## Bringing a character over (16 Dec, Mo's ask)
+
+Mo asked for a clean way to convert a character on the current rules to the new sheet.
+
+- Characters page, any sheet: Bring to the new sheet, under Print. It packs what's on the sheet as it stands now (`bringOf` in `src/fresh/bring.js`) into `zi-fresh-bring` and opens `/fresh/#bring`. `/characters/?bring=<id>` does the same from a link, and the fresh page's Build tab and its empty Sheet list those characters to tap.
+- `/fresh/#bring` shows them on the new sheet before anything's made: every permission under the skill it fits best, each with a Move list, the pools adding up, the archetype, the items and what goes into the notes. Bring them over makes a new fresh character. Not now throws the copy away. The old character is never touched.
+- How each permission is placed (`guessSkill`): its old Root picks the group (Body, Mind, Soul), words in it pick the skill, and the emptiest skill wins a tie. It keeps every skill at 3 or under while there's room, then up to 5. A permission over 60 letters is cut at a word, and the whole one goes in the notes.
+- Archetypes (`ARCH_MAP`, Claude's call, Mo's to change): Bard, Gambler, Hunter, Shifter and Summoner keep their names. Guardian is a Warden, Healer a Mender, Leader a Marshal, Maker a Tinker, Oracle a Seer, Shadow a Shade, Warrior a Blade and Face a Broker. Bloodsworn's closest is the Blade. Elementalist, Illusionist and Teleporter have nothing yet, so the player picks.
+- Into the notes, after their own: Titles, archetypes with their abilities, attuned things and awakenings, the Aspiration, threads, trouble and Scars. Items carry over by name with the keepsake, tiers dropped. Play state starts fresh.
+- A character from before the Roots change has no sheet to read, so nothing happens till it's rebuilt in the builder.
 
 ## Calls made to build it, all Mo's to change
 

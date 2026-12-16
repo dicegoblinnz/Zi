@@ -14,6 +14,7 @@ import { readLanes } from "./roller-rules.js";
 import { openStore } from "./store.js";
 import { makeSync } from "./sync.js";
 import { printSheet } from "./print.js";
+import { BRING_KEY, bringOf } from "../fresh/bring.js";
 import { calm, feel, setSound, soundOn, tumble } from "./feel.js";
 import { changesOf, ownChanges, placesOf, said } from "./marks.js";
 import { makeDowntime } from "./downtime.js";
@@ -1256,7 +1257,8 @@ function sheetTab(ch, c) {
   const s = ch.state;
   const [, her] = PRONOUN[c.pronoun] ?? PRONOUN.them;
   const changeBtn = changeLink(ch);
-  return `${putBackView(ch, c, s)}<div class="cc-changebar"><div class="cc-row">${changeBtn}<button type="button" class="button" data-act="print"${off(ui.printing)}>${ui.printing ? "Filling in the sheet…" : "Print the sheet"}</button>${changeBtn ? tip("sh-change", [`Add a Title, rewrite a permission or change anything else on ${her} sheet, whenever you like.`, "Print fills in the two-page sheet with everything here as it stands now."], "Changing and printing") : ""}</div></div>
+  return `${putBackView(ch, c, s)}<div class="cc-changebar"><div class="cc-row">${changeBtn}<button type="button" class="button" data-act="print"${off(ui.printing)}>${ui.printing ? "Filling in the sheet…" : "Print the sheet"}</button>${changeBtn ? tip("sh-change", [`Add a Title, rewrite a permission or change anything else on ${her} sheet, whenever you like.`, "Print fills in the two-page sheet with everything here as it stands now."], "Changing and printing") : ""}</div>
+  <div class="cc-row cc-bringrow"><button type="button" class="button" data-act="bring">Bring to the new sheet</button>${tip("sh-bring", [`Makes a copy of ${esc(ch.name)} on the fresh rules’ sheet. You see where every permission goes and move any you like before anything’s made.`, `This sheet stays just as it is, so you can keep playing ${c.pronoun === "him" ? "him" : c.pronoun === "her" ? "her" : "them"} here.`], "Bringing them over")}</div></div>
   <div class="cc-folds">${sheetFolds(ch, c)}</div>`;
 }
 
@@ -3207,6 +3209,19 @@ const ACT = {
     route();
     scrollTo(0, 0);
   },
+  // A copy on the fresh sheet: everything that's on this one, for /fresh/ to
+  // show and make (fresh/bring.js). Nothing here changes.
+  bring() {
+    const ch = current();
+    const c = ch && normal(ch);
+    if (!c) return;
+    try {
+      localStorage.setItem(BRING_KEY, JSON.stringify(bringOf(ch, c, R.archetypesOf(c, DATA.build))));
+    } catch (e) {
+      return toast("This phone wouldn’t hold the copy. Free up some space, then try again.", false);
+    }
+    location.href = "/fresh/#bring";
+  },
   async print() {
     const ch = current();
     const c = ch && normal(ch);
@@ -4228,8 +4243,13 @@ if (history.state?.dlg) history.replaceState(null, "");
 const asked = new URLSearchParams(location.search);
 const playing = asked.get("play");
 const way = asked.get("way");
+// ?bring=id, from the fresh sheet's Bring one over: their sheet, then straight
+// on to the fresh sheet with a copy, and Back comes to their sheet.
+const bringing = asked.get("bring");
 if (playing != null || way != null) history.replaceState(null, "", "/characters/");
+if (bringing) history.replaceState(null, "", `/characters/?c=${encodeURIComponent(bringing)}`);
 route();
+if (bringing && current()) ACT.bring();
 if (CREW.has(playing)) ACT.play({ dataset: { c: playing } });
 else if (way === "random" || way === "blank") {
   ACT.bway({ dataset: { w: way } });

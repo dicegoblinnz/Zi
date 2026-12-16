@@ -280,6 +280,7 @@ html.cc-tabbed .cc-toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px))
 .cc-changebar .cc-lead { margin: 0; }
 .cc-changebar .cc-row { margin-bottom: 0; }
 .cc-changebar .button { flex: 1 1 auto; }
+.cc-changebar .cc-bringrow { margin-top: 0.5rem; }
 
 /* The Sheet tab: every part's a fold that reads at a glance while it's shut,
    with the detail a tap behind it. */
