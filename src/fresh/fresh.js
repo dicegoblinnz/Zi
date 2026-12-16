@@ -120,7 +120,7 @@ function readJson(k) {
 // The characters on the current rules, from the Characters page, to bring over.
 function oldChars() {
   const raw = readJson("zi-characters");
-  return (Array.isArray(raw?.characters) ? raw.characters : []).filter((x) => x && typeof x.id === "string" && typeof x.name === "string" && x.name.trim()).slice(0, 8);
+  return (Array.isArray(raw?.characters) ? raw.characters : []).filter((x) => x && typeof x.id === "string" && typeof x.name === "string" && x.name.trim() && !(x.crew === "own" && !x.build)).slice(0, 8);
 }
 function bringCard(id = "bo-h") {
   const old = oldChars();
@@ -777,8 +777,9 @@ function bringView(p) {
     ${left.length ? `<section class="fs-card" aria-labelledby="bl-h"><h3 id="bl-h">No room for these</h3><p class="fr-hint">Every skill they fit is full, so they go in the notes.</p><ul>${left.map((x) => `<li>${esc(x.full)}</li>`).join("")}</ul></section>` : ""}
     ${bringArch(p)}
     <section class="fs-card" aria-labelledby="bc-h"><h3 id="bc-h">Coming with them</h3>
-      ${p.items.length ? `<p class="fs-f">Items</p><p class="fb-chips">${p.items.slice(0, R.MAX_ITEMS).map((x) => `<span class="fr-chip is-still">${esc(x)}</span>`).join("")}</p>` : `<p class="fr-hint">No items to bring.</p>`}
+      ${p.items.length ? `<p class="fs-f">Items</p><p class="fb-chips">${p.items.slice(0, R.MAX_ITEMS).map((x) => `<span class="fr-chip is-still">${esc(x.text)}</span>`).join("")}</p>` : `<p class="fr-hint">No items to bring.</p>`}
       ${notes ? `<p class="fs-f">Into their notes</p><p class="fr-hint fs-tight">${esc(["Their notes", ...p.kept.map((k) => k.head.toLowerCase())].filter((x, i) => i || p.notes.trim()).join(", "))}. The new rules have no place for these yet, so they're kept where you can read them.</p>
+      ${B.notesLong(p) ? `<p class="fr-note">That's more than the notes hold, so the end of their own notes is cut. It's all still on their old sheet.</p>` : ""}
       <details class="fb-notes"><summary>Read the notes</summary><pre>${esc(notes)}</pre></details>` : ""}
     </section>
     <p class="fr-row fs-done fb-go"><button class="button primary" type="button" id="bring-go" data-do="bring-go">Bring ${name} over</button><button class="button" type="button" id="bring-no" data-do="bring-no">Not now</button></p>
@@ -786,6 +787,8 @@ function bringView(p) {
 }
 function bringDone(go) {
   const p = ui.bring;
+  // A second tap while the sheet's still drawing does nothing.
+  if (go && !p) return;
   ui.bring = null;
   try {
     localStorage.removeItem(B.BRING_KEY);

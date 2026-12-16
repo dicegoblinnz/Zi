@@ -72,8 +72,8 @@ Mo asked for a clean way to convert a character on the current rules to the new 
 - `/fresh/#bring` shows them on the new sheet before anything's made: every permission under the skill it fits best, each with a Move list, the pools adding up, the archetype, the items and what goes into the notes. Bring them over makes a new fresh character. Not now throws the copy away. The old character is never touched.
 - How each permission is placed (`guessSkill`): its old Root picks the group (Body, Mind, Soul), words in it pick the skill, and the emptiest skill wins a tie. It keeps every skill at 3 or under while there's room, then up to 5. A permission over 60 letters is cut at a word, and the whole one goes in the notes.
 - Archetypes (`ARCH_MAP`, Claude's call, Mo's to change): Bard, Gambler, Hunter, Shifter and Summoner keep their names. Guardian is a Warden, Healer a Mender, Leader a Marshal, Maker a Tinker, Oracle a Seer, Shadow a Shade, Warrior a Blade and Face a Broker. Bloodsworn's closest is the Blade. Elementalist, Illusionist and Teleporter have nothing yet, so the player picks.
-- Into the notes, after their own: Titles, archetypes with their abilities, attuned things and awakenings, the Aspiration, threads, trouble and Scars. Items carry over by name with the keepsake, tiers dropped. Play state starts fresh.
-- A character from before the Roots change has no sheet to read, so nothing happens till it's rebuilt in the builder.
+- Into the notes, ahead of their own so nothing that exists only there is cut: permissions with no room or cut short, in full, items past 12 or cut short, then Titles, archetypes with their abilities, attuned things and awakenings, the Aspiration, threads, trouble and Scars. Over 2000 letters the end of their own notes is cut, and the review screen says so. Items carry over by name with the keepsake, tiers dropped. Play state starts fresh.
+- A character from before the Roots change has no sheet to read: the fresh page leaves them off its list, and the Characters page says to rebuild them on Roots first.
 
 ## Calls made to build it, all Mo's to change
 

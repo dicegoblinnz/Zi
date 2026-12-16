@@ -3214,7 +3214,7 @@ const ACT = {
   bring() {
     const ch = current();
     const c = ch && normal(ch);
-    if (!c) return;
+    if (!c) return ch && toast(`${ch.name} was made before the Roots change. Rebuild ${ch.name} on Roots in the builder first, then bring them over.`, false);
     try {
       localStorage.setItem(BRING_KEY, JSON.stringify(bringOf(ch, c, R.archetypesOf(c, DATA.build))));
     } catch (e) {
@@ -4250,6 +4250,7 @@ if (playing != null || way != null) history.replaceState(null, "", "/characters/
 if (bringing) history.replaceState(null, "", `/characters/?c=${encodeURIComponent(bringing)}`);
 route();
 if (bringing && current()) ACT.bring();
+else if (bringing) toast("That character isn’t on this phone.", false);
 if (CREW.has(playing)) ACT.play({ dataset: { c: playing } });
 else if (way === "random" || way === "blank") {
   ACT.bway({ dataset: { w: way } });

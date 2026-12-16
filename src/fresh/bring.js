@@ -115,8 +115,8 @@ export function planOf(o) {
   for (const p of list(o.perms)) {
     const full = clean(p?.text);
     const text = shortOf(full);
-    if (!text || seen.has(text.toLowerCase())) continue;
-    seen.add(text.toLowerCase());
+    if (!text || seen.has(full.toLowerCase())) continue;
+    seen.add(full.toLowerCase());
     const root = GROUP_OF_ROOT[p?.root] ? p.root : "";
     const skill = guessSkill(full, root, counts);
     if (skill) counts[skill] = (counts[skill] || 0) + 1;
@@ -126,7 +126,7 @@ export function planOf(o) {
   const hit = olds.find((a) => ARCH_MAP[a]);
   const archFrom = hit ? { old: hit, how: ARCH_MAP[hit][1] } : { old: olds[0] || "", how: "" };
   const seenI = new Set();
-  const items = list(o.items).map((x) => clean(x, R.MAX_TEXT)).filter((x) => x && !seenI.has(x.toLowerCase()) && seenI.add(x.toLowerCase()));
+  const items = list(o.items).map((x) => clean(x, 80)).filter((x) => x && !seenI.has(x.toLowerCase()) && seenI.add(x.toLowerCase())).map((full) => ({ text: shortOf(full), full }));
   return {
     from: clean(o.from, 80),
     name: clean(o.name, R.MAX_TEXT),
@@ -143,23 +143,31 @@ export function planOf(o) {
 // How many permissions the plan has under each skill.
 export const countsOf = (plan) => plan.perms.reduce((m, p) => (p.skill ? { ...m, [p.skill]: (m[p.skill] || 0) + 1 } : m), {});
 
-// What goes in their notes: what the fresh sheet has no place for, then their own notes.
-export function notesOf(plan) {
-  const cut = plan.perms.filter((p) => p.text !== p.full).map((p) => p.full);
+// What goes in their notes: what the fresh sheet has no place for, the
+// things that would be lost first, then their own notes. Long is true when
+// it runs past what the notes hold and the end's cut (it's all still on the
+// old sheet).
+export const NOTES_MAX = 2000;
+export function notesAll(plan) {
+  const cut = plan.perms.filter((p) => p.skill && p.text !== p.full).map((p) => p.full);
   const left = plan.perms.filter((p) => !p.skill).map((p) => p.full);
-  const extra = plan.items.slice(R.MAX_ITEMS);
+  const extra = plan.items.slice(R.MAX_ITEMS).map((x) => x.full);
+  const long = plan.items.slice(0, R.MAX_ITEMS).filter((x) => x.text !== x.full).map((x) => x.full);
   const parts = [
-    ...plan.kept.map((k) => `${k.head}: ${k.lines.join(" · ")}`),
-    cut.length ? `Permissions in full: ${cut.join(" · ")}` : "",
     left.length ? `Permissions with no room: ${left.join(" · ")}` : "",
+    cut.length ? `Permissions in full: ${cut.join(" · ")}` : "",
     extra.length ? `More items: ${extra.join(" · ")}` : "",
+    long.length ? `Items in full: ${long.join(" · ")}` : "",
+    ...plan.kept.map((k) => `${k.head}: ${k.lines.join(" · ")}`),
   ].filter(Boolean);
   const head = parts.length ? `From the current rules:\n${parts.join("\n")}` : "";
-  return [plan.notes.trim(), head].filter(Boolean).join("\n\n").slice(0, 2000);
+  return [head, plan.notes.trim()].filter(Boolean).join("\n\n");
 }
+export const notesOf = (plan) => notesAll(plan).slice(0, NOTES_MAX);
+export const notesLong = (plan) => notesAll(plan).length > NOTES_MAX;
 
 // The new character, made from the plan as the player left it.
 export function madeOf(plan, id) {
   const perms = Object.fromEntries(R.SKILLS.map((s) => [s, plan.perms.filter((p) => p.skill === s).map((p) => p.text).slice(0, MOST_PER)]));
-  return R.normal({ id, name: plan.name, concept: plan.concept, arch: plan.arch, perms, items: plan.items, play: { notes: notesOf(plan) } });
+  return R.normal({ id, name: plan.name, concept: plan.concept, arch: plan.arch, perms, items: plan.items.map((x) => x.text), play: { notes: notesOf(plan) } });
 }

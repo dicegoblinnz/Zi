@@ -284,7 +284,17 @@ ok("bringing over: the archetype carries across, and what has no place goes in t
   assert.equal(R.permCount(c), 9);
   assert.deepEqual(c.items, ["Rapier", "Grappling hook", "Mother's ring"]);
   for (const t of ["Hates boats.", "Duellist of the Low Quarter", "Warrior: Second Skin", "Win back the house", "Oru: Took my ship (hostile)", "Owes the Ninefold", "Burnt hand", "know exactly who to hit first"]) assert.ok(c.play.notes.includes(t), t);
-  assert.ok(c.play.notes.startsWith("Hates boats."));
+  assert.ok(c.play.notes.endsWith("Hates boats."));
+});
+
+ok("bringing over: nothing's lost quietly, even when it's long", () => {
+  const a = "Walk into any noble house in the city and be taken for one of the family";
+  const p = B.planOf({ kind: "bring", notes: "x".repeat(3000), items: ["A sword with a name far too long to fit on one line of the new sheet"], perms: [{ text: a + " A", root: "Soul" }, { text: a + " B", root: "Soul" }, ...Array.from({ length: 13 }, (_, i) => ({ text: `Strong thing ${i}`, root: "Body" }))] });
+  assert.equal(p.perms.filter((x) => x.full.startsWith("Walk")).length, 2);
+  const notes = B.notesOf(p);
+  assert.ok(notes.length <= B.NOTES_MAX && B.notesLong(p));
+  for (const t of [a + " A", a + " B", "far too long to fit"]) assert.ok(notes.includes(t), t);
+  assert.ok(B.madeOf(p, "f3").items[0].length <= R.MAX_TEXT);
 });
 
 ok("bringing over: anything that isn't a brought character is turned away", () => {
