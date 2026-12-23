@@ -124,12 +124,16 @@ function readOld(ch) {
   const scars = Array.isArray(s.scars) ? s.scars : Object.values(obj(s.scars)).flatMap(list);
   for (const x of scars) if (said(x, 300)) out.kept.push(["Scars", said(x, 300)]);
   for (const x of list(s.catches)) if (said(x, 200)) out.kept.push(["From the old Hurt track", said(x, 200)]);
-  // Broken things aren't on them any more.
+  // Broken things aren't on them any more. The second of two with the same
+  // name was saved as "name|2".
+  const met = {};
   const broken = new Set(Object.entries(obj(s.crossed)).filter(([, v]) => v).map(([k]) => plain(k.slice(k.indexOf("|") + 1))));
   for (const key of ["items", "carried"]) {
     const name = (x) => (typeof x === "string" ? x : x.t);
     out[key] = out[key].filter((x) => {
-      if (!broken.has(plain(name(x)))) return true;
+      const k = plain(name(x));
+      met[k] = (met[k] ?? 0) + 1;
+      if (!broken.has(met[k] > 1 ? `${k}|${met[k]}` : k)) return true;
       out.kept.push(["Broken things", name(x)]);
       return false;
     });
@@ -137,7 +141,8 @@ function readOld(ch) {
   for (const x of list(s.conditions)) if (said(x, 80)) out.kept.push(["Conditions", said(x, 80)]);
   // Before Roots, what crossed out threads and trouble changed in play.
   for (const x of list(s.trouble)) if (said(x, 300)) out.trouble.push(said(x, 300));
-  const late = ["Snapped threads", "Grown in downtime", "From the old Hurt track", "Broken things"];
+  // What a sheet saved in the first few hours of 24 Dec hasn't got.
+  const late = ["Grown in downtime", "From the old Hurt track"];
   return { ...out, extra: [...extra, ...out.kept.filter(([h]) => late.includes(h)).map(([, t]) => t)].filter(Boolean), notes: typeof s.notes === "string" ? s.notes : "", dead: s.dead ? (s.retired ? "retired" : "died") : "" };
 }
 

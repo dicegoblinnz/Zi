@@ -81,6 +81,20 @@ const start = () => { account.clear(); account.set("own-a", { v: 1, data: { ...o
   await a.pull();
   same(a.ch().z, { concept: "again" }, "and the sheet it makes after that's kept like any other");
 }
+// Even from a phone with a change of its own that hasn't gone up, or one that
+// had the page open the whole time and changes something after.
+for (const open of [false, true]) {
+  start();
+  const a = phone([structuredClone(old)]);
+  await a.pull();
+  Object.assign(a.ch(), { z: { concept: "gone wrong" }, saved: "2026-12-24T10:00:00Z" });
+  await a.pull();
+  account.set("own-a", { v: 9, data: { ...old, acct: undefined, restored: 5 } });
+  Object.assign(a.ch(), { z: { concept: "gone wrong, one more tap" }, saved: "2026-12-24T14:00:00Z" });
+  if (open) await a.sync.keepNow(a.ch());
+  else await a.pull();
+  same([a.ch().z, account.get("own-a").data.z, account.get("own-a").data.restored], [undefined, undefined, 5], open ? "with the page open" : "with a change waiting");
+}
 // When both have one, the last to save wins, as ever.
 {
   start();

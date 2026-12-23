@@ -119,7 +119,13 @@ const by = (id) => F.characters.find((x) => x.ch.id === id).ch;
   const got = M.sheetFor({ ...ch, z: first });
   same(got.old.at(-1).head, "Also on the old sheet", "added to what's kept");
   for (const w of ["a brass key", "three candles", "a good coat", "heal a wound", "speak with ghosts", "Hunted", "Stubborn"]) ok(got.old.at(-1).lines.includes(w), `added: ${w}`);
+  for (const w of ["a lamp", "He left me down there"]) ok(!got.old.at(-1).lines.some((l) => l.includes(w)), `it had this one, so it's not added again: ${w}`);
   same(M.sheetFor({ ...ch, z: got }), got, "once");
+  // Two with the same name, and only one's broken.
+  for (const k of ["item|a lamp", "item|a lamp|2"]) {
+    const two = M.moved({ ...ch, build: { items: ["a lamp", "a rope", "a lamp"] }, state: { crossed: { [k]: true } } });
+    same(two.items.map((i) => i.t).sort(), ["a lamp", "a rope"], `one lamp left: ${k}`);
+  }
 }
 // It's worked out as it's read, so a phone still on the old page can go on
 // changing it, and nothing's saved over it till the player changes something.

@@ -72,7 +72,9 @@ const online = () => navigator.onLine !== false;
 // phone still on the page from before 24 Dec knows nothing about it. So when
 // two copies meet and only one has it, it's kept, whichever was saved last.
 // One put back from the copy in migrations/0006 is without it on purpose.
-const sheetOnly = (a, b) => (a.z && !b.z && !(b.restored && b.restored !== a.restored) ? a.z : null);
+// It wins over whatever the phone's got, once.
+const putBack = (theirs, c) => Boolean(theirs.restored && theirs.restored !== c.restored);
+const sheetOnly = (a, b) => (a.z && !b.z && !putBack(b, a) ? a.z : null);
 
 export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {}) {
   let me = read(HINT);
@@ -217,7 +219,7 @@ export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {})
       } else if (s.v !== st.v[s.id]) {
         // Changed on another phone. Theirs comes down unless this phone's
         // changed too and saved it later, and then this one goes up over it.
-        if (hash(c) === st.h[s.id] || when(theirs) > when(c)) {
+        if (putBack(theirs, c) || hash(c) === st.h[s.id] || when(theirs) > when(c)) {
           const z = swap(c, theirs);
           took(c, s.v);
           if (z) c.z = z; // and it goes up again below
@@ -264,7 +266,7 @@ export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {})
           onChange();
           continue;
         }
-        if (s.data && when(s.data) > when(c)) {
+        if (s.data && (putBack(s.data, c) || when(s.data) > when(c))) {
           const z = swap(c, { ...s.data, acct: me.id });
           took(c, s.v);
           if (z) {
@@ -384,6 +386,7 @@ export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {})
     // phone. Anything that couldn't go up stops it.
     async signOut() {
       await run(push);
+      if (mine().some(changedHere)) await run(push); // one that met a newer copy goes up again
       if (mine().some(changedHere) || st.gone.length) throw new Error("unsent");
       const res = await fetch("/api/auth/sign-out", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" });
       if (!res.ok) throw new Error("sign-out");
