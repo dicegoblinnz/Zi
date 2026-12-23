@@ -100,7 +100,7 @@ export function normal(raw = {}) {
     z.powers.push({ key: rule.key, picks, ...(rule.key === "oracle" ? { number: clamp(p.number, 0, 19) } : {}), ...(rule.key === "summoner" ? { trueName: text(p.trueName, 80), signature: text(p.signature, 300) } : {}) });
   }
   for (const [k, v] of Object.entries(obj(r.names))) if (/^[a-z-]{1,40}$/.test(k) && text(v, 60)) z.names[k] = text(v, 60);
-  if (r.moved && typeof r.moved === "object") z.moved = { sig: text(r.moved.sig, 20), from: text(r.moved.from, 20), todo: list(r.moved.todo).map((t) => ({ k: text(t?.k, 20), ...(t?.say ? { say: text(t.say, 400) } : {}) })).filter((t) => t.k) };
+  if (r.moved && typeof r.moved === "object") z.moved = { sig: text(r.moved.sig, 20), from: text(r.moved.from, 20), ...(r.moved.placed === 2 ? { placed: 2 } : {}), todo: list(r.moved.todo).map((t) => ({ k: text(t?.k, 20), ...(t?.say ? { say: text(t.say, 400) } : {}) })).filter((t) => t.k) };
   z.play = normalPlay(z, r.play);
   return z;
 }

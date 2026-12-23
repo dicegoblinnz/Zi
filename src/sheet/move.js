@@ -10,7 +10,8 @@
 //
 // It reads leniently: a save can be from before Roots, from stacking or from
 // the last version, and some fields only exist in some of them.
-import { SKILL_KEYS, START_PERMS, normal, permCount, text } from "./rules.js";
+import { POOL_KEYS, SKILL_KEYS, START_PERMS, normal, permCount, poolMax, text } from "./rules.js";
+import { ROOT_SKILLS, firstPlace, place } from "./place.js";
 import OLD_CREW from "./old-crew.json" with { type: "json" };
 
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -22,49 +23,8 @@ const lines = (v) => String(typeof v === "string" ? v : "").split("\n").map((x) 
 // The archetypes that are the same idea in the new rules.
 export const SAME_POWER = { Summoner: "summoner", Oracle: "oracle", Seer: "oracle", Shifter: "shifter" };
 
-const ROOT_SKILLS = { Body: ["might", "agility", "endure"], Mind: ["reason", "perceive", "insight"], Soul: ["channel", "attune", "presence"] };
 // A set action from before Roots, and the Root it was mostly used with.
 const ACTION_ROOT = { Fight: "Body", Move: "Body", Sneak: "Body", Endure: "Body", Study: "Mind", Notice: "Mind", Make: "Mind", Talk: "Soul", Command: "Soul", Channel: "Soul" };
-
-// Words that point a permission at one skill, checked in this order inside its
-// Root. The first that fits wins, and one that fits nothing goes under the
-// emptiest, for the player to check.
-const WORDS = [
-  ["attune", /\b(spirits?|ghosts?|dead|haunt|ward|curse|bad luck|omen|unseen|sense|feel|speak with|call on the|beasts?|birds?|animals?|dream|past|spoil|souls?)\b/],
-  ["channel", /\b(throw|fire|flame|lightning|storm|ice|heal|mend|cast|magic|spell|conjure|burn|light a|smother|shape|element|fear in|moment of|with a word|with my mind)/],
-  ["presence", /\b(persuad|charm|talk|convinc|calm|orders?|lead|command|rally|threat|people|room|royalty|house|crew|party|audience|laugh|like me|sing|speak for|old gang|comrade|dinner|crowd|obey|bargain|vanish)/],
-  ["insight", /\b(lie|lying|liar|read a room|wants?|people|person|face|motive|pass as|story|question|secrets?|in charge|thinks?|habits|criminal|assassin|spy|agent|bluff|trust|rumou?r|street|buyer|mark)\b/],
-  ["perceive", /\b(spot|see|notice|hear|listen|watch|track|trail|follow|find|feel|sense|scent|smell|look|scout|hidden|ambush|weather|water|search)/],
-  ["reason", /\b(know|read|recall|histor|lore|law|librar|languag|study|plan|build|fix|craft|make|map|stars|script|signs|battlefield|work out|repair|brew|cook|medic|price)/],
-  ["agility", /\b(run|climb|jump|leap|swim|ride|sneak|unseen|slip|dodge|quick|fast|pick|lock|hide|move|scout|sail|rigging|roof|catch|balanc|forge|steal|shoot|bow|tight|scent)/],
-  ["might", /\b(lift|carry|break|bash|smash|shove|force|strik|punch|wrestl|fight|sword|axe|hammer|blade|knife|weapon|wall|throw|finish)/],
-  ["endure", /\b(hold|stay on|stand|surviv|live off|march|pain|poison|cold|heat|hunger|guard|endur|tough|resist|let a blow|labour)/],
-];
-// The crew's own, and a few of the old builder's, placed by hand.
-const PLACED = {
-  "fight in a shield wall": "endure", "hold the line": "endure", "guard one person": "endure", "lift what two men can’t": "might", "fight dirty with a knife": "might",
-  "fight in tight spaces": "agility", "forge a letter in any hand": "agility", "scout ahead of an army": "agility", "follow any trail": ["perceive", "agility"], "finish a fight fast": "might", "plan an ambush": "reason", "track by scent": "agility",
-  "live off the land anywhere": "endure", "vanish in a crowd": "presence", "walk through a crowd unseen": "agility", "speak with the recently dead": "attune", "draw a ward the dead can’t cross": "channel",
-  "find what I need in any library": "reason", "find a buyer for anything": "insight", "find a village’s dirty secrets": "insight", "keep my story straight under questions": "insight", "make a lie sound like old news": "insight",
-  "know a beast’s habits": "reason", "know the watch’s habits": "reason", "know the black market’s prices": "reason", "know the history of anything old": "reason", "know the old courts’ history": "reason", "know tomorrow’s weather": "perceive",
-  "know when the sea’s about to turn": "perceive", "see an object’s past": "perceive", "feel a hidden room": "perceive", "make a threat stick": "presence", "read the land for an ambush": "perceive", "read a battlefield": "reason",
-  "make people laugh": "presence", "make someone like me": "presence", "calm an animal": "attune", "speak with birds": "attune", "call on the grove’s beasts": "attune", "call on an old comrade": "presence", "call on my old gang": "presence",
-  "spoil food and drink": "channel", "put bad luck on someone": "channel", "put a moment of fear in someone": "channel", "know a fire-speaker’s work": "reason", "hear what the street’s saying": "insight",
-};
-const plain = (t) => t.toLowerCase().replace(/'/g, "’").replace(/[.]$/, "");
-const BY_HAND = new Map(Object.entries(PLACED).map(([t, s]) => [plain(t), s]));
-
-// The skill a permission belongs under. counts is how many are under each
-// already.
-export function guessSkill(t, root, counts = {}) {
-  const words = plain(text(t));
-  const open = ROOT_SKILLS[root] ?? SKILL_KEYS;
-  const hand = [BY_HAND.get(words)].flat().find((s) => open.includes(s));
-  if (hand) return hand;
-  const hit = WORDS.find(([s, re]) => open.includes(s) && re.test(words));
-  if (hit) return hit[0];
-  return open.reduce((a, b) => ((counts[b] ?? 0) < (counts[a] ?? 0) ? b : a));
-}
 
 // ---------------------------------------------------------------- reading them
 
@@ -147,6 +107,7 @@ function readOld(ch) {
   return { ...out, notes: typeof s.notes === "string" ? s.notes : "", dead: s.dead ? (s.retired ? "retired" : "died") : "" };
 }
 
+const plain = (t) => t.toLowerCase().replace(/'/g, "’").replace(/[.]$/, "");
 const same = (a, b) => plain(a) === plain(b);
 const uniq = (xs, by = (x) => x) => xs.filter((x, i) => xs.findIndex((y) => same(by(y), by(x))) === i);
 
@@ -163,7 +124,7 @@ export const sigFor = (ch) => sigOf([ch.crew, ch.build ?? null, obj(ch.state).gr
 // ---------------------------------------------------------------- the move
 
 // The new sheet for a character from the old rules.
-export function moved(ch) {
+export function moved(ch, put = place) {
   const o = readOld(ch);
   const z = { v: 1, power: 1, perms: Object.fromEntries(SKILL_KEYS.map((k) => [k, []])), powers: [], bonds: [], items: [], old: [], play: {} };
   const old = new Map();
@@ -180,7 +141,7 @@ export function moved(ch) {
 
   const counts = {};
   for (const p of uniq(o.titles.flatMap((t) => t.perms), (x) => x.text)) {
-    const s = guessSkill(p.text, p.root, counts);
+    const s = put(p.text, p.root, counts);
     counts[s] = (counts[s] ?? 0) + 1;
     z.perms[s].push(p.text);
   }
@@ -237,7 +198,7 @@ export function moved(ch) {
   if (z.powers.length) todo.push({ k: "picks" });
   todo.push({ k: "vice" });
   if (z.bonds.length) todo.push({ k: "bonds" });
-  z.moved = { sig: sigFor(ch), from: "old", todo };
+  z.moved = { sig: sigFor(ch), from: "old", todo, placed: 2 };
   return normal(z);
 }
 
@@ -292,9 +253,24 @@ export function takeFresh(raw, have, took = []) {
 // again if a phone on the old page changed it. It's always a fresh copy, so
 // whoever asked can change it without changing what the next one gets.
 const seen = new WeakMap();
+// For a few hours on 24 Dec permissions were placed by a plainer guess. A
+// sheet saved then gets the better places, but only where every permission's
+// still exactly where that guess put it and they haven't been ticked off as
+// checked. Anything the player's moved, added or taken off stays theirs.
+function placedAgain(ch, z) {
+  if (z.moved?.from !== "old" || z.moved.placed === 2) return z;
+  z.moved.placed = 2;
+  if (!z.moved.todo.some((x) => x.k === "skills")) return z;
+  const was = moved(ch, firstPlace);
+  if (JSON.stringify(was.perms) !== JSON.stringify(z.perms)) return z;
+  const full = POOL_KEYS.filter((k) => z.play.pools[k] === poolMax(z, k));
+  z.perms = moved(ch).perms;
+  for (const k of full) z.play.pools[k] = poolMax(z, k);
+  return normal(z);
+}
 export function sheetFor(ch) {
   if (!ch || typeof ch !== "object") return null;
-  if (ch.z && typeof ch.z === "object") return normal(ch.z);
+  if (ch.z && typeof ch.z === "object") return placedAgain(ch, normal(ch.z));
   const sig = sigFor(ch);
   const hit = seen.get(ch);
   if (hit?.sig === sig) return normal(hit.z);

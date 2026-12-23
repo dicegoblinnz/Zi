@@ -4,13 +4,26 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as M from "../src/sheet/move.js";
+import { ROOT_SKILLS, firstPlace, place } from "../src/sheet/place.js";
 import * as R from "../src/sheet/rules.js";
 
 const F = JSON.parse(readFileSync(new URL("./fixtures/old-characters.json", import.meta.url), "utf8"));
 let n = 0;
 const ok = (v, say) => { assert.ok(v, say); n += 1; };
 const same = (a, b, say) => { assert.deepEqual(a, b, say); n += 1; };
+const BY_SKILL = JSON.parse(readFileSync(new URL("../src/sheet/old-permissions.json", import.meta.url), "utf8"));
 const flat = (t) => String(t ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+const BOOK = new Map(Object.entries(BY_SKILL).flatMap(([s, ts]) => ts.map((t) => [flat(t).replace(/'/g, "’"), s])));
+{
+  same(Object.keys(BY_SKILL).sort(), [...R.SKILL_KEYS].sort(), "every skill's in the list");
+  same(BOOK.size, Object.values(BY_SKILL).flat().length, "and nothing's in it twice");
+  // It's what a permission says that places it, whichever Root it was on.
+  const says = { Might: ["swing a hammer all day", "wrestle a bear", "smash through a door", "throw a man across a room"], Agility: ["pick any lock", "I can climb anything", "sneak past dogs", "pick a pocket", "swim in armour"], Endure: ["march for three days", "take a hit from a giant", "hold my breath for ten minutes", "drink anyone under the table and stay awake"],
+    Reason: ["know every kind of poison", "repair a clock", "read ancient runes", "I can speak four languages", "speak elvish"], Perceive: ["spot a hidden blade", "hear a pin drop", "notice what's missing", "track a wolf", "find hidden doors"], Insight: ["tell when someone’s lying", "read people", "know what a merchant really wants"],
+    Channel: ["throw lightning", "heal a wound", "lift a cart with my mind", "conjure a shield of ice", "cast a ward", "turn invisible"], Attune: ["sense magic", "talk to ghosts", "speak with animals", "feel a curse on a thing", "see the future"], Presence: ["persuade a guard", "get a room anywhere", "intimidate a crowd", "talk my way out of a fight", "haggle", "stand up to a king"] };
+  for (const [s, ts] of Object.entries(says)) for (const t of ts) for (const root of ["Body", "Mind", "Soul", ""]) same([t, place(t, root)], [t, s.toLowerCase()], `“${t}” from ${root || "no Root"}`);
+  for (const [root, open] of Object.entries(ROOT_SKILLS)) ok(open.includes(place("zzz", root)), "words that say nothing stay on their Root");
+}
 
 for (const { ch, expect: e } of F.characters) {
   const before = JSON.stringify(ch);
@@ -26,10 +39,10 @@ for (const { ch, expect: e } of F.characters) {
   if (!e) continue;
   same(z.concept, e.titles[0] ?? "", `${ch.id}: the first Title's the concept`);
   e.titles.forEach((t) => has(t, "Title"));
-  const mine = R.SKILL_KEYS.flatMap((s) => z.perms[s].map((t) => [flat(t), R.groupOf(s).name]));
+  const mine = R.SKILL_KEYS.flatMap((s) => z.perms[s].map((t) => [flat(t), s]));
   const want = [...new Map(e.perms.map((p) => [flat(p.text), p.root])).entries()];
   same(mine.map((x) => x[0]).sort(), want.map((x) => x[0]).sort(), `${ch.id}: every permission, once`);
-  for (const [t, root] of want) if (root) same(mine.find((x) => x[0] === t)[1], root, `${ch.id}: “${t}” stays under ${root}`);
+  for (const [t] of want) if (BOOK.has(t)) same(mine.find((x) => x[0] === t)[1], BOOK.get(t), `${ch.id}: “${t}” is under ${BOOK.get(t)}`);
   e.archs.forEach((t) => has(t, "archetype"));
   e.items.forEach((t) => has(t, "item"));
   e.attuned.forEach((t) => has(t, "attuned thing"));
@@ -55,6 +68,38 @@ const by = (id) => F.characters.find((x) => x.ch.id === id).ch;
   same([odd.concept, odd.old], ["7", [{ head: "Other Titles", lines: ["Only words"] }]], "a broken save still reads");
   same(M.moved(by("gone-crew")).notes, "still here", "one of a crew that's gone keeps their notes");
   for (const bad of [null, {}, { state: 3 }, { build: [], crew: 4 }, { crew: "constructor" }, { crew: "__proto__" }]) M.moved(bad ?? {});
+}
+// A sheet saved in the first few hours, when permissions were placed by a
+// plainer guess: better places if nobody's touched them, and nothing if they have.
+{
+  let better = 0;
+  for (const { ch } of F.characters.filter((x) => x.ch.build || x.ch.state)) {
+    const want = M.moved(ch);
+    const first = M.moved(ch, firstPlace);
+    delete first.moved.placed;
+    first.notes = "Something they wrote since";
+    const saved = (z) => ({ ...ch, z: JSON.parse(JSON.stringify(z)) });
+    const got = M.sheetFor(saved(first));
+    if (!first.moved.todo.some((x) => x.k === "skills")) continue;
+    same([got.perms, got.notes, got.play.pools], [want.perms, "Something they wrote since", want.play.pools], `${ch.id}: placed better, and full pools stay full`);
+    if (JSON.stringify(first.perms) !== JSON.stringify(want.perms)) better += 1;
+    same(M.sheetFor(saved(got)), got, `${ch.id}: and only once`);
+    const from = R.SKILL_KEYS.find((s) => first.perms[s].length);
+    const to = R.SKILL_KEYS.find((s) => s !== from);
+    const mine = JSON.parse(JSON.stringify(first));
+    mine.perms[to].push(mine.perms[from].pop());
+    same(M.sheetFor(saved(mine)).perms, R.normal(mine).perms, `${ch.id}: one the player moved stays put`);
+    const added = JSON.parse(JSON.stringify(first));
+    added.perms[from].push("Something new");
+    same(M.sheetFor(saved(added)).perms, added.perms, `${ch.id}: so does one they've added to`);
+    const checked = JSON.parse(JSON.stringify(first));
+    checked.moved.todo = checked.moved.todo.filter((x) => x.k !== "skills");
+    same(M.sheetFor(saved(checked)).perms, checked.perms, `${ch.id}: and one they've ticked off as checked`);
+    // Sorted back to how the first go had it, by hand, after the change.
+    const back = { ...got, perms: first.perms };
+    same(M.sheetFor(saved(back)).perms, first.perms, `${ch.id}: and it never happens twice`);
+  }
+  ok(better > 5, "and it makes a difference");
 }
 // It's worked out as it's read, so a phone still on the old page can go on
 // changing it, and nothing's saved over it till the player changes something.
