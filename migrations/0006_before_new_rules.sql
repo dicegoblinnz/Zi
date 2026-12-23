@@ -1,0 +1,19 @@
+-- A copy of every character and world as they stood when the new
+-- rules went up (24 Dec 2026). Applied by `npm run deploy` before the Worker
+-- goes out from main, so it's taken before the new site can change anything.
+-- It only adds, so the Worker that's still running for those few seconds keeps
+-- everything it uses, and nothing on the site reads it. To put one character
+-- back the way it was:
+--
+--   UPDATE character SET data = (SELECT data FROM character_before_2026_12_24 b
+--     WHERE b.userId = character.userId AND b.id = character.id),
+--     version = version + 1, updatedAt = (unixepoch() * 1000)
+--   WHERE userId = '<theirs>' AND id = '<the character>';
+--
+-- Deleting an account takes its copies with it, and so does ending a campaign.
+-- The party sheets have no copy, since nothing changes them now.
+-- A later migration can drop these once nobody's needed one for a while.
+CREATE TABLE IF NOT EXISTS "character_before_2026_12_24" ("userId" text NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE, "id" text NOT NULL, "data" text, "version" integer NOT NULL, "updatedAt" integer NOT NULL, PRIMARY KEY ("userId", "id"));
+INSERT OR IGNORE INTO "character_before_2026_12_24" ("userId", "id", "data", "version", "updatedAt") SELECT "userId", "id", "data", "version", "updatedAt" FROM "character" WHERE "data" IS NOT NULL;
+CREATE TABLE IF NOT EXISTS "world_before_2026_12_24" ("campaignId" text NOT NULL PRIMARY KEY REFERENCES "campaign" ("id") ON DELETE CASCADE, "data" text NOT NULL, "version" integer NOT NULL, "updatedAt" integer NOT NULL);
+INSERT OR IGNORE INTO "world_before_2026_12_24" ("campaignId", "data", "version", "updatedAt") SELECT "campaignId", "data", "version", "updatedAt" FROM "world";

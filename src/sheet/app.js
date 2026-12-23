@@ -284,6 +284,7 @@ function paint(box, content) {
 function render() {
   paint(app, html());
   camps.after(app);
+  if (view.name === "world") world.after(app);
   live.watch(view.name === "sheet" ? live.campOf(current())?.id ?? null : ["camp", "look", "world"].includes(view.name) ? view.id : null);
 }
 const typing = () => Boolean(document.activeElement?.matches?.("#app input:not([type=radio]):not([type=checkbox]), #app textarea, #app select"));
@@ -294,7 +295,8 @@ function quietRender() {
 function drawDialog() {
   if (!dlg) return;
   const ch = current();
-  paint(dialog, dlg.kind === "tg" ? live.dialog(dlg) : dlg.kind === "camp" ? camps.dialog(dlg) : ch ? `<div class="sh-dlg">${sheet.dialog(dlg, ch, sheetOf(ch))}</div>` : "");
+  dialog.classList.toggle("sh-dlg", dlg.kind !== "camp");
+  paint(dialog, dlg.kind === "tg" ? live.dialog(dlg) : dlg.kind === "camp" ? camps.dialog(dlg) : ch ? sheet.dialog(dlg, ch, sheetOf(ch)) : "");
 }
 const draw = () => {
   render();
@@ -481,6 +483,8 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const kind = form.dataset.form;
   const f = new FormData(form);
+  // A form with two ways to send it says which button did.
+  if (e.submitter?.name) f.set(e.submitter.name, e.submitter.value);
   if (kind.startsWith("k-")) return camps.submit(kind, form, f);
   if (kind.startsWith("w-")) return world.submit(kind, form, f);
   if (kind.startsWith("tg-")) return live.submit(kind);

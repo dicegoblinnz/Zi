@@ -48,7 +48,7 @@ import { findPage } from "./pages.js";
 import { makeViewer } from "./mapview.js";
 import { drawMap, middleOf } from "../worlds/draw-map.js";
 import { linesOf, tiesOf } from "./world-web.js";
-import { die as kitDie } from "../kit/kit.js";
+import { seal as kitSeal } from "../kit/kit.js";
 import { CACHE } from "./mapcache.js";
 import { crewCanvas, drawFog, rub } from "./fog.js";
 import { tip } from "./tip.js";
@@ -906,11 +906,8 @@ export function makeMaps(w) {
     nodes: doc.factions.map((f) => ({ id: f.id, mini: f.mini, parent: f.parent })),
     threads: doc.factions.flatMap((f) => f.threads.filter((t) => t.to !== "crew").map((t) => ({ from: f.id, to: t.to, kind: t.kind, s: t.s }))),
   });
-  // A faction's die: its Power, once the crew knows it, or a question mark.
-  function tokDie(f, gm) {
-    const dice = gm || f.shown.power ? w.powerDice(f) : null;
-    return dice?.length ? kitDie(dice[0], { own: "them", hide: true }) : '<span class="wm-ft-q" aria-hidden="true">?</span>';
-  }
+  // A faction's seal, the one it wears everywhere else.
+  const tokSeal = (f) => (f.seal ? kitSeal(f.seal, { size: "sm" }) : '<span class="wm-ft-q" aria-hidden="true">?</span>');
   // The web for the viewer: every faction that's on the map a token at its
   // pin, those sharing one fanned out round it (one under the spot, two
   // either side, more round a ring that grows with them), and once one's
@@ -946,7 +943,7 @@ export function makeMaps(w) {
         const hid = gm && !f.shown.card ? " is-hidden" : "";
         return {
           cls: `wm-ft${f.mini ? " is-mini" : ""}${hid}${lit}`,
-          html: `<span class="wm-ft-d" aria-hidden="true">${tokDie(f, gm)}</span><span class="wm-ft-n" aria-hidden="true">${esc(f.name.replace(/^The /, ""))}</span>`,
+          html: `<span class="wm-ft-d" aria-hidden="true">${tokSeal(f)}</span><span class="wm-ft-n" aria-hidden="true">${esc(f.name.replace(/^The /, ""))}</span>`,
           attrs: { "data-act": "w", "data-do": "msel", "data-f": f.id, "aria-pressed": String(ui.sel === nd.id), "aria-label": `${f.name}${hid ? ", hidden from the crew" : ""}${ui.sel === nd.id ? ", its ties lit" : ": light its ties"}` },
         };
       },
@@ -957,7 +954,7 @@ export function makeMaps(w) {
   function stripOf(doc, gm, at) {
     const off = doc.factions.filter((f) => !at.has(f.id));
     if (!off.length) return "";
-    const tok = (f) => `<button type="button" class="wm-st${f.mini ? " is-mini" : ""}${gm && !f.shown.card ? " is-hidden" : ""}${ui.sel === f.id ? " is-sel" : ""}" data-act="w" data-do="msel" data-f="${esc(f.id)}" aria-pressed="${ui.sel === f.id}"><span class="wm-st-d" aria-hidden="true">${tokDie(f, gm)}</span><span class="wm-st-n">${esc(f.name)}</span></button>`;
+    const tok = (f) => `<button type="button" class="wm-st${f.mini ? " is-mini" : ""}${gm && !f.shown.card ? " is-hidden" : ""}${ui.sel === f.id ? " is-sel" : ""}" data-act="w" data-do="msel" data-f="${esc(f.id)}" aria-pressed="${ui.sel === f.id}"><span class="wm-st-d" aria-hidden="true">${tokSeal(f)}</span><span class="wm-st-n">${esc(f.name)}</span></button>`;
     return `<div class="wm-strip" role="group" aria-labelledby="wm-strip-h"><p class="wm-strip-h" id="wm-strip-h">${off.length === 1 ? "Not on this map" : `${off.length} not on this map`}</p><div class="wm-strip-row">${off.map(tok).join("")}</div></div>`;
   }
   // The tapped faction's card: where it sits, its threads lit, and its card.
@@ -969,7 +966,7 @@ export function makeMaps(w) {
     const on = (n) => (n === 1 ? "1 thread" : `${n} threads`);
     const say = !ties ? (gm || f.shown.threads ? "No threads yet, either way." : "The crew hasn’t been shown its threads.") : pin ? `${on(ties)}, either way, lit on the map.` : `${on(ties)}, either way. It isn’t on this map, so its ties light up on their own.`;
     const where = pin ? labelOf(doc, pin) : "Not on this map";
-    return `<section class="wm-card card${fresh("fac", f.id)}" aria-labelledby="wm-card-h"><div class="wm-card-top"><span class="wm-card-mark is-faction wm-card-die${gm && !f.shown.card ? " is-hidden" : ""}" aria-hidden="true">${tokDie(f, gm)}</span>
+    return `<section class="wm-card card${fresh("fac", f.id)}" aria-labelledby="wm-card-h"><div class="wm-card-top"><span class="wm-card-mark is-faction wm-card-die${gm && !f.shown.card ? " is-hidden" : ""}" aria-hidden="true">${tokSeal(f)}</span>
       <div class="wm-card-t"><p class="wb-k">Faction · ${esc(where)}${gm ? `<span class="wb-badge${f.shown.card ? " is-on" : ""}">${f.shown.card ? "Shown" : "Hidden"}</span>` : ""}</p><h2 class="wm-card-n" id="wm-card-h">${esc(f.name)}</h2></div>
       <button type="button" class="cc-x" data-act="w" data-do="mselx" aria-label="Close">${d.icon.close}</button></div>
       <p class="cc-small wm-card-say">${say}</p>

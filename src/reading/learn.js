@@ -3,7 +3,6 @@
 // card has a bookmark, and Read more brings up the whole section in a sheet,
 // with Back to the card to put it away. Links on a card, or in Read more,
 // pop up their section's opening, and that one's Read more stays in the deck.
-import { addTags, enableBlocks, wireBlocks } from "./blocks.js";
 import { enablePopups, loadOpenings } from "./popups.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { isMarked, learnAt, setLearn, toggleMark } from "./store.js";
@@ -150,9 +149,7 @@ function run(deck) {
       const page = new DOMParser().parseFromString(html, "text/html");
       const nodes = sectionOf(page, decodeURIComponent(where.hash.slice(1)), where.pathname);
       if (!nodes.length) throw new Error("no section");
-      addTags(page.getElementById("tag-info"));
       readBody.replaceChildren(...nodes);
-      wireBlocks(readBody);
     } catch {
       if (mine !== asked) return;
       const p = document.createElement("p");
@@ -170,7 +167,6 @@ function run(deck) {
   enablePopups({
     onMore: (key) => loadEntry(key).then((entry) => readMore(key, entry?.t ?? "The rules", entry?.c ?? "")),
   });
-  enableBlocks();
 
   // The list of every card, with where you are and your bookmarks marked.
   deck.querySelector(".lr-list")?.addEventListener("click", () => {

@@ -1,6 +1,6 @@
 /* The home page (src/pages/index.astro, and src/home/home.js for someone
    who's back): making a character first, or your characters and games.
-   Sigil's tokens from site.css, and the kit's crests, dice and telegraph. */
+   The colours and type come from site.css. */
 .hm { --wide: 75rem; padding-bottom: clamp(3.5rem, 9vw, 7rem); }
 .hm > section { max-width: var(--wide); margin-inline: auto; }
 
@@ -24,67 +24,54 @@
 .hm-ways { list-style: none; margin: 0; padding: 0; align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .hm-ways a { height: 100%; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.7rem 0.35rem; text-align: center; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 0.95rem; line-height: 1.25; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; }
 .hm-ways a:hover { border-color: var(--gold); }
-.hm-ways svg, .hm-learn-a svg { flex: none; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hm-ways svg { flex: none; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hm-ways svg { width: 26px; height: 26px; }
-.hm-ways svg .dot, .hm-learn-a svg .dot { fill: var(--gold); stroke: none; }
+.hm-ways svg .dot { fill: var(--gold); stroke: none; }
 .hm-signin-line { margin: 0; color: var(--muted); font-size: 0.98rem; }
 .hm-signin-line a { font-weight: 700; }
 
-/* Vesk's sheet beside it, from a tablet up: her Roots as the play screen's tiles. */
+/* Some of Bram's sheet beside it, from a tablet up. */
 .hm-sheet { display: none; margin: 0; padding: clamp(1.2rem, 3vw, 1.8rem); flex-direction: column; gap: 1.1rem; }
-.hm-sheet-top { display: flex; align-items: center; gap: 1.1rem; }
-.hm-sheet .zd-crest { --s: 88px; }
 .hm-sheet-who { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .hm-sheet-who b { font-family: var(--display); font-weight: 600; font-size: 2rem; line-height: 1.1; letter-spacing: 0.02em; }
 .hm-sheet-title { font-style: italic; line-height: 1.35; }
 .hm-sheet-archs { color: var(--violet); font-weight: 700; font-size: 0.95rem; }
-.hm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.hm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0; }
 .hm-tile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.85rem 0.4rem 0.75rem; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; }
-.hm-tile .k { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
-.hm-tile .v { font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1; }
-.hm-tile.is-none .v { color: var(--muted); }
-.hm-tile-dice { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 42px; color: var(--muted); font-size: 0.88rem; }
-.hm-tile-dice .zd-die { width: 42px; height: 42px; }
-.hm-sheet figcaption { color: var(--muted); font-size: 0.98rem; line-height: 1.5; }
+.hm-tile dt { font-size: 0.9rem; font-weight: 700; color: var(--gold-ink); }
+.hm-tile dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1; }
+.hm-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.hm-skills p { margin: 0; line-height: 1.45; }
+.hm-skills p:first-child { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.08rem; }
+.hm-skills p:first-child span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hm-perm { color: var(--muted); }
+.hm-sheet figcaption, .hm-roll figcaption { color: var(--muted); font-size: 0.98rem; line-height: 1.5; }
 
-/* ── New here? */
-.hm-learn { display: grid; gap: 0.7rem; padding-top: clamp(1.6rem, 5vw, 3rem); }
-.hm-learn-a { display: flex; align-items: center; gap: 0.9rem; min-height: 76px; padding: 0.85rem 1rem; text-decoration: none; color: var(--ink); }
-.hm-learn-a:hover, .hm-crew-a:hover, .hm-char:hover, .hm-game:hover { border-color: var(--gold); }
-.hm-learn-a svg { width: 34px; height: 34px; stroke-width: 1.5; }
-.hm-learn-a .hm-go { width: 20px; height: 20px; stroke: var(--muted); stroke-width: 2; }
-.hm-learn-a > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-.hm-learn-a b { font-weight: 700; line-height: 1.3; }
-.hm-learn-a small { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
-
-/* ── The crew, and your own characters: a card a character, crest first. */
+/* ── The crew, and your own characters: a card a character. */
 .hm-crew { padding-top: clamp(2.4rem, 7vw, 4.5rem); }
 .hm-crew-list, .hm-chars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
 .hm-crew-a, .hm-char { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 1.1rem 0.6rem 0.9rem; text-align: center; text-decoration: none; color: var(--ink); }
-.hm-crew-a .zd-crest, .hm-char .zd-crest { --s: 64px; margin-bottom: 0.35rem; }
 .hm-crew-name, .hm-char-name { font-family: var(--display); font-weight: 600; font-size: 1.28rem; line-height: 1.15; letter-spacing: 0.02em; overflow-wrap: anywhere; }
-.hm-crew-title, .hm-char-title { font-style: italic; font-size: 0.95rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
-.hm-crew-archs { font-size: 0.86rem; font-weight: 700; line-height: 1.3; color: var(--violet); }
-.hm-crew-roots { align-self: stretch; display: flex; justify-content: center; gap: 0.2rem; margin-top: auto; padding-top: 0.55rem; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.hm-crew-roots > span { flex: 0 1 2.7rem; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.hm-crew-roots small { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-ink); }
-.hm-crew-roots .is-none { color: var(--muted); }
-.hm-crew-go { margin-top: 0.45rem; font-size: 0.92rem; font-weight: 700; color: var(--violet); }
+.hm-char-title { font-style: italic; font-size: 0.95rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.hm-crew-line { line-height: 1.45; }
+.hm-crew-archs { font-size: 0.9rem; font-weight: 700; line-height: 1.3; color: var(--violet); }
+.hm-crew-go { margin-top: auto; padding-top: 0.45rem; font-size: 0.95rem; font-weight: 700; color: var(--violet); }
 
-/* ── How a round goes, drawn with the kit */
+/* ── How a roll goes */
 .hm-round { display: grid; gap: clamp(1.6rem, 5vw, 3.5rem); align-items: center; padding-top: clamp(2.8rem, 8vw, 5.5rem); }
 .hm-round-copy { display: flex; flex-direction: column; gap: 1rem; }
 .hm-round-copy p { margin: 0; max-width: 34em; }
 .hm-round-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-top: 0.3rem; }
 .hm-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.hm-scene { margin: 0; display: flex; flex-direction: column; min-width: 0; }
-.hm-scene .zd-tele { width: 100%; }
-.hm-answer { position: relative; max-width: 26rem; margin: -0.4rem 0 0 clamp(0px, 6vw, 4.5rem); padding: 1.05rem 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: 0 0 0 1px var(--gold); }
-.hm-answer-k { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
-.hm-answer p { margin: 0; }
-.hm-answer-dice { display: flex; gap: 0.6rem; }
-.hm-answer-dice .zd-die { width: 54px; height: 54px; }
-.hm-answer-said { font-weight: 700; color: var(--gold-ink); }
+.hm-roll { margin: 0; padding: clamp(1.2rem, 4vw, 2rem); display: grid; gap: 1.1rem; }
+.hm-roll-line { margin: 0; display: flex; align-items: flex-start; gap: clamp(0.6rem, 3vw, 1.4rem); }
+.hm-roll-line span { display: grid; gap: 0.2rem; min-width: 0; }
+.hm-roll-line b { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 1.6rem + 3vw, 3.6rem); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.hm-roll-line i { font-style: normal; font-size: 1.6rem; line-height: clamp(2.2rem, 1.6rem + 3vw, 3.6rem); color: var(--muted); }
+.hm-roll-line small { color: var(--muted); font-size: 0.92rem; line-height: 1.3; }
+.hm-roll-line .is-total b { color: var(--gold-ink); }
+.hm-roll-line.is-against { padding-top: 1rem; border-top: 1px solid var(--line); }
+.hm-roll-line.is-against b { font-size: 2rem; }
 
 /* ── Play together, and the rules */
 .hm-together, .hm-rules { padding-top: clamp(2.8rem, 8vw, 5.5rem); }
@@ -115,7 +102,6 @@
   .hm-start { align-self: flex-start; min-width: 17rem; }
   .hm-ways { align-self: flex-start; width: 31rem; max-width: 100%; }
   .hm-sheet { display: flex; }
-  .hm-learn { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 700px) {
   .hm-crew-list, .hm-chars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -126,6 +112,5 @@
   .hm-round { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (min-width: 1100px) {
-  .hm-crew-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .hm-chars { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

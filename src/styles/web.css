@@ -76,3 +76,4 @@
 @media (prefers-reduced-motion: reduce) {
   .ww-l, .ww-node, .ww-crew { transition: none; }
 }
+.ww-you { display: block; width: 26px; height: 26px; rotate: 45deg; border-radius: 5px; background: var(--zd-you); }

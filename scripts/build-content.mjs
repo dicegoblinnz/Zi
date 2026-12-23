@@ -468,5 +468,11 @@ writeFileSync(
     learn,
   }),
 );
+// The whole worlds that came off the site: whose each is and its notices, for
+// the campaigns that still have a copy, and their ids for the Worker.
+const wholes = parseYaml(readFileSync(join(ROOT, "content", "worlds", "retired.yaml"), "utf8")).map((w) => ({
+  id: w.id, title: curly(w.title), own: w.own === true, whose: w.whose ? curly(w.whose) : "", notices: (w.notices ?? []).map(String),
+}));
+writeFileSync(join(outDir, "wholes.json"), JSON.stringify(wholes));
 console.log(`book.json: ${chapters.length} chapters and the change log, ${warnings} warnings`);
 if (warnings) process.exitCode = 1;

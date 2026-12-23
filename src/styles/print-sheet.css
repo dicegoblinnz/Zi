@@ -1,6 +1,10 @@
 /* A character on paper (src/sheet/print.js): black on white whatever the
    theme, on A4 or Letter. .ps-print is in the page only while it prints. */
 .ps-print { display: none; }
+/* The blank one on /sheets/: a small picture of the page on screen, and the
+   whole of what prints. */
+.ps-frame { overflow: hidden; margin-top: 2rem; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.ps-print.is-page { display: block; width: 760px; padding: 32px; transform-origin: 0 0; }
 .ps { color: #111; background: #fff; font: 10.5pt/1.35 "Fira Sans", system-ui, sans-serif; }
 .ps * { box-sizing: border-box; }
 .ps h3, .ps h4, .ps p, .ps ul { margin: 0; padding: 0; color: #111; font-family: inherit; }
@@ -40,4 +44,5 @@
   .ps-on body > :not(.ps-print) { display: none !important; }
   .ps-on, .ps-on body { background: #fff !important; }
   .ps-on .ps-print { display: block; }
+  .ps-print.is-page { width: auto; padding: 0; transform: none !important; }
 }

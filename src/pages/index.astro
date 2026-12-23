@@ -1,48 +1,37 @@
 ---
-// The home page (Mo's 8 Nov ask, built 15 Nov): making a character comes first.
-// Someone new gets the builder and the other ways in, then the crew to play
-// tonight. Someone who's been here before gets their characters and games
-// first (Mo's 1 Nov pick), drawn on the phone by src/home/home.js from what
-// the companion keeps there. Everything else is the same for both.
+// The home page: making a character comes first (Mo's 8 Nov ask). Someone new
+// gets the way in, then the ready-made six and how a roll goes. Someone who's
+// been here before gets their characters and games first (Mo's 1 Nov pick),
+// drawn on the phone by src/home/home.js from what it keeps there. Everything
+// else is the same for both.
 import Base from "../layouts/Base.astro";
 import book from "../generated/book.json";
 import { recentEntries } from "../lib/whats-new.js";
-import { crest, die, telegraph } from "../kit/kit.js";
-import { stepsToDice } from "../companion/dice.js";
-import "../styles/kit.css";
+import { CREW } from "../sheet/crew.js";
+import { powerOf } from "../sheet/powers.js";
+import * as R from "../sheet/rules.js";
 import "../styles/home.css";
 
-const ROOTS = ["Body", "Mind", "Soul"];
-// Each archetype once, "twice" for one taken twice, the way the companion says it.
-const archNames = (list) => [...list.reduce((m, a) => m.set(a, (m.get(a) ?? 0) + 1), new Map())].map(([n, k]) => (k > 1 ? `${n} twice` : n));
-// A crest beside a name says nothing a screen reader needs.
-const quiet = (html) => html.replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"');
-const crew = book.crew.map((c) => {
-  const archs = c.archetypes.map((a) => a.name);
-  return { id: c.id, name: c.name, title: c.title, archs, says: archNames(archs).join(" · "), roots: ROOTS.map((r) => ({ r, n: c.roots?.[r] ?? 0 })) };
+const crew = CREW.map((c) => {
+  const z = c.z();
+  return { id: c.id, name: c.name, line: c.line, z, power: z.powers.map((p) => powerOf(p.key).name).join(" and ") };
 });
-const vesk = crew.find((c) => c.id === "vesk") ?? crew[0];
-const isolde = crew.find((c) => c.id === "isolde");
-const rootsSaid = (c) => c.roots.map(({ r, n }) => `${r} ${n}`).join(", ");
-// The book's own round (Answering a Telegraph, #s-answering): the brute's d8
-// at Isolde's Body, answered by Wren and Bram with 17 steps.
-const club = telegraph({ who: "The brute", does: "Swings his club at Isolde.", at: "Isolde’s Body", atCrest: isolde?.archs ?? null, d: 8, face: 6, state: "stopped", when: "Stopped, so it never lands" });
-const answer = [{ d: 12, face: 8, won: true }, { d: 12, face: 3 }, { d: 10, face: 5 }];
-const cards = book.learn?.cards.length ?? 0;
+const bram = crew.find((c) => c.id === "bram") ?? crew[0];
+const best = Object.keys(R.SKILLS).map((s) => ({ name: R.SKILLS[s].name, n: R.bonusOf(bram.z, s), perms: bram.z.perms[s] })).filter((s) => s.perms.length).sort((a, b) => b.n - a.n).slice(0, 2);
+const cards = book.learn.cards.length;
 const latest = book.changes.headings[0];
 const updated = book.updated
   ? new Date(book.updated).toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
   : null;
-// What home.js needs to draw a crew member saved on the phone.
-const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { title: c.title, archs: c.archs }]))).replace(/</g, "\\u003c");
 ---
-<Base title="Zi’Dara" current="home" description="A tabletop roleplaying game. Make your character on your phone, or pick one of the crew and play tonight.">
+<Base title="Zi’Dara" current="home" description="A tabletop roleplaying game where only the players roll. Make a character on your phone, or pick a ready-made one and play tonight.">
   <script is:inline slot="head">
     // Someone who's been here before (a character on this phone, or signed in)
     // gets their characters and games first. Decided before anything paints.
     try {
       var kept = JSON.parse(localStorage.getItem("zi-characters") || "null");
-      if ((kept && kept.characters && kept.characters.length) || JSON.parse(localStorage.getItem("zi-account") || "null")) document.documentElement.setAttribute("data-home", "back");
+      var dec = JSON.parse(localStorage.getItem("zi-fresh") || "null");
+      if ((kept && kept.characters && kept.characters.length) || (dec && dec.list && dec.list.length) || JSON.parse(localStorage.getItem("zi-account") || "null")) document.documentElement.setAttribute("data-home", "back");
     } catch (e) {}
   </script>
   <main id="main" class="hm">
@@ -54,62 +43,37 @@ const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { titl
       <div class="hm-hero-copy">
         <p class="kicker">A tabletop roleplaying game</p>
         <h1 id="hm-make">Make your character</h1>
-        <p class="lede">Two archetypes, two Titles and 35 points to spend. The builder takes you through it a step at a time, with the rules right there, and your phone keeps the sheet and rolls the dice at the table.</p>
-        <a class="button primary hm-start" href="/characters/?build">Start building</a>
+        <p class="lede">Write a line about who they are and build out from there. Your phone keeps the sheet and does the adding up at the table, and it works with no signal.</p>
+        <a class="button primary hm-start" href="/characters/?new">Make a character</a>
         <ul class="hm-ways" aria-label="Other ways in">
-          <li><a href="#crew"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"></path><circle cx="16.6" cy="9.3" r="2.6"></circle><path d="M15.8 14.4c2.4.1 4.1 1.8 4.7 4.6"></path></svg><span>Play one of the crew</span></a></li>
-          <li><a href="/characters/?way=random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"></rect><circle cx="9" cy="9" r="1.1" class="dot"></circle><circle cx="15" cy="15" r="1.1" class="dot"></circle><circle cx="15" cy="9" r="1.1" class="dot"></circle><circle cx="9" cy="15" r="1.1" class="dot"></circle></svg><span>Random in one tap</span></a></li>
-          <li><a href="/characters/?way=blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M14 3v5h5M9 12.5h7M9 16h5"></path></svg><span>A blank sheet</span></a></li>
+          <li><a href="#crew"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"></path><circle cx="16.6" cy="9.3" r="2.6"></circle><path d="M15.8 14.4c2.4.1 4.1 1.8 4.7 4.6"></path></svg><span>Pick a ready-made one</span></a></li>
+          <li><a href="/learn/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="12" height="16" rx="1.5"></rect><path d="M5 6.5v13.5a1.5 1.5 0 0 0 1.5 1.5H15"></path></svg><span>Learn the rules in {cards} cards</span></a></li>
+          <li><a href="/sheets/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M14 3v5h5M9 12.5h7M9 16h5"></path></svg><span>Print a blank sheet</span></a></li>
         </ul>
         <p class="hm-signin-line">Played before? <a href="/account/">Sign in</a> and your characters come with you.</p>
       </div>
       <figure class="hm-sheet card" aria-labelledby="hm-sheet-cap">
-        <div class="hm-sheet-top">
-          <Fragment set:html={quiet(crest(vesk.archs))} />
-          <div class="hm-sheet-who"><b>{vesk.name}</b><span class="hm-sheet-title">{vesk.title}</span><span class="hm-sheet-archs">{vesk.says}</span></div>
-        </div>
-        <div class="hm-tiles" role="img" aria-label={`${rootsSaid(vesk)}.`}>
-          {vesk.roots.map(({ r, n }) => (
-            <div class={`hm-tile${n ? "" : " is-none"}`}>
-              <span class="k">{r}</span>
-              <span class="v">{n}</span>
-              <span class="hm-tile-dice">{n ? <Fragment set:html={stepsToDice(n).map((d) => die(d, { hide: true })).join("")} /> : "No dice"}</span>
-            </div>
-          ))}
-        </div>
-        <figcaption id="hm-sheet-cap">{vesk.name}, one of the crew. Each Root rolls its own dice, and everything on her sheet that fits a roll adds a step.</figcaption>
+        <div class="hm-sheet-who"><b>{bram.name}</b><span class="hm-sheet-title">{bram.z.concept}</span><span class="hm-sheet-archs">Power {bram.z.power} · {bram.power}</span></div>
+        <dl class="hm-tiles">
+          {R.POOL_KEYS.map((k) => <div class="hm-tile"><dt>{R.POOLS[k].name}</dt><dd>{R.poolMax(bram.z, k)}</dd></div>)}
+        </dl>
+        <ul class="hm-skills">
+          {best.map((s) => <li><p><b>{s.name}</b><span>+{s.n}</span></p>{s.perms.map((t) => <p class="hm-perm">{t}</p>)}</li>)}
+        </ul>
+        <figcaption id="hm-sheet-cap">Some of {bram.name}’s sheet. Every line you write under a skill adds 3 to it, and all of it’s in your own words.</figcaption>
       </figure>
     </section>
 
-    <section class="hm-learn frame hm-new-only" aria-label="New here?">
-      <a class="card hm-learn-a" href="/characters/?learn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.6 12 12 21.2 3.4 12z"></path><path d="M12 8.4 15.6 12 12 15.6 8.4 12z" class="dot"></path></svg>
-        <span><b>New here? Play one round first</b><small>The brute swings his club at Isolde, and you answer it with Wren and Bram.</small></span>
-        <svg class="hm-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
-      </a>
-      {cards > 0 && (
-        <a class="card hm-learn-a" href="/learn/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="12" height="16" rx="1.5"></rect><path d="M5 6.5v13.5a1.5 1.5 0 0 0 1.5 1.5H15"></path></svg>
-          <span><b>Learn the rules in {cards} cards</b><small>One idea to a card, with the crew’s real dice.</small></span>
-          <svg class="hm-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
-        </a>
-      )}
-    </section>
-
     <section id="crew" class="hm-crew frame" aria-labelledby="crew-title">
-      <div class="hm-head"><h2 id="crew-title">Meet the crew</h2><a href={book.crewLink}>Their full sheets</a></div>
-      <p class="hm-intro">Six ready-made characters. Tap one to play them tonight, as they are or with a name of your own.</p>
+      <h2 id="crew-title">Or play one of these</h2>
+      <p class="hm-intro">Six ready-made characters. Tap one and they’re yours to play and change.</p>
       <ul class="hm-crew-list">
         {crew.map((c) => (
           <li>
-            <a class="card hm-crew-a" href={`/characters/?play=${c.id}`} aria-label={`Play ${c.name}, ${c.title}. ${c.says}. ${rootsSaid(c)}.`}>
-              <Fragment set:html={quiet(crest(c.archs))} />
+            <a class="card hm-crew-a" href={`/characters/?play=${c.id}`}>
               <span class="hm-crew-name">{c.name}</span>
-              <span class="hm-crew-title">{c.title}</span>
-              <span class="hm-crew-archs">{c.says}</span>
-              <span class="hm-crew-roots">
-                {c.roots.map(({ r, n }) => <span class={n ? "" : "is-none"}><small>{r}</small> {n}</span>)}
-              </span>
+              {c.power && <span class="hm-crew-archs">{c.power}</span>}
+              <span class="hm-crew-line">{c.line}</span>
               <span class="hm-crew-go">Play {c.name}</span>
             </a>
           </li>
@@ -119,24 +83,18 @@ const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { titl
 
     <section class="hm-round frame" aria-labelledby="round-title">
       <div class="hm-round-copy">
-        <h2 id="round-title">How a round goes</h2>
-        <p>Before anyone rolls, the GM puts every threat’s dice on the table: what it’s doing, who it’s at and how hard. You won’t answer everything, so you pick what to stop, and whatever’s left lands at the end of the round.</p>
-        <p>Here the brute’s club is coming at Isolde’s Body, a d8. Wren puts an arrow in his arm and Bram gets his hammer under the club, 17 steps between them, two d12s and a d10. His club comes up 6 and their best die’s an 8, so it never lands.</p>
+        <h2 id="round-title">How a roll goes</h2>
+        <p>Only the players roll. It’s one d20 plus your bonus, against 3 times the challenge.</p>
+        <p>Every full 3 you’re over is a step for you, and a step is damage, or it pays for something your character can do. Every full 3 you’re under is a step for the GM.</p>
         <div class="hm-round-go">
-          <a class="button primary" href="/characters/?learn">Play this round yourself</a>
-          <a class="hm-more" href="/rules/conflict/#s-answering">Answering a telegraph in the rules</a>
+          <a class="button" href="/learn/">Learn the rules</a>
+          <a class="hm-more" href="/rules/three-scenes-played-through/">See three scenes played through</a>
         </div>
       </div>
-      <figure class="hm-scene" aria-label="The brute’s telegraph, and Wren and Bram answering it">
-        <Fragment set:html={club} />
-        <div class="card hm-answer">
-          <span class="hm-answer-k">Answered together</span>
-          <p>Wren’s arrow and Bram’s hammer, 17 steps on Wren’s Body.</p>
-          <div class="hm-answer-dice">
-            {answer.map((a) => <Fragment set:html={die(a.d, { face: a.face, state: a.won ? "" : "low", label: `A d${a.d} that came up ${a.face}${a.won ? ", which beats the club’s 6" : ""}` })} />)}
-          </div>
-          <p class="hm-answer-said">The 8 beats his 6. Stopped, and Wren gets 1 Aura for the die that won.</p>
-        </div>
+      <figure class="card hm-roll" aria-labelledby="hm-roll-cap">
+        <p class="hm-roll-line"><span><b>14</b><small>on the die</small></span><i aria-hidden="true">+</i><span><b>12</b><small>his Might</small></span><i aria-hidden="true">=</i><span class="is-total"><b>26</b><small>his total</small></span></p>
+        <p class="hm-roll-line is-against"><span><b>15</b><small>the target, challenge 5</small></span></p>
+        <figcaption id="hm-roll-cap">Vesk kicks in a locked door. He’s over by 11, so it’s open and he’s got 3 steps.</figcaption>
       </figure>
     </section>
 
@@ -144,7 +102,7 @@ const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { titl
       <div class="card hm-band">
         <div>
           <h2 id="together-title">Play together</h2>
-          <p>Start a campaign and you’re its GM. Your players join with its link and bring their characters, and the party sheet, the world and your telegraphs are on every phone, live.</p>
+          <p>Start a campaign and you’re its GM. Your players join with a link and bring their characters. Whatever you throw at them lands on their phones, and so does the world as they find it.</p>
         </div>
         <a class="button" href="/characters/?camps">Start or join a campaign</a>
       </div>
@@ -154,7 +112,7 @@ const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { titl
       <div class="card hm-band">
         <div>
           <h2 id="rules-title">The rules are free to read</h2>
-          <p>Every chapter’s here, and it’s the master copy, so it’s always the current rules.{updated && <> Last updated {updated}.</>}</p>
+          <p>Every chapter’s here, and it’s always the current rules.{updated && <> Last updated {updated}.</>}</p>
           {recentEntries.length > 0 ? (
             <a class="whats-new-line" href={`/changes/#${recentEntries[0].id}`}>
               <span class="new-mark">New · {recentEntries[0].date}</span>
@@ -162,11 +120,10 @@ const forPhone = JSON.stringify(Object.fromEntries(crew.map((c) => [c.id, { titl
             </a>
           ) : latest && <p><a href={`/changes/#${latest.id}`}>See what’s changed</a></p>}
         </div>
-        <a class="button primary" href="/rules/">Read the rules</a>
+        <a class="button" href="/rules/">Read the rules</a>
       </div>
     </section>
   </main>
-  <script type="application/json" id="hm-crew-data" set:html={forPhone}></script>
   <script>
     import "../home/home.js";
   </script>

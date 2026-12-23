@@ -3,7 +3,6 @@ import Base from "../../layouts/Base.astro";
 import Contents from "../../components/Contents.astro";
 import book from "../../generated/book.json";
 import { markNew, newSections } from "../../lib/whats-new.js";
-import { die } from "../../kit/kit.js";
 import "../../styles/kit.css";
 import "../../styles/reading.css";
 
@@ -12,11 +11,10 @@ export function getStaticPaths() {
 }
 
 // A chapter opens on its contents (Mo's 28 Oct pick, notes/reading-28oct.md):
-// its opening, Carry on reading, and a row for every section, or a card for
-// every place. On a phone a section opens on its own, and you swipe from one
-// to the next (src/reading/lookup.js). On a laptop it's one page with the
-// contents down the side. The glossary and the index have no sections, so
-// they're one page everywhere.
+// its opening, Carry on reading, and a row for every section. On a phone a
+// section opens on its own, and you swipe from one to the next
+// (src/reading/lookup.js). On a laptop it's one page with the contents down
+// the side.
 const { chapter } = Astro.props;
 const eyebrow = chapter.partNumber ? `${chapter.partNumber} · ${chapter.partName}` : "Zi’Dara";
 const fresh = newSections(chapter);
@@ -26,9 +24,7 @@ const freshIds = new Set(fresh.map((s) => s.id));
 const hub = chapter.hub;
 const rows = hub?.rows ?? [];
 const reads = rows.length > 0;
-const places = rows.some((r) => r.place);
 const subsOf = (subs) => (subs.length > 6 ? [...subs.slice(0, 5), `and ${subs.length - 5} more`] : subs);
-const tagInfo = Object.keys(chapter.tags ?? {}).length ? JSON.stringify({ tags: chapter.tags, links: book.tagLinks }).replace(/</g, "\\u003c") : null;
 const minutes = hub?.minutes ?? 1;
 ---
 <Base title={chapter.title} current="rules">
@@ -88,25 +84,15 @@ const minutes = hub?.minutes ?? 1;
           </header>
           {reads && (
             <nav class="hub" aria-label={`${chapter.title}: its sections`} data-pagefind-ignore>
-              {hub.quote && <p class="hub-quote">{hub.quote}</p>}
               {hub.lead && <div class="hub-lead" set:html={hub.lead} />}
               <p class="hub-meta">
-                <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>{rows.length} {places ? "entries" : rows.length === 1 ? "section" : "sections"}</span>
+                <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>{rows.length} {rows.length === 1 ? "section" : "sections"}</span>
                 <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>About {minutes} {minutes === 1 ? "minute" : "minutes"} to read</span>
               </p>
               <a class="hub-carry" href="#" hidden data-no-pop>
                 <span><span class="eyebrow">Carry on reading</span>{" "}<b></b></span>
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
               </a>
-              {places && (
-                <div class="hub-roll">
-                  <button type="button" class="button primary hub-d20" hidden>
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 2.5L7 14h10z"/><path d="M7 14l5 7.5 5-7.5"/></svg>
-                    Roll a d20
-                  </button>
-                  <p class="hub-rolled" role="status"></p>
-                </div>
-              )}
               {fresh.length > 0 && (
                 <aside class="whats-new" aria-labelledby="whats-new-here">
                   <p class="whats-new-head" id="whats-new-here"><span class="new-mark">New</span> Changed in this chapter</p>
@@ -118,44 +104,29 @@ const minutes = hub?.minutes ?? 1;
                   <a class="whats-new-all" href={`/changes/#${latest.entry}`}>What changed, and what it replaced</a>
                 </aside>
               )}
-              <ol class:list={["hub-list", { "hub-places": places }]}>
+              <ol class="hub-list">
                 {hub.opening && (
                   <li class="hub-row hub-open" data-s="opening">
                     <a href="#opening" data-no-pop>
                       <span class="k" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span>
-                      <span class="hub-t"><b>Opening</b>{" "}<span class="hub-f">{places ? "How to use them, and the d20 table" : "Before the first section"}</span></span>
+                      <span class="hub-t"><b>Opening</b>{" "}<span class="hub-f">Before the first section</span></span>
                       <span class="hub-st" aria-hidden="true"></span>
                     </a>
                   </li>
                 )}
-                {rows.map((r, i) =>
-                  r.place ? (
-                    <li class="hub-row hub-place" data-s={r.id} data-n={r.place.n}>
-                      <a href={`#${r.id}`} data-no-pop>
-                        <span class="k" aria-hidden="true">{r.place.n}</span>
-                        <span class="hub-t">
-                          <b>{r.title}{freshIds.has(r.id) && <span class="new-dot" title="Changed recently"><span class="visually-hidden"> (new)</span></span>}</b>
-                          {r.first && <>{" "}<span class="hub-f">{r.first}</span></>}
-                          {r.place.who.length > 0 && <>{" "}<span class="hub-who">{r.place.who.join(" · ")}</span></>}
-                        </span>
-                        <span class="hub-die"><Fragment set:html={die(r.place.d, { own: "them", label: `Challenge ${r.place.d / 2}` })} /></span>
-                        <span class="hub-st" aria-hidden="true"></span>
-                      </a>
-                    </li>
-                  ) : (
-                    <li class:list={["hub-row", { "hub-sub": r.level === 3 }]} data-s={r.id}>
-                      <a href={`#${r.id}`} data-no-pop>
-                        <span class="k" aria-hidden="true">{i + 1}</span>
-                        <span class="hub-t">
-                          <b>{r.title}{freshIds.has(r.id) && <span class="new-dot" title="Changed recently"><span class="visually-hidden"> (new)</span></span>}</b>
-                          {r.first && <>{" "}<span class="hub-f">{r.first}</span></>}
-                          {r.subs.length > 0 && <>{" "}<span class="hub-subs">{subsOf(r.subs).map((s) => <><span>{s}</span>{" "}</>)}</span></>}
-                        </span>
-                        <span class="hub-st" aria-hidden="true"></span>
-                      </a>
-                    </li>
-                  ),
-                )}
+                {rows.map((r, i) => (
+                  <li class:list={["hub-row", { "hub-sub": r.level === 3 }]} data-s={r.id}>
+                    <a href={`#${r.id}`} data-no-pop>
+                      <span class="k" aria-hidden="true">{i + 1}</span>
+                      <span class="hub-t">
+                        <b>{r.title}{freshIds.has(r.id) && <span class="new-dot" title="Changed recently"><span class="visually-hidden"> (new)</span></span>}</b>
+                        {r.first && <>{" "}<span class="hub-f">{r.first}</span></>}
+                        {r.subs.length > 0 && <>{" "}<span class="hub-subs">{subsOf(r.subs).map((s) => <><span>{s}</span>{" "}</>)}</span></>}
+                      </span>
+                      <span class="hub-st" aria-hidden="true"></span>
+                    </a>
+                  </li>
+                ))}
               </ol>
             </nav>
           )}
@@ -179,7 +150,6 @@ const minutes = hub?.minutes ?? 1;
       {reads && <p class="rd-peek" aria-hidden="true"><span></span>{" "}<b></b></p>}
     </main>
   </div>
-  {tagInfo && <script type="application/json" id="tag-info" set:html={tagInfo} />}
   <script>
     import "../../reading/lookup.js";
   </script>

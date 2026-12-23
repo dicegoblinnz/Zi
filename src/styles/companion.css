@@ -1748,10 +1748,8 @@ button.bd-tok:active { transform: scale(0.97); }
 .wb-ag.is-hot .wb-ag-when { font-weight: 700; color: var(--zd-them-ink); }
 .wb-ag > .wb-ladder { grid-column: 1 / -1; }
 .wb-ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.wb-rung { display: grid; place-items: center; width: 26px; height: 30px; }
-.wb-rung .zd-mini { width: 18px; height: 18px; }
-.wb-rung:not(.is-on) .zd-mini { --own: var(--zd-slot); --own-line: var(--zd-slot-line); }
-.wb-rung.is-now .zd-mini { width: 28px; height: 28px; }
+.wb-rung { width: 22px; height: 8px; border-radius: 4px; border: 1px solid var(--zd-them-line); }
+.wb-rung.is-on { background: var(--zd-them); }
 .wb-burst { width: 14px; height: 14px; fill: var(--zd-slot-line); }
 .wb-rung-end.is-on .wb-burst { width: 22px; height: 22px; fill: var(--zd-them); }
 
@@ -2124,7 +2122,7 @@ html.cc-map, html.cc-map body { overflow: hidden; overscroll-behavior: none; }
 .wm-strip-row::-webkit-scrollbar { display: none; }
 .cc .wm-st { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 13rem; padding: 0 12px 0 6px; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); cursor: pointer; }
 .wm-st-d { display: grid; place-items: center; width: 30px; height: 30px; }
-.wm-st-d .zd-die { --s: 30px; width: 30px; height: 30px; }
+.wm-st-d .zd-seal { --s: 30px; }
 .wm-st-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc .wm-st.is-mini { font-size: 0.82rem; }
 .cc .wm-st.is-hidden { border-style: dashed; color: var(--muted); }
@@ -3272,3 +3270,7 @@ button.tip > zi-q { display: grid; place-items: center; width: 22px; height: 22p
   .cc-track.is-core .t-cond { grid-column: 1 / -1; }
   .cc-track.is-core .t-res { grid-column: 1 / -1; }
 }
+
+/* A place's or a person's Challenge, and a faction's agenda climbing */
+.wp-chn { display: grid; place-items: center; align-content: center; width: 44px; height: 44px; border: 1.5px solid var(--zd-them-line); border-radius: 3px; color: var(--zd-them-ink); font: 700 1.25rem/1 var(--display); }
+.wp-chn small { font: 700 0.68rem/1.1 var(--body); }

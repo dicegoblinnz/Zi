@@ -1,59 +1,50 @@
 ---
-// The printable sheets. scripts/build-sheets.mjs builds both PDFs into
-// public/sheets/ and writes src/data/sheets.json, which this page reads.
+// The blank character sheet on paper, drawn by the same function that prints
+// a character off their own sheet (src/sheet/print.js). Print sheet prints it
+// on its own.
 import Base from "../layouts/Base.astro";
-import built from "../data/sheets.json";
+import { sheetHtml } from "../sheet/print.js";
+import { fresh } from "../sheet/rules.js";
+import "../styles/reading.css";
+import "../styles/print-sheet.css";
 
-const sheet = built["character-sheet"];
-const reference = built["player-reference"];
-const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const blank = sheetHtml("", fresh(), { blank: true });
 ---
-<Base title="Sheets" current="sheets" description="Zi’Dara’s character sheet, one A4 sheet you can fill in on screen or print blank, and the player reference, ready to print.">
+<Base title="Sheets" current="sheets" description="A blank Zi’Dara character sheet to print and fill in with a pencil.">
   <main id="main" class="reading frame">
     <div class="page sheets">
       <header class="chapter-head">
-        <p class="eyebrow">Print and play</p>
-        <h1>Sheets</h1>
+        <h1>Print a sheet</h1>
       </header>
-      <p class="lede">Your character on one sheet of A4, and the rules you’ll reach for at the table on four more.</p>
-
-      <section class="card download" aria-labelledby="sheet-h">
-        <h2 id="sheet-h">The character sheet</h2>
-        <p>Two pages on one A4 sheet, printed back to back. The front’s for play: Aura and Toll, your Roots with where every point came from, the dice they roll and the points they’ve got, their wounds, Scars and armour, conditions, a roll and the steps-into-dice ladder, your points, what you carry, and your attuned things with the Root each awakening locks. The back’s who you are: your Titles with their permissions, your archetypes with their Traits and abilities, your bonds and your notes.</p>
-        <p>Type into it on screen and then print it, or print it blank and fill it in with a pencil.</p>
-        <a class="button primary" href={sheet.file} download>Download the sheet</a>
-        <p class="meta">PDF · {sheet.pages} pages · {sheet.kb} KB · fillable</p>
-      </section>
-
-      <section class="card download" aria-labelledby="reference-h">
-        <h2 id="reference-h">The player reference</h2>
-        <p>The quick reference from the rules, a page for each part: the round and rolling · your points, defence and threats · Aura, archetypes and threads · your character, downtime and gear. There’s nothing to fill in, so keep one by the dice.</p>
-        <a class="button primary" href={reference.file} download>Download the reference</a>
-        <p class="meta">PDF · {reference.pages} pages · {reference.kb} KB</p>
-      </section>
-
-      <section class="printing" aria-labelledby="print-h">
-        <h2 id="print-h">Printing the character sheet</h2>
-        <ul>
-          <li>Print on A4 at actual size (100%), so the boxes stay big enough for a pencil.</li>
-          <li>Print double-sided and flip on the long edge, so the back’s the right way up.</li>
-          <li>Filled it in on screen? Save a copy before you print, so your typing’s kept.</li>
-        </ul>
-        <p>Both are built from the rules on this site, so they change when the rules do. These ones were built on {day(sheet.built)}.</p>
-      </section>
+      <p class="lede">The character sheet, blank, to fill in with a pencil. It prints on A4, both sides of one page.</p>
+      <p><button type="button" class="button primary" data-print>Print the blank sheet</button></p>
+      <p>Already got a character here? Open them in <a href="/characters/">Characters</a> and tap Print the sheet on their Build tab. For the rules on one page, print the <a href="/rules/quick-reference/">quick reference</a>.</p>
+      <div class="ps-frame" aria-hidden="true" inert><div class="ps-print is-page" set:html={blank} /></div>
     </div>
   </main>
+  <script>
+    const frame = document.querySelector<HTMLElement>(".ps-frame");
+    const page = frame?.querySelector<HTMLElement>(".ps-print");
+    // The page drawn small, the width of the column.
+    function size() {
+      if (!frame || !page) return;
+      const k = Math.min(1, frame.clientWidth / page.offsetWidth);
+      page.style.transform = `scale(${k})`;
+      frame.style.height = `${Math.ceil(page.offsetHeight * k)}px`;
+    }
+    size();
+    addEventListener("resize", size);
+    // Only the sheet prints, not the page round it, whichever way it's asked for.
+    addEventListener("beforeprint", () => {
+      if (!page) return;
+      document.documentElement.classList.add("ps-on");
+      document.body.append(page);
+    });
+    addEventListener("afterprint", () => {
+      document.documentElement.classList.remove("ps-on");
+      if (page) frame?.append(page);
+      size();
+    });
+    document.querySelector("[data-print]")?.addEventListener("click", () => print());
+  </script>
 </Base>
-
-<style>
-  .sheets .lede { margin: 0 0 2rem; }
-  .download { padding: 1.4rem 1.4rem 1.2rem; margin: 0 0 1.5rem; }
-  .sheets h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: 0.02em; margin: 0 0 0.6rem; }
-  .download p { margin: 0 0 0.8rem; }
-  .download .button { margin-top: 0.4rem; }
-  .download .meta { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.9rem; }
-  .printing { margin-top: 2.2rem; }
-  .sheets ul { padding-left: 1.3rem; }
-  .sheets li + li { margin-top: 0.35rem; }
-  .sheets li::marker { color: var(--gold-ink); }
-</style>

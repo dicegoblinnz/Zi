@@ -1,9 +1,8 @@
 // A chapter, read two ways (Mo's 28 Oct pick, notes/reading-28oct.md).
 //
 // On a phone, 900px wide and under, it opens on its contents: the opening's
-// first lines, Carry on reading, and a row for every section, or a card for
-// every place with Roll a d20. Tap one and it opens on its own, with a bar
-// along the top saying where you are and how far through, and you swipe, or
+// first lines, Carry on reading, and a row for every section. Tap one and it
+// opens on its own, with a bar along the top saying where you are and how far through, and you swipe, or
 // tap Next at the bottom, from one section to the next. The address says
 // which section's open, so Back, a bookmark, a search result and a link all
 // land on it, and the bar's Contents goes back to the contents.
@@ -12,9 +11,7 @@
 // section you're in as you scroll.
 //
 // Both keep where you're up to, what you've read to the end and your
-// bookmarks on this phone (store.js), and both have the pop-ups (popups.js)
-// and the places' tabs and tags that say what they do (blocks.js).
-import { enableBlocks } from "./blocks.js";
+// bookmarks on this phone (store.js), and both have the pop-ups (popups.js).
 import { enablePopups, setJump } from "./popups.js";
 import { doneIn, isMarked, placeIn, setDone, setPlace, toggleMark } from "./store.js";
 
@@ -22,7 +19,6 @@ const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 const article = document.querySelector("article[data-chapter]");
 if (article) {
   enablePopups();
-  enableBlocks();
   if (article.querySelector(".hub")) {
     try {
       reader(article);
@@ -480,58 +476,6 @@ function reader(article) {
     carry.dataset.used = "1";
     if (!phone) carry.hidden = true;
   });
-
-  // Roll a d20 for a place: the number comes up, and its card's picked out.
-  const roll = hub.querySelector(".hub-d20");
-  if (roll) {
-    const out = hub.querySelector(".hub-rolled");
-    const cards = [...hub.querySelectorAll(".hub-place")];
-    roll.hidden = false;
-    let rolling = 0;
-    roll.addEventListener("click", () => {
-      const n = 1 + Math.floor(Math.random() * 20);
-      const card = cards.find((c) => Number(c.dataset.n) === n);
-      if (!card) return;
-      clearInterval(rolling);
-      const land = () => {
-        clearInterval(rolling);
-        const num = document.createElement("b");
-        num.className = "n";
-        num.textContent = String(n);
-        num.setAttribute("aria-hidden", "true");
-        const words = document.createElement("span");
-        const eyebrow = document.createElement("span");
-        eyebrow.className = "eyebrow";
-        const said = document.createElement("span");
-        said.className = "visually-hidden";
-        said.textContent = ` ${n}:`;
-        eyebrow.append("You rolled", said);
-        const go = document.createElement("a");
-        go.href = `#${card.dataset.s}`;
-        go.dataset.noPop = "";
-        go.textContent = card.querySelector(".hub-t b").textContent;
-        words.append(eyebrow, " ", go);
-        out.replaceChildren(num, words);
-        out.classList.add("on");
-        for (const c of cards) c.classList.toggle("is-rolled", c === card);
-        if (phone) {
-          const r = card.getBoundingClientRect();
-          if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ block: "center", behavior: still() ? "auto" : "smooth" });
-        }
-      };
-      if (still()) return land();
-      let k = 0;
-      rolling = setInterval(() => {
-        if (++k > 6) return land();
-        const num = document.createElement("b");
-        num.className = "n is-rolling";
-        num.setAttribute("aria-hidden", "true");
-        num.textContent = String(1 + Math.floor(Math.random() * 20));
-        out.replaceChildren(num);
-        out.classList.add("on");
-      }, 55);
-    });
-  }
 
   // Which way it's read, and switching when the screen turns or the window's
   // made narrower or wider.

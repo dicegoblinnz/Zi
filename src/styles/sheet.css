@@ -2,8 +2,9 @@
    2026, on the tokens in site.css. Body, Mind and Soul each keep their own
    colour on every screen. The pools and the tabs stay at the top while you
    scroll, since they're what you look at most at the table. */
-.sheet { --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0; --ember: #ff8a5c; padding-bottom: 5rem; overflow-wrap: anywhere; }
-:root[data-theme="light"] .sheet { --g-body: #b2461a; --g-mind: #3b3fa8; --g-soul: #1a6b4c; --ember: #b2461a; }
+.sheet, .sh-dlg, .sh-live, .sh-now, .sh-glance { --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0; --ember: #ff8a5c; }
+.sheet { padding-bottom: 5rem; overflow-wrap: anywhere; }
+:root[data-theme="light"] :is(.sheet, .sh-dlg, .sh-live, .sh-now, .sh-glance) { --g-body: #b2461a; --g-mind: #3b3fa8; --g-soul: #1a6b4c; --ember: #b2461a; }
 .is-body { --g: var(--g-body); }
 .is-mind { --g: var(--g-mind); }
 .is-soul { --g: var(--g-soul); }
@@ -87,10 +88,11 @@
 /* What moving to the new rules left for you to check */
 .sh-moved { border-color: var(--ember); border-left-width: 5px; }
 .sh-todo { list-style: none; margin: 0.5rem 0 0; padding: 0; }
-.sh-todo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.2rem 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--line-soft); }
+.sh-todo li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line-soft); }
+.sh-todo li > div:first-child { flex: 1 1 17rem; line-height: 1.45; }
 .sh-todo b { display: block; }
 .sh-todo span { font-size: 0.96rem; }
-.sh-todo .sh-row { margin: 0; justify-content: flex-end; }
+.sh-todo .sh-row { margin: 0; }
 
 /* Body, Mind and Soul */
 .sh-group { border-top: 4px solid var(--g); padding-top: 0.6rem; }
@@ -180,6 +182,7 @@
 .sh-warn p + .sh-row { margin-top: 0.4rem; }
 
 /* Bonds, in two columns */
+.sheet .cc-theme { border-radius: 10px; color: var(--ink); }
 .sh-bond h3 { font-size: 1.2rem; }
 .sh-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; margin-top: 0.5rem; }
 @media (min-width: 560px) { .sh-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -190,17 +193,59 @@
 .sh-lines { list-style: none; margin: 0; padding: 0; }
 .sh-lines li { display: flex; align-items: center; gap: 0.2rem; }
 .sh-lines button.t { flex: 1; min-height: 44px; padding: 0.3rem 0; background: none; border: 0; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.sh-bond details { margin-top: 0.4rem; }
+.sh-side { display: grid; gap: 0.1rem; margin: 0.8rem 0 0; padding: 0; border: 0; }
+.sh-side legend { padding: 0; font-weight: 700; }
+.sh-side label { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; cursor: pointer; }
+.sheet .sh-side input, .sh-dlg input:is([type="radio"], [type="checkbox"]) { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--gold); }
 .sh-add { display: flex; gap: 6px; margin-top: 0.35rem; }
 .sh-add input { min-width: 0; flex: 1; }
 .sh-add .button { flex: none; }
+
+/* The live round: what's coming at you, on your sheet, and the GM's side of
+   it, on her campaign's page. */
+.sh-now { margin: 0 0 0.9rem; padding: 0.3rem 1rem; background: var(--panel); border: 2px solid var(--ember); border-radius: 12px; }
+.sh-now > p { margin: 0.5rem 0 0; }
+.sh-now > .sh-row { margin-bottom: 0.6rem; }
+.sh-now-in { padding: 0.65rem 0; }
+.sh-now-in + .sh-now-in { border-top: 1px solid var(--line); }
+.sh-now-in p { margin: 0 0 0.15rem; line-height: 1.4; }
+.sh-now-in.is-done { color: var(--muted); }
+.sh-net { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; color: var(--muted); font-size: 0.93rem; }
+.sh-net::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.sh-net.is-live::before { background: var(--g-soul); }
+.sh-net.is-off::before { background: var(--ember); }
+.sh-foes, .sh-teles { display: grid; gap: 0.7rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.sh-foe, .sh-tele { padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.sh-foe .sh-line { padding: 0; }
+.sh-foe .sh-line > div:first-child { display: block; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.sh-foe small { display: block; font-weight: 400; color: var(--muted); }
+.sh-foe.is-out b { text-decoration: line-through; color: var(--muted); }
+.sh-live h3 { margin: 1.1rem 0 0; }
+.sh-live .sh-link { padding: 0 0.2rem; }
+.sh-tele { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.6rem; align-items: start; overflow-wrap: anywhere; }
+.sh-tele p { margin: 0; line-height: 1.4; }
+.sh-tele ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.sh-tele li { padding: 0.15rem 0 0.15rem 1.1rem; position: relative; }
+.sh-tele li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.sh-tele li.is-ok::before { background: var(--g-soul); border-color: var(--g-soul); }
+.sh-tele li.is-hit::before { background: var(--ember); border-color: var(--ember); }
+.sh-foepick .button { min-height: 44px; }
+.sh-foepick small { margin-left: 0.3rem; color: var(--muted); }
+.sh-check { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; font-weight: 400; cursor: pointer; }
+.sh-dlg fieldset.sh-f { padding: 0; border: 0; min-width: 0; }
+.sh-dlg fieldset.sh-f legend { margin-bottom: 0.3rem; padding: 0; }
+.sh-form { display: flex; flex-direction: column; min-height: 0; flex: 1; margin: 0; }
+.sh-glance { display: flex; flex-wrap: wrap; gap: 0 0.8rem; font-size: 0.93rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sh-glance span { color: var(--g, var(--ink)); }
+.sh-notes { white-space: pre-wrap; }
 
 /* The old sheet, kept to read */
 .sh-old dt { margin-top: 0.6rem; font-weight: 700; }
 .sh-old dd { margin: 0.1rem 0 0; color: var(--muted); white-space: pre-wrap; }
 
 /* A card over the screen */
-.sh-dlg { width: min(34rem, 100vw); max-width: none; max-height: min(92dvh, 46rem); margin: auto auto 0; padding: 0; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 0 0; --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0; --ember: #ff8a5c; }
-:root[data-theme="light"] .sh-dlg { --g-body: #b2461a; --g-mind: #3b3fa8; --g-soul: #1a6b4c; --ember: #b2461a; }
+.sh-dlg { width: min(34rem, 100vw); max-width: none; max-height: min(92dvh, 46rem); margin: auto auto 0; padding: 0; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 .sh-dlg[open] { display: flex; flex-direction: column; }
 .sh-dlg::backdrop { background: rgb(6 6 14 / 0.66); }
 .sh-dlg .dlg-head { align-items: center; padding: 0.7rem 0.6rem 0.6rem 1rem; }
@@ -213,11 +258,11 @@
 /* The list, and making one */
 .sh-hero { display: grid; gap: 0.6rem; }
 .sh-made { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
-.sh-made li { display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.sh-made p { margin: 0; flex: 1; color: var(--muted); }
-.sh-made .button { align-self: flex-start; margin-top: 0.3rem; }
-.sh-now { display: flex; flex-wrap: wrap; gap: 0 0.8rem; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.sh-now span { color: var(--g, var(--ink)); }
+.sh-pw { white-space: nowrap; }
+.sh-made li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem 1rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.sh-made h3 { margin: 0; }
+.sh-made p { grid-column: 1; margin: 0; color: var(--muted); line-height: 1.4; }
+.sh-made .button { grid-column: 2; grid-row: 1 / span 2; }
 .sh-mk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0.4rem 0 1rem; padding: 0; list-style: none; }
 .sh-mk button { width: 100%; min-height: 44px; padding: 0 2px; background: none; border: 0; border-bottom: 3px solid var(--line); color: var(--muted); font: inherit; font-weight: 700; font-size: clamp(0.76rem, 3.4vw, 0.95rem); cursor: pointer; }
 .sh-mk button[aria-current="step"] { color: var(--ink); border-color: var(--ember); }

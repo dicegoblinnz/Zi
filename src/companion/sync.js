@@ -15,14 +15,12 @@
 //               in on this phone, kept for when that account's back.
 //   zi-campaigns  the account's campaigns as this phone last saw them
 //               (campaigns.js). It goes when the account's characters do.
-//   zi-party    their party sheets and the threads between the crew, with any
-//               changes still to go up (party.js). It goes with them too.
-//   zi-table    their campaigns' live tables, the round's telegraphs and the
-//               answers still to go up (table.js), and that goes too.
+//   zi-round    their campaigns' live rounds, with the telegraphs, the foes and
+//               the answers still to go up (table/live.js), and that goes too.
 //   zi-world    their campaigns' worlds, the faction boards and the GM's
 //               changes still to go up (world.js), and that goes as well.
-//   zi-make     a world she's building, or a faction she's adding, that
-//               isn't on the board yet (world-make.js), and that goes too.
+//   zi-party, zi-table, zi-make   what the old party sheet, live table and
+//               world builder kept. Nothing reads them now. They go too.
 //   zi-maps     (a cache, not localStorage) the pictures of their campaigns'
 //               maps (mapsui.js, mapcache.js), and that goes too.
 //
@@ -36,6 +34,7 @@ const STASH = "zi-unsent-";
 const CAMPS = "zi-campaigns";
 const PARTY = "zi-party";
 const TABLE = "zi-table";
+const ROUND = "zi-round";
 const WORLD = "zi-world";
 const MAKE = "zi-make";
 
@@ -122,6 +121,7 @@ export function makeSync(store, { onChange = () => {} } = {}) {
     write(CAMPS, null);
     write(PARTY, null);
     write(TABLE, null);
+    write(ROUND, null);
     write(WORLD, null);
     write(MAKE, null);
     forgetMaps();

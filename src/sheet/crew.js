@@ -2,7 +2,7 @@
 // and they're yours to play and change. The words are the crew's own from the
 // book before (src/sheet/old-crew.json, which characters saved off them still
 // move across from).
-import { fresh } from "./rules.js";
+import { POOL_KEYS, fresh, poolMax } from "./rules.js";
 
 const made = (o) => {
   const z = fresh();
@@ -12,6 +12,7 @@ const made = (o) => {
   z.items = items.map((x) => (typeof x === "string" ? { t: x, note: "" } : x));
   z.bonds = bonds.map(([who, yours, theirs = []], i) => ({ id: `b${i + 1}`, who, yours, theirs, used: 0 }));
   z.powers = power ? [{ key: power[0], picks: [power[1]] }] : [];
+  for (const k of POOL_KEYS) z.play.pools[k] = poolMax(z, k);
   return z;
 };
 

@@ -45,7 +45,7 @@
 //   { o: "p-drop", id, l, lid }        a line off it
 //   { o: "p-book", id, card, h, at }   the book's version she's now seen
 
-export const PMAX = { pages: 240, name: 60, aka: 4, line: 160, look: 1200, words: 240, rules: 900, elsewhere: 400, secret: 120, more: 1200, note: 1200, item: 400, list: 16, x: 9 };
+export const PMAX = { pages: 240, name: 60, aka: 4, line: 160, look: 1200, words: 240, rules: 900, elsewhere: 400, secret: 120, more: 1200, note: 1200, item: 400, list: 16, x: 9, ch: 10 };
 export const KINDS = ["place", "person"];
 export const SHOWN = { place: ["page", "here", "ground", "stakes", "clock", "twist", "secret"], person: ["page", "want", "threat", "secret"] };
 const ALL_SHOWN = [...new Set([...SHOWN.place, ...SHOWN.person])];
@@ -102,7 +102,7 @@ function wordsOf(raw, into) {
   for (const [k, max] of Object.entries(LINES)) into[k] = one(raw[k], max);
   for (const [k, max] of Object.entries(PARAS)) into[k] = paras(raw[k], max);
   into.aka = akaOf(raw.aka);
-  into.ch = whole(raw.ch, 0, 6, 0);
+  into.ch = whole(raw.ch, 0, PMAX.ch, 0);
   into.clockD = raw.clockD ? dieOr(raw.clockD, 0) : 0;
   into.weak = raw.weak === true;
   return into;
@@ -174,7 +174,7 @@ export function applyPage(doc, op) {
         p[op.f] = v;
       } else if (Object.hasOwn(PARAS, op.f)) p[op.f] = paras(op.v, PARAS[op.f]);
       else if (op.f === "aka") p.aka = akaOf(op.v);
-      else if (op.f === "ch") p.ch = whole(op.v, 0, 6, p.ch);
+      else if (op.f === "ch") p.ch = whole(op.v, 0, PMAX.ch, p.ch);
       else if (op.f === "clockD") p.clockD = op.v ? dieOr(op.v, p.clockD) : 0;
       else if (op.f === "weak") p.weak = op.v === true;
       else return false;

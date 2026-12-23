@@ -33,7 +33,7 @@ export function makeSheet(d) {
   // ------------------------------------------------------------ the top
 
   function top(ch, z, { tools, back = { href: "/characters/", label: "Characters", act: "nav" }, look = false } = {}) {
-    const sub = [z.concept ? esc(z.concept) : "", `Power ${z.power}`].filter(Boolean).join(" · ");
+    const sub = [z.concept ? esc(z.concept) : "", `<span class="sh-pw">Power ${z.power}</span>`].filter(Boolean).join(" · ");
     const pool = (k) => {
       const g = R.POOLS[k];
       const now = z.play.pools[k];
@@ -193,18 +193,19 @@ export function makeSheet(d) {
 
   function bondCard(z, b, look = false) {
     const lines = (side) => (b[side].length ? `<ul class="sh-lines">${b[side].map((t, i) => (look ? `<li>${esc(t)}</li>` : `<li><button type="button" class="t" ${act("bond-line", { id: b.id, side, i })}>${esc(t)}</button></li>`)).join("")}</ul>` : '<p class="sh-hint">Nothing yet.</p>');
-    const add = (side, say) => (look ? "" : `<form class="sh-add" data-form="bond-line" data-id="${esc(b.id)}" data-side="${side}"><input name="t" maxlength="300" autocomplete="off" aria-label="${say}" placeholder="Add a line"><button class="button" aria-label="Add it">Add</button></form>`);
+    const more = look ? "" : `<details data-open="line-${esc(b.id)}"${d.isOpen(`line-${b.id}`) ? " open" : ""}><summary>Add a line</summary><form class="sh-newline" data-form="bond-line" data-id="${esc(b.id)}"><input name="t" maxlength="300" autocomplete="off" required aria-label="What happened between you and ${esc(b.who || "them")}" placeholder="What happened between you?"><div class="sh-row is-even"><button class="button" name="side" value="yours">It’s yours</button><button class="button" name="side" value="theirs">It’s theirs</button></div></form></details>`;
     const lv = R.levelOf(b);
     const left = R.callsLeft(b);
     return `<section class="sh-card sh-bond"><div class="sh-h"><div><h3>${esc(b.who || "Someone")}</h3></div><small class="sh-hint">Level ${lv}</small></div>
-      <div class="sh-two"><div class="is-yours"><h4>Yours</h4>${lines("yours")}${add("yours", `A line of yours about ${esc(b.who)}`)}</div><div class="is-theirs"><h4>Theirs</h4>${lines("theirs")}${add("theirs", `A line of theirs about ${esc(b.who)}`)}</div></div>
+      <div class="sh-two"><div class="is-yours"><h4>Yours</h4>${lines("yours")}</div><div class="is-theirs"><h4>Theirs</h4>${lines("theirs")}</div></div>
+      ${more}
       ${look ? "" : `<div class="sh-row">${btn(left ? `Call on it, ${left} left` : "No calls left this session", "bond-call", { id: b.id }, "", !left)}${btn("Change the name", "bond-edit", { id: b.id })}</div>`}</section>`;
   }
   function bondsTab(ch, z) {
     return `<div class="sh-h"><div><h2>Bonds</h2>${tipOf("bonds")}${tipOf("level")}</div></div>
       ${z.bonds.length ? `<div class="sh-cols">${z.bonds.map((b) => bondCard(z, b)).join("")}</div><p class="sh-hint">Tap a line when the story moves it. ${tipOf("change")}</p>` : '<p class="sh-hint">A line about something that happened between you and someone else, in the crew or out in the world.</p>'}
       <section class="sh-card"><h3>Someone new</h3><form data-form="bond-new"><label class="sh-f">Who are they?<input name="who" maxlength="80" autocomplete="off" required></label><label class="sh-f">What happened between you?<input name="t" maxlength="300" autocomplete="off" required placeholder="Jack saved my life"></label>
-        <fieldset class="sh-side"><legend class="sh-f">Whose line is it?</legend><label><input type="radio" name="side" value="yours" checked> Yours, to call on</label><label><input type="radio" name="side" value="theirs"> Theirs, to use against you</label></fieldset>
+        <fieldset class="sh-side"><legend>Whose line is it?</legend><label><input type="radio" name="side" value="yours" checked><span><b>Yours</b>, to call on</span></label><label><input type="radio" name="side" value="theirs"><span><b>Theirs</b>, to use against you</span></label></fieldset>
         <div class="sh-row"><button class="button primary">Add the bond</button></div></form></section>`;
   }
 
@@ -724,8 +725,9 @@ export function makeSheet(d) {
       change("a new bond", (z) => { const side = f.get("side") === "theirs" ? "theirs" : "yours"; const b = z.bonds.find((x) => x.who.toLowerCase() === who.toLowerCase()); if (b) b[side].push(t); else z.bonds.push({ id: R.newId(), who, yours: [], theirs: [], used: 0, [side]: [t] }); return `You and ${who}.`; });
     },
     "bond-line"(f, el) {
+      const side = f.get("side") === "theirs" ? "theirs" : "yours";
       const t = R.text(f.get("t"), 300);
-      if (t) change("adding a line", (z) => { z.bonds.find((x) => x.id === el.dataset.id)?.[el.dataset.side === "theirs" ? "theirs" : "yours"].push(t); }, { say: false });
+      if (t) change("adding a line", (z) => { z.bonds.find((x) => x.id === el.dataset.id)?.[side].push(t); }, { say: false });
     },
     line(f) {
       const g = G();

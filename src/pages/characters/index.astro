@@ -1,33 +1,30 @@
 ---
-// The character companion: build your own or pick one of the crew, and play
-// them from your phone.
-// src/companion/app.js draws everything from the crew's sheets, which the
-// build reads straight off the rules (scripts/build-content.mjs). Characters
-// are saved on the phone, and the service worker keeps this page offline.
+// Characters and campaigns. src/sheet/app.js draws all of it: the list, the
+// sheet, making a character, and a campaign's pages. Characters are saved on
+// the phone (and in their account, if they're signed in), and the service
+// worker keeps this page offline.
 import Base from "../../layouts/Base.astro";
 import book from "../../generated/book.json";
-// Each archetype once, "twice" for one taken twice, the way the companion says it.
-const archNames = (c) => [...c.archetypes.reduce((m, a) => m.set(a.name, (m.get(a.name) ?? 0) + 1), new Map())].map(([n, k]) => (k > 1 ? `${n} twice` : n));
-import wholes from "../../generated/worlds-index.json";
-import "@fontsource/fira-sans/800.css";
+import wholes from "../../generated/wholes.json";
+import { CREW } from "../../sheet/crew.js";
 import "../../styles/kit.css";
 import "../../styles/companion.css";
 import "../../styles/mapview.css";
 import "../../styles/drawn-map.css";
 import "../../styles/web.css";
+import "../../styles/sheet.css";
+import "../../styles/print-sheet.css";
 
-const data = { crew: book.crew, conditions: book.companion.conditions, links: book.companion.links, build: book.companion.build, rules: book.companion.rules, party: book.companion.party, worlds: book.companion.worlds, places: book.companion.places, wholes };
+const data = { links: book.links, cards: book.learn.cards.length, wholes };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 ---
-<Base title="Characters" current="characters" description="Play one of the Zi’Dara crew from your phone, with the counting done and every roll a tap away.">
+<Base title="Characters" current="characters" description="Make a Zi’Dara character and play them from your phone. It does the adding up, and it works with no signal.">
   <script is:inline slot="head">
-    // A link straight to a sheet, the learning round, the Campaigns page, a
-    // campaign or joining one hides the crew list until it's drawn, and all but
-    // the learning round and the Campaigns page open full screen, without the
-    // site's bar.
+    // A link straight to a sheet or a campaign hides the list till it's drawn,
+    // and all but the Campaigns page open full screen, without the site's bar.
     try {
-      if (/[?&](c=|build\b|learn\b|camp=|camps\b|join\b)/.test(location.search)) document.documentElement.classList.add("cc-open");
-      if (/[?&](c=|build\b|camp=|join\b)/.test(location.search)) document.documentElement.classList.add("cc-full");
+      if (/[?&](c=|new\b|build\b|camp=|camps\b|join\b)/.test(location.search)) document.documentElement.classList.add("cc-open");
+      if (/[?&](c=|new\b|build\b|camp=|join\b)/.test(location.search)) document.documentElement.classList.add("cc-full");
     } catch (e) {}
   </script>
   <main id="main" class="companion frame">
@@ -35,26 +32,14 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
       <header class="cc-intro">
         <p class="kicker">Your phone at the table</p>
         <h1>Characters</h1>
-        <p class="lede">Pick one of the crew and play them from your phone. The counting’s done for you, and they’re saved on this phone, signal or not.</p>
-        <p class="cc-paper">Playing on paper? Print a character sheet and the player reference from the <a href="/sheets/">Sheets page</a>.</p>
-        <p class="cc-paper">Trying the fresh rules? <a href="/fresh/">Build a character on them</a>. It sits beside these and changes nothing here.</p>
+        <p class="lede">Make a character or pick a ready-made one, and play them from your phone. It does the adding up, and it works with no signal.</p>
       </header>
-      <noscript><div class="cc-note is-warn"><p>The companion needs JavaScript. The crew’s full sheets are in the <a href={book.crewLink}>rules</a>.</p></div></noscript>
+      <noscript><div class="cc-note is-warn"><p>Character sheets need JavaScript. You can still <a href="/sheets/">print a blank one</a> and <a href="/rules/your-character/">make a character on paper</a>.</p></div></noscript>
       <section class="cc-sec cc-static" aria-labelledby="cc-crew">
-        <h2 id="cc-crew">Pick from the crew</h2>
-        <div class="crew">
-          {book.crew.map((c) => (
-            <article class="card">
-              <div class="art"><span class="die" aria-hidden="true">{c.name[0]}</span></div>
-              <div class="body">
-                <h3>{c.name}</h3>
-                <p class="title">{c.title}</p>
-                <div class="chips">{archNames(c).map((a) => <span class="chip">{a}</span>)}</div>
-                <p class="blurb">{c.blurb}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <h2 id="cc-crew">Ready-made</h2>
+        <ul class="sh-made">
+          {CREW.map((c) => <li><h3>{c.name}</h3><p>{c.line}</p></li>)}
+        </ul>
       </section>
     </div>
     <dialog id="cc-dialog" class="cc-dialog"></dialog>
@@ -62,6 +47,6 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   </main>
   <script is:inline type="application/json" id="zi-companion" set:html={json}></script>
   <script>
-    import "../../companion/app.js";
+    import "../../sheet/app.js";
   </script>
 </Base>
