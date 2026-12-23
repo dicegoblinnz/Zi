@@ -289,16 +289,17 @@ export function takeFresh(raw, have, took = []) {
 
 // The sheet a saved character plays from: its own new one, or the old one
 // moved across. A character that's been moved but never touched since is moved
-// again if a phone on the old page changed it.
+// again if a phone on the old page changed it. It's always a fresh copy, so
+// whoever asked can change it without changing what the next one gets.
 const seen = new WeakMap();
 export function sheetFor(ch) {
   if (!ch || typeof ch !== "object") return null;
-  if (ch.z && typeof ch.z === "object") return ch.z;
+  if (ch.z && typeof ch.z === "object") return normal(ch.z);
   const sig = sigFor(ch);
   const hit = seen.get(ch);
-  if (hit?.sig === sig) return hit.z;
+  if (hit?.sig === sig) return normal(hit.z);
   const z = moved(ch);
   seen.set(ch, { sig, z });
-  return z;
+  return normal(z);
 }
 export const powerLine = (z) => z.powers.map((p) => p.key.charAt(0).toUpperCase() + p.key.slice(1)).join(" and ");

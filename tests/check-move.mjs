@@ -61,7 +61,8 @@ const by = (id) => F.characters.find((x) => x.ch.id === id).ch;
 {
   const ch = structuredClone(by("own-r1"));
   const a = M.sheetFor(ch);
-  same(M.sheetFor(ch) === a, true, "the same sheet till it changes");
+  a.play.pools.stamina = 0;
+  same(M.sheetFor(ch).play.pools.stamina > 0, true, "a copy each time, so one screen's change isn't on the next");
   same("z" in ch, false, "and reading it saves nothing");
   ch.state.notes = "changed on the old page";
   same(M.sheetFor(ch).notes, "changed on the old page", "a change there comes across");

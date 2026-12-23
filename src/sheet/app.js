@@ -50,7 +50,7 @@ const undo = [];
 const chars = () => store.data.characters;
 const current = () => (view.name === "sheet" ? chars().find((c) => c.id === view.id) ?? null : null);
 // The sheet to draw or roll from, always whole however it was saved.
-const sheetOf = (ch) => (ch ? R.normal(sheetFor(ch)) : null);
+const sheetOf = (ch) => (ch ? sheetFor(ch) : null);
 const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t && t !== "sheet" ? `&t=${t}` : ""}` : "/characters/");
 
 // ---------------------------------------------------------------- saving
@@ -505,7 +505,10 @@ document.addEventListener("input", (e) => {
   } else return;
   ch.saved = new Date().toISOString();
   clearTimeout(ui.saveTimer);
-  ui.saveTimer = setTimeout(() => store.save(), 300);
+  ui.saveTimer = setTimeout(() => {
+    ui.saveTimer = 0;
+    store.save();
+  }, 300);
   const h1 = !ch.making && key === "name" ? app.querySelector(".sh-who h1") : null;
   if (h1) h1.textContent = ch.name || "No name yet";
 });
@@ -532,6 +535,7 @@ addEventListener("popstate", () => (dialog.open ? closeDialog(true) : route()));
 addEventListener("pagehide", () => {
   if (!ui.saveTimer) return;
   clearTimeout(ui.saveTimer);
+  ui.saveTimer = 0;
   store.save();
 });
 // Another tab changed something: this one reads it again.

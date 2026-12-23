@@ -28,7 +28,9 @@
 // 6. Who can do what: another GM gets nothing of Tuesday Lair, a player can't
 //    run the round or change the world, and the old party sheet's read only.
 // 7. Someone new joins from a link with a character made on the way.
-// 8. Deleting an account takes its characters and their copies.
+// 8. Someone nasty: a name, a power, a trait, a telegraph and a faction with
+//    code in them come out as words everywhere they're shown.
+// 9. Deleting an account takes its characters and their copies.
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -481,7 +483,44 @@ try {
   has(await app(lee.page), "Isolde", "Lee's in with Isolde");
   same((await rows("SELECT COUNT(*) AS n FROM member"))[0].n, 3, "three players");
 
-  console.log("8. Deleting an account");
+  console.log("8. Code in the words");
+  const bad = '"><img src=x onerror="window.pwned=1"><script>window.pwned=1</script>\'';
+  const nasty = {
+    v: bad, concept: bad, about: bad, power: bad, aspiration: bad, vice: { toString: bad }, notes: bad, names: { harder: bad, [bad]: bad, __proto__: bad },
+    perms: { might: [bad, { a: 1 }, null], [bad]: [bad] }, items: [{ t: bad, note: bad }, 7, null], old: [{ head: bad, lines: [bad] }], moved: { sig: bad, from: bad, todo: [{ k: bad, say: bad }, { k: "power", say: bad }] },
+    bonds: [{ id: bad, who: bad, yours: [bad], theirs: [bad], used: bad }],
+    powers: [{ key: "summoner", picks: [bad, "true-name"], trueName: bad, signature: bad }, { key: "oracle", picks: ["linked-fates"], number: bad }, { key: "shifter", picks: ["mimic", "graft"] }, { key: bad, picks: "x" }],
+    play: { pools: { stamina: bad, focus: 1e9 }, aura: bad, summons: bad, bound: [{ id: bad, name: bad, ch: bad, max: 9, hits: 9, out: true, note: bad }], traits: [{ id: bad, t: bad, skill: bad, kind: bad, pts: 1 }], linked: [bad, bad], log: [{ t: bad, n: bad }], once: bad, copy: { stamina: bad } },
+  };
+  const samRow = (await rows("SELECT data, version FROM character WHERE id = ?1", bram.id))[0];
+  same((await got(sam.page, "PUT", `/api/characters/${bram.id}`, { v: samRow.version, data: { ...JSON.parse(samRow.data), name: `Bram${bad}`.slice(0, 80), z: nasty, saved: new Date().toISOString() } })).status, 200, "it's saved as it came");
+  await got(mo.page, "POST", `/api/campaigns/${camp.id}/world`, { dev: "phone-of-mo-0002", ops: [{ n: 1, o: "new", f: { id: "fac-bad", name: bad.slice(0, 60), about: bad, want: bad, face: bad, shown: { card: true } } }, { n: 2, o: "p-new", p: page("pg-bad", "person", bad.slice(0, 60), { line: bad, want: bad, teles: [{ id: "tel-9", text: bad, at: bad }], shown: { page: true } }) }] });
+  const samId = (await user("sam@example.com")).id;
+  await got(mo.page, "POST", `/api/campaigns/${camp.id}/table`, { dev: "phone-of-mo-0002", ops: [{ n: 1, o: "foe", id: "foe-bad1", name: bad.slice(0, 60), c: bad, max: 4, shown: true }, { n: 2, o: "tele", id: "tele-bad1", who: bad, what: bad, c: 2, pool: bad, to: [`${samId}|${bram.id}`] }, { n: 3, o: "__proto__" }, { n: 4, o: "constructor" }, { n: 5, o: "scene", name: bad }] });
+  const clean = async (who, path, sel) => {
+    await at(who.page, path);
+    await who.page.waitForSelector(sel).catch(() => note(`code in the words: ${path} never opened`));
+    await who.page.waitForTimeout(150);
+    if (await who.page.evaluate(() => window.pwned || document.querySelector('img[src="x"]'))) note(`code in the words: it ran, or got onto the page, at ${path}`);
+  };
+  await at(sam.page, `/characters/?c=${bram.id}`);
+  await sam.page.waitForFunction(() => document.querySelector("#app h1")?.textContent.includes("<img")).catch(() => note("code in the words: Sam's phone never got it"));
+  for (const t of ["sheet", "roll", "power", "bonds", "gear", "build"]) await clean(sam, `/characters/?c=${bram.id}&t=${t}`, ".sh-view");
+  await clean(sam, "/characters/", ".cc-mine");
+  await clean(sam, "/", "main h1");
+  await clean(sam, `/characters/?camp=${camp.id}`, "#k-you");
+  await clean(sam, `/characters/?camp=${camp.id}&world`, ".wb-tok-a");
+  await clean(sam, `/characters/?camp=${camp.id}&world&f=fac-bad`, ".wb-head");
+  await clean(mo, `/characters/?camp=${camp.id}`, ".sh-glance");
+  await clean(mo, `/characters/?camp=${camp.id}&look=${samId}`, ".sh-stick");
+  await clean(mo, `/characters/?camp=${camp.id}&world&p=pg-bad`, ".wb-head");
+  await mo.page.click('[data-do="ptele"]').catch(() => {});
+  await clean(tv, `/table/#${screen}`, ".ts-tg");
+  await tv.page.reload();
+  await tv.page.waitForSelector(".ts-tg");
+  if (await tv.page.evaluate(() => window.pwned)) note("code in the words: it ran on the table screen");
+
+  console.log("9. Deleting an account");
   await at(kai.page, "/account/?go");
   await settled(kai.page);
   await both(kai.page, "Kai's account");

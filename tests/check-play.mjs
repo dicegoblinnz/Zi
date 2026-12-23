@@ -571,6 +571,7 @@ const PLAY = {
     p.same({ ...now, z: undefined, saved: undefined }, { ...ch, z: undefined, saved: undefined }, "the old sheet's untouched beside the new one");
     await page.locator('.sh-bar [data-act="undo"]').click();
     p.same((await p.saved()).z, undefined, "Undo goes back to before it was ever saved");
+    if (!(await page.$(".sh-moved"))) p.say("Undo didn't bring the list to check back");
     await page.context().close();
   },
 };

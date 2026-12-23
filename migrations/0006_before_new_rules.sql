@@ -8,7 +8,7 @@
 --   UPDATE character SET data = (SELECT data FROM character_before_2026_12_24 b
 --     WHERE b.userId = character.userId AND b.id = character.id),
 --     version = version + 1, updatedAt = (unixepoch() * 1000)
---   WHERE userId = '<theirs>' AND id = '<the character>';
+--   WHERE userId = '<theirs>' AND id = '<the character>'
 --
 -- Deleting an account takes its copies with it, and so does ending a campaign.
 -- The party sheets have no copy, since nothing changes them now.
