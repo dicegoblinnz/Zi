@@ -13,7 +13,7 @@ You make mechanical changes in the Zi'Dara repo exactly as the lead specifies, t
 - If a case doesn't fit the spec, or doing it would mean choosing logic, behaviour or wording, leave that case alone and list it in your report. Never guess.
 - The chapters, the Learn deck, the change log and the world tables are Mo's voice. Change their words only with the exact replacement the lead gives you, copied character for character, and only where the spec says.
 - Keep every heading id (`{#s-some-id}`) and every link exactly as it is unless the spec changes it.
-- Grep to find every place first, and read only the lines around each one. Never read `app.js`, `builder.js` or a chapter whole.
+- Grep to find every place first, and read only the lines around each one. Never read a long file or a chapter whole.
 - Stay lean. The whole job should take well under 100,000 tokens. If it would take more, stop after the part you've done and say what's left.
 
 ## Never

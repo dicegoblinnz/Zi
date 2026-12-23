@@ -230,7 +230,7 @@ function listView() {
     <section class="cc-sec" aria-labelledby="cc-learn"><h2 id="cc-learn">New to Zi’Dara?</h2>
       <div class="cc-row"><a class="button" href="/learn/">Learn the rules in ${DATA.cards} cards</a></div></section>`;
 }
-const missing = () => `<a class="cc-back" href="/characters/" data-act="nav">${ICON.back}Characters</a><header class="cc-intro"><h1>Nobody here</h1></header><div class="cc-note is-warn"><p>That character isn’t saved on this phone. If you made them on another one, <a href="/account/">sign in</a> there and here and they’ll turn up.</p></div>`;
+const missing = () => `<a class="cc-back" href="/characters/" data-act="nav">${ICON.back}Characters</a><header class="cc-camp-head"><h1>Nobody here</h1></header><div class="cc-note is-warn"><p>That character isn’t saved on this phone. If you made them on another one, <a href="/account/">sign in</a> there and here and they’ll turn up.</p></div>`;
 // A sheet that won't draw still leaves a way back, and nothing's lost.
 function broken(ch, err) {
   console.error(err);

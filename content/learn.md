@@ -17,7 +17,7 @@ A guard swings at Isolde. The GM doesn't roll to hit her. She rolls to get out o
 Everything you go up against has a challenge from 1 to 10. The target's that times 3, so challenge 4 is 12 and challenge 6 is 18.
 
 :::example
-Vesk kicks in a door that's challenge 5. The target's 15. He's got +12 in Might, so he needs a 3 or more on the die.
+Bram kicks in a door that's challenge 5. The target's 15. He's got +12 in Might, so he needs a 3 or more on the die.
 :::
 ::::
 
@@ -35,7 +35,7 @@ Every full 3 you land over the target is a **step** for you. Every full 3 you la
 Hit it exactly and it works. Miss by 1 or 2 and it just doesn't.
 
 :::example
-The target's 15. Vesk gets 26, over by 11. That's 3 steps, with 2 left over that don't count.
+The target's 15. Bram gets 26, over by 11. That's 3 steps, with 2 left over that don't count.
 :::
 ::::
 
@@ -53,7 +53,7 @@ Isolde needs 18 to dodge and gets 14. She's under by 4, so the GM gets a step. S
 Each round you get one action. Defending when something comes at you doesn't use it, so you can swing at the captain and still roll to get out of the brute's way.
 
 :::example
-Vesk swings at the champion. Then the champion swings at him, and he dodges. That's one action and one free defence.
+Bram swings at the champion. Then the champion swings at him, and he dodges. That's one action and one free defence.
 :::
 ::::
 
@@ -137,7 +137,7 @@ Abilities cost steps. Pay 1 from a pool for each step, or push yourself and take
 Pay and then miss, and what you paid is gone.
 
 :::example
-Vesk wants to hit harder, which costs 1 step. He can spend 1 Stamina and roll at +12, or keep it and roll at +9.
+Bram wants to hit harder, which costs 1 step. He can spend 1 Stamina and roll at +12, or keep it and roll at +9.
 :::
 ::::
 

@@ -71,4 +71,4 @@ Everyone starts the session with their [Aura](#aura). Give one out for a badass 
 
 ## Running it on zidara.world {#s-gm-site}
 
-Start a [campaign](/characters/?camps) and send your players its link. You'll see everyone's sheet, and you can send a telegraph straight to a player's phone with its challenge on it, so they can answer it from their sheet.
+Start a [campaign](/characters/?camps) and send your players its link. You'll see everyone's sheet, and you can send a telegraph straight to a player's phone with its challenge on it, so they can answer it from their sheet. Keep your foes there too, with their hits ticking down where only you can see them, and put the round up on a TV if you've got one.

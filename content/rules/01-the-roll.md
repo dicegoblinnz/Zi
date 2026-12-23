@@ -15,7 +15,7 @@ The target is the **challenge** times 3. Every challenge has a level from 1 to 1
 Your bonus is the number on your sheet next to the skill you're using, and it always goes up in 3s. [Your bonus](#s-bonus) says where it comes from.
 
 :::example
-Vesk has +12 in Might and kicks in a door that's challenge 5. The target's 15, so he needs a 3 or more on the die.
+Bram has +12 in Might and kicks in a door that's challenge 5. The target's 15, so he needs a 3 or more on the die.
 :::
 
 ## When you don't roll {#s-no-roll}
@@ -34,7 +34,7 @@ Look at how far over or under the target you landed and count it in 3s.
 A step is worth 3 everywhere in the game. 1 step is 3 on the dice and one level of bonus, and everything is priced in it.
 
 :::example
-Back to Vesk at +12 against the challenge 5 door.
+Back to Bram at +12 against the challenge 5 door.
 
 - He rolls a 14, which is 26, so he beat 15 by 11. That's three full 3s, so 3 steps (the leftover 2 doesn't count).
 - A 6 puts him on 18, over by 3, so 1 step.

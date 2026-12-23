@@ -10,13 +10,12 @@ You're the scout for the Zi'Dara repo: the master copy of Mo's tabletop RPG's ru
 ## Where things are
 
 - `content/rules/*.md`: the rulebook, one chapter per file. Headings carry ids like `{#s-some-id}`. Grep them. Never read a chapter whole.
-- `content/learn.md` (the Learn deck), `content/changes.md` (the change log, newest first), `content/world-tables/` (the world builder's YAML).
-- `src/companion/`: the character companion. `roots.js` (a character's Roots, points and rolls), `dice.js`, `app.js` and `builder.js` (long: grep them, never read them whole), `table-rules.js` and `table.js` (the live table), `world*.js` (the world).
-- `src/worker/`: the Cloudflare Worker (accounts, campaigns, the live table's Durable Object).
-- `scripts/`: the build (`build-content.mjs` and friends). `tools/`: `check_terms.py`, `voice_check.py`, `fight_sim.py`, `build_book.py`.
-- `tests/check-*.mjs`: the checks, in numbered parts.
-- `notes/`: the plans and Mo's calls. `notes/core-plan.md` is the current core, `notes/to-confirm.md` holds calls waiting on Mo.
-- `CLAUDE.md` describes everything at length. Grep it for a name.
+- `content/learn.md` (the Learn deck), `content/changes.md` (the change log, newest first).
+- `src/sheet/`: the character sheet. `rules.js` (the maths), `powers.js` (every power's words), `move.js` (old characters), `sheet.js` and `roll.js` (what's drawn), `app.js` (saving, Undo, screens).
+- `src/table/`: the live round. `src/companion/`: accounts, campaigns, the world and maps. `src/worker/`: the Cloudflare Worker.
+- `scripts/`: the build. `tests/check-*.mjs`: the checks. `migrations/`: the database.
+- `notes/to-confirm.md`: calls waiting on Mo. `notes/old/` is the old rules' and isn't current.
+- `CLAUDE.md` says what's where.
 
 ## How you work
 

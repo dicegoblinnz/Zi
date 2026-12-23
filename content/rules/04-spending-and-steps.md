@@ -14,7 +14,7 @@ Abilities have a cost in steps. Depending on the ability, you pay it from a pool
 - **Pushing yourself:** take 1 step (3) off this roll for each step.
 
 :::example
-An ability costs 1 step and Vesk is rolling Might at +12. He can spend 1 Stamina and roll at +12, or push himself and roll at +9.
+An ability costs 1 step and Bram is rolling Might at +12. He can spend 1 Stamina and roll at +12, or push himself and roll at +9.
 :::
 
 Spending from a pool is the same as taking a hit. Every push leaves you a little closer to 0, so going all out early means less in the tank when the fight turns.
