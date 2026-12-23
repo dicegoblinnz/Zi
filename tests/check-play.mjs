@@ -119,6 +119,11 @@ const make = async (p, name, power, picks) => {
   await p.tap("step", { k: 4 });
   await p.tap("made");
   await p.page.waitForSelector(".sh-tabs");
+  if (power) {
+    await p.tab("power");
+    p.same(await p.page.getAttribute(".sh-hint a", "href"), `/rules/${power}/`, "Read the rules goes to the power's own chapter");
+    await p.tab("sheet");
+  }
 };
 const pools = (z) => [z.play.pools.stamina, z.play.pools.focus, z.play.pools.resolve];
 

@@ -178,7 +178,7 @@ export function makeSheet(d) {
       const next = R.nextUnlock(z, p.key);
       const aura = rule.aura.map((a) => `<li class="sh-abil"><h3>${esc(a.name)}</h3><span class="sh-cost">your Aura</span><p>${esc(a.text)}</p><div class="sh-row">${btn("Spend your Aura", "aura-use", { k: p.key }, "", !z.play.aura || !z.play.pools.resolve || !p.picks.length)}</div></li>`).join("");
       return `<section class="sh-card"><div class="sh-h"><div><h2>${rule.name}</h2>${tipOf("picks", `picks-${p.key}`)}</div><small class="sh-hint">${plural(p.picks.length, "pick")}</small></div>
-        <p class="sh-hint">${esc(rule.line)} <a href="${esc(links[p.key] ?? "/rules/")}">Read the rules</a></p>
+        <p class="sh-hint">${esc(rule.line)} <a href="/rules/${rule.slug}/">Read the rules</a></p>
         ${p.picks.length ? TRACK[p.key](z, p) : `<div class="sh-warn"><p>Pick your first ability and it unlocks <b>${esc(rule.unlocks[0].name.replace(/, on d4s$/, ""))}</b>.</p></div>`}</section>
         <section class="sh-card"><div class="sh-h"><h2>Abilities</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div>${abilities(z, p, rule)}${aura && p.picks.length ? `<ul class="sh-list">${aura}</ul>` : ""}</section>
         ${fold(`un-${p.key}`, "Unlocks", next ? `next with your ${{ 1: "1st", 3: "3rd", 5: "5th", 7: "7th", 9: "9th" }[next.at]} pick` : "all of them", unlockList(z, p, rule))}`;
