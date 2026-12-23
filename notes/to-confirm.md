@@ -40,7 +40,6 @@ The chapters mark each of these **On trial**, and `/rules/on-trial-and-still-to-
 - **Downtime** is "the stretch between adventures, and your GM says when you've got some", since three oracle abilities need it and nothing says what it is.
 - **Pushing** happens before you roll, for everyone but a berserker.
 - **Moving** takes you one band (melee, close, long, very long), lifted out of the berserker's Charge.
-- **Linked Fates** is read the same way as Foresight, 1 Focus for 1 step on a linked person's roll, since Deeper sight's what takes it to 2. The sheet doesn't stop anyone giving more, since the roll's on someone else's phone.
 - **Bram's in the examples** where the rules document has Vesk swinging a blade at +12 Might, since Bram's the fighter and Vesk's the thief. The numbers are yours.
 
 ## How old characters moved
@@ -55,6 +54,7 @@ The chapters mark each of these **On trial**, and `/rules/on-trial-and-still-to-
 ## Decided since
 
 - **Foresight's once a roll** (Mo, 24 Dec), so Deeper sight's second Focus is 1 more step on top: 3 steps for 2 Focus on your own roll.
+- **Linked Fates is once a roll too** (Mo, 24 Dec): 1 Focus gives a linked person 1 step, or 2 steps for 2 Focus with Deeper sight. The sheet can't stop anyone giving more, since the roll's on someone else's phone.
 
 ## Off the site for now
 
