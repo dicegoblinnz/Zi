@@ -24,7 +24,8 @@
 --
 -- Deleting an account takes its copies with it, and so does ending a campaign.
 -- The party sheets have no copy, since nothing changes them now.
--- A later migration can drop these once nobody's needed one for a while.
+-- A later migration can drop these once nobody's needed one for a while. Take
+-- scripts/check-backup.mjs out of the deploy in package.json at the same time.
 CREATE TABLE IF NOT EXISTS "character_before_2026_12_24" ("userId" text NOT NULL REFERENCES "user" ("id") ON DELETE CASCADE, "id" text NOT NULL, "data" text, "version" integer NOT NULL, "updatedAt" integer NOT NULL, PRIMARY KEY ("userId", "id"));
 INSERT OR IGNORE INTO "character_before_2026_12_24" ("userId", "id", "data", "version", "updatedAt") SELECT "userId", "id", "data", "version", "updatedAt" FROM "character" WHERE "data" IS NOT NULL;
 CREATE TABLE IF NOT EXISTS "world_before_2026_12_24" ("campaignId" text NOT NULL PRIMARY KEY REFERENCES "campaign" ("id") ON DELETE CASCADE, "data" text NOT NULL, "version" integer NOT NULL, "updatedAt" integer NOT NULL);
