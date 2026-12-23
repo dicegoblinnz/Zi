@@ -247,14 +247,15 @@ export function heal(z, pool, n) {
 //   off             steps taken off to pay for abilities (pushing yourself)
 //   more            steps from anywhere else: a bond, a friend's help or Open up
 //   power           it uses one of your powers (Resolve 0 drops it a step)
-export function rollOf(z, { skill, ch = 1, push = 0, off = 0, more = 0, power = false }) {
+//   defend          it's a defence, so it isn't your next action after a Rage
+export function rollOf(z, { skill, ch = 1, push = 0, off = 0, more = 0, power = false, defend = false }) {
   const parts = [[`Power ${z.power}`, z.power * STEP], [`${SKILLS[skill].name} ${ratingOf(z, skill)}`, ratingOf(z, skill) * STEP]];
   const pool = poolFor(skill);
   const empty = (k) => z.play.pools[k] === 0;
   if (pool === "stamina" && empty("stamina")) parts.push(["Stamina’s on 0", -STEP]);
   if (pool === "focus" && empty("focus")) parts.push(["Focus is on 0", -STEP]);
   if ((skill === "channel" || power) && empty("resolve")) parts.push(["Resolve’s on 0", -STEP]);
-  if (z.play.after === "step") parts.push(["Your Rage just ended", -STEP]);
+  if (z.play.after === "step" && !defend) parts.push(["Your Rage just ended", -STEP]);
   if (push) parts.push(["Pushed up", push * STEP]);
   if (off) parts.push(["Paying with the roll", -off * STEP]);
   if (more) parts.push([more > 0 ? "Help" : "Against you", more * STEP]);

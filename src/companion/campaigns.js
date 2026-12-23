@@ -18,6 +18,9 @@ const KEEP = "zi-campaigns";
 const JOIN = "zi-join";
 const HOURS = 3600000;
 const POLL = 20000;
+// The screens that need the list of campaigns fresh. A sheet does, since it's
+// how it knows whose round it's in.
+const LISTS = ["list", "camps", "sheet"];
 
 const read = (key) => {
   try {
@@ -99,7 +102,7 @@ export function makeCampaigns(d) {
     d.live.keepOnly(st.list.map((k) => k.id));
     d.world.keepOnly(st.list.map((k) => k.id));
     keep();
-    d.render();
+    quietRender();
   }
 
   // One campaign, if it's changed since the phone last looked.
@@ -171,9 +174,9 @@ export function makeCampaigns(d) {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (view.name === "camp" || view.name === "look") refresh(view.id);
-    else if (view.name === "list" || view.name === "camps") refreshList();
+    else if (LISTS.includes(view.name)) refreshList();
   });
-  addEventListener("online", () => (view.name === "join" ? check() : view.name === "list" || view.name === "camps" ? refreshList() : poll()));
+  addEventListener("online", () => (view.name === "join" ? check() : LISTS.includes(view.name) ? refreshList() : poll()));
 
   // ------------------------------------------------------------ the list
 
@@ -842,7 +845,7 @@ export function makeCampaigns(d) {
       // A character's only made on the way to joining while you're on the way.
       if (!["join", "camp", "sheet"].includes(next.name) && read(JOIN)?.make) write(JOIN, { ...read(JOIN), make: null });
       if (next.name === "join" && was.name !== "join") check();
-      if ((next.name === "list" || next.name === "camps") && was.name !== next.name) refreshList();
+      if (LISTS.includes(next.name) && was.name !== next.name) refreshList();
       poll();
     },
     view(v) {

@@ -26,14 +26,14 @@
 .sh-pool .k { font-size: 0.74rem; font-weight: 700; color: var(--g); }
 .sh-pool .v { font: 800 1.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .sh-pool .v small { font: 500 0.85rem/1 var(--body); color: var(--muted); }
-.sh-pool i { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.16); overflow: hidden; }
+.sh-pool i { display: block; height: 4px; border-radius: 8px; background: rgb(255 255 255 / 0.16); overflow: hidden; }
 .sh-pool i b { display: block; height: 100%; background: var(--g); transition: width 0.25s; }
 .sh-pool.is-out { border-color: var(--ember); }
 .sh-pool.is-out .v { color: var(--ember); }
 .sh-pool.is-aura { justify-items: center; text-align: center; padding-inline: 2px; }
 .sh-pool.is-aura .k { color: var(--ink); }
 .sh-gem { width: 20px; height: 20px; margin-top: 3px; rotate: 45deg; border: 2px solid var(--muted); border-radius: 4px; }
-.is-aura[aria-pressed="true"] .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
+.is-aura:is([aria-pressed="true"], .is-held) .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
 .sh-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 2px; }
 .sh-tabs a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 2px; color: var(--muted); font-size: clamp(0.78rem, 3.6vw, 1rem); font-weight: 700; text-decoration: none; border-bottom: 3px solid transparent; position: relative; }
 .sh-tabs a[aria-current="page"] { color: var(--ink); border-color: var(--ember); }
@@ -263,6 +263,17 @@
 .sh-made h3 { margin: 0; }
 .sh-made p { grid-column: 1; margin: 0; color: var(--muted); line-height: 1.4; }
 .sh-made .button { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 479px) {
+  .sh-made li { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .sh-made .button { grid-column: 1; grid-row: auto; margin-top: 0.5rem; }
+}
+/* A rest: each pool's question, one tap to say you've answered it. */
+.sh-q { display: grid; gap: 6px; min-width: 0; margin: 1.1rem 0 0; padding: 0; border: 0; }
+.sh-q legend { margin-bottom: 0.4rem; padding: 0; font-weight: 700; color: var(--g); }
+.sh-q legend small { color: var(--muted); font-weight: 400; }
+.sh-q button { min-height: 48px; padding: 0.55rem 0.8rem; font: inherit; line-height: 1.35; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--g); border-radius: 8px; cursor: pointer; }
+.sh-q button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: var(--bg); }
+.sh-q button:disabled { opacity: 1; color: var(--muted); border-left-color: var(--line); cursor: default; }
 .sh-mk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0.4rem 0 1rem; padding: 0; list-style: none; }
 .sh-mk button { width: 100%; min-height: 44px; padding: 0 2px; background: none; border: 0; border-bottom: 3px solid var(--line); color: var(--muted); font: inherit; font-weight: 700; font-size: clamp(0.76rem, 3.4vw, 0.95rem); cursor: pointer; }
 .sh-mk button[aria-current="step"] { color: var(--ink); border-color: var(--ember); }

@@ -28,7 +28,7 @@ export function sheetHtml(name, z, { blank = false } = {}) {
     ${powers}
     <section><h3>Bonds</h3><table class="ps-bonds"><thead><tr><th>Who</th><th>Yours, to call on</th><th>Theirs, to use against you</th></tr></thead><tbody>${z.bonds.map(bond).join("")}${empty.repeat(blank ? 6 : 1)}</tbody></table></section>
     <div class="ps-two"><section><h3>What you carry</h3><ul>${z.items.map((x) => `<li><b>${esc(x.t)}</b>${x.note ? ` ${esc(x.note)}` : ""}</li>`).join("")}${blanks(room(z.items, blank ? 8 : 4))}</ul></section>
-      <section><h3>Once a scene</h3><ul class="ps-once">${Object.values(R.RECOVER).map((r) => `<li><i></i><b>${r.name}.</b> ${esc(r.text)} Half your ${R.POOLS[r.pool].name} back.</li>`).join("")}</ul></section></div>
+      <section><h3>Once a scene</h3><ul class="ps-once">${Object.values(R.RECOVER).map((r) => `<li><i></i><b>${r.name}.</b> ${esc(r.text)}</li>`).join("")}</ul></section></div>
     <section class="ps-notes"><h3>Notes</h3><p>${esc(z.notes)}</p></section></article>`;
 }
 

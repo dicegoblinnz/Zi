@@ -999,7 +999,7 @@ export function makeWorld(d) {
   }
 
   function newFold() {
-    return fold("new", "Add a faction", "Anyone with an agenda", `<form class="cc-form pt-form wb-new" data-form="w-new">
+    return fold("new", "Add a faction", "Anyone with an agenda", `<form class="cc-form pt-form wb-add" data-form="w-new">
       <label class="cc-field">Its name <input name="name" maxlength="${MAX.name}" autocomplete="off" required></label>
       <label class="cc-field">What it is <input name="is" maxlength="${MAX.words}" autocomplete="off"></label>
       <label class="cc-field">What it wants <input name="want" maxlength="${MAX.words}" autocomplete="off"></label>

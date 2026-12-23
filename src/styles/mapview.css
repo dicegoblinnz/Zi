@@ -21,7 +21,7 @@
 .wm-pins { position: absolute; inset: 0; pointer-events: none; }
 .wm-pin-head { position: absolute; left: 7px; top: 4px; display: grid; place-items: center; width: 30px; height: 30px; background: var(--zd-them); border: 2px solid color-mix(in srgb, var(--zd-on-them) 80%, transparent); border-radius: 50% 50% 50% 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); transform: rotate(-45deg); transition: transform 160ms ease-out; }
 .wm-pin-head svg { width: 15px; height: 15px; transform: rotate(45deg); }
-.wm-pin-n { position: absolute; left: 37px; top: 8px; max-width: 10.5rem; padding: 1px 7px 2px; font-size: 0.8rem; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--zd-them) 55%, transparent); border-radius: 2px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.wm-pin-n { position: absolute; left: 37px; top: 8px; max-width: 10.5rem; padding: 1px 7px 2px; font-size: 0.8rem; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--zd-them) 55%, transparent); border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
 .wm-pin.is-quiet .wm-pin-n { display: none; }
 .wm-pin.is-tucked { visibility: hidden; pointer-events: none; }
 .wm-pin.is-hidden .wm-pin-head { color: var(--zd-them-ink); background: var(--surface); border: 2px dashed var(--zd-them-line); }
@@ -65,7 +65,7 @@
    capitals and a part in italics, centred on their spot and as tall as a
    thumb. Districts keep their names first when names would crowd. */
 .wm-pin.is-district, .wm-pin.is-part { width: auto; height: 44px; margin: -22px 0 0 0; translate: -50% 0; display: flex; align-items: center; justify-content: center; color: var(--ink); }
-.wm-pin.is-district .wm-pin-n, .wm-pin.is-part .wm-pin-n { position: static; max-width: none; padding: 0 4px; background: none; border: 0; border-radius: 2px; box-shadow: none; text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 1px var(--bg); }
+.wm-pin.is-district .wm-pin-n, .wm-pin.is-part .wm-pin-n { position: static; max-width: none; padding: 0 4px; background: none; border: 0; border-radius: 8px; box-shadow: none; text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 1px var(--bg); }
 .wm-pin.is-district .wm-pin-n { font-family: var(--display); font-size: 0.86rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-ink); }
 .wm-pin.is-part .wm-pin-n { font-size: 0.78rem; font-style: italic; font-weight: 700; letter-spacing: 0.02em; color: color-mix(in srgb, var(--gold-ink) 82%, var(--ink)); }
 .wm-pin.is-district.is-quiet, .wm-pin.is-part.is-quiet { pointer-events: none; }
@@ -97,7 +97,7 @@
 .wm-ft-d .zd-seal { --s: 28px; }
 .wm-ft.is-mini .wm-ft-d { left: 11px; top: 11px; width: 22px; height: 22px; }
 .wm-ft.is-mini .wm-ft-d .zd-seal { --s: 22px; }
-.wm-ft-n { position: absolute; left: 50%; top: 38px; display: none; max-width: 9rem; padding: 0 5px 1px; translate: -50% 0; font-size: 0.74rem; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--zd-them-line); border-radius: 2px; }
+.wm-ft-n { position: absolute; left: 50%; top: 38px; display: none; max-width: 9rem; padding: 0 5px 1px; translate: -50% 0; font-size: 0.74rem; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--zd-them-line); border-radius: 8px; }
 .wm-ft.is-sel, .wm-ft.is-lit { z-index: 2; opacity: 1; }
 .wm-ft.is-sel .wm-ft-n, .wm-ft.is-lit .wm-ft-n { display: block; }
 .wm-ft.is-sel .wm-ft-d { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--zd-them-line), 0 2px 8px rgba(0, 0, 0, 0.5); }
@@ -116,7 +116,7 @@
    own shape, rather than a drop, since a city has dozens of them, with its
    name beside it. Its button's still a thumb wide. */
 .wm-stage.is-drawn .wm-pin.is-place { margin: -22px 0 0 -22px; }
-.wm-stage.is-drawn .wm-pin.is-place .wm-pin-head { left: 15px; top: 15px; width: 14px; height: 14px; border-width: 2px; border-radius: 2px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); transform: rotate(45deg); }
+.wm-stage.is-drawn .wm-pin.is-place .wm-pin-head { left: 15px; top: 15px; width: 14px; height: 14px; border-width: 2px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); transform: rotate(45deg); }
 .wm-stage.is-drawn .wm-pin.is-place .wm-pin-head svg { display: none; }
 .wm-stage.is-drawn .wm-pin.is-place .wm-pin-n { left: 33px; top: 11px; }
 .wm-stage.is-drawn .wm-pin.is-place.is-on .wm-pin-head { transform: rotate(45deg) scale(1.35); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink), 0 2px 8px rgba(0, 0, 0, 0.45); }

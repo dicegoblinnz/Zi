@@ -43,7 +43,7 @@ export function makeRoll(X) {
     ...(R.picksIn(z, "berserker") && R.poolFor(r.skill) === "stamina" ? R.powerOf("berserker").menu.filter((x) => ON_ROLL.includes(x.key) && R.hasPick(z, "berserker", x.key)).map((x) => ({ ...x, n: x.pay.either, ways: ["fury", "stamina"], power: true })) : []),
   ];
   const more = () => r.more + (r.open ? 1 : 0) + (r.bond ? 1 : 0);
-  const count = (z) => { const c = costs(z); return { ...c, roll: R.rollOf(z, { skill: r.skill, ch: r.ch, push: r.push, off: c.n.off, more: more(), power: c.power }) }; };
+  const count = (z) => { const c = costs(z); return { ...c, roll: R.rollOf(z, { skill: r.skill, ch: r.ch, push: r.push, off: c.n.off, more: more(), power: c.power, defend: r.mode === "defend" }) }; };
 
   // ------------------------------------------------------------ drawing it
 
@@ -53,7 +53,7 @@ export function makeRoll(X) {
     const bond = z.bonds.find((b) => b.id === r.bond);
     if (r.bond && (!bond || !R.callsLeft(bond))) r.bond = "";
     const skills = `<div class="sh-pick" role="group" aria-label="Your skill">${R.GROUPS.flatMap((g) => g.skills.map((s) => `<button type="button" class="is-${g.key}" ${act("r-skill", { s })} aria-pressed="${r.skill === s}">${R.SKILLS[s].name}<small>+${R.bonusOf(z, s)}</small></button>`)).join("")}</div>`;
-    const top = `${d.live.pointer(ch, z, { small: true })}<section class="sh-card"><div class="sh-seg" role="group" aria-label="What you’re doing"><button type="button" ${act("r-mode", { m: "act" })} aria-pressed="${r.mode === "act"}">Do something</button><button type="button" ${act("r-mode", { m: "defend" })} aria-pressed="${r.mode === "defend"}">Defend</button></div>
+    const top = `${d.live.pointer(ch, z, { small: true })}<h2 class="sr-only">Your roll</h2><section class="sh-card"><div class="sh-seg" role="group" aria-label="What you’re doing"><button type="button" ${act("r-mode", { m: "act" })} aria-pressed="${r.mode === "act"}">Do something</button><button type="button" ${act("r-mode", { m: "defend" })} aria-pressed="${r.mode === "defend"}">Defend</button></div>
       ${r.tele ? `<div class="sh-warn sh-row"><p><b>${esc(r.tele.who)}</b> ${esc(r.tele.what)}</p></div>` : ""}
       ${r.mode === "defend" ? '<p class="sh-hint sh-row">Defending doesn’t use your action. Use whatever skill fits, like Agility to dodge, Endure to take it or Presence to stare it down.</p>' : ""}${skills}
       <div class="sh-h sh-row"><div><h3>Challenge</h3>${tipOf("challenge")}</div>${r.ch ? `<small class="sh-hint">Target ${R.targetOf(r.ch)}</small>` : ""}</div>
@@ -116,8 +116,8 @@ export function makeRoll(X) {
       what = `<p>Your GM spends ${v.theirs === 1 ? "it" : "them"} against you.</p>${x.taken ? "" : `<div class="sh-row">${btn("It’s coming off a pool", "hit", { n: v.theirs, k: R.poolFor(r.skill) })}</div>`}`;
     }
     const used = x.paid.length ? `<p class="sh-hint">${v.ok ? "Paid for: " : "Paid and gone: "}${x.paid.map(esc).join(", ")}.</p>` : "";
-    return `<section class="sh-card sh-roll">${face}<p class="sh-verdict${v.ok ? "" : " is-bad"}">${verdict}</p><p class="sh-hint">${line}</p>${gains}${what}${used}${nudges(z, v)}${v.ok ? spends(z, left) : ""}
-      <div class="sh-row is-even">${btn("Done", "r-done", {}, "primary")}</div></section>`;
+    return `<section class="sh-card sh-roll"><h2 class="sr-only">How it went</h2>${face}<p class="sh-verdict${v.ok ? "" : " is-bad"}">${verdict}</p><p class="sh-hint">${line}</p>${gains}${what}${used}${nudges(z, v)}${v.ok ? spends(z, left) : ""}
+      <div class="sh-row is-even">${btn("Done", "r-done", {}, defend && !v.ok && !x.taken ? "" : "primary")}</div></section>`;
   }
 
   // What this character can still do once the die's landed.
@@ -168,7 +168,7 @@ export function makeRoll(X) {
       for (const k of R.POOL_KEYS) if (n[k]) R.pay(z, k, n[k]);
       const b = z.bonds.find((q) => q.id === r.bond);
       if (b) b.used += 1;
-      z.play.after = "";
+      if (r.mode === "act") z.play.after = "";
       const aura = die == null ? "" : R.auraDie(z, die);
       const held = Boolean(z.play.aura);
       if (aura) z.play.aura = 1;

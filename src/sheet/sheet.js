@@ -41,7 +41,7 @@ export function makeSheet(d) {
       const inner = `<span class="k">${g.name}</span><span class="v">${now}<small>/${max}</small></span><i aria-hidden="true"><b style="width:${Math.round((now / max) * 100)}%"></b></i>`;
       return look ? `<div class="sh-pool is-${g.group}${now ? "" : " is-out"}">${inner}</div>` : `<button type="button" class="sh-pool is-${g.group}${now ? "" : " is-out"}" ${act("pool", { k })} aria-label="${g.name}, ${now} of ${max}">${inner}</button>`;
     };
-    const aura = look ? `<div class="sh-pool is-aura" aria-pressed="${Boolean(z.play.aura)}"><span class="k">Aura${z.play.aura ? "" : " spent"}</span><span class="sh-gem" aria-hidden="true"></span></div>`
+    const aura = look ? `<div class="sh-pool is-aura${z.play.aura ? " is-held" : ""}"><span class="k">Aura${z.play.aura ? "" : " spent"}</span><span class="sh-gem" aria-hidden="true"></span></div>`
       : `<button type="button" class="sh-pool is-aura" ${act("aura")} aria-pressed="${Boolean(z.play.aura)}" aria-label="Aura, ${z.play.aura ? "you’ve got it" : "you haven’t got it"}"><span class="k">Aura</span><span class="sh-gem" aria-hidden="true"></span></button>`;
     return { band: `<header class="sh-band"><div class="sh-bar"><a class="cc-back" href="${esc(back.href)}" data-act="${back.act}"${back.do ? ` data-do="${back.do}"` : ""}>${icon.back}${esc(back.label)}</a><div class="cc-tools">${tools}</div></div>
       <div class="sh-who"><span class="sh-crest" aria-hidden="true">${esc(Array.from((ch.name || "?").trim())[0]?.toUpperCase() ?? "?")}</span><div><h1>${esc(ch.name || "No name yet")}</h1><p>${sub}</p></div></div></header>`,
@@ -90,7 +90,7 @@ export function makeSheet(d) {
     }).join("");
     return `<section class="sh-card sh-moved" aria-labelledby="sh-moved-h"><h2 id="sh-moved-h">${esc(ch.name || "This character")}’s on the new rules</h2>
       <p>Everything you wrote came across. What the new rules have no place for is under <b>From the old sheet</b>, further down. <a href="/learn/">Learn the new rules</a> in ${d.cards} cards.</p>
-      <ul class="sh-todo">${li}</ul><div class="sh-row"><button type="button" class="sh-link" ${act("todo", { k: "*" })}>I’ve checked it all</button></div></section>`;
+      <details data-open="todo"${d.isOpen("todo") ? " open" : ""}><summary>${plural(todo.length, "thing")} to check</summary><ul class="sh-todo">${li}</ul></details><div class="sh-row"><button type="button" class="sh-link" ${act("todo", { k: "*" })}>${todo.length > 1 ? "I’ve checked them all" : "I’ve checked it"}</button></div></section>`;
   }
 
   function sheetTab(ch, z) {

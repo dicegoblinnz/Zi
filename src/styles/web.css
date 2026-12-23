@@ -5,7 +5,7 @@
    faction a thread's toward (none when it goes both ways), a strained one
    dashed and a snapped one dotted and faint. Everything's sized off the ring's own width, so it reads
    the same from 320 up. */
-.ww-seg { display: inline-flex; max-width: 100%; margin: 0 0 12px; border: 1.5px solid var(--bd-edge); border-radius: 3px; overflow: hidden; }
+.ww-seg { display: inline-flex; max-width: 100%; margin: 0 0 12px; border: 1.5px solid var(--bd-edge); border-radius: 8px; overflow: hidden; }
 .ww-seg-b { min-height: 44px; padding: 0 14px; font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--muted); background: transparent; border: 0; cursor: pointer; }
 .ww-seg-b + .ww-seg-b { border-left: 1.5px solid var(--bd-edge); }
 .ww-seg-b[aria-pressed="true"] { color: var(--zd-on-them); background: var(--zd-them); }
@@ -41,7 +41,7 @@
 .ww-pow { position: absolute; right: -14%; bottom: -10%; display: grid; place-items: center; width: 46%; height: 46%; }
 .ww-pow .zd-die { --s: 100%; width: 100%; height: 100%; }
 .ww-node.is-hidden.is-sealed .ww-die { opacity: 0.8; }
-.ww-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; padding: 0 4px; font-size: clamp(0.7rem, 3.5cqw, 0.88rem); font-weight: 700; line-height: 1.18; text-align: center; overflow-wrap: anywhere; hyphens: auto; background: color-mix(in srgb, var(--bg) 85%, transparent); border-radius: 2px; }
+.ww-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; padding: 0 4px; font-size: clamp(0.7rem, 3.5cqw, 0.88rem); font-weight: 700; line-height: 1.18; text-align: center; overflow-wrap: anywhere; hyphens: auto; background: color-mix(in srgb, var(--bg) 85%, transparent); border-radius: 8px; }
 .ww-ring.is-many .ww-name { width: max-content; max-width: 62px; padding: 0 2px; font-size: 0.66rem; overflow-wrap: normal; hyphens: manual; }
 .ww-crew .ww-name { font-family: var(--display); font-weight: 600; color: var(--gold-ink); }
 .ww-unknown { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--display); font-weight: 700; color: var(--zd-them-ink); background: var(--bg); border: 1.5px dashed var(--zd-them-line); border-radius: 50%; }
@@ -52,8 +52,8 @@
 .ww-node.is-sel .ww-name { color: var(--zd-them-ink); }
 .ww-crew.is-sel .ww-die { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--zd-you-line); }
 .ww-node.is-dim, .ww-crew.is-dim { opacity: 0.35; }
-.ww-node:focus-visible, .ww-crew:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 3px; }
-.ww-panel { margin-top: 10px; padding: 12px 14px; background: var(--zd-token); border: 1.5px solid var(--bd-edge); border-radius: 3px; }
+.ww-node:focus-visible, .ww-crew:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 8px; }
+.ww-panel { margin-top: 10px; padding: 12px 14px; background: var(--zd-token); border: 1.5px solid var(--bd-edge); border-radius: 8px; }
 .ww-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
 .ww-key li { display: inline-flex; align-items: center; gap: 7px; }
 .ww-swatch { width: 28px; height: 8px; overflow: visible; }

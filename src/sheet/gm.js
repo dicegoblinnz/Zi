@@ -29,7 +29,7 @@ export function makeLook({ esc, sheet }) {
   function trackLine(z) {
     const pool = (k) => { const n = z.play.pools[k]; return `<span class="is-${R.POOLS[k].group}${n ? "" : " is-out"}">${R.POOLS[k].name} <b>${n}</b>/${R.poolMax(z, k)}</span>`; };
     const more = going(z);
-    return `<span class="sh-glance">${R.POOL_KEYS.map(pool).join("")}<span class="is-aura">${z.play.aura ? "Aura" : "No Aura"}</span></span>${R.isOut(z) ? '<span class="sh-glance"><b>Out of the scene</b></span>' : ""}${more.length ? `<span class="sh-glance">${esc(more.join(" · "))}</span>` : ""}`;
+    return `<span class="sh-glance">${R.POOL_KEYS.map(pool).join("")}<span class="is-aura">${z.play.aura ? "Holding an Aura" : "No Aura"}</span></span>${R.isOut(z) ? '<span class="sh-glance"><b>Out of the scene</b></span>' : ""}${more.length ? `<span class="sh-glance">${esc(more.join(" · "))}</span>` : ""}`;
   }
 
   function lookView(ch, z, { player, back, tools, extra = "" }) {

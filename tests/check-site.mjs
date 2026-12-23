@@ -1,355 +1,131 @@
-// Open the built site (dist/) in Chromium and check it the way players will use it.
+// Open the built site (dist/) in Chromium and check it the way people will
+// use it. check-play.mjs plays a character through, and check-campaigns.mjs
+// runs accounts and campaigns.
 //
 //   npm run build && node tests/check-site.mjs [screenshot-folder]
 //
-// For each page, at 320, 360, 390, 430 and 1280 wide, in light and dark (a
-// chapter with a section in its address opens that section on a phone):
-// nothing fetched from outside the site, no sideways scrolling, no console
-// errors, and tap targets at least 44px high in the menus. Runs axe on every
-// page, tries a search and flips the light switch. Checks the printable
-// sheets are in the build and were built from the rules as they are now.
-import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import { join, extname } from "node:path";
-import { chromium } from "playwright";
-import { AxeBuilder } from "@axe-core/playwright";
-import { PDFDocument } from "pdf-lib";
-import { SHEETS, sourceHash, stampedHash } from "../scripts/sheets/sources.mjs";
+// Every page, at 320, 360, 390, 430 and 1280 wide, in dark and light: nothing
+// fetched from outside the site, no sideways scrolling, no console errors and
+// tap targets at least 44px high on a phone. Axe on every page. Then the old
+// addresses land somewhere, nothing on the site still teaches the old rules,
+// search finds things, the light switch sticks, and the site opens with no
+// signal.
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { checkScreen, launch, open, redirects, serve } from "./serve.mjs";
 
-const DIST = join(process.cwd(), "dist");
 const SHOTS = process.argv[2] || null;
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".txt": "text/plain", ".pdf": "application/pdf" };
-
-// A small static server that answers the way Cloudflare's assets do.
-async function resolve(path) {
-  const clean = decodeURIComponent(path.split("?")[0]);
-  for (const candidate of [clean, join(clean, "index.html")]) {
-    try {
-      const full = join(DIST, candidate);
-      if ((await stat(full)).isFile()) return full;
-    } catch {}
-  }
-  return null;
-}
-const server = createServer(async (req, res) => {
-  // Signed out, the Worker answers the account page like this (src/worker/index.js).
-  if (req.url.startsWith("/api/me")) {
-    res.writeHead(200, { "content-type": "application/json" });
-    return res.end(JSON.stringify({ user: null, providers: ["google", "discord"] }));
-  }
-  // And a join link's code like this, so joining shows how to sign in.
-  if (req.url.startsWith("/api/join")) {
-    res.writeHead(200, { "content-type": "application/json" });
-    return res.end(JSON.stringify({ campaign: { name: "Tuesday Lair", gm: "Mo", id: null, role: null } }));
-  }
-  const file = await resolve(req.url);
-  if (file) {
-    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
-    res.end(await readFile(file));
-  } else {
-    res.writeHead(404, { "content-type": TYPES[".html"] });
-    res.end(await readFile(join(DIST, "404.html")));
-  }
-});
-// ZI_PORT runs it on another port, so several worktrees can check at once.
-const PORT = Number(process.env.ZI_PORT) || 4173;
-await new Promise((r) => server.listen(PORT, r));
-const BASE = `http://localhost:${PORT}`;
-
-const PAGES = [
-  "/", "/rules/", "/learn/", "/rules/welcome/", "/rules/the-core/", "/rules/the-archetypes/",
-  "/rules/title-ideas-and-the-crew/", "/rules/conflict/", "/rules/conflict/#s-movement", "/rules/the-threat-builder/", "/rules/building-your-world/",
-  "/rules/appendix-c-every-lever-in-the-game/", "/rules/conflict/#s-defending", "/rules/the-index/", "/changes/", "/search/", "/no-such-page/",
-  "/characters/", "/characters/?camps", "/characters/?c=check-vesk", "/characters/?c=check-vesk&t=sheet", "/characters/?c=check-vesk&t=rules", "/characters/?build", "/sheets/",
-  "/account/", "/characters/?join", "/kit/",
-  // The builder on the fresh direction, beside the companion.
-  "/fresh/",
-  // The world builder's tables, a board and every table, the biggest board
-  // there is, and a deck's first card.
-  "/deal/", "/deal/?region=world&genre=medieval&factions=12&seed=ash-lantern-ford", "/deal/?deck=1&seed=ash-lantern-ford",
-  // The table screen with no code yet, and with one that can't be right.
-  "/table/", "/table/#not-a-code",
-];
-// A character saved on the phone, so a sheet gets checked like any other page.
-// Its hash is blank, so the sheet shows its "changed in the rules" note too.
-// A join link's code waits on the phone too, for joining a campaign signed out.
-const SAVED = JSON.stringify({ v: 1, characters: [{ id: "check-vesk", crew: "vesk", name: "Vesk", hash: "", state: {} }] });
-const seed = (context) => context.addInitScript((saved) => {
-  try {
-    if (!localStorage.getItem("zi-characters")) localStorage.setItem("zi-characters", saved);
-    localStorage.setItem("zi-join", JSON.stringify({ code: "check-join-code-0001", at: Date.now() }));
-  } catch (e) {}
-}, SAVED);
-const WIDTHS = [320, 360, 390, 430, 1280];
 const problems = [];
 const note = (p) => { problems.push(p); console.log("  ✗ " + p); };
+const site = await serve(Number(process.env.ZI_PORT) || 4173);
+const browser = await launch();
+const go = async (page, path) => {
+  await page.goto(site.base + path, { waitUntil: "load" });
+  await page.waitForSelector("main");
+};
 
-// The site serves everything itself, fonts included, so it works offline.
-// Block anything from elsewhere, and keep a list so the checks can say what it was.
-async function sealed(context) {
-  const outside = [];
-  await context.route((url) => url.hostname !== "localhost", (route) => { outside.push(route.request().url()); return route.abort(); });
-  return outside;
-}
+const chapters = readdirSync("dist/rules").filter((f) => statSync(join("dist/rules", f)).isDirectory());
+const PAGES = ["/", "/rules/", "/learn/", ...chapters.map((c) => `/rules/${c}/`), "/changes/", "/search/", "/no-such-page/", "/sheets/", "/account/", "/characters/", "/characters/?camps", "/characters/?join", "/characters/?c=nobody", "/table/", "/table/#not-a-code"];
+// A character from the old rules and a December one, so opening the site finds
+// people on the phone, and a join link's code.
+const saved = {
+  "zi-characters": { v: 1, characters: JSON.parse(readFileSync("tests/fixtures/old-characters.json", "utf8")).characters.slice(0, 3).map((x) => x.ch) },
+  "zi-join": { code: "check-join-code-0001", at: Date.now() },
+};
 
-// The printable sheets. Each PDF carries a hash of what it was built from
-// (scripts/sheets/sources.mjs), so one that's fallen behind the rules, like
-// the player reference behind a change to Appendix D, fails here.
-for (const [name, sheet] of Object.entries(SHEETS)) {
-  let bytes;
-  try { bytes = await readFile(join(DIST, "sheets", sheet.file)); } catch { note(`sheets: ${sheet.file} isn't in the build`); continue; }
-  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
-  const stamped = stampedHash(pdf.getKeywords());
-  if (stamped !== sourceHash(name)) note(`sheets: ${sheet.file} is older than what it's built from (${SHEETS[name].sources[0]} and the rest). Run npm run sheets and commit the PDFs.`);
-  else console.log(`sheets: ${sheet.file} matches its sources (${stamped})`);
-}
-
-const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
-for (const scheme of ["light", "dark"]) {
-  for (const width of WIDTHS) {
-    const context = await browser.newContext({ viewport: { width, height: 860 }, colorScheme: scheme });
-    // The site's dark unless the visitor picked light, which the browser remembers.
-    if (scheme === "light") await context.addInitScript(() => { try { localStorage.setItem("zi-theme", "light"); } catch (e) {} });
-    await seed(context);
-    const outside = await sealed(context);
-    const page = await context.newPage();
-    const errors = [];
-    page.on("console", (m) => { if (m.type() === "error" && !/net::ERR_FAILED/.test(m.text())) errors.push(m.text()); });
-    page.on("pageerror", (e) => errors.push(String(e)));
+await Promise.all([320, 360, 390, 430, 1280].map(async (width) => {
+  for (const light of [false, true]) {
+    const page = await open(browser, { width, light, saved });
     for (const path of PAGES) {
-      errors.length = 0;
-      outside.length = 0;
-      await page.goto(BASE + path, { waitUntil: "load" });
-      await page.waitForSelector("main");
-      if (outside.length) note(`${path} @${width} ${scheme}: fetches from outside the site: ${[...new Set(outside)].slice(0, 3).join(", ")}`);
-      const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
-      if (scroll > client) note(`${path} @${width} ${scheme}: scrolls sideways (${scroll} > ${client})`);
-      if (path === "/no-such-page/") errors.splice(0, errors.length, ...errors.filter((e) => !/status of 404/.test(e)));
-      if (errors.length) note(`${path} @${width} ${scheme}: console errors: ${errors.join(" | ")}`);
-      // Menus and buttons need room for a thumb. Links inside running text don't.
-      const small = await page.evaluate(() =>
-        [...document.querySelectorAll(".topnav a, .brand, .button, .theme-toggle, .bar-icon, .pager a, .toc-mobile > summary, .toc-mobile a, footer.site nav a, .hm-ways a, .hm-learn-a, .hm-crew-a, .hm-head a, .hm-more, .part li a, .cc button, .cc-back, .cc-own > summary, .cc summary, .rs-mark, .hub-row a, .hub-carry, .rd-back, .rd-mark, .rd-foot a, .pl-tab, .seal > summary, .lr-out, .lr-icon, .lr-foot .button, .lr-more, .lr-mark, .rd-go, .rd-marks a, .wn-kind, .wn-fs, .wn-bar button, .wn-find input, .ww-seg-b, .wn-gobtn, .wn-webbtn, .wn-zoom button, .wn-mc-go, .wn-mc-x, .wm-pin, .wm-ft")]
-          .filter((el) => el.getClientRects().length && el.offsetParent !== null && (!el.checkVisibility || el.checkVisibility()))
-          .map((el) => ({ t: el.textContent.trim().slice(0, 30), h: Math.round(el.getBoundingClientRect().height) }))
-          .filter((x) => x.h < 44),
-      );
-      if (width < 900 && small.length) note(`${path} @${width} ${scheme}: small tap targets: ${small.slice(0, 4).map((x) => `${x.t} (${x.h}px)`).join(", ")}`);
-      if (SHOTS && (width === 390 || width === 1280) && ["/", "/learn/", "/rules/the-archetypes/", "/rules/conflict/", "/changes/", "/characters/", "/characters/?c=check-vesk"].includes(path)) {
-        const name = `${path.replace(/[^a-z0-9-]+/gi, "_") || "_"}${width}-${scheme}.png`.replace(/^_+/, "");
-        await page.screenshot({ path: join(SHOTS, name) });
-      }
+      await go(page, path);
+      if (path === "/no-such-page/") page.errors = page.errors.filter((e) => !/status of 404/.test(e));
+      const at = `${path} @${width} ${light ? "light" : "dark"}`;
+      await checkScreen(page, at, note, { taps: width < 900, axe: (width === 390 && light) || (width === 1280 && !light) || (width === 390 && path === "/") });
+      if (SHOTS && [390, 1280].includes(width)) await page.screenshot({ path: join(SHOTS, `${path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}-${width}-${light ? "light" : "dark"}.png`) });
     }
-    await context.close();
+    await page.context().close();
   }
-}
+}));
+console.log(`pages: ${PAGES.length} pages at 5 sizes, dark and light`);
 
-// Accessibility, on every page, at phone width in light and desktop in dark.
-for (const [width, scheme] of [[390, "light"], [1280, "dark"]]) {
-  const context = await browser.newContext({ viewport: { width, height: 860 }, colorScheme: scheme });
-  if (scheme === "light") await context.addInitScript(() => { try { localStorage.setItem("zi-theme", "light"); } catch (e) {} });
-  await seed(context);
-  await sealed(context);
-  const page = await context.newPage();
-  for (const path of PAGES) {
-    await page.goto(BASE + path, { waitUntil: "load" });
-    const result = await new AxeBuilder({ page }).analyze();
-    for (const v of result.violations.filter((v) => v.impact === "serious" || v.impact === "critical")) {
-      note(`${path} @${width} ${scheme}: axe ${v.impact}: ${v.id} (${v.nodes.length}): ${v.nodes[0]?.target?.join(" ")}`);
-    }
-  }
-  await context.close();
+// Every old address goes to a page that's there, first time.
+for (const { from, to } of redirects) {
+  const res = await fetch(site.base + from.replace("*", "night-city/2045/"), { redirect: "manual" });
+  const land = await fetch(site.base + to);
+  if (res.status !== 301 || land.status !== 200 || land.redirected) note(`${from} goes to ${to}, which answers ${land.status}`);
 }
+console.log(`old addresses: ${redirects.length} checked`);
 
-// Search finds things, and an input is big enough that phones don't zoom in.
+// Nothing on the site still teaches the rules from before 24 December. The
+// change log can say what they were.
+const OLD = /\b(archetypes?|sparks?|title dice|confidence die|bloodied|threat builder|twenty places|step(?:ping)? (?:the|your) die|dice pool|d10 pool)\b/i;
+for (const path of ["index.html", "learn/index.html", "characters/index.html", "sheets/index.html", "rules/index.html", ...chapters.map((c) => `rules/${c}/index.html`)]) {
+  const words = readFileSync(join("dist", path), "utf8").replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
+  const at = words.search(OLD);
+  if (at >= 0) note(`${path} still says "${words.match(OLD)[0]}": …${words.slice(Math.max(0, at - 60), at + 60).replace(/\s+/g, " ")}…`);
+}
+// And every link inside the site goes somewhere.
 {
-  const context = await browser.newContext({ viewport: { width: 390, height: 860 } });
-  const outside = await sealed(context);
-  const page = await context.newPage();
-  // A word the book uses all through, so there's always something to find.
-  await page.goto(BASE + "/search/?q=Bloodied");
-  await page.waitForSelector(".pagefind-ui__result", { timeout: 10000 }).catch(() => note("search: no results for 'Bloodied'"));
-  const count = await page.locator(".pagefind-ui__result").count();
+  const seen = new Set();
+  for (const path of PAGES.filter((p) => !/[?#]|no-such/.test(p))) {
+    const html = await (await fetch(site.base + path)).text();
+    for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) seen.add(href.replace(/&amp;/g, "&"));
+  }
+  for (const href of seen) {
+    const [path, hash] = href.split("#");
+    const res = await fetch(site.base + path, { redirect: "manual" });
+    if (res.status !== 200) note(`a link to ${href} answers ${res.status}`);
+    else if (hash && !path.includes("?") && !(await res.text()).includes(`id="${hash}"`)) note(`a link to ${href}: nothing there's called ${hash}`);
+  }
+  console.log(`links: ${seen.size} inside the site`);
+}
+
+// Search finds things, and an input's big enough that phones don't zoom in.
+{
+  const page = await open(browser);
+  for (const word of ["Resolve", "summoner", "challenge", "bond"]) {
+    await go(page, `/search/?q=${word}`);
+    await page.waitForSelector(".pagefind-ui__result").catch(() => note(`search: nothing for "${word}"`));
+  }
   const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#search input")).fontSize));
   if (size < 16) note(`search: the input's text is ${size}px, under 16px`);
-  if (outside.length) note(`search: fetches from outside the site: ${[...new Set(outside)].slice(0, 3).join(", ")}`);
-  if (SHOTS) await page.screenshot({ path: join(SHOTS, "search-390-light.png") });
-  console.log(`search: ${count} results for "Bloodied"`);
-  await context.close();
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, "search-found.png") });
+  await page.context().close();
 }
 
 // The light switch flips the theme, and the choice sticks from page to page.
 {
-  const context = await browser.newContext({ viewport: { width: 390, height: 860 } });
-  await sealed(context);
-  const page = await context.newPage();
+  const page = await open(browser);
   const theme = () => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-  await page.goto(BASE + "/");
+  await go(page, "/");
   if (await theme()) note(`theme: starts as ${await theme()}, not dark`);
   await page.click(".theme-toggle");
-  if ((await theme()) !== "light") note("theme: the switch didn't turn light mode on");
-  const label = await page.getAttribute(".theme-toggle", "aria-label");
-  if (label !== "Switch to dark mode") note(`theme: in light mode the switch says "${label}"`);
-  await page.goto(BASE + "/rules/conflict/");
-  if ((await theme()) !== "light") note("theme: light mode wasn't remembered on the next page");
+  if ((await page.getAttribute(".theme-toggle", "aria-label")) !== "Switch to dark mode") note("theme: the switch doesn't say it goes back to dark");
+  await go(page, "/rules/the-roll/");
+  if ((await theme()) !== "light") note("theme: light wasn't remembered on the next page");
   await page.click(".theme-toggle");
   if (await theme()) note("theme: the switch didn't go back to dark");
-  console.log("theme: the light switch checked");
-  await context.close();
+  await page.context().close();
 }
 
-// A deck on /deal/ (stage 7 of notes/builder-plan.md): a card at a time, Not
-// this one, a prompt's three suggestions taken, written over and skipped,
-// Undo, the address playing every answer again, Back to the deck before a new
-// one, and Answer the rest at random ending on the board, at 390 in light and
-// 320 in dark.
-for (const [width, scheme] of [[390, "light"], [320, "dark"]]) {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, colorScheme: scheme });
-  if (scheme === "light") await context.addInitScript(() => { try { localStorage.setItem("zi-theme", "light"); } catch (e) {} });
-  const outside = await sealed(context);
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  const at = `deck @${width} ${scheme}`;
-  const lines = () => page.locator(".dl-hist li").count();
-  const says = () => page.locator("#up .dl-says").textContent();
-  const roomy = async (when) => {
-    const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
-    if (scroll > client) note(`${at} ${when}: scrolls sideways (${scroll} > ${client})`);
-    const small = await page.evaluate(() =>
-      [...document.querySelectorAll("#board .button, #board .dl-own input")].filter((el) => el.getClientRects().length).map((el) => ({ t: el.textContent.trim().slice(0, 30), h: Math.round(el.getBoundingClientRect().height) })).filter((x) => x.h < 44),
-    );
-    if (small.length) note(`${at} ${when}: small tap targets: ${small.slice(0, 4).map((x) => `${x.t} (${x.h}px)`).join(", ")}`);
-    const result = await new AxeBuilder({ page }).include("#board").analyze();
-    for (const v of result.violations.filter((v) => v.impact === "serious" || v.impact === "critical")) note(`${at} ${when}: axe ${v.impact}: ${v.id}: ${v.nodes[0]?.target?.join(" ")}`);
-  };
-  await page.goto(BASE + "/deal/?deck=1&seed=ash-lantern-ford&region=town&genre=medieval&factions=6&crew=2");
-  await page.waitForSelector("#up .dl-ans");
-  if ((await page.locator("#up .dl-ans").count()) !== 2) note(`${at}: the first card hasn't got two answers`);
-  if (!(await page.locator("#up .dl-speaker").textContent()).trim()) note(`${at}: the first card doesn't say who's bringing it`);
-  if ((await page.locator(".dl-tile").count()) !== 6) note(`${at}: ${await page.locator(".dl-tile").count()} faction tiles for 6 factions`);
-  if (!(await page.locator(".dl-tile.on").count())) note(`${at}: no tile says who's on the card`);
-  // Not this one: another card, and nothing else changes.
-  const first = await says();
-  await page.click("[data-not]");
-  if ((await says()) === first) note(`${at}: Not this one didn't deal another card`);
-  if (await lines()) note(`${at}: Not this one wrote a line of history`);
-  // Answer till two prompts have come up. The first's skipped, taken back
-  // and answered the same way again, so the same prompt comes up and its
-  // first suggestion's taken, and the second's written over.
-  let prompts = 0;
-  let last = null;
-  let side = 0;
-  for (let n = 0; n < 60 && prompts < 2 && !(await page.locator(".dl-end").count()); n++) {
-    if (await page.locator(".dl-prompt").count()) {
-      const ideas = await page.locator(".dl-idea").count();
-      if (ideas !== 3) note(`${at}: a prompt has ${ideas} suggestions, not three`);
-      if (prompts === 0) {
-        const ask = await page.locator(".dl-q").textContent();
-        await page.click("[data-skip]");
-        if (await page.locator(".dl-prompt").count()) note(`${at}: Skip it left the prompt up`);
-        await page.click("[data-undo]");
-        await page.locator("#up .dl-ans").nth(side).click();
-        if (!(await page.locator(".dl-prompt").count()) || (await page.locator(".dl-q").textContent()) !== ask) note(`${at}: the same answer after Undo didn't ask the same thing`);
-        else await page.locator(".dl-idea").first().click();
-      } else {
-        await roomy("with a prompt up");
-        await page.fill(".dl-own input", "Old Maud");
-        await page.click(".dl-own button");
-        if (!(await page.locator("#board").textContent()).includes("Old Maud")) note(`${at}: her own words for a prompt aren't anywhere on the deck`);
-      }
-      prompts++;
-      continue;
-    }
-    last = await says();
-    side = n % 2;
-    await page.locator("#up .dl-ans").nth(side).click();
-  }
-  if (prompts < 2) note(`${at}: only ${prompts} prompts came up`);
-  if (await page.locator(".dl-prompt").count()) await page.click("[data-skip]");
-  // Undo takes the last answer back and puts its card up again.
-  const before = await lines();
-  if (!before) note(`${at}: no lines of history after answering`);
-  const lastLine = await page.locator(".dl-did p").textContent();
-  if (!lastLine.trim()) note(`${at}: nothing says what the last answer did`);
-  await page.click("[data-undo]");
-  if ((await lines()) !== before - 1) note(`${at}: Undo left ${await lines()} lines of history, not ${before - 1}`);
-  if (last && (await says()) !== last) note(`${at}: Undo didn't put the last card back up`);
-  // The address has every answer, so a reload plays the same deck.
-  const url = page.url();
-  const shown = await lines();
-  const up = await says();
-  await page.reload();
-  await page.waitForSelector("#up");
-  if ((await lines()) !== shown || (await says()) !== up) note(`${at}: a reload didn't play the same deck back (${await lines()} lines, not ${shown})`);
-  // A new deck, and Back brings this one back.
-  await page.click("#deal");
-  await page.waitForFunction((u) => location.href !== u, url);
-  if (await lines()) note(`${at}: a new deck started with history`);
-  await page.goBack();
-  await page.waitForFunction((n) => document.querySelectorAll(".dl-hist li").length === n, shown, { timeout: 5000 }).catch(() => note(`${at}: Back didn't bring the last deck back`));
-  // The rest at random, and the board at the end.
-  await page.click("[data-rest]");
-  await page.waitForSelector(".dl-end");
-  if ((await page.locator(".dl-fac").count()) !== 6) note(`${at}: the end has ${await page.locator(".dl-fac").count()} factions, not 6`);
-  if (await page.locator(".dl-tile").count()) note(`${at}: the tiles are still up at the end`);
-  const checks = await page.locator(".dl-checks").textContent();
-  if (/Still failing/.test(checks)) note(`${at}: the end's board fails its checks: ${checks}`);
-  if ((await page.locator(".dl-who").count()) !== 2) note(`${at}: the end hasn't got the crew of 2`);
-  if ((await page.locator(".dl-history h3").count()) !== 3) note(`${at}: How it came to be hasn't got all three ages`);
-  await roomy("at the end");
-  const names = await page.locator(".dl-fac h3").allTextContents();
-  const told = await lines();
-  await page.reload();
-  await page.waitForSelector(".dl-end");
-  if ((await lines()) !== told || (await page.locator(".dl-fac h3").allTextContents()).join("|") !== names.join("|")) note(`${at}: a reload at the end didn't deal the same board`);
-  if (outside.length) note(`${at}: fetches from outside the site: ${[...new Set(outside)].slice(0, 3).join(", ")}`);
-  if (errors.length) note(`${at}: console errors: ${errors.join(" | ")}`);
-  console.log(`${at}: ${told} cards answered, ${prompts} prompts, Not this one, Undo, a reload, Back and the rest at random checked`);
-  await context.close();
-}
-
-// The whole worlds came off the site on 14 Nov, when the book went down to
-// its core (content/worlds/retired.yaml): /worlds/ has no pages, and the
-// service worker keeps nothing under it.
+// With no signal, on a phone that's been here once: a character, a rules page
+// it never opened, and the Learn deck.
 {
-  const sw = await readFile(join(DIST, "sw.js"), "utf8").catch(() => "");
-  if (!sw) note("worlds: no sw.js in the build");
-  else if (/\/worlds\//.test(sw)) note("worlds: the service worker keeps a /worlds/ page or file on phones");
-  for (const gone of ["/worlds/night-city/", "/worlds/abnu/", "/worlds/night-city/2045/"]) {
-    const res = await fetch(BASE + gone);
-    if (res.status !== 404) note(`worlds: ${gone} answers ${res.status}, and it came off the site on 14 Nov`);
+  const page = await open(browser, { saved });
+  await go(page, "/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => note("offline: the site never got saved to the phone"));
+  await page.context().setOffline(true);
+  const id = saved["zi-characters"].characters[0].id;
+  for (const [path, sel] of [[`/characters/?c=${id}`, ".sh-view"], ["/rules/shifter/", ".prose h1, main h1"], ["/learn/", "main h1, main h2"], ["/sheets/", "main h1"]]) {
+    await page.goto(site.base + path).catch(() => {});
+    await page.waitForSelector(sel).catch(() => note(`offline: ${path} doesn't open`));
   }
-}
-
-// The kit's seals (stage 1 of notes/faction-feel-plan.md), for Mo's yes:
-// every charge, field, mark and glyph the kit has, four made-up factions'
-// seals on a board and a blank one, in each theme, with nothing wider than
-// the screen.
-{
-  const { CHARGES, FIELDS, MARKS, GLYPHS } = await import("../src/kit/seals.js");
-  for (const theme of ["dark", "light", "paper"]) {
-    const at = `kit seals @390 ${theme}`;
-    const context = await browser.newContext({ viewport: { width: 390, height: 860 } });
-    await context.addInitScript((t) => { try { localStorage.setItem("zi-kit", JSON.stringify({ theme: t })); } catch (e) {} }, theme);
-    await sealed(context);
-    const page = await context.newPage();
-    await page.goto(BASE + "/kit/#seals");
-    const got = await page.evaluate(() => {
-      const sec = document.getElementById("seals");
-      const charges = new Set([...sec.querySelectorAll(".seals:not(.fields):not(.board) .zd-seal")].map((x) => x.dataset.seal?.split(" ")[0]));
-      const fields = new Set([...sec.querySelectorAll(".seals.fields .zd-seal")].map((x) => x.dataset.seal?.split(" ")[1]));
-      const marks = new Set([...sec.querySelectorAll(".seals.fields .zd-seal")].map((x) => x.dataset.seal?.split(" ")[2]).filter(Boolean));
-      return { charges: charges.size, fields: fields.size, marks: marks.size, glyphs: [...sec.querySelectorAll(".glyphs li .zd-glyph")].filter((g) => g.childElementCount).length, board: sec.querySelectorAll(".seals.board .zd-seal:not(.is-blank)").length, blank: sec.querySelectorAll(".seals.board .zd-seal.is-blank").length, wide: document.documentElement.scrollWidth > innerWidth };
-    });
-    const want = { charges: Object.keys(CHARGES).length, fields: Object.keys(FIELDS).length, marks: Object.keys(MARKS).length, glyphs: Object.keys(GLYPHS).length, board: 4, blank: 1, wide: false };
-    if (JSON.stringify(got) !== JSON.stringify(want)) note(`${at}: the seals section has ${JSON.stringify(got)}, and the kit has ${JSON.stringify(want)}`);
-    console.log(`${at}: ${got.charges} charges, ${got.fields} fields, ${got.marks} marks and ${got.glyphs} glyphs`);
-    await context.close();
-  }
+  if (page.errors.filter((e) => !/ERR_INTERNET|Failed to load|fetch/.test(e)).length) note(`offline: ${page.errors.join(" | ")}`);
+  await page.context().close();
 }
 
 await browser.close();
-server.close();
+site.close();
 console.log(problems.length ? `\n${problems.length} problems` : "\nAll checks passed");
 process.exitCode = problems.length ? 1 : 0;

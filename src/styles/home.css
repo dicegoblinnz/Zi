@@ -22,7 +22,7 @@
 .hm-hero .lede { font-size: 1.15rem; }
 .hm-start { align-self: stretch; min-height: 58px; font-size: 1.08rem; }
 .hm-ways { list-style: none; margin: 0; padding: 0; align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
-.hm-ways a { height: 100%; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.7rem 0.35rem; text-align: center; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 0.95rem; line-height: 1.25; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; }
+.hm-ways a { height: 100%; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.7rem 0.35rem; text-align: center; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 0.95rem; line-height: 1.25; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .hm-ways a:hover { border-color: var(--gold); }
 .hm-ways svg { flex: none; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hm-ways svg { width: 26px; height: 26px; }
@@ -37,7 +37,7 @@
 .hm-sheet-title { font-style: italic; line-height: 1.35; }
 .hm-sheet-archs { color: var(--violet); font-weight: 700; font-size: 0.95rem; }
 .hm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0; }
-.hm-tile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.85rem 0.4rem 0.75rem; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; }
+.hm-tile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.85rem 0.4rem 0.75rem; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 8px; }
 .hm-tile dt { font-size: 0.9rem; font-weight: 700; color: var(--gold-ink); }
 .hm-tile dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1; }
 .hm-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
@@ -86,7 +86,7 @@
 .hm-back .hm-head + .hm-chars, .hm-back .hm-head + .hm-games, .hm-back .hm-head + .hm-make { margin-top: 0.8rem; }
 .hm-back .hm-make + .hm-head, .hm-back .hm-make + .hm-none { margin-top: 1.9rem; }
 .hm-char-camp { margin-top: auto; padding: 0.1rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.82rem; font-weight: 700; line-height: 1.5; color: var(--violet); }
-.hm-make { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 56px; margin-top: 0.7rem; padding: 0.5rem 1rem; border: 1px dashed var(--line); border-radius: 2px; text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.03em; }
+.hm-make { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 56px; margin-top: 0.7rem; padding: 0.5rem 1rem; border: 1px dashed var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.03em; }
 .hm-make:hover { border-color: var(--gold); border-style: solid; }
 .hm-plus { font-size: 1.7rem; line-height: 1; color: var(--gold-ink); }
 .hm-games { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }

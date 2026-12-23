@@ -98,7 +98,7 @@
 .zd-plate.on .b { stroke: var(--zd-on-harm); stroke-width: 11; stroke-linecap: round; }
 
 /* Conditions and tags */
-.zd-cond, .zd-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 11px 0 7px; font-size: 0.95rem; line-height: 1.1; border-radius: 3px; }
+.zd-cond, .zd-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 11px 0 7px; font-size: 0.95rem; line-height: 1.1; border-radius: 8px; }
 .zd-tag { padding: 0 11px; }
 .zd-cond { background: var(--zd-token); border: 2px solid var(--own-line); }
 .zd-cond b { font-weight: 700; color: var(--own-ink); }
@@ -158,7 +158,7 @@
 .sp-set { min-width: 0; margin: 1.1rem 0 0; padding: 0; border: 0; }
 .sp-set legend { margin: 0 0 0.45rem; padding: 0; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
-.sp-o { display: grid; place-items: center; min-width: 44px; min-height: 48px; padding: 0; font: inherit; color: var(--ink); background: var(--zd-token); border: 1.5px solid var(--line-soft); border-radius: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, border-color 120ms ease; }
+.sp-o { display: grid; place-items: center; min-width: 44px; min-height: 48px; padding: 0; font: inherit; color: var(--ink); background: var(--zd-token); border: 1.5px solid var(--line-soft); border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, border-color 120ms ease; }
 .sp-o .zd-seal { --s: 38px; }
 .sp-o:active { transform: scale(0.95); }
 .sp-o[aria-pressed="true"] { border-color: var(--zd-them-line); box-shadow: inset 0 0 0 1.5px var(--zd-them-line); }
@@ -170,9 +170,6 @@
 }
 /* The builder's header for a faction (world-make.js): its dealt seal, with its
    Power small on the seal's edge. */
-.wk-fac-die.has-seal { position: relative; }
-.wk-fac-die.has-seal .zd-seal { --s: 58px; }
-.wk-fac-die.has-seal .zd-die { position: absolute; right: -8px; bottom: -6px; --s: 28px; width: 28px; height: 28px; }
 .zd-glyph { display: inline-block; flex: none; width: var(--s, 22px); height: var(--s, 22px); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
 .zd-crest { display: block; width: var(--s, 72px); height: var(--s, 72px); flex: none; overflow: visible; }
 .zd-crest.sm { --s: 28px; }
@@ -194,7 +191,7 @@
 :root[data-theme="paper"] .zd-crest .sc { fill: #fff; }
 
 /* The telegraph */
-.zd-tele { display: flex; flex-direction: column; gap: 0.7rem; padding: 0 1rem 0.9rem; max-width: 26rem; background: var(--zd-token); border: 2px solid var(--zd-them-line); border-radius: 3px; }
+.zd-tele { display: flex; flex-direction: column; gap: 0.7rem; padding: 0 1rem 0.9rem; max-width: 26rem; background: var(--zd-token); border: 2px solid var(--zd-them-line); border-radius: 8px; }
 .zd-tele header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 -1rem; padding: 0.4rem 1rem; background: var(--zd-them); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .zd-tele .k, .zd-tele .r { color: var(--zd-on-them); }
 .zd-tele .r { letter-spacing: 0.08em; }

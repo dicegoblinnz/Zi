@@ -85,7 +85,7 @@ function card(t, i) {
   const was = st.seen?.get(t.id);
   const motion = st.seen && was === undefined ? " is-new" : "";
   const at = (m) => `<li class="${m.got ? (m.got.ok ? "is-good" : "is-bad") : "is-coming"}"><b>${esc(m.name)}</b><span>${m.got ? `${esc(gotSaid(m.got))}. <small>${m.got.total} against ${m.got.target}</small>` : "Answer it on your phone"}</span></li>`;
-  return `<li class="ts-tg card is-${s}${motion}" style="--i:${i}"><p class="ts-k">${t.who ? esc(t.who) : "Coming at you"}</p><h3>${esc(t.what)}</h3><p class="ts-tc">Challenge ${t.c}, at your ${POOL[t.pool] ?? "Stamina"}</p><ul class="ts-to">${t.to.map(at).join("")}</ul></li>`;
+  return `<li class="ts-tg card is-${s}${motion}" style="--i:${i}"><p class="ts-k">${t.who ? esc(t.who) : "Coming at you"}</p><h2>${esc(t.what)}</h2><p class="ts-tc">Challenge ${t.c}, at your ${POOL[t.pool] ?? "Stamina"}</p><ul class="ts-to">${t.to.map(at).join("")}</ul></li>`;
 }
 
 function screen(v) {
