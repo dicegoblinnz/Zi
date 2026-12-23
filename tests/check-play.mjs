@@ -391,6 +391,7 @@ const PLAY = {
     await p.tap("r-foresight");
     await p.has("19, against 15", "Foresight's 2 steps, after the die");
     p.same((await p.z()).play.pools.focus, 8, "for 1 Focus");
+    if (await page.$('#app [data-act="r-foresight"]')) p.say("Foresight twice on a roll without Deeper sight");
     await p.look("a foreseen roll");
     await p.tap("r-spend", { k: "expose" }).catch(() => {});
     await p.tab("power");
@@ -411,6 +412,20 @@ const PLAY = {
     await p.tap("link-step", { n: 2 });
     z = await p.z();
     p.same([z.play.linked[0], z.play.pools.focus], ["Bram", start[1] - 2], "2 steps to someone linked");
+    // Foresight's once a roll, and Deeper sight's a second Focus for 1 more.
+    await p.roll("reason", 5, 3);
+    const rolled = await p.z();
+    await p.tap("r-foresight");
+    await p.has("15, against 15", "Foresight");
+    await p.has("Deeper sight");
+    await p.look("Deeper sight on a roll");
+    await p.tap("r-foresight");
+    await p.has("18, against 15", "and 1 more step with Deeper sight");
+    p.same((await p.z()).play.pools.focus, rolled.play.pools.focus - 2, "for 2 Focus");
+    if (await page.$('#app [data-act="r-foresight"]')) p.say("a 3rd Focus on a roll");
+    await p.undo(2, rolled, "Foresight and Deeper sight");
+    await p.has("9, against 15", "the roll's back as it was");
+    if (!(await page.innerText('#app [data-act="r-foresight"]')).includes("+6")) p.say("undo should give Foresight back");
     // A reroll costs one of each, and 3 steps get a Focus back.
     const was = pools(z);
     await p.roll("reason", 4, 2);

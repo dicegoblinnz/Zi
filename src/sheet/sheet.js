@@ -147,7 +147,7 @@ export function makeSheet(d) {
     oracle(z, pw) {
       const linked = R.hasPick(z, "oracle", "linked-fates");
       return `${pw.picks.length >= 3 ? `<label class="sh-f">Your number <small>Roll it and you gain an Aura</small><select data-in="number">${[0, ...Array.from({ length: 19 }, (_, i) => i + 1)].map((n) => `<option value="${n}"${pw.number === n ? " selected" : ""}>${n || "Pick one"}</option>`).join("")}</select></label>` : ""}
-        <p class="sh-hint sh-row">Foresight’s on every roll you make, once the die’s landed.</p>
+        <p class="sh-hint sh-row">Foresight’s on every roll you make, once a roll, after the die’s landed.</p>
         ${pw.picks.length >= 9 ? `<div class="sh-row">${btn(z.play.once.truth ? "Truth declared this session" : "Declare a foreseen truth", "truth", {}, "", Boolean(z.play.once.truth))}</div>` : ""}
         ${linked ? `<h3 class="sh-row">Linked Fates</h3><p class="sh-hint">Pick up to 3 at the end of every downtime.</p>${[0, 1, 2].map((i) => `<label class="sh-f"><span class="sr-only">Person ${i + 1}</span><input data-in="linked" data-i="${i}" maxlength="60" placeholder="Someone you’re linked with" value="${esc(z.play.linked[i] ?? "")}"></label>`).join("")}
           <div class="sh-row">${btn("Give 1 step, 1 Focus", "link-step", { n: 1 }, "", !R.canPay(z, "focus", 1))}${R.hasPick(z, "oracle", "deeper-sight") ? btn("Give 2 steps, 2 Focus", "link-step", { n: 2 }, "", !R.canPay(z, "focus", 2)) : ""}</div>` : ""}`;

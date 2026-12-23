@@ -21,7 +21,7 @@ Zi'Dara's core has been rebuilt from the ground up, and this site has moved onto
 
 **Bonds.** Lines about what's happened between you and someone else, in two columns. They replace threads. See [Bonds](#bonds).
 
-**Powers.** Four to start with: [Summoner](#summoner), [Oracle](#oracle), [Berserker](#berserker) and [Shifter](#shifter). More are coming.
+**Powers.** Four to start with: [Summoner](#summoner), [Oracle](#oracle), [Berserker](#berserker) and [Shifter](#shifter). More are coming. The oracle's [Foresight](#s-ora-foresight) first went up with no limit on it. It's once a roll now.
 
 **Your characters.** Every character has moved to the new sheet by itself. Permissions sit under the skill that fits their words, the first Title's the concept, and threads are bonds. Anything the new rules have no place for is kept on the sheet under *From the old sheet*. Open yours and it'll tell you what to check.
 

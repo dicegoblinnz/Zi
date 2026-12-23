@@ -127,7 +127,9 @@ export function makeRoll(X) {
     const body = R.poolFor(r.skill) === "stamina";
     const out = [];
     const per = R.furyStep(z);
-    if (R.unlocked(z, "oracle", 1)) out.push(["Foresight", "2 steps for 1 Focus", btn("1 Focus, +6", "r-foresight", {}, "", !R.canPay(z, "focus", 1))]);
+    // Foresight's once a roll, and Deeper sight's a second Focus on top of it.
+    if (R.unlocked(z, "oracle", 1) && !x.seen) out.push(["Foresight", "2 steps for 1 Focus, once a roll", btn("1 Focus, +6", "r-foresight", {}, "", !R.canPay(z, "focus", 1))]);
+    if (x.seen === 1 && R.hasPick(z, "oracle", "deeper-sight")) out.push(["Deeper sight", "1 more step for a 2nd Focus", btn("1 Focus, +3", "r-foresight", {}, "", !R.canPay(z, "focus", 1))]);
     if (R.unlocked(z, "berserker", 1) && body) {
       out.push(["Fury", `${plural(per, "step")} for each 1`, btn(`1 Fury, +${per * 3}`, "r-fury", {}, "", z.play.fury < 1)]);
       out.push(["Push", "1 step, and it’s 1 Fury back", btn("1 Stamina, +3", "r-stam", {}, "", !R.canPay(z, "stamina", 1) || !R.canPush(z, r.skill))]);
@@ -174,7 +176,7 @@ export function makeRoll(X) {
       const aura = die == null ? "" : R.auraDie(z, die);
       const held = Boolean(z.play.aura);
       if (aura) z.play.aura = 1;
-      r.res = { die, summons: 0, after: 0, spent: 0, bonus: roll.bonus, target: roll.target, paid, harder: Boolean(r.add.harder), aura, held, taken: false, spin: die != null };
+      r.res = { die, summons: 0, after: 0, seen: 0, spent: 0, bonus: roll.bonus, target: roll.target, paid, harder: Boolean(r.add.harder), aura, held, taken: false, spin: die != null };
       note(z);
     }, { say: false });
     d.live.report(r, now());
@@ -209,7 +211,13 @@ export function makeRoll(X) {
     "r-open"() { r.open = !r.open; d.draw(); },
     "r-go"() { throwIt(1 + Math.floor(d.random() * 20)); },
     "r-sure"() { throwIt(null); },
-    "r-foresight": () => after("Foresight", (z) => { if (!R.pay(z, "focus", 1)) return false; r.res.after += 2; return true; }),
+    "r-foresight": () => after("Foresight", (z) => {
+      const n = r.res.seen;
+      if (n > 1 || (n && !R.hasPick(z, "oracle", "deeper-sight")) || !R.pay(z, "focus", 1)) return false;
+      r.res.after += n ? 1 : 2;
+      r.res.seen = n + 1;
+      return true;
+    }),
     "r-fury": () => after("spending Fury", (z) => { if (!R.spendFury(z, 1)) return false; r.res.after += R.furyStep(z); return true; }),
     "r-stam": () => after("pushing it", (z) => { if (!R.pay(z, "stamina", 1)) return false; r.res.after += 1; return true; }),
     "r-summon": (el) => after("spending summons", (z) => { const n = Math.min(Number(el.dataset.n), z.play.summons, R.summonRoom(r.res.die + r.res.summons)); if (n < 1) return false; z.play.summons -= n; r.res.summons += n; return true; }),

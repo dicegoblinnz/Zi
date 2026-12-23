@@ -40,7 +40,7 @@ The chapters mark each of these **On trial**, and `/rules/on-trial-and-still-to-
 - **Downtime** is "the stretch between adventures, and your GM says when you've got some", since three oracle abilities need it and nothing says what it is.
 - **Pushing** happens before you roll, for everyone but a berserker.
 - **Moving** takes you one band (melee, close, long, very long), lifted out of the berserker's Charge.
-- **Two of the oracle's rules clash.** Foresight lets you keep spending 1 Focus for 2 steps, so a second Focus is 2 more. Deeper sight, a pick, makes a second Focus worth 1 more. As written the pick's worse than not having it on your own rolls. Is Foresight once a roll?
+- **Linked Fates** is read the same way as Foresight, 1 Focus for 1 step on a linked person's roll, since Deeper sight's what takes it to 2. The sheet doesn't stop anyone giving more, since the roll's on someone else's phone.
 - **Bram's in the examples** where the rules document has Vesk swinging a blade at +12 Might, since Bram's the fighter and Vesk's the thief. The numbers are yours.
 
 ## How old characters moved
@@ -51,6 +51,10 @@ The chapters mark each of these **On trial**, and `/rules/on-trial-and-still-to-
 - Everyone starts with full pools and an Aura.
 - Items, notes and Aspirations came across. Snapped threads and broken things are kept to read, and don't count. What has no home is under *From the old sheet*.
 - The old sheet's still saved underneath, and the server has a copy of every character and world from the moment before the switch (`migrations/0006_before_new_rules.sql` says how to put one back).
+
+## Decided since
+
+- **Foresight's once a roll** (Mo, 24 Dec), so Deeper sight's second Focus is 1 more step on top: 3 steps for 2 Focus on your own roll.
 
 ## Off the site for now
 

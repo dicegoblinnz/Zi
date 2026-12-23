@@ -10,7 +10,9 @@ You've already seen how this goes, so you fix the roll after it's landed. Most o
 
 ## Foresight {#s-ora-foresight}
 
-Once your own roll's been made, attacking or defending, you can spend 1 Focus for 2 steps on it. The cost never goes up. Your Focus is the only limit, so you can keep spending until you're on 0, and then the [Focus 0 rules](#s-zero) kick in.
+Once your own roll's been made, attacking or defending, you can spend 1 Focus for 2 steps on it. You can do that once a roll. If it takes you to 0 Focus, the [Focus 0 rules](#s-zero) kick in.
+
+*Deeper sight*, further down, lets you spend a second Focus on the same roll for 1 more step.
 
 :::example
 You swing and miss by 2. You spend 1 Focus after the roll, your 2 steps put you 4 over, and it lands with 1 step to spare.

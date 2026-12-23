@@ -94,7 +94,7 @@ const minutes = hub?.minutes ?? 1;
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
               </a>
               {fresh.length > 0 && (
-                <aside class="whats-new" aria-labelledby="whats-new-here">
+                <section class="whats-new" aria-labelledby="whats-new-here">
                   <p class="whats-new-head" id="whats-new-here"><span class="new-mark">New</span> Changed in this chapter</p>
                   <ul>
                     {fresh.map((s) => (
@@ -102,7 +102,7 @@ const minutes = hub?.minutes ?? 1;
                     ))}
                   </ul>
                   <a class="whats-new-all" href={`/changes/#${latest.entry}`}>What changed, and what it replaced</a>
-                </aside>
+                </section>
               )}
               <ol class="hub-list">
                 {hub.opening && (
