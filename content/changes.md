@@ -11,7 +11,7 @@ Zi'Dara's core has been rebuilt from the ground up, and this site has moved onto
 
 **The roll.** Only players roll: one d20 plus your bonus, against the challenge times 3. Every 3 you're over is a step for you, and every 3 you're under is a step for the GM. The old Roots, dice pools and Toll are gone. See [The Roll](#the-roll).
 
-**Your character.** A concept, a Power level, nine skills and the permissions you write under them. Titles, archetypes and the 35 points are gone. See [Your Character](#your-character).
+**Your character.** A concept, a Power level, nine skills and the permissions you write under them. Titles, the old archetypes and the 35 points are gone. See [Your Character](#your-character).
 
 **Your pools.** Stamina, Focus and Resolve are what you spend and what gets hit. There's no separate health, wounds or Scars. See [Stamina, Focus and Resolve](#the-three-pools).
 
@@ -25,6 +25,6 @@ Zi'Dara's core has been rebuilt from the ground up, and this site has moved onto
 
 **Your characters.** Every character has moved to the new sheet by itself. Permissions sit under the skill that fits their words, the first Title's the concept, and threads are bonds. Anything the new rules have no place for is kept on the sheet under *From the old sheet*. Open yours and it'll tell you what to check.
 
-**Taken off for now.** The faction turn, the world builder, the old party sheet's numbers, downtime and the printable PDFs all ran on the old dice. Your places, people, maps and factions are still there.
+**Taken off for now.** The faction turn, the world builder, the old party sheet's numbers, the downtime page and the printable PDFs all ran on the old dice. Your places, people, maps and factions are still there.
 
 Some of the new rules are still [on trial](#still-to-come).

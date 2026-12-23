@@ -435,10 +435,16 @@ async function download(env, user) {
     if (/no such table/i.test(String(err?.message))) return [{ results: [] }, { results: [] }];
     throw err;
   });
+  // The copy of each character from the day the new rules went up.
+  const before = await q("SELECT data FROM character_before_2026_12_24 WHERE userId = ?1").all().catch((err) => {
+    if (/no such table/i.test(String(err?.message))) return { results: [] };
+    throw err;
+  });
   const out = {
     account: u.results[0] ?? null,
     signIns: accounts.results.map((a) => a.providerId),
     characters: chars.results.map((c) => JSON.parse(c.data)),
+    charactersBeforeTheNewRules: before.results.map((c) => JSON.parse(c.data)),
     campaigns: [...running.results.map((c) => ({ name: c.name, role: "GM", started: c.createdAt })), ...playing.results.map((c) => ({ name: c.name, role: "player", joined: c.joinedAt, playing: c.character ?? null }))],
   };
   return new Response(JSON.stringify(out, null, 2), { headers: { ...HEAD, "content-disposition": 'attachment; filename="zidara-account.json"' } });

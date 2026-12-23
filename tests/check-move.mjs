@@ -101,6 +101,26 @@ const by = (id) => F.characters.find((x) => x.ch.id === id).ch;
   }
   ok(better > 5, "and it makes a difference");
 }
+// What only some old saves have: things the old builder set aside, what was
+// waiting to be put back after the Roots change, snapped threads and broken
+// things. All of it comes across, and the last two don't count any more.
+{
+  const ch = { id: "own-x", crew: "own", name: "Odd", build: { titles: [{ text: "A diver", perms: [{ text: "swim any river", root: "Body" }] }], items: ["a harpoon", "a lamp"], carried: { utility: ["a brass key"], bag: ["three candles"] }, clothes: "a good coat",
+    threads: [{ person: "Mara", text: "She taught me to dive", kind: "bond" }, { person: "Jory", text: "He left me down there", kind: "bond" }] },
+  state: { threads: { "Jory|He left me down there": "snapped" }, crossed: { "item|a lamp": true }, catches: ["Hunted"], before: [{ n: 1, k: "perm", t: 0, text: "heal a wound" }, { n: 2, k: "title", text: "Keeper of the well", perm: "speak with ghosts" }, { n: 3, k: "trait", name: "Stubborn" }, { n: 4, k: "att", text: "It hums near water" }, { n: 5, k: "swap", t: 0, j: 0, text: "pick any lock" }] } };
+  const z = M.moved(ch);
+  const all = JSON.stringify(z);
+  for (const w of ["a harpoon", "a lamp", "a brass key", "three candles", "a good coat", "He left me down there", "Hunted", "Keeper of the well", "Stubborn", "It hums near water"]) ok(all.includes(w), `kept: ${w}`);
+  same([z.perms.channel, z.perms.attune, z.perms.agility], [["heal a wound"], ["speak with ghosts"], ["swim any river", "pick any lock"]], "what was waiting is on the sheet, and nothing's swapped out");
+  same([z.bonds.map((b) => b.who), z.items.some((i) => i.t === "a lamp"), z.items.some((i) => i.t === "a brass key")], [["Mara"], false, true], "a snapped thread's not a bond and a broken lamp's not carried");
+  // One already saved without them gets them once.
+  const first = R.normal({ ...M.moved({ ...ch, build: { ...ch.build, carried: null, clothes: "" }, state: {} }), old: [] });
+  delete first.moved.placed;
+  const got = M.sheetFor({ ...ch, z: first });
+  same(got.old.at(-1).head, "Also on the old sheet", "added to what's kept");
+  for (const w of ["a brass key", "three candles", "a good coat", "heal a wound", "speak with ghosts", "Hunted", "Stubborn"]) ok(got.old.at(-1).lines.includes(w), `added: ${w}`);
+  same(M.sheetFor({ ...ch, z: got }), got, "once");
+}
 // It's worked out as it's read, so a phone still on the old page can go on
 // changing it, and nothing's saved over it till the player changes something.
 {

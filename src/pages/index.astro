@@ -66,13 +66,13 @@ const updated = book.updated
 
     <section id="crew" class="hm-crew frame" aria-labelledby="crew-title">
       <h2 id="crew-title">Or play one of these</h2>
-      <p class="hm-intro">Six ready-made characters. Tap one and they’re yours to play and change.</p>
+      <p class="hm-intro">Six ready-made characters. Tap one and they’re yours to play and change. Bram and Isolde have a power. The other four get by on their skills, and you can give any of them one.</p>
       <ul class="hm-crew-list">
         {crew.map((c) => (
           <li>
             <a class="card hm-crew-a" href={`/characters/?play=${c.id}`}>
               <span class="hm-crew-name">{c.name}</span>
-              {c.power && <span class="hm-crew-archs">{c.power}</span>}
+              <span class="hm-crew-archs">{c.power || "Skills only"}</span>
               <span class="hm-crew-line">{c.line}</span>
               <span class="hm-crew-go">Play {c.name}</span>
             </a>
@@ -92,9 +92,9 @@ const updated = book.updated
         </div>
       </div>
       <figure class="card hm-roll" aria-labelledby="hm-roll-cap">
-        <p class="hm-roll-line"><span><b>14</b><small>on the die</small></span><i aria-hidden="true">+</i><span><b>12</b><small>his Might</small></span><i aria-hidden="true">=</i><span class="is-total"><b>26</b><small>his total</small></span></p>
+        <p class="hm-roll-line"><span><b>14</b><small>on the die</small></span><i aria-hidden="true">+</i><span><b>9</b><small>his Might</small></span><i aria-hidden="true">=</i><span class="is-total"><b>23</b><small>his total</small></span></p>
         <p class="hm-roll-line is-against"><span><b>15</b><small>the target, challenge 5</small></span></p>
-        <figcaption id="hm-roll-cap">Bram kicks in a locked door. He’s over by 11, so it’s open and he’s got 3 steps.</figcaption>
+        <figcaption id="hm-roll-cap">Bram kicks in a locked door. He’s over by 8, so it’s open and he’s got 2 steps.</figcaption>
       </figure>
     </section>
 

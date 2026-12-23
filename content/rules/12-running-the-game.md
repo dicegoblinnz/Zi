@@ -55,7 +55,7 @@ Bosses acting twice.
 
 ## Your steps {#s-gm-steps}
 
-When a player misses by 3 or more, you get a step for every full 3. Each one takes 1 off the [pool that fits](#s-hit). Out of a fight, spend it on the story: someone's seen them, the trail goes cold, the price goes up.
+When a player misses by 3 or more, you get a step for every full 3. Each one takes 1 off the [pool that fits](#s-hit), in a fight or out of one. Out of a fight you can spend it on the story instead: someone's seen them, the guards get called, the price goes up.
 
 ## Reads your tricks {#s-reads}
 

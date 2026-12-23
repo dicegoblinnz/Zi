@@ -28,7 +28,7 @@ export const TIPS = {
   change: { t: "When a line changes", to: "s-bond-change", say: ["Shift: the story turns it round, and it moves to the other column.", "Awakening: you redeem one of theirs, and it comes off.", "Last ask: you cash in one of yours for a favour they’d never normally give, and it comes off."] },
   picks: { t: "Growing a power", to: "s-picks", say: ["Take one pick each time you grow, in any order. Your 1st, 3rd, 5th, 7th and 9th picks bring an unlock with them.", "When you grow is still being worked out, so go by your GM."] },
   drives: { t: "What drives you", to: "s-in-the-moment", say: ["What you’re after, and what you can’t leave alone. Chasing your aspiration or giving in to your vice gets half your Resolve back, once a scene."] },
-  help: { t: "Help", to: "s-help", say: ["A helper rolls against their own challenge. Each step they win adds one to yours."] },
+  help: { t: "Help", to: "s-help", say: ["A helper rolls against their own challenge. Each step they win adds one to yours. Each one they lose comes back at them, or at what you’re doing."] },
   weapons: { t: "Weapons", to: "s-steps-buy", say: ["Most do 1 damage for each step. There’s no weapon list yet, so agree what yours does with your GM and note it here."] },
   bound: { t: "The bound", to: "s-sum-bound", say: ["Calling one up costs 5 summons for each point of its challenge. It acts on its own every round and rolls at its challenge times 3."] },
   host: { t: "Your host", to: "s-sum-use", say: ["Each summon you spend adds 1 to your d20, up to 20 and never past it. They last till the end of the scene."] },

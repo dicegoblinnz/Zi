@@ -65,7 +65,7 @@ export const POWERS = [
   },
   {
     key: "berserker", name: "Berserker", slug: "berserker", pool: "stamina",
-    line: "Everything you spend comes back as Fury, and Fury hits harder than you do.",
+    line: "Every Stamina you spend comes back as Fury, and you spend that on hitting people too.",
     perPick: "Each berserker pick raises your Stamina maximum by 1.",
     unlocks: [
       { at: 1, name: "Fury", text: "Every Stamina you spend gives you 1 Fury, up to your Stamina maximum. Spend Fury on any physical action for 1 step each. Taking hits gives you none." },
@@ -90,7 +90,7 @@ export const POWERS = [
   },
   {
     key: "shifter", name: "Shifter", slug: "shifter", pool: null,
-    line: "You grow what you need, on your body, your mind or your soul, and drop it to take a hit.",
+    line: "You grow what you need, on your body, your mind or your soul, and drop it to soak a hit.",
     perPick: "Each shifter pick gives you 1 trait point.",
     unlocks: [
       { at: 1, name: "Shifting", text: "Grow body, mind and elemental traits. Each one costs 2 from its pool and takes your action, or 4 and it doesn’t." },
@@ -108,7 +108,7 @@ export const POWERS = [
       { key: "lasting-trait", name: "Lasting trait", cost: "always on", on: true, text: "One trait stays with you between scenes." },
       { key: "graft", name: "Graft", cost: "a trait’s normal cost", text: "Grow a trait on an ally you touch, using your trait points and your pool." },
       { key: "planted-eye", name: "Planted eye", cost: "a mind trait", text: "Leave a mind trait on a foe, object or place you touch. While it lasts, you can see and hear through it from anywhere." },
-      { key: "liquid-body", name: "Liquid body", cost: "for a round", text: "You go fluid. You slip through any gap, and nothing can grab, hold or pin you." },
+      { key: "liquid-body", name: "Liquid body", cost: "free, for a round", text: "You go fluid. You slip through any gap, and nothing can grab, hold or pin you." },
       { key: "adapt", name: "Adapt", cost: "once a scene", once: true, text: "When an element or a power hits you, grow a trait that resists it, free and with no action." },
       { key: "many-faces", name: "Many faces", cost: "a mind trait", text: "Take on any person’s look and voice." },
     ],

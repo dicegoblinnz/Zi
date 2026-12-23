@@ -6,7 +6,7 @@ order: 15
 partNumber: "Part III"
 updated: 2026-12-24
 ---
-These rules are new, and some of them aren't settled. Anything marked **On trial** in a chapter is there so you can play tonight, and it might change. Everything else is decided.
+These rules are new, and some of them aren't settled. Anything marked **On trial** in a chapter is there so you can play tonight, and it might change. Everything else is decided, apart from the gaps further down.
 
 ## On trial {#s-trial}
 
@@ -32,6 +32,10 @@ How many permissions, picks and bonds you start with gets its own session. Till 
 ## More powers {#s-coming-powers}
 
 The summoner, oracle, berserker and shifter are ready. More are being built, and the berserker's getting more to do outside a fight. What *Break the limit* does for each power is still to come too.
+
+## Deep bonds {#s-coming-bonds}
+
+What makes a deep [bond](#bonds) with someone in the world worth chasing isn't written yet.
 
 ## Weapons and armour {#s-coming-weapons}
 

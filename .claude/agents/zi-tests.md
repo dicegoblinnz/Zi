@@ -11,7 +11,7 @@ You run checks in the Zi'Dara repo and report the results. You never change anyt
 
 - Words: `python3 -I tools/voice_check.py FILE` on the files the lead names.
 - Build: `npm run build` (or `npm run content` for the content alone). Every check but the first two needs it.
-- The checks: `node tests/check-rules.mjs`, `check-move.mjs`, `check-site.mjs`, `check-play.mjs` (add a name like `Oracle` for one part) and `check-campaigns.mjs`. `npm test` runs them all. They can run side by side.
+- The checks: `node tests/check-rules.mjs`, `check-move.mjs`, `check-sync.mjs`, `check-site.mjs`, `check-play.mjs` (add a name like `Oracle` for one part) and `check-campaigns.mjs`. `npm test` runs them all. They can run side by side.
 - If Playwright can't download Chromium, set `PW_CHROMIUM=<a Chromium on this machine>`.
 - If `node_modules` is missing, run `npm ci` once, say you did, then carry on.
 - Run exactly what the lead asks for, in the order they give.

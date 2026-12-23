@@ -53,3 +53,5 @@ A plain hit taking 1 off.
 ## Your turn in a round {#s-round}
 
 Each round, every player gets one action. Defending when something comes at you doesn't use it.
+
+Distance comes in bands: melee, close, long and very long. Moving takes you one band.

@@ -261,6 +261,7 @@
 .sh-pw { white-space: nowrap; }
 .sh-made li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem 1rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .sh-made h3 { margin: 0; }
+.sh-made h3 small { margin-left: 0.4rem; color: var(--muted); font: 600 0.85rem/1.4 var(--font-body, inherit); }
 .sh-made p { grid-column: 1; margin: 0; color: var(--muted); line-height: 1.4; }
 .sh-made .button { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 479px) {

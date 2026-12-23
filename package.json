@@ -7,9 +7,9 @@
     "dev": "npm run content && astro dev",
     "build": "npm run content && astro build && pagefind --site dist && node scripts/build-sw.mjs",
     "preview": "npm run build && wrangler dev",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "wrangler d1 migrations apply DB --remote && node scripts/check-backup.mjs && wrangler deploy",
     "deploy:preview": "wrangler preview",
-    "test": "node tests/check-rules.mjs && node tests/check-move.mjs && node tests/check-site.mjs && node tests/check-play.mjs && node tests/check-campaigns.mjs"
+    "test": "node tests/check-rules.mjs && node tests/check-move.mjs && node tests/check-sync.mjs && node tests/check-backup.mjs && node tests/check-site.mjs && node tests/check-play.mjs && node tests/check-campaigns.mjs"
   },
   "dependencies": {
     "@fontsource/bitter": "5.3.1",

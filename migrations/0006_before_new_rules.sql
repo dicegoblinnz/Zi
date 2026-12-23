@@ -5,10 +5,22 @@
 -- everything it uses, and nothing on the site reads it. To put one character
 -- back the way it was:
 --
---   UPDATE character SET data = (SELECT data FROM character_before_2026_12_24 b
+--   UPDATE character SET data = (SELECT json_set(data, '$.restored', unixepoch()) FROM character_before_2026_12_24 b
 --     WHERE b.userId = character.userId AND b.id = character.id),
 --     version = version + 1, updatedAt = (unixepoch() * 1000)
 --   WHERE userId = '<theirs>' AND id = '<the character>'
+--     AND EXISTS (SELECT 1 FROM character_before_2026_12_24 b
+--       WHERE b.userId = character.userId AND b.id = character.id)
+--
+-- (restored tells their phones to take it over the sheet they've got: sync.js)
+-- and a world:
+--
+--   UPDATE world SET data = (SELECT data FROM world_before_2026_12_24 b
+--     WHERE b.campaignId = world.campaignId),
+--     version = version + 1, updatedAt = (unixepoch() * 1000)
+--   WHERE campaignId = '<the campaign>'
+--     AND EXISTS (SELECT 1 FROM world_before_2026_12_24 b
+--       WHERE b.campaignId = world.campaignId)
 --
 -- Deleting an account takes its copies with it, and so does ending a campaign.
 -- The party sheets have no copy, since nothing changes them now.

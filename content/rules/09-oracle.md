@@ -6,7 +6,7 @@ order: 9
 partNumber: "Part II"
 updated: 2026-12-24
 ---
-You've already seen how this goes, so you fix the roll after it's landed. Everything runs on Focus, and every pick gives you more of it.
+You've already seen how this goes, so you fix the roll after it's landed. Most of it runs on Focus, and every pick gives you more.
 
 ## Foresight {#s-ora-foresight}
 
@@ -27,5 +27,7 @@ Spend your [Aura](#aura) to rewind to the start of the scene and play it again. 
 ## The menu {#s-ora-menu}
 
 Every ability you take also raises your Focus maximum by 1.
+
+Some of these need downtime. That's the stretch between adventures, and your GM says when you've got some.
 
 {{menu oracle}}

@@ -3,8 +3,8 @@
 //   npm run build && node tests/check-play.mjs
 //   SHOTS=folder node tests/check-play.mjs   (and screenshots)
 //
-// Four phones at once: making a character from nothing and changing every
-// part of them, then each power on its own (summoner, oracle, berserker,
+// Seven phones at once: making a character from nothing and changing every
+// part of them, the six ready-made ones, old ones moved across, then each power on its own (summoner, oracle, berserker,
 // shifter), from its first pick to its last. The dice are set as each goes,
 // so every number that comes out has one right answer, and it's checked off
 // what's saved on the phone as well as what's on the screen. Every card that
@@ -12,6 +12,7 @@
 // or light. Undo has to put back exactly what was there.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { CREW } from "../src/sheet/crew.js";
 import { checkScreen, launch, open, serve } from "./serve.mjs";
 
 const SHOTS = process.env.SHOTS || null;
@@ -57,7 +58,7 @@ async function player(who, o) {
       try {
         await page.locator(`${box} ${sel}`).first().click();
       } catch (err) {
-        throw new Error(`${who} couldn't tap ${sel} in ${box}: ${err.message.split("\n")[0]}`);
+        throw new Error(`${who} couldn't tap ${sel} in ${box}: ${process.env.DBG ? err.message : err.message.split("\n")[0]}`);
       }
       await page.waitForTimeout(30);
     },
@@ -443,6 +444,16 @@ const PLAY = {
     await p.has("20, against 18", "a Fury's a step");
     p.same((await p.z()).play.fury, 2, "and it's spent");
     await p.look("Fury on a roll");
+    // Paying for a slam with the last of it ends the Rage, and that costs them.
+    const was = await p.z();
+    await p.roll("might", 6, 8, { before: async () => {
+      if (!(await page.$("#app details[data-open='r-add'][open]"))) await page.click("#app details[data-open='r-add'] > summary");
+      await p.tap("r-add", { k: "ground-slam", w: "fury" });
+    } });
+    z = await p.z();
+    p.same([z.play.fury, z.play.rage, z.play.after], [0, false, "lose"], "the last Fury on a slam ends the Rage");
+    await p.undo(1, was, "that slam");
+    await p.tap("r-add", { k: "ground-slam", w: "fury" }); // and off again
     await p.tab("power");
     await p.look("in a Rage");
     await p.tap("rage-round");
@@ -559,6 +570,41 @@ const PLAY = {
     await page.context().close();
   },
 
+  // Each of the six: every tab reads, a roll goes through, and a power can be
+  // added to one that hasn't got one.
+  async "Ready-made"() {
+    const p = await player("Crew");
+    const { page } = p;
+    for (const c of CREW) {
+      await page.goto(`${site.base}/`);
+      await page.click(`a[href="/characters/?play=${c.id}"]`);
+      await page.waitForSelector(".sh-view");
+      const want = c.z();
+      const has = want.powers[0];
+      p.same(pools(await p.z()), pools(want), `${c.name}: pools`);
+      for (const t of ["power", "bonds", "gear", "build", "sheet"]) {
+        await p.tab(t);
+        await checkScreen(page, `${c.name} ${t}`, note, { axe: t === "power" });
+        if (t === "bonds") for (const b of want.bonds) await p.has(b.who, `${c.name}'s bond`);
+      }
+      await p.tab("power");
+      await p.has(has ? "1 pick" : "Pick a power", `${c.name}'s power`);
+      const skill = Object.keys(want.perms).sort((a, b) => want.perms[b].length - want.perms[a].length)[0];
+      const total = 11 + 3 * (1 + want.perms[skill].length);
+      await p.roll(skill, 6, 11);
+      await p.has(`${total}, against 18`, `${c.name} rolls ${skill}`);
+      await p.tap("r-done");
+      if (!has) {
+        await p.tab("power");
+        await p.tap("power-add", { p: "shifter" });
+        await p.tap("close");
+        await p.closed("picking");
+        p.same((await p.z()).powers.map((x) => x.key), ["shifter"], `${c.name} takes a power later`);
+      }
+    }
+    await page.context().close();
+  },
+
   // Old and December characters: opening one changes nothing that's saved,
   // and playing on them works.
   async "Moved across"() {
@@ -581,8 +627,17 @@ const PLAY = {
     const now = (await all()).find((c) => c.id === ch.id);
     p.same({ ...now, z: undefined, saved: undefined }, { ...ch, z: undefined, saved: undefined }, "the old sheet's untouched beside the new one");
     await page.locator('.sh-bar [data-act="undo"]').click();
-    p.same((await p.saved()).z, undefined, "Undo goes back to before it was ever saved");
+    p.same((await p.saved()).z.moved.todo.length > 0, true, "Undo goes back to how it was");
     if (!(await page.$(".sh-moved"))) p.say("Undo didn't bring the list to check back");
+    // Words written after a tap are never what Undo takes back.
+    await page.goto(`${site.base}/characters/?c=${ch.id}`);
+    await p.tap("todo", { k: "*" });
+    await p.tab("build");
+    await p.type('[data-in="vice"]', "I can’t say no to a dare");
+    await p.type('[data-in="concept"]', "Someone new");
+    await page.locator('.sh-bar [data-act="undo"]').click();
+    const after = (await p.saved()).z;
+    p.same([after.vice, after.concept, after.moved.todo.some((x) => x.k === "skills")], ["I can’t say no to a dare", "Someone new", true], "Undo keeps what's been typed since");
     await page.context().close();
   },
 };

@@ -29,7 +29,7 @@ const store = openStore();
 const app = document.getElementById("app");
 const dialog = document.getElementById("cc-dialog");
 const toastBox = document.getElementById("cc-toast");
-const sync = makeSync(store, { onChange: () => quietRender() });
+const sync = makeSync(store, { onChange: () => quietRender(), onSwap: (id) => forgetUndo(id) });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const svg = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -71,7 +71,7 @@ function change(label, fn, { say = true } = {}) {
   const said = fn(z, ch);
   const next = R.normal(z);
   if (JSON.stringify(next) === before && JSON.stringify(sheet.roll.keep()) === JSON.stringify(rollWas)) return void draw();
-  undo.push({ id: ch.id, label, z: ch.z ? before : null, roll: rollWas });
+  undo.push({ id: ch.id, label, z: before, roll: rollWas, typed: {} });
   if (undo.length > 60) undo.shift();
   ch.z = next;
   keep(ch);
@@ -81,6 +81,11 @@ function change(label, fn, { say = true } = {}) {
   // An Undo left up from before would take back this instead of what it says.
   else toastBox.classList.remove("show");
 }
+// Another phone's copy has come in over this one, so there's nothing here to
+// undo any more.
+const forgetUndo = (id) => {
+  for (let i = undo.length - 1; i >= 0; i--) if (undo[i].id === id) undo.splice(i, 1);
+};
 const lastUndo = (ch) => undo.findLast((u) => u.id === ch?.id) ?? null;
 function undoLast() {
   const ch = current();
@@ -88,11 +93,10 @@ function undoLast() {
   if (!u) return;
   undo.splice(undo.lastIndexOf(u), 1);
   const roll = sheet.roll.keep();
-  if (u.z) {
-    // Words typed since aren't in the undo list, so they stay as they are.
-    const now = sheetOf(ch);
-    ch.z = R.normal({ ...JSON.parse(u.z), notes: now.notes });
-  } else delete ch.z;
+  // Words typed since aren't something Undo takes back, so they go on again.
+  const z = R.normal(JSON.parse(u.z));
+  for (const { key, value, data } of Object.values(u.typed)) sheet.FIELD[key](z, value, { dataset: data });
+  ch.z = R.normal(z);
   sheet.roll.put(u.roll);
   if (roll?.tele && roll.res) live.report(roll, u.roll?.res ? sheet.roll.now() : null);
   keep(ch);
@@ -214,7 +218,7 @@ function savedCard(ch) {
   }
   return `<li><a class="card cc-saved" href="${esc(href(ch.id))}" data-act="nav"><span class="die" aria-hidden="true">${initial(ch.name)}</span><span class="cc-saved-text"><b>${esc(ch.name || "No name yet")}</b>${line}</span></a></li>`;
 }
-const crewCard = (c) => `<li><h3>${esc(c.name)}</h3><p>${esc(c.line)}</p><button type="button" class="button" data-act="play" data-c="${esc(c.id)}">Play ${esc(c.name)}</button></li>`;
+const crewCard = (c) => `<li><h3>${esc(c.name)} <small>${powerLine(c.z()) || "Skills only"}</small></h3><p>${esc(c.line)}</p><button type="button" class="button" data-act="play" data-c="${esc(c.id)}">Play ${esc(c.name)}</button></li>`;
 function listView() {
   const mine = chars();
   return `<header class="cc-intro"><p class="kicker">Your phone at the table</p><h1>Characters</h1>
@@ -226,7 +230,7 @@ function listView() {
       <div class="cc-row"><button type="button" class="button primary" data-act="new">Make a character</button><a class="button" href="/sheets/">Print a blank sheet</a></div></section>
     ${camps.section()}
     <section class="cc-sec" aria-labelledby="cc-crew"><h2 id="cc-crew">Ready-made</h2>
-      <p class="cc-lead">Pick one and they’re yours to play and change.</p><ul class="sh-made">${CREW.map(crewCard).join("")}</ul></section>
+      <p class="cc-lead">Pick one and they’re yours to play and change. Bram and Isolde have a power. The other four get by on their skills, and you can give any of them one.</p><ul class="sh-made">${CREW.map(crewCard).join("")}</ul></section>
     <section class="cc-sec" aria-labelledby="cc-learn"><h2 id="cc-learn">New to Zi’Dara?</h2>
       <div class="cc-row"><a class="button" href="/learn/">Learn the rules in ${DATA.cards} cards</a></div></section>`;
 }
@@ -510,6 +514,8 @@ document.addEventListener("input", (e) => {
     const z = sheetOf(ch);
     sheet.FIELD[key](z, e.target.value, e.target);
     ch.z = R.normal(z);
+    const data = { ...e.target.dataset };
+    for (const u of undo) if (u.id === ch.id) u.typed[`${key}|${data.k ?? ""}|${data.i ?? ""}`] = { key, value: e.target.value, data };
   } else return;
   ch.saved = new Date().toISOString();
   clearTimeout(ui.saveTimer);
@@ -549,7 +555,9 @@ addEventListener("pagehide", () => {
 // Another tab changed something: this one reads it again.
 addEventListener("storage", (e) => {
   if (e.key !== "zi-characters") return;
+  const had = new Map(chars().map((c) => [c.id, c.saved]));
   store.data = openStore().data;
+  for (const c of chars()) if (had.get(c.id) !== c.saved) forgetUndo(c.id);
   if (!dialog.open) quietRender();
 });
 

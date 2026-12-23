@@ -68,7 +68,13 @@ function hash(ch) {
 const when = (ch) => String(ch?.saved || ch?.made || "");
 const online = () => navigator.onLine !== false;
 
-export function makeSync(store, { onChange = () => {} } = {}) {
+// The new sheet (z) is only saved once its player's changed something, and a
+// phone still on the page from before 24 Dec knows nothing about it. So when
+// two copies meet and only one has it, it's kept, whichever was saved last.
+// One put back from the copy in migrations/0006 is without it on purpose.
+const sheetOnly = (a, b) => (a.z && !b.z && !(b.restored && b.restored !== a.restored) ? a.z : null);
+
+export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {}) {
   let me = read(HINT);
   let st = read(STATE);
   const fresh = () => ({ user: me?.id ?? null, v: {}, h: {}, gone: [] });
@@ -102,8 +108,11 @@ export function makeSync(store, { onChange = () => {} } = {}) {
   };
   // In place, so whatever's holding the character keeps holding it.
   const swap = (c, theirs) => {
+    const z = sheetOnly(c, theirs);
     for (const k of Object.keys(c)) delete c[k];
     Object.assign(c, theirs);
+    onSwap(c.id);
+    return z;
   };
   // The account's characters leave this phone (signing out, or someone else
   // signing in on it). Anything that hadn't gone up is kept to one side.
@@ -209,10 +218,18 @@ export function makeSync(store, { onChange = () => {} } = {}) {
         // Changed on another phone. Theirs comes down unless this phone's
         // changed too and saved it later, and then this one goes up over it.
         if (hash(c) === st.h[s.id] || when(theirs) > when(c)) {
-          swap(c, theirs);
+          const z = swap(c, theirs);
           took(c, s.v);
+          if (z) c.z = z; // and it goes up again below
           changed = true;
-        } else st.v[s.id] = s.v;
+        } else {
+          st.v[s.id] = s.v;
+          const z = sheetOnly(theirs, c);
+          if (z) {
+            c.z = z;
+            changed = true;
+          }
+        }
       }
     }
     keep();
@@ -234,7 +251,7 @@ export function makeSync(store, { onChange = () => {} } = {}) {
       forgot(id);
     }
     for (const c of mine()) {
-      const h = hash(c);
+      let h = hash(c);
       if (h === st.h[c.id]) continue;
       let res = await put(c, st.v[c.id] ?? 0);
       if (res.status === 409) {
@@ -248,11 +265,22 @@ export function makeSync(store, { onChange = () => {} } = {}) {
           continue;
         }
         if (s.data && when(s.data) > when(c)) {
-          swap(c, { ...s.data, acct: me.id });
+          const z = swap(c, { ...s.data, acct: me.id });
           took(c, s.v);
+          if (z) {
+            c.z = z;
+            soon();
+          }
           quiet();
           onChange();
           continue;
+        }
+        const z = s.data ? sheetOnly(s.data, c) : null;
+        if (z) {
+          c.z = z;
+          h = hash(c);
+          quiet();
+          onChange();
         }
         res = await put(c, s.v);
       }

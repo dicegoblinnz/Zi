@@ -39,7 +39,7 @@ The threat picking the pool.
 Each pool breaks in its own way.
 
 - **Stamina 0:** your physical actions drop a step, and you can't push a physical action at all, not even by taking steps off the roll.
-- **Focus 0:** your mental actions drop a step, and you have to act before the GM announces the telegraphs, so you don't get to see what's coming first.
+- **Focus 0:** your mental actions drop a step, and you have to act before the GM announces the [telegraphs](#s-telegraphs), so you don't get to see what's coming first.
 - **Resolve 0:** your power and channelling actions drop a step, and you can't use [Aura](#aura).
 - **All three at 0:** you're out of the scene. What that looks like depends on where you are: knocked out, captured, or talked into giving up.
 

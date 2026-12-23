@@ -2,6 +2,7 @@
 // needs no browser: node tests/check-rules.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gotSaid } from "../src/table/round.js";
 import * as R from "../src/sheet/rules.js";
 
 let n = 0;
@@ -121,6 +122,8 @@ const throwAt = (z, o, die) => R.resultOf({ die, ...R.rollOf(z, o) });
   const yields = throwAt(isolde, { skill: "presence", ch: 6, push: 1 }, 16);
   same([help, yields.steps, R.damageOf(yields, help) >= hits], [2, 4, true], "round 3, and it yields");
 }
+// What the GM and the table read is what the player's sheet took.
+for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got through, ${R.costOf({ ok: false, theirs })} off their pool`, `under by ${theirs} steps`);
 // Nothing it's given breaks it, and nothing a player wrote is dropped.
 for (const bad of [null, 1, "x", [], { perms: 3, powers: "x", bonds: [null, {}], items: [1, null], play: { pools: 9, traits: [{}], bound: "x" } }]) R.normal(bad);
 same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ concept: "x" }), "tidying twice changes nothing");

@@ -10,7 +10,7 @@ Stamina changes your body, Focus changes your mind and Resolve changes your soul
 
 ## Traits {#s-shi-traits}
 
-Grow a **trait** by paying 2 from its pool: Stamina for a body trait, Focus for a mind trait and Resolve for an elemental trait. Each trait sits under one of your skills, like claws under Might, and works as a permission or an item slot, so your claws can be a weapon with a 1 step or 3 step price like any other. A trait lasts until the end of the scene.
+Grow a **trait** by paying 2 from its pool: Stamina for a body trait, Focus for a mind trait and Resolve for an elemental trait. Each trait sits under one of your skills, like claws under Might, and works as a permission or as an item, so your claws can be a weapon with a 1 step or 3 step price like any other. A trait lasts until the end of the scene.
 
 Growing a trait takes your action, or you can pay double, 4 from its pool, to grow it without one.
 
@@ -36,6 +36,6 @@ Spend your [Aura](#aura) to make a copy of yourself with half your resources. It
 
 ## The menu {#s-shi-menu}
 
-Every ability you take also gives you 1 more trait point.
+Each pick's worth 1 trait point.
 
 {{menu shifter}}

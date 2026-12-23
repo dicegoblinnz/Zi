@@ -97,7 +97,7 @@ Isolde's Power 2 with two permissions under Presence. That's 4, so she rolls Pre
 They're what you spend, and they're what gets hit. There's no other health to track.
 
 :::example
-Isolde has two permissions under Presence, so her Resolve is 5.
+Isolde's only Soul permissions are the two under Presence, so her Resolve is 5.
 :::
 ::::
 
@@ -110,7 +110,7 @@ The duke's steward spreads a rumour about Isolde's father. She rolls Presence to
 ::::
 
 ::::card[When a pool hits 0]{#l-zero teaches=s-zero}
-On 0 Stamina your physical actions drop a step. On 0 Focus your mental ones do, and you act before you hear what's coming. On 0 Resolve your power does, and you can't use Aura.
+On 0 Stamina your physical actions drop a step and you can't push them. On 0 Focus your mental ones do, and you act before you hear what's coming. On 0 Resolve your power does, and you can't use Aura.
 
 All three on 0 and you're out of the scene.
 
@@ -123,11 +123,11 @@ Bram's on 0 Stamina and a hit lands for 1. It takes 2 off his Focus or Resolve i
 Once a scene each, get half a pool back.
 
 - **Catch your breath:** use your action, for Stamina.
-- **Take stock:** use your action and ask the GM something true, for Focus.
+- **Take stock:** use your action and ask the GM a question they have to answer truthfully, for Focus. You act last next round.
 - **Chase what drives you:** follow your aspiration or give in to your vice, for Resolve.
 
 :::example
-Dorrie's Stamina is 5 when it's full. She catches her breath and gets 3 back, since halves round up.
+Dorrie's Focus is 5 when it's full. She takes stock and gets 3 back, since halves round up.
 :::
 ::::
 
@@ -163,7 +163,7 @@ Wren's player says the miller owes her a favour. She spends her Aura and now he 
 A bond's a line about something that happened between you and someone else. Lines you can call on go under **Yours**. Lines they can use against you go under **Theirs**.
 
 :::example
-*Jack saved my life* goes in yours. *I killed Jack's little brother* goes in his.
+*Jack saved my life* goes in Yours. *I killed Jack's little brother* goes in Theirs.
 :::
 ::::
 

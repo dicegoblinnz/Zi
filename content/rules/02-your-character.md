@@ -77,7 +77,7 @@ You can make one on your phone in [Characters](/characters/?build). You'll want:
 1. **A concept.** One line about who you are.
 2. **Your permissions.** Write them in your own words, each under the skill it fits.
 3. **A power**, if your concept wants one, and your first pick from it. See [Growing a power](#growing-a-power).
-4. **An aspiration and a vice.** What you're after, and what you can't leave alone. Chasing either one gets your [Resolve](#s-in-the-moment) back.
+4. **An aspiration and a vice.** What you're after, and what you can't leave alone. Acting on one gets you [half your Resolve back](#s-in-the-moment), once a scene.
 5. **A bond**, with someone in the crew or someone in the world. See [Bonds](#bonds).
 
 How many permissions you start with isn't settled. The rules are built around a new character having 4 to 6 in each pool, so six permissions, spread how you like, is a good place to start.

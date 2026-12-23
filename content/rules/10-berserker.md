@@ -6,13 +6,13 @@ order: 10
 partNumber: "Part II"
 updated: 2026-12-24
 ---
-Everything you spend comes back as Fury, and you hit people with it.
+Every Stamina you spend comes back as Fury, and you spend that on hitting people too.
 
 ## Fury {#s-ber-fury}
 
 Every Stamina you spend gives you 1 Fury, and you can't hold more Fury than your Stamina maximum. Taking hits gives you none. Spend Fury on any physical action for 1 step per Fury.
 
-You can spend Fury and Stamina on the same roll, even though you'd normally only spend from one at a time, so a push with 1 Stamina gets you 1 step and 1 Fury, and that Fury can go straight back into the roll.
+Unlike everyone else, you can do this after the die's landed. You can spend Fury and Stamina on the same roll too, even though you'd normally only spend from one at a time, so a push with 1 Stamina gets you 1 step and 1 Fury, and that Fury can go straight back into the roll.
 
 :::example
 You swing and miss by 2. Push 1 Stamina for 1 step, which gives you 1 Fury, and spend that Fury on the same swing for another step. You're 4 over, so it lands with 1 step to spare.

@@ -32,13 +32,13 @@ A foe's target is 18, and you dodge at +9 and roll a 5, so 14. Pay 4 summons to 
 
 Spend summons to call up a real creature with its own rules, bound to you. It costs 5 summons for each point of its challenge, so a challenge 3 bound costs 15 and a challenge 10 costs 50. A bound's challenge can't go higher than your Power.
 
-Your bound takes its own action every round, and you roll for it. Its bonus is its challenge times 3, so a challenge 3 bound rolls at +9. Its challenge counts as its Power, so it uses the same targets and no-roll rule as you, and you roll its defence the same way. You can spend summons on its rolls, still only up to 20 on the die.
+Your bound takes its own action every round, and you roll for it. Its bonus is its challenge times 3, so a challenge 3 bound rolls at +9. Its challenge counts as its Power, so it uses the same targets and no-roll rule as you, and you roll its defence the same way. Everything else works the same as it does for you. You can spend summons on its rolls, still only up to 20 on the die.
 
 It keeps the hits and tricks it had as a foe. Damage comes off its hits, and it drops out when they're gone.
 
 ## Binding {#s-sum-binding}
 
-Your bound come from foes you've beaten. A foe at or below your Power that drops can be bound for free. You hold one **pact** for each bound you keep. Every summoner pick gives you 1 pact, and when they're all full a new one replaces one you've got.
+You can do this from your first summoner pick, and it isn't one of the picks. Your bound come from foes you've beaten. A foe at or below your Power that drops can be bound for free. You hold one **pact** for each bound you keep. Every summoner pick gives you 1 pact, and when they're all full a new one replaces one you've got.
 
 **The bound grow through [bonds](#bonds).** Each bound is someone you write bond lines with, like *The gate captain knelt to me after I broke his shield*. Its challenge goes up by its bond level, but never past your Power.
 
@@ -48,6 +48,6 @@ Your bound come from foes you've beaten. A foe at or below your Power that drops
 
 ## The menu {#s-sum-menu}
 
-Every ability you take also gives you 1 more pact. Your Resolve maximum doesn't grow with your picks, so the summoner grows wide, with more bound to choose from.
+Each pick's worth 1 pact, as Binding says. Your Resolve maximum doesn't grow with your picks, so the summoner grows wide, with more bound to choose from.
 
 {{menu summoner}}

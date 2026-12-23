@@ -35,15 +35,21 @@ The chapters mark each of these **On trial**, and `/rules/on-trial-and-still-to-
 - **The Shifter's Aura** is called *A copy of you* till you name it.
 - **Break the limit**, awakenings and weapons are words on the sheet, with nothing worked out, since they aren't written yet.
 - **The ready-made crew** are your six on the new rules. Their permissions and concepts are yours, and their vices, powers and picks are mine.
+- **When you grow** is your GM's call for now, since it isn't written.
+- **A telegraph** says who it's aimed at and what happens if nobody stops it.
+- **Downtime** is "the stretch between adventures, and your GM says when you've got some", since three oracle abilities need it and nothing says what it is.
+- **Pushing** happens before you roll, for everyone but a berserker.
+- **Moving** takes you one band (melee, close, long, very long), lifted out of the berserker's Charge.
+- **Two of the oracle's rules clash.** Foresight lets you keep spending 1 Focus for 2 steps, so a second Focus is 2 more. Deeper sight, a pick, makes a second Focus worth 1 more. As written the pick's worse than not having it on your own rolls. Is Foresight once a roll?
 - **Bram's in the examples** where the rules document has Vesk swinging a blade at +12 Might, since Bram's the fighter and Vesk's the thief. The numbers are yours.
 
 ## How old characters moved
 
-- Each permission went under the skill that fits its words, inside the group it was in (Body, Mind or Soul). Every one they had was kept, so older characters have more than six.
+- Each permission went under the skill that fits what it says. The 258 from the old book and the crew were placed by hand (`src/sheet/old-permissions.json`), and ones people wrote go by their words (`src/sheet/place.js`). Every one they had was kept, so older characters have more than six.
 - The first Title's the concept, the rest are kept to read. Bond threads are in Yours and hostile ones in Theirs.
 - A Summoner, Oracle, Seer or Shifter has that power with no picks yet, and picks their own.
 - Everyone starts with full pools and an Aura.
-- Items, notes and Aspirations came across. What has no home is under *From the old sheet*.
+- Items, notes and Aspirations came across. Snapped threads and broken things are kept to read, and don't count. What has no home is under *From the old sheet*.
 - The old sheet's still saved underneath, and the server has a copy of every character and world from the moment before the switch (`migrations/0006_before_new_rules.sql` says how to put one back).
 
 ## Off the site for now

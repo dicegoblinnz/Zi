@@ -56,12 +56,22 @@ function readOld(ch) {
   for (const x of list(from.items)) if (said(x)) out.items.push({ t: said(x, 120), note: "" });
   for (const x of [...list(from.equipment), ...list(from.utility)]) if (said(x)) out.items.push({ t: said(x, 120), note: "" });
   out.carried.push(...lines(from.bag));
+  // Where the old builder put those when it moved a build on, and clothes from
+  // before it had armour.
+  const extra = [...list(obj(from.carried).utility), ...list(obj(from.carried).bag), from.clothes].map((x) => said(x, 200)).filter(Boolean);
+  out.carried.push(...extra);
   for (const a of list(from.attuned)) {
     if (!said(a)) continue;
     const awk = list(a?.awk ?? a?.awakenings ?? a?.perms).map((w) => (w?.name && w?.text ? `${text(w.name, 120)}: ${text(w.text, 400)}` : said(w, 400))).filter(Boolean);
     out.attuned.push({ name: said(a, 120), stage: said(a?.stage, 20), catch: said(a?.catch, 200), burden: said(a?.burden, 200), awk });
   }
-  for (const t of list(from.threads)) if (said(t?.person) || said(t)) out.threads.push({ person: said(t?.person, 80), text: said(t, 300), kind: t?.kind === "hostile" ? "hostile" : "bond" });
+  // One that's snapped isn't between them any more, so it's kept and not a bond.
+  const snapped = new Set(Object.entries(obj(s.threads)).filter(([, v]) => v === "snapped").map(([k]) => plain(k)));
+  const thread = (person, words, kind) => {
+    if (snapped.has(plain(`${person}|${words}`))) out.kept.push(["Snapped threads", [person, words].filter(Boolean).join(": ")]);
+    else out.threads.push({ person, text: words, kind: kind === "hostile" ? "hostile" : "bond" });
+  };
+  for (const t of list(from.threads)) if (said(t?.person) || said(t)) thread(said(t?.person, 80), said(t, 300), t?.kind);
   for (const x of list(from.traits)) if (said(x)) out.kept.push(["Traits", [said(x), said(x?.own)].filter(Boolean).join(" ")]);
   for (const q of list(from.connect)) if (said(q, 400)) out.kept.push(["Connections", said(q, 400)]);
 
@@ -82,7 +92,7 @@ function readOld(ch) {
       out.titles.push({ text: words, perms: p ? [{ text: p, root: ROOT_SKILLS[x.perm.root] ? x.perm.root : "" }] : [] });
     } else if (x.k === "arch" && said(x.arch, 40)) out.archs.push({ name: said(x.arch, 40), have: list(x.have).map((y) => said(y, 80)).filter(Boolean) });
     else if (x.k === "ability" && said(x.name, 80)) (out.archs[Number(x.a)]?.have ?? []).push(said(x.name, 80));
-    else if (x.k === "thread" && words) out.threads.push({ person: said(x.person, 80), text: words, kind: x.kind === "hostile" ? "hostile" : "bond" });
+    else if (x.k === "thread" && words) thread(said(x.person, 80), words, x.kind);
     else if (x.k === "item" && said(x.name, 120)) out.items.push({ t: said(x.name, 120), note: "" });
     else if (x.k === "attune" && said(x.name, 120)) out.attuned.push({ name: said(x.name, 120), stage: "Awakened", catch: "", burden: "", awk: x.awk ? [[said(x.awk.name, 120), text(x.awk.text, 400)].filter(Boolean).join(": ")].filter(Boolean) : [] });
     else if (x.k === "awk" && said(x.name, 120)) {
@@ -95,16 +105,40 @@ function readOld(ch) {
       a.stage = said(x.to, 20) || a.stage;
       a.catch = said(x.catch, 200) || a.catch;
       a.burden = said(x.burden, 200) || a.burden;
-    }
+    } else if (words || said(x.name, 200)) out.kept.push(["Grown in downtime", words || said(x.name, 200)]);
+  }
+  // What they'd grown before the Roots change and hadn't put back yet. Which
+  // Title it was on may have moved since, so it's only ever added.
+  for (const x of list(s.before)) {
+    const words = said(x?.text, 200) || said(x?.name, 200);
+    if (!words) continue;
+    extra.push(words, said(x.perm, 200));
+    if (x.k === "perm" || x.k === "swap") out.titles.push({ text: "", perms: [{ text: words, root: "" }] });
+    else if (x.k === "title") {
+      out.titles.push({ text: words, perms: said(x.perm, 200) ? [{ text: said(x.perm, 200), root: "" }] : [] });
+      if (said(x.arch, 40)) out.archs.push({ name: said(x.arch, 40), have: [] });
+    } else out.kept.push(["Grown in downtime", words]);
   }
   for (const x of list(s.picked)) if (said(x, 200)) out.carried.push(said(x, 200));
   for (const x of list(s.res)) if (said(x, 200)) out.carried.push(said(x, 200));
   const scars = Array.isArray(s.scars) ? s.scars : Object.values(obj(s.scars)).flatMap(list);
   for (const x of scars) if (said(x, 300)) out.kept.push(["Scars", said(x, 300)]);
+  for (const x of list(s.catches)) if (said(x, 200)) out.kept.push(["From the old Hurt track", said(x, 200)]);
+  // Broken things aren't on them any more.
+  const broken = new Set(Object.entries(obj(s.crossed)).filter(([, v]) => v).map(([k]) => plain(k.slice(k.indexOf("|") + 1))));
+  for (const key of ["items", "carried"]) {
+    const name = (x) => (typeof x === "string" ? x : x.t);
+    out[key] = out[key].filter((x) => {
+      if (!broken.has(plain(name(x)))) return true;
+      out.kept.push(["Broken things", name(x)]);
+      return false;
+    });
+  }
   for (const x of list(s.conditions)) if (said(x, 80)) out.kept.push(["Conditions", said(x, 80)]);
   // Before Roots, what crossed out threads and trouble changed in play.
   for (const x of list(s.trouble)) if (said(x, 300)) out.trouble.push(said(x, 300));
-  return { ...out, notes: typeof s.notes === "string" ? s.notes : "", dead: s.dead ? (s.retired ? "retired" : "died") : "" };
+  const late = ["Snapped threads", "Grown in downtime", "From the old Hurt track", "Broken things"];
+  return { ...out, extra: [...extra, ...out.kept.filter(([h]) => late.includes(h)).map(([, t]) => t)].filter(Boolean), notes: typeof s.notes === "string" ? s.notes : "", dead: s.dead ? (s.retired ? "retired" : "died") : "" };
 }
 
 const plain = (t) => t.toLowerCase().replace(/'/g, "’").replace(/[.]$/, "");
@@ -119,7 +153,7 @@ function sigOf(v) {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(36);
 }
-export const sigFor = (ch) => sigOf([ch.crew, ch.build ?? null, obj(ch.state).grown ?? null, obj(ch.state).notes ?? null, obj(ch.state).aspText ?? null, obj(ch.state).picked ?? null, obj(ch.state).scars ?? null]);
+export const sigFor = (ch) => sigOf([ch.crew, ch.build ?? null, obj(ch.state).grown ?? null, obj(ch.state).notes ?? null, obj(ch.state).aspText ?? null, obj(ch.state).picked ?? null, obj(ch.state).scars ?? null, obj(ch.state).before ?? null, obj(ch.state).threads ?? null, obj(ch.state).crossed ?? null]);
 
 // ---------------------------------------------------------------- the move
 
@@ -260,6 +294,11 @@ const seen = new WeakMap();
 function placedAgain(ch, z) {
   if (z.moved?.from !== "old" || z.moved.placed === 2) return z;
   z.moved.placed = 2;
+  // The first go also left out a few things only some old saves have, so
+  // they're added to what's kept.
+  const all = plain(JSON.stringify(z));
+  const missed = uniq(readOld(ch).extra).filter((x) => !all.includes(plain(JSON.stringify(x).slice(1, -1))));
+  if (missed.length) z.old.push({ head: "Also on the old sheet", lines: missed });
   if (!z.moved.todo.some((x) => x.k === "skills")) return z;
   const was = moved(ch, firstPlace);
   if (JSON.stringify(was.perms) !== JSON.stringify(z.perms)) return z;

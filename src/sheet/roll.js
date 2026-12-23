@@ -164,11 +164,13 @@ export function makeRoll(X) {
     if (short || !r.ch) return;
     const paid = adds(z0).filter((x) => r.add[x.key]).map((x) => z0.names[x.key] || x.name);
     d.change("that roll", (z) => {
+      // This action's what a Rage that ended earlier was holding up. Paying
+      // for it can end another one, and that's for the next.
+      if (r.mode === "act") z.play.after = "";
       if (n.fury) R.spendFury(z, n.fury);
       for (const k of R.POOL_KEYS) if (n[k]) R.pay(z, k, n[k]);
       const b = z.bonds.find((q) => q.id === r.bond);
       if (b) b.used += 1;
-      if (r.mode === "act") z.play.after = "";
       const aura = die == null ? "" : R.auraDie(z, die);
       const held = Boolean(z.play.aura);
       if (aura) z.play.aura = 1;

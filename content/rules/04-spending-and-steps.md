@@ -27,7 +27,7 @@ Losing what you paid when you miss.
 
 ## Pushing your roll up {#s-push}
 
-Spend 1 from a pool on any roll and you get +1 step (+3) on it. The pool you spend from is the one for that skill's group, so Might and Agility spend Stamina.
+Spend 1 from a pool on any roll and you get +1 step (+3) on it. The pool you spend from is the one for that skill's group, so Might and Agility spend Stamina. Do it before you roll, and you can push more than 1 step.
 
 :::trial
 Which pool you spend from.

@@ -6,7 +6,7 @@ order: 14
 partNumber: "Part III"
 updated: 2026-12-24
 ---
-Everything you'll reach for mid-session. Each heading links back to the whole rule.
+Everything you'll reach for mid-session. The links go to the whole rule.
 
 ## The roll {#s-qr-roll}
 
@@ -50,7 +50,7 @@ One action a round. Defending's free.
 Once a [scene](#s-in-the-moment) each, for half that pool, rounded up:
 
 - **Catch your breath:** your action, for Stamina.
-- **Take stock:** your action, for Focus. Ask the GM one true thing, and act last next round.
+- **Take stock:** your action, for Focus. Ask the GM one question they have to answer truthfully, and act last next round.
 - **Chase what drives you:** act on your aspiration or give in to your vice, for Resolve.
 
 [Rest](#s-rest) gives you half of every pool. Answer a pool's question and it fills.
