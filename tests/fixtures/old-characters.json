@@ -1,0 +1,6770 @@
+{
+ "note": "Characters in every shape zidara.world saved before 24 Dec 2026, made with the old code, and what their old sheet said. For tests/check-move.mjs.",
+ "characters": [
+  {
+   "ch": {
+    "id": "vesk-aa0",
+    "crew": "vesk",
+    "name": "Vesk",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "4d6bf3ff",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      }
+     ],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The best cat burglar in the city",
+     "Raised by the Guild"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "run the rooftops",
+      "root": "Body"
+     },
+     {
+      "text": "pick a mechanical lock",
+      "root": "Body"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "know how a lock’s built",
+      "root": "Mind"
+     },
+     {
+      "text": "fight dirty with a knife",
+      "root": "Body"
+     },
+     {
+      "text": "find a buyer for anything",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Shadow",
+     "Shadow"
+    ],
+    "items": [
+     "worn leathers",
+     "a knife",
+     "soft-soled boots",
+     "a set of picks",
+     "her grappling line"
+    ],
+    "attuned": [
+     "A grappling line"
+    ],
+    "awk": [
+     "Anywhere I can throw a hook"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "We came up on the same streets. She never asks why.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He once carried me out of a fire. I have never said thank you.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Wren",
+      "text": "I owe her for the night she hid me from the watch.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "the first coin she ever stole",
+    "aspiration": "Own the score of a lifetime",
+    "trouble": [
+     "wanted in three districts",
+     "owes the Guild"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "dorrie-aa1",
+    "crew": "dorrie",
+    "name": "Dorrie",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "afb6eb7f",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": [
+       "can’t sleep near water"
+      ]
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "Buy back the family inn",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      }
+     ],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The voice that talked a duke out of his own house",
+     "The woman with a hundred names"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "read a room in a glance",
+      "root": "Mind"
+     },
+     {
+      "text": "make a lie sound like old news",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "pass as someone I’m not",
+      "root": "Mind"
+     },
+     {
+      "text": "forge a letter in any hand",
+      "root": "Body"
+     },
+     {
+      "text": "keep my story straight under questions",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Face",
+     "Shadow"
+    ],
+    "items": [
+     "court clothes",
+     "a forger’s kit",
+     "a deck of marked cards",
+     "her signet pin"
+    ],
+    "attuned": [
+     "A signet pin"
+    ],
+    "awk": [
+     "Someone who matters"
+    ],
+    "threads": [
+     {
+      "person": "Vesk",
+      "text": "We came up on the same streets. She never asks why.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He thinks I sold him out on the harbour job. I did not.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Bram",
+      "text": "I do not trust her, and she knows it.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Isolde",
+      "text": "I keep her secrets at court. She keeps mine.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Ash",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "a letter of introduction",
+    "aspiration": "Buy back the family inn",
+    "trouble": [
+     "every noble house knows my face",
+     "one of my names is wanted for murder"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "bram-aa2",
+    "crew": "bram",
+    "name": "Bramble",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "c7d74183",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      }
+     ],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The wall that held the harbour gate",
+     "A sergeant who lost his stripes",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "guard one person",
+      "root": "Body"
+     },
+     {
+      "text": "lift what two men can’t",
+      "root": "Body"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "fight in a shield wall",
+      "root": "Body"
+     },
+     {
+      "text": "bark an order that gets obeyed",
+      "root": "Soul"
+     },
+     {
+      "text": "spot who’s in charge",
+      "root": "Mind"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Guardian",
+     "Leader",
+     "Hunter"
+    ],
+    "items": [
+     "plate armour",
+     "a helmet",
+     "a shield",
+     "his war hammer"
+    ],
+    "attuned": [
+     "His war hammer"
+    ],
+    "awk": [
+     "Ring the bell",
+     "Knock them flat"
+    ],
+    "threads": [
+     {
+      "person": "Isolde",
+      "text": "I swore to her father I would keep her alive.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "He has guarded me since I was twelve.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "He once carried me out of a fire. I have never said thank you.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "I do not trust her, and she knows it.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Dorrie",
+      "text": "He thinks I sold him out on the harbour job. I did not.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Wren",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "his old sergeant’s stripes",
+    "aspiration": "Earn back the rank they stripped from me",
+    "trouble": [
+     "can’t leave anyone behind",
+     "the captain who broke me still runs the Watch"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "isolde-aa3",
+    "crew": "isolde",
+    "name": "Isolde",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "792b3db4",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": [
+       "can’t sleep near water"
+      ]
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      }
+     ],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The last student of a dead order",
+     "A scholar of forbidden texts",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "draw a ward the dead can’t cross",
+      "root": "Soul"
+     },
+     {
+      "text": "read the order’s old script",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "know the history of anything old",
+      "root": "Mind"
+     },
+     {
+      "text": "find what I need in any library",
+      "root": "Mind"
+     },
+     {
+      "text": "read dead languages",
+      "root": "Mind"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Oracle",
+     "Oracle",
+     "Hunter"
+    ],
+    "items": [
+     "a coat with silver thread",
+     "a deck of the order’s cards",
+     "a reading lens",
+     "her chalk and salt",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "Chalk and salt",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "A circle anywhere I can kneel",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Bram",
+      "text": "He has guarded me since I was twelve.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "I swore to her father I would keep her alive.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "I keep her secrets at court. She keeps mine.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Wren",
+      "text": "She knows more about my brother than she has said.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Ash",
+      "text": "She is the only one who is not afraid of me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "an old letter",
+    "aspiration": "Find out who burned my order’s library",
+    "trouble": [
+     "the people who burned the order hunt its students",
+     "can’t leave a forbidden book unread"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "wren-aa4",
+    "crew": "wren",
+    "name": "Wren",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "0e51149a",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The hunter who has never lost a trail",
+     "An outrider from the border war"
+    ],
+    "perms": [
+     {
+      "text": "follow any trail",
+      "root": "Mind"
+     },
+     {
+      "text": "move through the wild unseen",
+      "root": "Body"
+     },
+     {
+      "text": "know a beast’s habits",
+      "root": "Mind"
+     },
+     {
+      "text": "scout ahead of an army",
+      "root": "Body"
+     },
+     {
+      "text": "ride hard over rough country",
+      "root": "Body"
+     },
+     {
+      "text": "read the land for an ambush",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Hunter",
+     "Hunter"
+    ],
+    "items": [
+     "her longbow",
+     "her hooded cloak",
+     "a hunting knife",
+     "a snare kit"
+    ],
+    "attuned": [
+     "Her longbow"
+    ],
+    "awk": [
+     "Long shot",
+     "Hit anything I can see"
+    ],
+    "threads": [
+     {
+      "person": "Bram",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "I owe her for the night she hid me from the watch.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She knows more about my brother than she has said.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Ash",
+      "text": "We have never agreed on anything.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "a torn map",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "wanted by the Duke’s foresters",
+     "my old company wants me back"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "ash-aa5",
+    "crew": "ash",
+    "name": "Ash",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "ba2a30f3",
+    "state": {
+     "v": 5,
+     "aura": 3,
+     "pts": {
+      "Body": 1,
+      "Mind": 1,
+      "Soul": 1
+     },
+     "conditions": [
+      {
+       "name": "Burning",
+       "kind": "against"
+      }
+     ],
+     "scars": {
+      "Body": [
+       "a burn across the back"
+      ],
+      "Mind": [],
+      "Soul": [
+       "can’t sleep near water"
+      ]
+     },
+     "threads": {},
+     "crossed": {},
+     "picked": [
+      {
+       "name": "a lantern"
+      }
+     ],
+     "asp": 2,
+     "aspText": "",
+     "notes": "Owes the fence.\nAsk about the key.",
+     "res": [
+      "a purse of gold"
+     ],
+     "grown": [],
+     "choose": [],
+     "seen": {
+      "a": 1
+     }
+    }
+   },
+   "expect": {
+    "titles": [
+     "The last fire-speaker of the Ember Court",
+     "The Court’s runaway heir"
+    ],
+    "perms": [
+     {
+      "text": "throw fire",
+      "root": "Soul"
+     },
+     {
+      "text": "make a threat stick",
+      "root": "Soul"
+     },
+     {
+      "text": "feel every flame in a room",
+      "root": "Mind"
+     },
+     {
+      "text": "know the old courts’ history",
+      "root": "Mind"
+     },
+     {
+      "text": "carry myself like royalty",
+      "root": "Soul"
+     },
+     {
+      "text": "command a room",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Elementalist",
+     "Face"
+    ],
+    "items": [
+     "a scorched coat",
+     "a coal horn",
+     "the Ember Court’s seal",
+     "her ember stone on a chain"
+    ],
+    "attuned": [
+     "An ember stone on a chain"
+    ],
+    "awk": [
+     "Fire without a word"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She is the only one who is not afraid of me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "We have never agreed on anything.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "a silver locket",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "fire answers my temper",
+     "someone’s paid to bring me home"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r0",
+    "crew": "own",
+    "name": "Yarra",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Face",
+      "Oracle"
+     ],
+     "have": [
+      [
+       "Grease the palm",
+       "And I know his sister"
+      ],
+      [
+       "Another glimpse",
+       "Hold it"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-streetwise",
+       "text": "Street survivor",
+       "roots": {
+        "Body": 0,
+        "Mind": 3,
+        "Soul": 2
+       },
+       "perms": [
+        {
+         "text": "spot a tail",
+         "root": "Mind"
+        },
+        {
+         "text": "call on my old gang",
+         "root": "Soul"
+        }
+       ]
+      },
+      {
+       "idea": "k-divination",
+       "text": "A scryer who reads ink in water",
+       "roots": {
+        "Body": 0,
+        "Mind": 3,
+        "Soul": 2
+       },
+       "perms": [
+        {
+         "text": "get an audience with anyone curious",
+         "root": "Soul"
+        },
+        {
+         "text": "see an object’s past",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "spear",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Thrown"
+       ]
+      },
+      {
+       "text": "surgeon’s tools",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "chain shirt",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "coal horn",
+       "kind": "vessel",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "carved staff",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Family seal"
+     },
+     "attuned": [
+      {
+       "name": "The Ferryman’s Lantern",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Mind",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Through fog and dark water",
+         "root": "Mind",
+         "text": "2 steps on every roll you find your way with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We held the same wall in the border war.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find out who burned my order’s library",
+     "name": "Yarra",
+     "pronoun": "him",
+     "blurb": "",
+     "trouble": [
+      "I’ve seen my own death"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "Street survivor",
+     "A scryer who reads ink in water"
+    ],
+    "perms": [
+     {
+      "text": "spot a tail",
+      "root": "Mind"
+     },
+     {
+      "text": "call on my old gang",
+      "root": "Soul"
+     },
+     {
+      "text": "get an audience with anyone curious",
+      "root": "Soul"
+     },
+     {
+      "text": "see an object’s past",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Face",
+     "Oracle"
+    ],
+    "items": [
+     "spear",
+     "surgeon’s tools",
+     "chain shirt",
+     "coal horn",
+     "carved staff",
+     "The Ferryman’s Lantern"
+    ],
+    "attuned": [
+     "The Ferryman’s Lantern"
+    ],
+    "awk": [
+     "Through fog and dark water"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Family seal",
+    "aspiration": "Find out who burned my order’s library",
+    "trouble": [
+     "I’ve seen my own death"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r1",
+    "crew": "own",
+    "name": "Perin",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Warrior",
+      "Warrior"
+     ],
+     "have": [
+      [
+       "Parry"
+      ],
+      [
+       "Push"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-sailor",
+       "text": "First mate to a pirate queen",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "find a berth in any port",
+         "root": "Mind"
+        },
+        {
+         "text": "climb the rigging",
+         "root": "Body"
+        },
+        {
+         "text": "read the stars",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-druid",
+       "text": "The green witch of the Thornwood",
+       "roots": {
+        "Body": 0,
+        "Mind": 0,
+        "Soul": 5
+       },
+       "perms": [
+        {
+         "text": "speak with birds",
+         "root": "Soul"
+        },
+        {
+         "text": "calm an animal",
+         "root": "Soul"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "staff",
+       "kind": "weapon",
+       "tier": 3,
+       "root": "",
+       "props": [
+        "Reach",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "Perfect set of picks",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Plate armour",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "bone flute",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Quartermaster’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Silver locket"
+     },
+     "attuned": [
+      {
+       "name": "Brother Amis’s Skull",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "Fussy",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Every tongue",
+         "root": "Mind",
+         "text": "he reads you anything that’s ever been written down, in any language"
+        },
+        {
+         "name": "Where I’m standing",
+         "root": "Mind",
+         "text": "he tells you the history of the old place you’re standing in"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Isolde",
+       "text": "I keep her secrets at court. She keeps mine.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "We came up on the same streets. She never asks why.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "The fence",
+       "text": "I owe a debt I would rather not discuss.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Own the score of a lifetime",
+     "name": "Perin",
+     "pronoun": "him",
+     "blurb": "",
+     "trouble": [
+      "the grove’s keepers want me back"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "First mate to a pirate queen",
+     "The green witch of the Thornwood",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "climb the rigging",
+      "root": "Body"
+     },
+     {
+      "text": "read the stars",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "speak with birds",
+      "root": "Soul"
+     },
+     {
+      "text": "calm an animal",
+      "root": "Soul"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Warrior",
+     "Warrior",
+     "Hunter"
+    ],
+    "items": [
+     "staff",
+     "Perfect set of picks",
+     "Plate armour",
+     "bone flute",
+     "Quartermaster’s pack",
+     "Brother Amis’s Skull",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "Brother Amis’s Skull",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "Every tongue",
+     "Where I’m standing",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Isolde",
+      "text": "I keep her secrets at court. She keeps mine.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "We came up on the same streets. She never asks why.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Silver locket",
+    "aspiration": "Own the score of a lifetime",
+    "trouble": [
+     "the grove’s keepers want me back"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r2",
+    "crew": "own",
+    "name": "Doris",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Oracle",
+      "Shadow"
+     ],
+     "have": [
+      [
+       "Borrowed time",
+       "Hold it"
+      ],
+      [
+       "Gone into the dark",
+       "I had it planned"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-scholar",
+       "text": "The lawyer who’s never lost a case",
+       "roots": {
+        "Body": 0,
+        "Mind": 5,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "find what I need in any library",
+         "root": "Mind"
+        },
+        {
+         "text": "find a hidden way into an old building",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-streetwise",
+       "text": "A smuggler who’s never lost a cargo",
+       "roots": {
+        "Body": 2,
+        "Mind": 3,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "slip a watch patrol",
+         "root": "Body"
+        },
+        {
+         "text": "know the black market’s prices",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "staff",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "spyglass",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "helmet",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "buckler",
+       "kind": "guard",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "silver bell",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Wedding band"
+     },
+     "attuned": [
+      {
+       "name": "The Bosun’s Axe",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Breaker",
+        "Thrown"
+       ],
+       "stage": "Awakened",
+       "catch": "Marked",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Bite deep",
+         "root": "Body",
+         "text": "2 steps on every roll you fight with it"
+        },
+        {
+         "name": "Up any hull",
+         "root": "Body",
+         "text": "its hook takes you up any hull or wall you can reach, at full stride and with no roll"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Isolde",
+       "text": "I swore to her father I would keep her alive.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "I owe her for the night she hid me from the watch.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We have never agreed on anything.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find the thing that took my brother, and put it down",
+     "name": "Doris",
+     "pronoun": "him",
+     "blurb": "",
+     "trouble": [
+      "my old gang wants me back"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The lawyer who’s never lost a case",
+     "A smuggler who’s never lost a cargo"
+    ],
+    "perms": [
+     {
+      "text": "find what I need in any library",
+      "root": "Mind"
+     },
+     {
+      "text": "find a hidden way into an old building",
+      "root": "Mind"
+     },
+     {
+      "text": "slip a watch patrol",
+      "root": "Body"
+     },
+     {
+      "text": "know the black market’s prices",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Oracle",
+     "Shadow"
+    ],
+    "items": [
+     "staff",
+     "spyglass",
+     "helmet",
+     "buckler",
+     "silver bell",
+     "The Bosun’s Axe"
+    ],
+    "attuned": [
+     "The Bosun’s Axe"
+    ],
+    "awk": [
+     "Bite deep",
+     "Up any hull"
+    ],
+    "threads": [
+     {
+      "person": "Isolde",
+      "text": "I swore to her father I would keep her alive.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "I owe her for the night she hid me from the watch.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "We have never agreed on anything.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Wedding band",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "my old gang wants me back"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r3",
+    "crew": "own",
+    "name": "Iso",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Leader",
+      "Leader"
+     ],
+     "have": [
+      [
+       "On me",
+       "Everyone gets it"
+      ],
+      [
+       "Go again",
+       "Change of plan"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-sailor",
+       "text": "The navigator who brought the Gull home",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "read the stars",
+         "root": "Mind"
+        },
+        {
+         "text": "sail anything with a mast",
+         "root": "Body"
+        },
+        {
+         "text": "know when the sea’s about to turn",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-captain",
+       "text": "A sergeant who lost his stripes",
+       "roots": {
+        "Body": 0,
+        "Mind": 0,
+        "Soul": 5
+       },
+       "perms": [
+        {
+         "text": "keep a crew together",
+         "root": "Soul"
+        },
+        {
+         "text": "bring a frightened crowd to order",
+         "root": "Soul"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "war hammer",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Breaker"
+       ]
+      },
+      {
+       "text": "a hooded cloak",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "chain shirt",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "hunter’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "carved staff",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Old letter"
+     },
+     "attuned": [
+      {
+       "name": "The Dancing Master’s Coat",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Mind",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Never a foot wrong",
+         "root": "Body",
+         "text": "2 steps on every roll you make on a dance floor"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Wren",
+       "text": "We held the same wall in the border war.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find the thing that took my brother, and put it down",
+     "name": "Iso",
+     "pronoun": "them",
+     "blurb": "",
+     "trouble": [
+      "the families of the soldiers I lost blame me"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The navigator who brought the Gull home",
+     "A sergeant who lost his stripes",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "sail anything with a mast",
+      "root": "Body"
+     },
+     {
+      "text": "know when the sea’s about to turn",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "keep a crew together",
+      "root": "Soul"
+     },
+     {
+      "text": "bring a frightened crowd to order",
+      "root": "Soul"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Leader",
+     "Leader",
+     "Hunter"
+    ],
+    "items": [
+     "war hammer",
+     "a hooded cloak",
+     "chain shirt",
+     "hunter’s pack",
+     "carved staff",
+     "The Dancing Master’s Coat",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "The Dancing Master’s Coat",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "Never a foot wrong",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Wren",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Old letter",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "the families of the soldiers I lost blame me"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r4",
+    "crew": "own",
+    "name": "Zelra",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Hunter",
+      "Elementalist"
+     ],
+     "have": [
+      [
+       "Head it off"
+      ],
+      [
+       "Linger"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-ranger",
+       "text": "The archer who never misses twice",
+       "roots": {
+        "Body": 2,
+        "Mind": 2,
+        "Soul": 1
+       },
+       "perms": [
+        {
+         "text": "follow any trail",
+         "root": "Body"
+        },
+        {
+         "text": "call on an old comrade",
+         "root": "Soul"
+        },
+        {
+         "text": "know a beast’s habits",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-sorcerer",
+       "text": "The last fire-speaker of the Ember Court",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "read old fire-signs",
+         "root": "Mind"
+        },
+        {
+         "text": "light a room with a word",
+         "root": "Soul"
+        },
+        {
+         "text": "know a fire-speaker’s work",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "whip",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Grapple"
+       ]
+      },
+      {
+       "text": "spyglass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "chain shirt",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "crowbar",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "hunter’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Wedding band"
+     },
+     "attuned": [
+      {
+       "name": "Sister Hale’s Thimble",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Stitch a wound closed",
+         "root": "Body",
+         "text": "add 3 to what every heal you make with it rolls, and it’s 2 steps on a heal roll"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Isolde",
+       "text": "She is the only one who is not afraid of me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He has guarded me since I was twelve.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We have never agreed on anything.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find the thing that took my brother, and put it down",
+     "name": "Zelra",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "fire answers my temper"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The archer who never misses twice",
+     "The last fire-speaker of the Ember Court"
+    ],
+    "perms": [
+     {
+      "text": "follow any trail",
+      "root": "Body"
+     },
+     {
+      "text": "call on an old comrade",
+      "root": "Soul"
+     },
+     {
+      "text": "know a beast’s habits",
+      "root": "Mind"
+     },
+     {
+      "text": "read old fire-signs",
+      "root": "Mind"
+     },
+     {
+      "text": "light a room with a word",
+      "root": "Soul"
+     },
+     {
+      "text": "know a fire-speaker’s work",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Hunter",
+     "Elementalist"
+    ],
+    "items": [
+     "whip",
+     "spyglass",
+     "chain shirt",
+     "crowbar",
+     "hunter’s pack",
+     "Sister Hale’s Thimble"
+    ],
+    "attuned": [
+     "Sister Hale’s Thimble"
+    ],
+    "awk": [
+     "Stitch a wound closed"
+    ],
+    "threads": [
+     {
+      "person": "Isolde",
+      "text": "She is the only one who is not afraid of me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He has guarded me since I was twelve.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "We have never agreed on anything.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     }
+    ],
+    "keepsake": "Wedding band",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "fire answers my temper"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r5",
+    "crew": "own",
+    "name": "Yarwen",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Face",
+      "Teleporter"
+     ],
+     "have": [
+      [
+       "Keep them sweet",
+       "Bought and paid for"
+      ],
+      [
+       "Keyhole",
+       "Leave a door"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-enchantment",
+       "text": "Master of the Quiet Word",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "read someone’s mood",
+         "root": "Mind"
+        },
+        {
+         "text": "make someone like me",
+         "root": "Soul"
+        },
+        {
+         "text": "put a moment of fear in someone",
+         "root": "Soul"
+        },
+        {
+         "text": "know what someone wants most",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-phase",
+       "text": "A blink-mage from the College",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "feel a hidden room",
+         "root": "Mind"
+        },
+        {
+         "text": "slip out of any grip",
+         "root": "Body"
+        },
+        {
+         "text": "let a blow pass through me",
+         "root": "Body"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "longbow",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Long",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "a hooded cloak",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "helmet",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Letter of introduction"
+     },
+     "attuned": [
+      {
+       "name": "Lady Quell’s Ring",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "One of the old families",
+         "root": "Soul",
+         "text": "2 steps on every roll where the old families take you for one of their own"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Bram",
+       "text": "He is the only one who can keep up with me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "She smuggled me out of the Ember Court. I owe her my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "I swore to her father I would keep her alive.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Own the score of a lifetime",
+     "name": "Yarwen",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "the last mind I touched still talks to me"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "Master of the Quiet Word",
+     "A blink-mage from the College",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "make someone like me",
+      "root": "Soul"
+     },
+     {
+      "text": "put a moment of fear in someone",
+      "root": "Soul"
+     },
+     {
+      "text": "know what someone wants most",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "feel a hidden room",
+      "root": "Mind"
+     },
+     {
+      "text": "slip out of any grip",
+      "root": "Body"
+     },
+     {
+      "text": "let a blow pass through me",
+      "root": "Body"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Face",
+     "Teleporter",
+     "Hunter"
+    ],
+    "items": [
+     "longbow",
+     "a hooded cloak",
+     "helmet",
+     "Lady Quell’s Ring",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "Lady Quell’s Ring",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "One of the old families",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Bram",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Isolde",
+      "text": "I swore to her father I would keep her alive.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Letter of introduction",
+    "aspiration": "Own the score of a lifetime",
+    "trouble": [
+     "the last mind I touched still talks to me"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r6",
+    "crew": "own",
+    "name": "Kelia",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Warrior",
+      "Elementalist"
+     ],
+     "have": [
+      [
+       "Not just fights",
+       "Parry"
+      ],
+      [
+       "Change the weather",
+       "Stay close"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-kinesis",
+       "text": "The mind-mover of the College",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "catch anything that falls",
+         "root": "Body"
+        },
+        {
+         "text": "lift something heavy with my mind",
+         "root": "Body"
+        },
+        {
+         "text": "shove a man without touching him",
+         "root": "Body"
+        }
+       ]
+      },
+      {
+       "idea": "k-sorcerer",
+       "text": "The candle-witch of the docks",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "feel every flame in a room",
+         "root": "Mind"
+        },
+        {
+         "text": "light a room with a word",
+         "root": "Soul"
+        },
+        {
+         "text": "burn through rope or wood",
+         "root": "Soul"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "dagger",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Thrown",
+        "Concealed",
+        "Quick"
+       ]
+      },
+      {
+       "text": "surgeon’s tools",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "chain shirt",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "Shield",
+       "kind": "guard",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Silver locket"
+     },
+     "attuned": [
+      {
+       "name": "Captain Marrow’s Rapier",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Piercing"
+       ],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Never lost",
+         "root": "Body",
+         "text": "2 steps on every roll you fight with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He is the only one who can keep up with me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "She knows more about my brother than she has said.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Burn the Ember Court down, or take it back",
+     "name": "Kelia",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "my nose bleeds when I push too hard"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The mind-mover of the College",
+     "The candle-witch of the docks"
+    ],
+    "perms": [
+     {
+      "text": "catch anything that falls",
+      "root": "Body"
+     },
+     {
+      "text": "lift something heavy with my mind",
+      "root": "Body"
+     },
+     {
+      "text": "shove a man without touching him",
+      "root": "Body"
+     },
+     {
+      "text": "feel every flame in a room",
+      "root": "Mind"
+     },
+     {
+      "text": "light a room with a word",
+      "root": "Soul"
+     },
+     {
+      "text": "burn through rope or wood",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Warrior",
+     "Elementalist"
+    ],
+    "items": [
+     "dagger",
+     "surgeon’s tools",
+     "chain shirt",
+     "Shield",
+     "Captain Marrow’s Rapier"
+    ],
+    "attuned": [
+     "Captain Marrow’s Rapier"
+    ],
+    "awk": [
+     "Never lost"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She knows more about my brother than she has said.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Silver locket",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "my nose bleeds when I push too hard"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r7",
+    "crew": "own",
+    "name": "Zelia",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Elementalist",
+      "Elementalist"
+     ],
+     "have": [
+      [
+       "Push",
+       "Shield of the storm"
+      ],
+      [
+       "Sculpt",
+       "Ride the line"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-sorcerer",
+       "text": "The candle-witch of the docks",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "burn through rope or wood",
+         "root": "Soul"
+        },
+        {
+         "text": "feel every flame in a room",
+         "root": "Mind"
+        },
+        {
+         "text": "make a fire leap where I point",
+         "root": "Soul"
+        }
+       ]
+      },
+      {
+       "idea": "k-scholar",
+       "text": "The lawyer who’s never lost a case",
+       "roots": {
+        "Body": 0,
+        "Mind": 5,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "know the law",
+         "root": "Mind"
+        },
+        {
+         "text": "read any hand",
+         "root": "Mind"
+        },
+        {
+         "text": "read an old map",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "whip",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Grapple"
+       ]
+      },
+      {
+       "text": "surgeon’s tools",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "a deck of the order’s cards",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "a hooded cloak",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Coin from home"
+     },
+     "attuned": [
+      {
+       "name": "Lady Quell’s Ring",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "One of the old families",
+         "root": "Soul",
+         "text": "2 steps on every roll where the old families take you for one of their own"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Get a seat at the table that ruined my family",
+     "name": "Zelia",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "knows a secret the temple wants buried"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The candle-witch of the docks",
+     "The lawyer who’s never lost a case",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "feel every flame in a room",
+      "root": "Mind"
+     },
+     {
+      "text": "make a fire leap where I point",
+      "root": "Soul"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "know the law",
+      "root": "Mind"
+     },
+     {
+      "text": "read any hand",
+      "root": "Mind"
+     },
+     {
+      "text": "read an old map",
+      "root": "Mind"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Elementalist",
+     "Elementalist",
+     "Hunter"
+    ],
+    "items": [
+     "whip",
+     "surgeon’s tools",
+     "a deck of the order’s cards",
+     "a hooded cloak",
+     "Lady Quell’s Ring",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "Lady Quell’s Ring",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "One of the old families",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Coin from home",
+    "aspiration": "Get a seat at the table that ruined my family",
+    "trouble": [
+     "knows a secret the temple wants buried"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r8",
+    "crew": "own",
+    "name": "Fenan",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Shifter",
+      "Elementalist"
+     ],
+     "have": [
+      [
+       "Share the shape"
+      ],
+      [
+       "Raise it",
+       "Push"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-druid",
+       "text": "The green witch of the Thornwood",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "know tomorrow’s weather",
+         "root": "Mind"
+        },
+        {
+         "text": "find water anywhere",
+         "root": "Mind"
+        },
+        {
+         "text": "call on the grove’s beasts",
+         "root": "Soul"
+        },
+        {
+         "text": "speak with birds",
+         "root": "Soul"
+        }
+       ]
+      },
+      {
+       "idea": "k-sorcerer",
+       "text": "Master of the Red Flame",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "feel every flame in a room",
+         "root": "Mind"
+        },
+        {
+         "text": "burn through rope or wood",
+         "root": "Soul"
+        },
+        {
+         "text": "know a fire-speaker’s work",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "throwing knives",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Thrown",
+        "Concealed",
+        "Quick"
+       ]
+      },
+      {
+       "text": "spyglass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "soft-soled boots",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "book of workings",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Old letter"
+     },
+     "attuned": [
+      {
+       "name": "The Abbot’s Ledger",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Every debt to the abbey",
+         "root": "Mind",
+         "text": "the GM tells you who owed the old abbey, and how much"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "She smuggled me out of the Ember Court. I owe her my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "She is the only one who is not afraid of me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "The fence",
+       "text": "I owe a debt I would rather not discuss.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Burn the Ember Court down, or take it back",
+     "name": "Fenan",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "raised by wolves, and it shows"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The green witch of the Thornwood",
+     "Master of the Red Flame"
+    ],
+    "perms": [
+     {
+      "text": "know tomorrow’s weather",
+      "root": "Mind"
+     },
+     {
+      "text": "find water anywhere",
+      "root": "Mind"
+     },
+     {
+      "text": "call on the grove’s beasts",
+      "root": "Soul"
+     },
+     {
+      "text": "speak with birds",
+      "root": "Soul"
+     },
+     {
+      "text": "feel every flame in a room",
+      "root": "Mind"
+     },
+     {
+      "text": "burn through rope or wood",
+      "root": "Soul"
+     },
+     {
+      "text": "know a fire-speaker’s work",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Shifter",
+     "Elementalist"
+    ],
+    "items": [
+     "throwing knives",
+     "spyglass",
+     "soft-soled boots",
+     "book of workings",
+     "The Abbot’s Ledger"
+    ],
+    "attuned": [
+     "The Abbot’s Ledger"
+    ],
+    "awk": [
+     "Every debt to the abbey"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She is the only one who is not afraid of me.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Old letter",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "raised by wolves, and it shows"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r9",
+    "crew": "own",
+    "name": "Arra",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Shadow",
+      "Oracle"
+     ],
+     "have": [
+      [
+       "Push",
+       "Not done yet"
+      ],
+      [
+       "I’ll take that",
+       "Another glimpse"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-streetwise",
+       "text": "A smuggler who’s never lost a cargo",
+       "roots": {
+        "Body": 2,
+        "Mind": 3,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "know who runs which street",
+         "root": "Mind"
+        },
+        {
+         "text": "hear what the street’s saying",
+         "root": "Mind"
+        },
+        {
+         "text": "slip a watch patrol",
+         "root": "Body"
+        }
+       ]
+      },
+      {
+       "idea": "k-warlock",
+       "text": "The bone-caster who cursed a king",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "put bad luck on someone",
+         "root": "Soul"
+        },
+        {
+         "text": "find a village’s dirty secrets",
+         "root": "Mind"
+        },
+        {
+         "text": "spoil food and drink",
+         "root": "Soul"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "throwing knives",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Thrown",
+        "Concealed",
+        "Quick"
+       ]
+      },
+      {
+       "text": "spyglass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "surgeon’s roll",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "silver bell",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Wedding band"
+     },
+     "attuned": [
+      {
+       "name": "Brother Amis’s Skull",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Every tongue",
+         "root": "Mind",
+         "text": "he reads you anything that’s ever been written down, in any language"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We held the same wall in the border war.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find the thing that took my brother, and put it down",
+     "name": "Arra",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "the watch has my name"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "A smuggler who’s never lost a cargo",
+     "The bone-caster who cursed a king",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "hear what the street’s saying",
+      "root": "Mind"
+     },
+     {
+      "text": "slip a watch patrol",
+      "root": "Body"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "put bad luck on someone",
+      "root": "Soul"
+     },
+     {
+      "text": "find a village’s dirty secrets",
+      "root": "Mind"
+     },
+     {
+      "text": "spoil food and drink",
+      "root": "Soul"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Shadow",
+     "Oracle",
+     "Hunter"
+    ],
+    "items": [
+     "throwing knives",
+     "spyglass",
+     "surgeon’s roll",
+     "silver bell",
+     "Brother Amis’s Skull",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "Brother Amis’s Skull",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "Every tongue",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Wren",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Wedding band",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "the watch has my name"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r10",
+    "crew": "own",
+    "name": "Ulric",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Shifter",
+      "Leader"
+     ],
+     "have": [
+      [
+       "Another skin",
+       "Kin"
+      ],
+      [
+       "Rally them"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-druid",
+       "text": "Keeper of the old grove",
+       "roots": {
+        "Body": 2,
+        "Mind": 1,
+        "Soul": 2
+       },
+       "perms": [
+        {
+         "text": "live off the land anywhere",
+         "root": "Body"
+        },
+        {
+         "text": "track by scent",
+         "root": "Body"
+        },
+        {
+         "text": "calm an animal",
+         "root": "Soul"
+        },
+        {
+         "text": "know tomorrow’s weather",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-captain",
+       "text": "A sergeant who lost his stripes",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "give orders people follow",
+         "root": "Soul"
+        },
+        {
+         "text": "read a battlefield",
+         "root": "Mind"
+        },
+        {
+         "text": "plan an ambush",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "crossbow",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Long",
+        "Piercing",
+        "Reload",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "soft-soled boots",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "crowbar",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Quartermaster’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Coin from home"
+     },
+     "attuned": [
+      {
+       "name": "The Lookout’s Glass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "To the horizon",
+         "root": "Mind",
+         "text": "2 steps on every roll you make spotting something with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "She is the only one who is not afraid of me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We have never agreed on anything.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He is the only one who can keep up with me.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Get a seat at the table that ruined my family",
+     "name": "Ulric",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "sworn to an order I disagree with"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "Keeper of the old grove",
+     "A sergeant who lost his stripes"
+    ],
+    "perms": [
+     {
+      "text": "live off the land anywhere",
+      "root": "Body"
+     },
+     {
+      "text": "track by scent",
+      "root": "Body"
+     },
+     {
+      "text": "calm an animal",
+      "root": "Soul"
+     },
+     {
+      "text": "know tomorrow’s weather",
+      "root": "Mind"
+     },
+     {
+      "text": "give orders people follow",
+      "root": "Soul"
+     },
+     {
+      "text": "read a battlefield",
+      "root": "Mind"
+     },
+     {
+      "text": "plan an ambush",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Shifter",
+     "Leader"
+    ],
+    "items": [
+     "crossbow",
+     "soft-soled boots",
+     "crowbar",
+     "Quartermaster’s pack",
+     "The Lookout’s Glass"
+    ],
+    "attuned": [
+     "The Lookout’s Glass"
+    ],
+    "awk": [
+     "To the horizon"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She is the only one who is not afraid of me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Wren",
+      "text": "We have never agreed on anything.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Bram",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     }
+    ],
+    "keepsake": "Coin from home",
+    "aspiration": "Get a seat at the table that ruined my family",
+    "trouble": [
+     "sworn to an order I disagree with"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r11",
+    "crew": "own",
+    "name": "Rosin",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Leader",
+      "Shadow"
+     ],
+     "have": [
+      [
+       "Rally them",
+       "Lead from the front"
+      ],
+      [
+       "Light fingers"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-courtier",
+       "text": "The Duke’s ear",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "know the rival house’s every move",
+         "root": "Mind"
+        },
+        {
+         "text": "speak for my house",
+         "root": "Soul"
+        },
+        {
+         "text": "host a dinner people talk about",
+         "root": "Soul"
+        }
+       ]
+      },
+      {
+       "idea": "k-face",
+       "text": "A smile the whole court trusts",
+       "roots": {
+        "Body": 0,
+        "Mind": 3,
+        "Soul": 2
+       },
+       "perms": [
+        {
+         "text": "spot an easy mark",
+         "root": "Mind"
+        },
+        {
+         "text": "read a room in a glance",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "Sword",
+       "kind": "weapon",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "spyglass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "bandolier",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "carved staff",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "surgeon’s tools",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Old letter"
+     },
+     "attuned": [
+      {
+       "name": "The Lookout’s Glass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "To the horizon",
+         "root": "Mind",
+         "text": "2 steps on every roll you make spotting something with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "I keep her secrets at court. She keeps mine.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He once carried me out of a fire. I have never said thank you.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Find the thing that took my brother, and put it down",
+     "name": "Rosin",
+     "pronoun": "him",
+     "blurb": "",
+     "trouble": [
+      "my family’s debts"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The Duke’s ear",
+     "A smile the whole court trusts",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "speak for my house",
+      "root": "Soul"
+     },
+     {
+      "text": "host a dinner people talk about",
+      "root": "Soul"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "spot an easy mark",
+      "root": "Mind"
+     },
+     {
+      "text": "read a room in a glance",
+      "root": "Mind"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Leader",
+     "Shadow",
+     "Hunter"
+    ],
+    "items": [
+     "Sword",
+     "spyglass",
+     "bandolier",
+     "carved staff",
+     "surgeon’s tools",
+     "The Lookout’s Glass",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "The Lookout’s Glass",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "To the horizon",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "I keep her secrets at court. She keeps mine.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Bram",
+      "text": "He once carried me out of a fire. I have never said thank you.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Old letter",
+    "aspiration": "Find the thing that took my brother, and put it down",
+    "trouble": [
+     "my family’s debts"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r12",
+    "crew": "own",
+    "name": "Edwen",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Elementalist",
+      "Bard"
+     ],
+     "have": [
+      [
+       "Linger",
+       "Push"
+      ],
+      [
+       "Sing them through it"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-sorcerer",
+       "text": "The last fire-speaker of the Ember Court",
+       "roots": {
+        "Body": 0,
+        "Mind": 0,
+        "Soul": 5
+       },
+       "perms": [
+        {
+         "text": "make a fire leap where I point",
+         "root": "Soul"
+        },
+        {
+         "text": "throw fire",
+         "root": "Soul"
+        },
+        {
+         "text": "smother a fire with a word",
+         "root": "Soul"
+        },
+        {
+         "text": "light a room with a word",
+         "root": "Soul"
+        }
+       ]
+      },
+      {
+       "idea": "k-bard",
+       "text": "The best voice on the coast",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "make people laugh",
+         "root": "Soul"
+        },
+        {
+         "text": "know the old songs",
+         "root": "Mind"
+        },
+        {
+         "text": "get into any party",
+         "root": "Soul"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "net",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Grapple",
+        "Thrown"
+       ]
+      },
+      {
+       "text": "Perfect set of picks",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Quartermaster’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Shield",
+       "kind": "guard",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Letter of introduction"
+     },
+     "attuned": [
+      {
+       "name": "The Lookout’s Glass",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "To the horizon",
+         "root": "Mind",
+         "text": "2 steps on every roll you make spotting something with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "I am the only one who knows her real name.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He has guarded me since I was twelve.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "She stole the book that started all this.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Wren",
+       "text": "We held the same wall in the border war.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Burn the Ember Court down, or take it back",
+     "name": "Edwen",
+     "pronoun": "them",
+     "blurb": "",
+     "trouble": [
+      "fire answers my temper"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The last fire-speaker of the Ember Court",
+     "The best voice on the coast"
+    ],
+    "perms": [
+     {
+      "text": "make a fire leap where I point",
+      "root": "Soul"
+     },
+     {
+      "text": "throw fire",
+      "root": "Soul"
+     },
+     {
+      "text": "smother a fire with a word",
+      "root": "Soul"
+     },
+     {
+      "text": "light a room with a word",
+      "root": "Soul"
+     },
+     {
+      "text": "make people laugh",
+      "root": "Soul"
+     },
+     {
+      "text": "know the old songs",
+      "root": "Mind"
+     },
+     {
+      "text": "get into any party",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Elementalist",
+     "Bard"
+    ],
+    "items": [
+     "net",
+     "Perfect set of picks",
+     "Quartermaster’s pack",
+     "Shield",
+     "The Lookout’s Glass"
+    ],
+    "attuned": [
+     "The Lookout’s Glass"
+    ],
+    "awk": [
+     "To the horizon"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "I am the only one who knows her real name.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He has guarded me since I was twelve.",
+      "kind": "bond"
+     },
+     {
+      "person": "Vesk",
+      "text": "She stole the book that started all this.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Wren",
+      "text": "We held the same wall in the border war.",
+      "kind": "bond"
+     }
+    ],
+    "keepsake": "Letter of introduction",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "fire answers my temper"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r13",
+    "crew": "own",
+    "name": "Kelen",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Hunter",
+      "Bloodsworn"
+     ],
+     "have": [
+      [
+       "Mark the way"
+      ],
+      [
+       "Scab over",
+       "Mine to take"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-investigator",
+       "text": "The coroner who sees what the dead saw",
+       "roots": {
+        "Body": 0,
+        "Mind": 5,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "read a crime scene",
+         "root": "Mind"
+        },
+        {
+         "text": "know how a criminal thinks",
+         "root": "Mind"
+        },
+        {
+         "text": "question a witness",
+         "root": "Mind"
+        },
+        {
+         "text": "know the watch’s habits",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-warrior",
+       "text": "A sellsword with a long memory",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "spot a hired blade",
+         "root": "Mind"
+        },
+        {
+         "text": "finish a fight fast",
+         "root": "Body"
+        },
+        {
+         "text": "fight in tight spaces",
+         "root": "Body"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "whip",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Grapple"
+       ]
+      },
+      {
+       "text": "hammer and pitons",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "Plate armour",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "reliquary",
+       "kind": "vessel",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Family seal"
+     },
+     "attuned": [
+      {
+       "name": "The Gatekeeper’s Plate",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "Loud",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Turn the blow",
+         "root": "Body",
+         "text": "2 steps on your Body when the telegraphs land at it"
+        },
+        {
+         "name": "Hold the gate",
+         "root": "Body",
+         "text": "2 steps on every roll you make holding a gate, a stair or a doorway"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Bram",
+       "text": "He is the only one who can keep up with me.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Dorrie",
+       "text": "She smuggled me out of the Ember Court. I owe her my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "She knows more about my brother than she has said.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Vesk",
+       "text": "We came up on the same streets. She never asks why.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Burn the Ember Court down, or take it back",
+     "name": "Kelen",
+     "pronoun": "them",
+     "blurb": "",
+     "trouble": [
+      "the watch hates me"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The coroner who sees what the dead saw",
+     "A sellsword with a long memory",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "know how a criminal thinks",
+      "root": "Mind"
+     },
+     {
+      "text": "question a witness",
+      "root": "Mind"
+     },
+     {
+      "text": "know the watch’s habits",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "spot a hired blade",
+      "root": "Mind"
+     },
+     {
+      "text": "finish a fight fast",
+      "root": "Body"
+     },
+     {
+      "text": "fight in tight spaces",
+      "root": "Body"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Hunter",
+     "Bloodsworn",
+     "Hunter"
+    ],
+    "items": [
+     "whip",
+     "hammer and pitons",
+     "Plate armour",
+     "reliquary",
+     "The Gatekeeper’s Plate",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "The Gatekeeper’s Plate",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "Turn the blow",
+     "Hold the gate",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Bram",
+      "text": "He is the only one who can keep up with me.",
+      "kind": "bond"
+     },
+     {
+      "person": "Dorrie",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "She knows more about my brother than she has said.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Vesk",
+      "text": "We came up on the same streets. She never asks why.",
+      "kind": "bond"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Family seal",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "the watch hates me"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r14",
+    "crew": "own",
+    "name": "Oso",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Guardian",
+      "Warrior"
+     ],
+     "have": [
+      [
+       "Stand firm",
+       "Reach them"
+      ],
+      [
+       "Not just fights"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-guardian",
+       "text": "The bodyguard who’s never lost a client",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "lift what two men can’t",
+         "root": "Body"
+        },
+        {
+         "text": "hold a doorway",
+         "root": "Body"
+        },
+        {
+         "text": "know when my charge is lying",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-kinesis",
+       "text": "The mind-mover of the College",
+       "roots": {
+        "Body": 2,
+        "Mind": 3,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "leap a wide gap",
+         "root": "Body"
+        },
+        {
+         "text": "catch anything that falls",
+         "root": "Body"
+        },
+        {
+         "text": "spot a College agent",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "staff",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "a hooded cloak",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "helmet",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "soft-soled boots",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "hunter’s pack",
+       "kind": "pack",
+       "tier": 2,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Coin from home"
+     },
+     "attuned": [
+      {
+       "name": "The Dancing Master’s Coat",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "Slow",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Never a foot wrong",
+         "root": "Body",
+         "text": "2 steps on every roll you make on a dance floor"
+        },
+        {
+         "name": "Unruffled",
+         "root": "Mind",
+         "text": "2 steps on your Mind when the telegraphs land at it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Vesk",
+       "text": "We came up on the same streets. She never asks why.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "I swore to her father I would keep her alive.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "The fence",
+       "text": "I owe a debt I would rather not discuss.",
+       "kind": "hostile",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He has guarded me since I was twelve.",
+       "kind": "bond",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Get a seat at the table that ruined my family",
+     "name": "Oso",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "can’t leave anyone behind"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "",
+     "grown": [],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The bodyguard who’s never lost a client",
+     "The mind-mover of the College"
+    ],
+    "perms": [
+     {
+      "text": "lift what two men can’t",
+      "root": "Body"
+     },
+     {
+      "text": "hold a doorway",
+      "root": "Body"
+     },
+     {
+      "text": "know when my charge is lying",
+      "root": "Mind"
+     },
+     {
+      "text": "leap a wide gap",
+      "root": "Body"
+     },
+     {
+      "text": "catch anything that falls",
+      "root": "Body"
+     },
+     {
+      "text": "spot a College agent",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Guardian",
+     "Warrior"
+    ],
+    "items": [
+     "staff",
+     "a hooded cloak",
+     "helmet",
+     "soft-soled boots",
+     "hunter’s pack",
+     "The Dancing Master’s Coat"
+    ],
+    "attuned": [
+     "The Dancing Master’s Coat"
+    ],
+    "awk": [
+     "Never a foot wrong",
+     "Unruffled"
+    ],
+    "threads": [
+     {
+      "person": "Vesk",
+      "text": "We came up on the same streets. She never asks why.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "I swore to her father I would keep her alive.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Bram",
+      "text": "He has guarded me since I was twelve.",
+      "kind": "bond"
+     }
+    ],
+    "keepsake": "Coin from home",
+    "aspiration": "Get a seat at the table that ruined my family",
+    "trouble": [
+     "can’t leave anyone behind"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-r15",
+    "crew": "own",
+    "name": "Peren",
+    "made": "2026-11-20T09:00:00.000Z",
+    "saved": "2026-11-20T09:00:00.000Z",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "start": 35,
+     "archs": [
+      "Elementalist",
+      "Guardian"
+     ],
+     "have": [
+      [
+       "Push"
+      ],
+      [
+       "Plant your feet"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-sorcerer",
+       "text": "The last fire-speaker of the Ember Court",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perms": [
+        {
+         "text": "light a room with a word",
+         "root": "Soul"
+        },
+        {
+         "text": "throw fire",
+         "root": "Soul"
+        },
+        {
+         "text": "know a fire-speaker’s work",
+         "root": "Mind"
+        }
+       ]
+      },
+      {
+       "idea": "k-guardian",
+       "text": "The bodyguard who’s never lost a client",
+       "roots": {
+        "Body": 3,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "stay on my feet",
+         "root": "Body"
+        },
+        {
+         "text": "spot an assassin in a crowd",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "staff",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": [
+        "Reach",
+        "Two-Handed"
+       ]
+      },
+      {
+       "text": "Perfect set of picks",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "chain shirt",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "reliquary",
+       "kind": "vessel",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "a cloak that blurs you",
+       "kind": "guard",
+       "tier": 3,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "Old letter"
+     },
+     "attuned": [
+      {
+       "name": "The Weatherwife’s Flute",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "Conspicuous",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Wind or fog",
+         "root": "Soul",
+         "text": "your tune calls a wind or a fog down on the place you’re in"
+        },
+        {
+         "name": "Any bird",
+         "root": "Soul",
+         "text": "a bird you can see comes to you"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "She smuggled me out of the Ember Court. I owe her my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Isolde",
+       "text": "I keep her secrets at court. She keeps mine.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He thinks I sold him out on the harbour job. I did not.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Burn the Ember Court down, or take it back",
+     "name": "Peren",
+     "pronoun": "him",
+     "blurb": "",
+     "trouble": [
+      "fire answers my temper"
+     ]
+    },
+    "state": {
+     "v": 5,
+     "aura": 5,
+     "conditions": [],
+     "scars": {
+      "Body": [],
+      "Mind": [],
+      "Soul": []
+     },
+     "threads": {},
+     "notes": "A line of notes",
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "climb a sheer wall",
+       "root": "Body"
+      },
+      {
+       "k": "swap",
+       "t": 0,
+       "j": 0,
+       "text": "walk through a crowd unseen",
+       "root": "Body"
+      },
+      {
+       "k": "thread",
+       "person": "Old Tam",
+       "text": "Tam lied to the watch for me",
+       "kind": "bond"
+      },
+      {
+       "k": "thread",
+       "person": "The magistrate",
+       "text": "I burned the magistrate’s ledgers",
+       "kind": "hostile"
+      },
+      {
+       "k": "title",
+       "text": "The one who has never been seen",
+       "roots": {
+        "Body": 0,
+        "Mind": 2,
+        "Soul": 3
+       },
+       "perm": {
+        "text": "vanish in a crowd",
+        "root": "Soul"
+       }
+      },
+      {
+       "k": "arch",
+       "arch": "Hunter",
+       "have": [
+        "Push"
+       ]
+      },
+      {
+       "k": "attune",
+       "name": "Grandmother’s lantern",
+       "kind": "tool",
+       "tier": 3,
+       "awk": {
+        "name": "Shows what was",
+        "root": "Mind",
+        "text": "2 steps on reading an old place"
+       }
+      },
+      {
+       "k": "item",
+       "name": "a coil of silk rope",
+       "kind": "tool",
+       "tier": 2
+      },
+      {
+       "k": "awk",
+       "a": 0,
+       "name": "It burns blue near a lie",
+       "root": "Soul",
+       "text": "2 steps on catching a liar"
+      },
+      {
+       "k": "stage",
+       "a": 0,
+       "to": "Tempered",
+       "catch": "It hums",
+       "burden": "It draws the dead"
+      }
+     ],
+     "picked": [],
+     "asp": 0,
+     "aspText": ""
+    }
+   },
+   "expect": {
+    "titles": [
+     "The last fire-speaker of the Ember Court",
+     "The bodyguard who’s never lost a client",
+     "The one who has never been seen"
+    ],
+    "perms": [
+     {
+      "text": "walk through a crowd unseen",
+      "root": "Body"
+     },
+     {
+      "text": "throw fire",
+      "root": "Soul"
+     },
+     {
+      "text": "know a fire-speaker’s work",
+      "root": "Mind"
+     },
+     {
+      "text": "climb a sheer wall",
+      "root": "Body"
+     },
+     {
+      "text": "stay on my feet",
+      "root": "Body"
+     },
+     {
+      "text": "spot an assassin in a crowd",
+      "root": "Mind"
+     },
+     {
+      "text": "vanish in a crowd",
+      "root": "Soul"
+     }
+    ],
+    "archs": [
+     "Elementalist",
+     "Guardian",
+     "Hunter"
+    ],
+    "items": [
+     "staff",
+     "Perfect set of picks",
+     "chain shirt",
+     "reliquary",
+     "a cloak that blurs you",
+     "The Weatherwife’s Flute",
+     "Grandmother’s lantern",
+     "a coil of silk rope"
+    ],
+    "attuned": [
+     "The Weatherwife’s Flute",
+     "Grandmother’s lantern"
+    ],
+    "awk": [
+     "Wind or fog",
+     "Any bird",
+     "It burns blue near a lie",
+     "Shows what was"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "She smuggled me out of the Ember Court. I owe her my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Isolde",
+      "text": "I keep her secrets at court. She keeps mine.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He thinks I sold him out on the harbour job. I did not.",
+      "kind": "hostile"
+     },
+     {
+      "person": "Old Tam",
+      "text": "Tam lied to the watch for me",
+      "kind": "bond"
+     },
+     {
+      "person": "The magistrate",
+      "text": "I burned the magistrate’s ledgers",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "Old letter",
+    "aspiration": "Burn the Ember Court down, or take it back",
+    "trouble": [
+     "fire answers my temper"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-stack",
+    "crew": "own",
+    "name": "Mara",
+    "hash": "own",
+    "build": {
+     "v": 4,
+     "start": 35,
+     "archs": [
+      "Shadow",
+      "Shadow"
+     ],
+     "have": [
+      [
+       "Push"
+      ],
+      [
+       "Vanish"
+      ]
+     ],
+     "titles": [
+      {
+       "idea": "k-rogue",
+       "text": "The best cat burglar in the city",
+       "roots": {
+        "Body": 3,
+        "Mind": 0,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "move unseen",
+         "root": "Body"
+        },
+        {
+         "text": "run the rooftops",
+         "root": "Body"
+        },
+        {
+         "text": "pick a mechanical lock",
+         "root": "Body"
+        }
+       ]
+      },
+      {
+       "idea": "k-rogue",
+       "text": "Raised by the Guild",
+       "roots": {
+        "Body": 1,
+        "Mind": 2,
+        "Soul": 0
+       },
+       "perms": [
+        {
+         "text": "know how a lock’s built",
+         "root": "Mind"
+        },
+        {
+         "text": "fight dirty with a knife",
+         "root": "Body"
+        },
+        {
+         "text": "find a buyer for anything",
+         "root": "Mind"
+        }
+       ]
+      }
+     ],
+     "items": [
+      {
+       "text": "worn leathers",
+       "kind": "armour",
+       "tier": 2,
+       "root": "Body",
+       "props": []
+      },
+      {
+       "text": "a knife",
+       "kind": "weapon",
+       "tier": 2,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "soft-soled boots",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": []
+      },
+      {
+       "text": "a set of picks",
+       "kind": "tool",
+       "tier": 3,
+       "root": "",
+       "props": []
+      }
+     ],
+     "keepsake": {
+      "text": "the first coin she ever stole"
+     },
+     "attuned": [
+      {
+       "name": "A grappling line",
+       "kind": "tool",
+       "tier": 2,
+       "root": "",
+       "props": [],
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Anywhere I can throw a hook",
+         "root": "Body",
+         "text": "2 steps on every roll she makes with it, and 2 more for each Aura"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "Bram",
+       "text": "He once carried me out of a fire. I have never said thank you.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "The fence",
+       "text": "I owe a debt I would rather not discuss.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [
+      "Dorrie. We have pulled a dozen jobs together.",
+      "Bram. He carried me out of a fire and I never thanked him.",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "aspiration": "Own the score of a lifetime",
+     "name": "",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "wanted in three districts",
+      "owes the Guild"
+     ]
+    },
+    "state": {
+     "v": 3,
+     "aura": 5,
+     "tracks": {
+      "stamina": 12,
+      "confidence": 12,
+      "resolve": 12
+     },
+     "scars": {
+      "stamina": [
+       "a limp"
+      ],
+      "confidence": [],
+      "resolve": []
+     },
+     "conditions": [],
+     "threads": {},
+     "crossed": {},
+     "picked": [],
+     "grown": [],
+     "choose": []
+    }
+   },
+   "expect": {
+    "titles": [
+     "The best cat burglar in the city",
+     "Raised by the Guild"
+    ],
+    "perms": [
+     {
+      "text": "move unseen",
+      "root": "Body"
+     },
+     {
+      "text": "run the rooftops",
+      "root": "Body"
+     },
+     {
+      "text": "pick a mechanical lock",
+      "root": "Body"
+     },
+     {
+      "text": "know how a lock’s built",
+      "root": "Mind"
+     },
+     {
+      "text": "fight dirty with a knife",
+      "root": "Body"
+     },
+     {
+      "text": "find a buyer for anything",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Shadow",
+     "Shadow"
+    ],
+    "items": [
+     "worn leathers",
+     "a knife",
+     "soft-soled boots",
+     "a set of picks",
+     "A grappling line"
+    ],
+    "attuned": [
+     "A grappling line"
+    ],
+    "awk": [
+     "Anywhere I can throw a hook"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "Bram",
+      "text": "He once carried me out of a fire. I have never said thank you.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "the first coin she ever stole",
+    "aspiration": "Own the score of a lifetime",
+    "trouble": [
+     "wanted in three districts",
+     "owes the Guild"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-v3",
+    "crew": "own",
+    "name": "Vesk",
+    "hash": "own",
+    "build": {
+     "v": 3,
+     "archs": [
+      "Shadow",
+      "Shadow"
+     ],
+     "titles": [
+      {
+       "idea": "k-rogue",
+       "text": "The best cat burglar in the city",
+       "root": "Body",
+       "specs": [
+        "Stealth",
+        "Climbing",
+        "Locks"
+       ],
+       "perms": [
+        {
+         "text": "move unseen",
+         "root": "Body",
+         "spec": "Stealth"
+        },
+        {
+         "text": "run the rooftops",
+         "root": "Body",
+         "spec": "Climbing"
+        },
+        {
+         "text": "pick a mechanical lock",
+         "root": "Body",
+         "spec": "Locks"
+        }
+       ],
+       "boons": []
+      },
+      {
+       "idea": "",
+       "text": "Raised by the Guild",
+       "root": "Mind",
+       "specs": [
+        "Locks"
+       ],
+       "perms": [
+        {
+         "text": "know how a lock’s built",
+         "root": "Mind",
+         "spec": "Locks"
+        },
+        {
+         "text": "fight dirty with a knife",
+         "root": "Body",
+         "spec": "Knives"
+        },
+        {
+         "text": "find a buyer for anything",
+         "root": "Mind",
+         "spec": "Black market"
+        }
+       ],
+       "boons": []
+      }
+     ],
+     "equipment": [
+      {
+       "text": "worn leathers",
+       "arm": "Body"
+      },
+      {
+       "text": "a knife",
+       "arm": ""
+      },
+      {
+       "text": "",
+       "arm": ""
+      }
+     ],
+     "utility": [
+      {
+       "text": "a purse of gold"
+      },
+      {
+       "text": "a smoke bomb"
+      }
+     ],
+     "keepsake": {
+      "text": "the first coin she ever stole"
+     },
+     "bag": "a bent spoon\na map of the sewers",
+     "attuned": [
+      {
+       "name": "A grappling line",
+       "props": "",
+       "stage": "Awakened",
+       "catch": "",
+       "burden": "",
+       "awk": [
+        {
+         "name": "Anywhere I can throw a hook",
+         "kind": "passive",
+         "text": "+1 on one die of every roll she makes with it"
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "We have pulled a dozen jobs. I trust her with my life.",
+       "kind": "bond",
+       "whose": ""
+      },
+      {
+       "person": "The fence",
+       "text": "I owe a debt I would rather not discuss.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Own the score of a lifetime",
+     "name": "Vesk",
+     "pronoun": "her",
+     "blurb": "",
+     "trouble": [
+      "wanted in three districts"
+     ]
+    },
+    "state": {
+     "v": 2,
+     "aura": 5,
+     "tracks": {
+      "stamina": 12
+     },
+     "scars": {
+      "stamina": []
+     },
+     "grown": [
+      {
+       "k": "perm",
+       "t": 0,
+       "text": "slip a grip",
+       "root": "Body",
+       "spec": "Stealth"
+      }
+     ],
+     "notes": "From Roots"
+    }
+   },
+   "expect": {
+    "titles": [
+     "The best cat burglar in the city",
+     "Raised by the Guild"
+    ],
+    "perms": [
+     {
+      "text": "move unseen",
+      "root": "Body"
+     },
+     {
+      "text": "run the rooftops",
+      "root": "Body"
+     },
+     {
+      "text": "pick a mechanical lock",
+      "root": "Body"
+     },
+     {
+      "text": "slip a grip",
+      "root": "Body"
+     },
+     {
+      "text": "know how a lock’s built",
+      "root": "Mind"
+     },
+     {
+      "text": "fight dirty with a knife",
+      "root": "Body"
+     },
+     {
+      "text": "find a buyer for anything",
+      "root": "Mind"
+     }
+    ],
+    "archs": [
+     "Shadow",
+     "Shadow"
+    ],
+    "items": [
+     "worn leathers",
+     "a knife",
+     "A grappling line"
+    ],
+    "attuned": [
+     "A grappling line"
+    ],
+    "awk": [
+     "Anywhere I can throw a hook"
+    ],
+    "threads": [
+     {
+      "person": "Dorrie",
+      "text": "We have pulled a dozen jobs. I trust her with my life.",
+      "kind": "bond"
+     },
+     {
+      "person": "The fence",
+      "text": "I owe a debt I would rather not discuss.",
+      "kind": "hostile"
+     }
+    ],
+    "keepsake": "the first coin she ever stole",
+    "aspiration": "Own the score of a lifetime",
+    "trouble": [
+     "wanted in three districts"
+    ]
+   }
+  },
+  {
+   "ch": {
+    "id": "own-old",
+    "crew": "own",
+    "name": "Tamsin",
+    "hash": "own",
+    "build": {
+     "v": 2,
+     "titles": [
+      {
+       "arch": "Warrior",
+       "idea": "",
+       "text": "The best blade on the docks",
+       "on": [
+        "Fight"
+       ],
+       "perms": [
+        {
+         "text": "fight with a sword",
+         "on": [
+          "Fight"
+         ]
+        },
+        {
+         "text": "read a fighter’s style",
+         "on": [
+          "Study"
+         ]
+        }
+       ]
+      },
+      {
+       "arch": "Seer",
+       "text": "Hears the tide talk",
+       "on": [
+        "Study"
+       ],
+       "perms": [
+        {
+         "text": "know when it’s about to rain",
+         "on": [
+          "Study"
+         ]
+        }
+       ]
+      }
+     ],
+     "traits": [
+      {
+       "name": "Tough",
+       "own": "like old rope"
+      }
+     ],
+     "actions": [
+      "Fight",
+      "Move",
+      "Sneak",
+      "Study",
+      "Talk"
+     ],
+     "equipment": [
+      {
+       "text": "a sword",
+       "on": [
+        "Fight"
+       ]
+      }
+     ],
+     "utility": [
+      {
+       "text": "a fishing net",
+       "on": []
+      }
+     ],
+     "keepsake": {
+      "text": "her brother’s knot",
+      "on": []
+     },
+     "bag": "a dry biscuit",
+     "attuned": [
+      {
+       "name": "The gull whistle",
+       "stage": "Awakened",
+       "perms": [
+        {
+         "text": "call a gull from anywhere",
+         "on": [
+          "Talk"
+         ]
+        }
+       ]
+      }
+     ],
+     "threads": [
+      {
+       "person": "Dorrie",
+       "text": "She owes me.",
+       "kind": "hostile",
+       "whose": ""
+      }
+     ],
+     "connect": [],
+     "aspiration": "Run the docks",
+     "name": "Tamsin",
+     "pronoun": "her"
+    },
+    "state": {
+     "aura": 4,
+     "resolve": 2,
+     "conf": 8,
+     "wound": 2,
+     "scars": [
+      "a split lip"
+     ],
+     "conditions": [],
+     "threads": {},
+     "notes": "Tam’s notes"
+    }
+   },
+   "expect": null
+  },
+  {
+   "ch": {
+    "id": "own-bare",
+    "crew": "own",
+    "name": "",
+    "hash": "own",
+    "build": {},
+    "state": {}
+   },
+   "expect": {
+    "titles": [],
+    "perms": [],
+    "archs": [],
+    "items": [],
+    "attuned": [],
+    "awk": [],
+    "threads": [],
+    "keepsake": null,
+    "aspiration": "",
+    "trouble": []
+   }
+  },
+  {
+   "ch": {
+    "id": "own-odd",
+    "crew": "own",
+    "name": "Odd <b>one</b>",
+    "hash": "own",
+    "build": {
+     "v": 6,
+     "archs": [
+      null,
+      "",
+      3
+     ],
+     "titles": [
+      null,
+      {
+       "text": 7
+      },
+      {
+       "text": "Only words"
+      }
+     ],
+     "items": "x",
+     "threads": [
+      {}
+     ],
+     "attuned": [
+      null
+     ]
+    },
+    "state": null
+   },
+   "expect": {
+    "titles": [
+     "Only words"
+    ],
+    "perms": [],
+    "archs": [],
+    "items": [],
+    "attuned": [],
+    "awk": [],
+    "threads": [],
+    "keepsake": null,
+    "aspiration": "",
+    "trouble": []
+   }
+  },
+  {
+   "ch": {
+    "id": "gone-crew",
+    "crew": "nobody",
+    "name": "Lost",
+    "hash": "x",
+    "state": {
+     "notes": "still here"
+    }
+   },
+   "expect": null
+  }
+ ],
+ "fresh": {
+  "v": 1,
+  "list": [
+   {
+    "v": 1,
+    "id": "f-1",
+    "name": "Sable",
+    "player": "",
+    "concept": "A smuggler who hears ghosts",
+    "perms": {
+     "Fight": [
+      "Knife fighter"
+     ],
+     "Move": [
+      "Sailor",
+      "Rooftop runner"
+     ],
+     "Endure": [],
+     "Know": [
+      "Tide charts"
+     ],
+     "Notice": [
+      "Lookout"
+     ],
+     "Make": [],
+     "Sway": [
+      "Haggler"
+     ],
+     "Command": [],
+     "Guile": [
+      "Smuggler",
+      "Liar"
+     ]
+    },
+    "items": [
+     "a hooked knife",
+     "a brass spyglass"
+    ],
+    "wants": [
+     "The harbourmaster is my father"
+    ],
+    "forms": [],
+    "rig": {
+     "name": "",
+     "does": ""
+    },
+    "arch": "summoner",
+    "at": 0,
+    "play": {
+     "well": 1,
+     "heat": 0,
+     "wrecked": false,
+     "call": "",
+     "callN": 0,
+     "rumours": [],
+     "traps": [],
+     "hero": "",
+     "verses": 0,
+     "studies": [],
+     "wall": 6,
+     "hidden": false,
+     "hand": null,
+     "form": -1,
+     "formN": 0,
+     "secrets": [],
+     "debts": [],
+     "pools": {
+      "body": 6,
+      "mind": 5,
+      "soul": 6
+     },
+     "conds": [],
+     "extra": 0,
+     "acts": 0,
+     "momentum": 0,
+     "tokens": 3,
+     "points": 0,
+     "minions": [],
+     "notes": "Met the drowned man."
+    }
+   },
+   {
+    "v": 1,
+    "id": "f-2",
+    "name": "Odo",
+    "player": "",
+    "concept": "A tinker with one good arm",
+    "perms": {
+     "Fight": [],
+     "Move": [],
+     "Endure": [],
+     "Know": [],
+     "Notice": [],
+     "Make": [
+      "Clockmaker"
+     ],
+     "Sway": [],
+     "Command": [],
+     "Guile": []
+    },
+    "items": [],
+    "wants": [],
+    "forms": [
+     {
+      "name": "Bear",
+      "perms": [
+       {
+        "t": "Huge claws",
+        "s": "Fight"
+       }
+      ]
+     }
+    ],
+    "rig": {
+     "name": "Clockwork arm",
+     "does": "Lifts anything"
+    },
+    "arch": "tinker",
+    "at": 0,
+    "play": {
+     "well": 1,
+     "heat": 0,
+     "wrecked": false,
+     "call": "",
+     "callN": 0,
+     "rumours": [],
+     "traps": [],
+     "hero": "",
+     "verses": 0,
+     "studies": [],
+     "wall": 3,
+     "hidden": false,
+     "hand": null,
+     "form": -1,
+     "formN": 0,
+     "secrets": [],
+     "debts": [],
+     "pools": {
+      "body": 3,
+      "mind": 4,
+      "soul": 3
+     },
+     "conds": [],
+     "extra": 0,
+     "acts": 0,
+     "momentum": 0,
+     "tokens": 3,
+     "points": 0,
+     "minions": [],
+     "notes": ""
+    }
+   }
+  ],
+  "cur": "f-1"
+ }
+}

@@ -4,9 +4,9 @@ import Contents from "../components/Contents.astro";
 import book from "../generated/book.json";
 import "../styles/reading.css";
 
-const { title, html, headings } = book.changes;
+const { title, html, headings, before } = book.changes;
 ---
-<Base title={title} current="rules" description="Every rules change since the 2 Oct 2026 book, newest first.">
+<Base title={title} current="rules" description="Every change to Zi’Dara’s rules, newest first.">
   <div class="with-rail frame">
     <aside class="rail" aria-label="Contents">
       <nav><Contents currentSlug="changes" /></nav>
@@ -27,6 +27,11 @@ const { title, html, headings } = book.changes;
             <h1>{title}</h1>
           </header>
           <Fragment set:html={html} />
+          <details class="ch-before" data-pagefind-ignore>
+            <summary>{before.title}</summary>
+            <p>A record of the game before the new rules. None of it applies now.</p>
+            <Fragment set:html={before.html} />
+          </details>
         </article>
       </div>
     </main>
