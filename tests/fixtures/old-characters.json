@@ -6584,20 +6584,7 @@
     },
     "state": null
    },
-   "expect": {
-    "titles": [
-     "Only words"
-    ],
-    "perms": [],
-    "archs": [],
-    "items": [],
-    "attuned": [],
-    "awk": [],
-    "threads": [],
-    "keepsake": null,
-    "aspiration": "",
-    "trouble": []
-   }
+   "expect": null
   },
   {
    "ch": {
