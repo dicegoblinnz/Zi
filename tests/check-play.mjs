@@ -130,6 +130,12 @@ const PLAY = {
     await page.click("#hm-new, a[href*='?new'] >> nth=0");
     await page.waitForSelector(".sh-mk");
     await p.look("step 1");
+    // Backing out with nothing written and starting again carries on with the
+    // same one, so no empty characters pile up.
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("zi-characters")).characters.length);
+    await page.goto(`${site.base}/characters/?new`);
+    await page.waitForSelector(".sh-mk");
+    p.same(await saved(), 1, "starting twice with nothing written");
     // No name, no sheet: it asks, and nothing's lost.
     await p.type('[data-in="concept"]', "An exile with a sword, looking for a home");
     await p.tap("step", { k: 4 });

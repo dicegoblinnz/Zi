@@ -398,6 +398,14 @@ function add(ch) {
   keep(ch);
 }
 function startNew() {
+  // Someone who tapped Make a character and backed out has one waiting that
+  // nothing's been written on, so carry on with that one.
+  const blank = JSON.stringify(sheetOf({ z: R.fresh() }));
+  const waiting = chars().find((c) => c.making && !c.name && JSON.stringify(sheetOf(c)) === blank);
+  if (waiting) {
+    sheet.restart();
+    return goTo(href(waiting.id));
+  }
   const ch = { id: `own-${tag()}`, crew: "own", name: "", made: new Date().toISOString(), hash: "own", z: R.fresh(), making: true };
   add(ch);
   sheet.restart();
