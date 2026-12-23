@@ -12,8 +12,6 @@
 // What the phone last saw of each campaign stays on it (zi-campaigns), so a GM
 // still has her party with no signal. Starting and joining need one. A join
 // link's code waits in zi-join while you sign in or make a character.
-import { printSheet } from "./print.js";
-import { lookView, trackLine } from "./look.js";
 import { tip } from "./tip.js";
 
 const KEEP = "zi-campaigns";
@@ -63,7 +61,7 @@ const waiting = () => {
 export function makeCampaigns(d) {
   const { esc, sync, store, ICON } = d;
   // why: a campaign that wouldn't open, "gone" (you're not in it) or "net".
-  const st = { list: null, at: 0, camps: {}, why: {}, join: null, busy: "", sure: "", note: "", picking: null, switching: false, printing: false, qr: null, user: null };
+  const st = { list: null, at: 0, camps: {}, why: {}, join: null, busy: "", sure: "", note: "", picking: null, switching: false, qr: null, user: null };
   let view = { name: "" };
   let timer = 0;
 
@@ -98,8 +96,7 @@ export function makeCampaigns(d) {
     st.list = r.got.campaigns || [];
     st.at = Date.now();
     for (const id of Object.keys(st.camps)) if (!st.list.some((k) => k.id === id)) delete st.camps[id];
-    d.party.keepOnly(st.list.map((k) => k.id));
-    d.table.keepOnly(st.list.map((k) => k.id));
+    d.live.keepOnly(st.list.map((k) => k.id));
     d.world.keepOnly(st.list.map((k) => k.id));
     keep();
     d.render();
@@ -137,15 +134,14 @@ export function makeCampaigns(d) {
   }
 
   // A campaign this phone's player isn't in any more goes from the phone,
-  // its party sheet too, and the page says so.
+  // and the page says so.
   function gone(id) {
     load();
     delete st.camps[id];
     if (st.list) st.list = st.list.filter((k) => k.id !== id);
     st.why[id] = "gone";
     keep();
-    d.party.drop(id);
-    d.table.drop(id);
+    d.live.drop(id);
     d.world.drop(id);
     d.render();
   }
@@ -207,7 +203,7 @@ export function makeCampaigns(d) {
   function page() {
     load();
     const intro = `<header class="cc-intro"><p class="kicker">Play together</p><h1>Campaigns</h1>
-      <p class="lede">A campaign keeps your group together. Start one and you’re its GM, your players join with its link and bring their characters, and the party sheet, the world and your telegraphs are on every phone.</p></header>`;
+      <p class="lede">A campaign keeps your group together. Start one and you’re its GM, your players join with its link and bring their characters, and the round, the world and everyone’s sheets are on every phone.</p></header>`;
     if (!sync.me) return `${intro}<section class="cc-sec" aria-labelledby="cc-camps-in"><h2 id="cc-camps-in">Sign in first</h2>
       <p class="cc-lead">Campaigns live in your account, so sign in to start one. Got a link from your GM? Open it and it takes you through signing in and picking who you’re bringing.</p>
       <div class="cc-row"><a class="button primary" href="/account/">Sign in</a></div></section>`;
@@ -266,17 +262,33 @@ export function makeCampaigns(d) {
       const bring = bringView(c);
       const partyHtml = `<section class="cc-sec" aria-labelledby="k-party"><h2 id="k-party">The party</h2>
         ${party.length ? `<ul class="cc-mine cc-party">${party.map((p) => memberCard(c, p)).join("")}</ul>` : `<p class="cc-lead">Nobody’s joined yet. ${tip("k-nobody", "When they do, their characters show up here, and you can open each one’s sheet.", "When they join")}</p>`}</section>`;
-      const sheet = d.party.sheet(id);
-      // The round's telegraphs come first, since they're what she taps most in
-      // a fight, bar a founding that's on, which is all a session zero's about.
-      return `${head}${d.found.top(id)}${d.table.section(id)}${screenTile()}${d.world.tile(id)}${d.found.tile(id)}${party.length ? partyHtml + sheet + bring : bring + partyHtml + sheet}${thisView(c)}`;
+      // The round comes first, since it's what she taps most in a fight.
+      return `${head}${party.length ? d.live.section(id) : ""}${party.length ? partyHtml + bring : bring + partyHtml + d.live.section(id)}${screenTile()}${d.world.tile(id)}${partyOld(id)}${thisView(c)}`;
     }
-    return `${head}${d.found.pointer(id)}${d.table.pointer(id)}${youView(c, myChar)}${d.world.tile(id)}${d.party.sheet(id)}
+    return `${head}${d.live.campPointer(id, myChar)}${youView(c, myChar)}${d.world.tile(id)}${partyOld(id)}
       <section class="cc-sec" aria-labelledby="k-party"><h2 id="k-party">Who’s in it</h2>
         <ul class="cc-mine cc-names"><li class="card cc-name"><b>${esc(c.gm)}</b><small>the GM</small></li>${party.map((p) => `<li class="card cc-name"><b>${p.character ? esc(p.character.name) : "No character yet"}</b><small>${p.id === sync.me?.id ? "you" : esc(p.name)}</small></li>`).join("")}</ul></section>
       <section class="cc-sec" aria-labelledby="k-leave"><h2 id="k-leave">Leaving</h2>
         <p class="cc-lead">Leave and you’re out of ${esc(c.name)}. ${myChar ? `${esc(myChar.name)} stays yours.` : ""}</p>
         <div class="cc-row"><button type="button" class="button danger" data-act="k" data-do="leave"${off("leave")}>${sure("leave", "Tap again to leave", `Leave ${esc(c.name)}`)}</button></div></section>`;
+  }
+
+  // The party sheet the crew had on the old rules, to read. It's fetched once
+  // each time the page is open, and it isn't there for a crew that had none.
+  const olds = {};
+  function partyOld(id) {
+    if (olds[id] === undefined && sync.me && online()) {
+      olds[id] = null;
+      tryCall("GET", `/api/campaigns/${encodeURIComponent(id)}/party`).then((r) => {
+        if (!r.ok) return;
+        olds[id] = r.got.party ?? null;
+        if (olds[id]) quietRender();
+      });
+    }
+    const p = olds[id];
+    if (!p) return "";
+    const list = (x) => `<h3>${esc(x.head)}</h3><ul class="pt-lines">${x.lines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    return `<section class="cc-sec"><details class="cc-fold" data-open="party-old"${d.isOpen("party-old") ? " open" : ""}><summary><h2 class="cc-fold-t">The old party sheet</h2><span class="cc-fold-g">${p.name ? esc(p.name) : "What the crew wrote before the new rules"}</span></summary><div class="cc-fold-b"><p class="cc-small">The new rules don’t have a party sheet, so this is here to read.</p>${p.goal ? `<p><b>Goal.</b> ${esc(p.goal)}</p>` : ""}${p.lists.map(list).join("")}</div></details></section>`;
   }
 
   // The join link, to send or to show at the table, and a way to stop it working.
@@ -300,15 +312,13 @@ export function makeCampaigns(d) {
     }
   }
   function card(c, p) {
-    const ch = p.character ? structuredClone(p.character) : null;
-    const sheet = ch ? d.normal(ch) : null;
-    if (!ch || !sheet) {
-      return `<li class="cc-member"><div class="card cc-saved"><span class="die ghost" aria-hidden="true">?</span><span class="cc-saved-text"><b>${esc(p.name)}</b><small>${ch ? `${esc(ch.name)}’s sheet isn’t in the rules any more` : "Hasn’t got a character here right now"}</small></span></div>${removeButton(p)}</li>`;
-    }
-    const s = ch.state;
-    return `<li class="cc-member"><a class="card cc-saved cc-look-card${s.dead ? " is-dead" : ""}" href="/characters/?camp=${encodeURIComponent(c.id)}&amp;look=${encodeURIComponent(p.id)}" data-act="k" data-do="look" data-id="${esc(p.id)}">
-      <span class="cc-mini-crest" aria-hidden="true">${d.crestOf(sheet)}</span>
-      <span class="cc-saved-text"><b>${esc(ch.name)}</b><small>${esc(p.name)}${sheet.title ? ` · <em>${esc(sheet.title)}</em>` : ""}${s.dead ? " · died in play" : ""}</small>${trackLine(sheet, s, esc)}</span></a></li>`;
+    const ch = p.character;
+    if (!ch) return `<li class="cc-member"><div class="card cc-saved"><span class="die ghost" aria-hidden="true">?</span><span class="cc-saved-text"><b>${esc(p.name)}</b><small>Hasn’t got a character here right now</small></span></div>${removeButton(p)}</li>`;
+    const z = d.sheetOf(ch);
+    const line = [esc(p.name), z.concept ? esc(z.concept) : "", d.powerLine(z)].filter(Boolean).join(" · ");
+    return `<li class="cc-member"><a class="card cc-saved cc-look-card" href="/characters/?camp=${encodeURIComponent(c.id)}&amp;look=${encodeURIComponent(p.id)}" data-act="k" data-do="look" data-id="${esc(p.id)}">
+      <span class="die" aria-hidden="true">${initial(ch.name)}</span>
+      <span class="cc-saved-text"><b>${esc(ch.name)}</b><small>${line}</small>${d.look.trackLine(z)}</span></a></li>`;
   }
   // Taking a player out, which asks for a second tap. It's on their character's
   // page, so the party's a list of cards with nothing to tap by mistake.
@@ -328,8 +338,8 @@ export function makeCampaigns(d) {
     const here = myChar ? store.data.characters.find((x) => x.id === myChar.id) : null;
     const picking = st.switching || !myChar;
     return `<section class="cc-sec" aria-labelledby="k-you"><h2 id="k-you">${picking ? "Who are you bringing?" : "You"}</h2>
-      ${myChar && !picking ? `<p class="cc-lead">You’re playing ${esc(myChar.name)} here, and ${esc(c.gm)} sees ${{ her: "her", him: "his" }[here && d.sheetFor(here)?.pronoun] ?? "their"} sheet as you play.</p>
-        <div class="cc-row">${here ? `<a class="button primary" href="/characters/?c=${encodeURIComponent(here.id)}" data-act="nav" data-id="${esc(here.id)}">Play ${esc(here.name)}</a>` : ""}<button type="button" class="button" data-act="k" data-do="switch-char">Bring someone else</button></div>`
+      ${myChar && !picking ? `<p class="cc-lead">You’re playing ${esc(myChar.name)} here, and ${esc(c.gm)} sees their sheet as you play.</p>
+        <div class="cc-row">${here ? `<a class="button primary" href="/characters/?c=${encodeURIComponent(here.id)}" data-act="nav">Play ${esc(here.name)}</a>` : ""}<button type="button" class="button" data-act="k" data-do="switch-char">Bring someone else</button></div>`
         : `<form class="cc-joinform" data-form="k-bring">${picker(myChar?.id)}
           <div class="cc-joinbar"><button type="submit" class="button primary" data-act="k" data-do="none"${pickOff()}>${pickLabel("Play {name} here", "Pick who you’re bringing")}</button>${myChar ? `<button type="button" class="button" data-act="k" data-do="keep-char">Keep playing ${esc(myChar.name)}</button>` : ""}</div></form>`}</section>`;
   }
@@ -352,19 +362,22 @@ export function makeCampaigns(d) {
     const list = chars().filter((x) => x.id !== now);
     if (!list.some((x) => x.id === st.picking && !playingIn(x.id).length)) st.picking = null;
     const row = (ch) => {
-      const sheet = d.sheetFor(ch);
       const busy = playingIn(ch.id);
-      const notes = [esc(sheet?.title ?? ""), ...busy.map((n) => `playing in ${esc(n)}`), ch.acct ? "" : "only on this phone, so it goes into your account", ch.state?.dead ? "died in play" : ""].filter(Boolean);
+      let concept = "";
+      try {
+        concept = d.sheetOf(ch).concept;
+      } catch {}
+      const notes = [esc(concept), ...busy.map((n) => `playing in ${esc(n)}`), ch.acct ? "" : "only on this phone, so it goes into your account"].filter(Boolean);
       return `<li><label class="card cc-saved cc-pick${busy.length ? " is-busy" : ""}"><input type="radio" name="k-pick" value="${esc(ch.id)}"${st.picking === ch.id ? " checked" : ""}${busy.length ? " disabled" : ""}>
         <span class="die ghost" aria-hidden="true">${initial(ch.name)}</span><span class="cc-saved-text"><b>${esc(ch.name)}</b><small>${notes.join(" · ")}</small></span></label></li>`;
     };
     return `${list.length ? `<fieldset class="cc-picks"><legend class="sr-only">Your characters</legend><ul class="cc-mine">${list.map(row).join("")}</ul></fieldset>` : '<p class="cc-lead">You haven’t got anyone else on this phone yet.</p>'}
       <div class="cc-row"><button type="button" class="button" data-act="k" data-do="build">Make someone new</button></div>
-      <p class="cc-lead">Or bring one of the crew, straight off their sheet:</p>
+      <p class="cc-lead">Or bring a ready-made one:</p>
       <div class="cc-row cc-crewpicks">${d.crew().map((c) => `<button type="button" class="button sm" data-act="k" data-do="crew" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>`;
   }
 
-  // A character made on the way (the builder, or one of the crew) comes back
+  // A character made on the way comes back
   // to where they were picking, picked.
   function made(ch) {
     const j = read(JOIN);
@@ -494,7 +507,7 @@ export function makeCampaigns(d) {
           <p class="cc-lead">Or open its link on whatever’s showing it.</p>
           <div class="cc-row"><a class="button" href="${esc(screenLink(k.screen))}" target="_blank" rel="noopener">Open it here</a>${share ? '<button type="button" class="button" data-act="k" data-do="screenShare">Share the link</button>' : ""}<button type="button" class="button" data-act="k" data-do="screenCopy">Copy the link</button></div>
           <div class="cc-row"><button type="button" class="button" data-act="k" data-do="screenReset"${off("screenReset")}>${sure("screenReset", "Tap again to reset it", "Reset the screen’s link")}</button>${tip("k-screen-reset", "Link getting around? Reset it and the old one stops working, and any screen showing it goes blank till it gets the new code.", "Resetting the screen’s link")}</div>`;
-      return `<div class="dlg-head"><div class="cc-live"><h2 id="dlg-title">The table screen</h2><p class="cc-small">${esc(k.name)}’s round, up where everyone can see it. ${tip("k-screen", "It doesn’t sign in, and it only ever shows what the crew sees: the telegraphs, the scene and what everyone’s done this round. Your notes, the Secrets and anything you haven’t shown the crew stay with you.", "What the screen shows")}</p></div>${close}</div>
+      return `<div class="dlg-head"><div class="cc-live"><h2 id="dlg-title">The table screen</h2><p class="cc-small">${esc(k.name)}’s round, up where everyone can see it. ${tip("k-screen", "It doesn’t sign in, and it only ever shows what the crew sees: where you are, the foes you’ve shown them, and the telegraphs with how each one went. A foe’s hits stay with you.", "What the screen shows")}</p></div>${close}</div>
         <div class="dlg-body">${body}</div>
         <div class="dlg-foot"><button type="button" class="button primary" data-act="close">Done</button></div>`;
     }
@@ -561,7 +574,7 @@ export function makeCampaigns(d) {
     },
     start() {
       if (!online()) return d.toast("Starting a campaign needs a signal.");
-      d.openDialog({ kind: "camp", what: "start" });
+      d.open({ kind: "camp", what: "start" });
     },
     async copy() {
       const k = at()?.campaign;
@@ -580,7 +593,7 @@ export function makeCampaigns(d) {
     async qr() {
       const k = at()?.campaign;
       if (!k) return;
-      d.openDialog({ kind: "camp", what: "qr", id: k.id });
+      d.open({ kind: "camp", what: "qr", id: k.id });
       try {
         await drawCode(k.code);
       } catch {
@@ -607,7 +620,7 @@ export function makeCampaigns(d) {
     async screen() {
       const k = at()?.campaign;
       if (!k) return;
-      const open = (error = "") => d.openDialog({ kind: "camp", what: "screen", id: k.id, error });
+      const open = (error = "") => d.open({ kind: "camp", what: "screen", id: k.id, error });
       open();
       if (k.screen) return;
       if (!online()) return open("Making the screen’s code needs a signal. Try again when you’ve got one.");
@@ -705,7 +718,7 @@ export function makeCampaigns(d) {
     },
     build() {
       makeFor(view.name === "join" ? "/characters/?join" : `/characters/?camp=${encodeURIComponent(view.id)}`);
-      d.newBuild();
+      d.makeNew();
     },
     crew(el) {
       makeFor(view.name === "join" ? "/characters/?join" : `/characters/?camp=${encodeURIComponent(view.id)}`);
@@ -720,31 +733,16 @@ export function makeCampaigns(d) {
       if (r.ok && r.got.url) return location.assign(r.got.url);
       fail(r, "That didn’t work. Try again in a minute.");
     },
-    async print() {
-      const k = at();
-      const p = k?.players.find((x) => x.id === view.who);
-      if (!p?.character || st.printing) return;
-      const ch = structuredClone(p.character);
-      const c = d.normal(ch);
-      if (!c) return;
-      st.printing = true;
-      d.render();
-      try {
-        const { short } = await printSheet(ch, c, ch.state, { goal: d.party.goalIn(view.id) });
-        d.toast(`${ch.name}’s sheet is filled in and ready to print.${short ? " Notes ran out of room on the paper, so the end got cut off." : ""}`);
-      } catch {
-        d.toast("The sheet couldn’t be filled in. Open the companion once with a signal, then try again.");
-      } finally {
-        st.printing = false;
-        d.render();
-      }
+    print() {
+      const p = at()?.players.find((x) => x.id === view.who);
+      if (p?.character) d.print(p.character, d.sheetOf(p.character));
     },
     none() {},
   };
 
   async function submit(kind, form, f) {
     if (kind === "k-start") {
-      const roll = d.roll();
+      const roll = d.dlg();
       const name = String(f.get("name") ?? "");
       roll.name = name;
       roll.busy = true;
@@ -842,7 +840,7 @@ export function makeCampaigns(d) {
         st.switching = false;
       }
       // A character's only made on the way to joining while you're on the way.
-      if (!["join", "camp", "build"].includes(next.name) && read(JOIN)?.make) write(JOIN, { ...read(JOIN), make: null });
+      if (!["join", "camp", "sheet"].includes(next.name) && read(JOIN)?.make) write(JOIN, { ...read(JOIN), make: null });
       if (next.name === "join" && was.name !== "join") check();
       if ((next.name === "list" || next.name === "camps") && was.name !== next.name) refreshList();
       poll();
@@ -881,20 +879,15 @@ export function makeCampaigns(d) {
       return `${topbar(back.href, back.label)}<div class="cc-note is-warn"><p>${why}</p></div>`;
     }
     const who = esc(first(p.name));
-    const ch = structuredClone(p.character);
+    const ch = p.character;
     const out = `<section class="cc-sec" aria-labelledby="lk-out"><h2 id="lk-out">${who} in ${esc(k.campaign.name)}</h2>
       <p class="cc-lead">Take ${who} out and they’re out of ${esc(k.campaign.name)}. Their character stays theirs. The join link still works for them, so reset it too if they shouldn’t come back.</p>
       <div class="cc-row">${removeButton(p, "button danger")}</div></section>`;
-    const cant = (why) => `${topbar(back.href, back.label)}<div class="cc-note is-warn"><p>${why}</p></div>${out}`;
     try {
-      const c = d.normal(ch);
-      if (!c) return cant(`${esc(ch.name)}’s sheet isn’t in the rules any more, so there’s nothing to show.`);
-      // Where a thread with someone else in the campaign has got to, which can
-      // be ahead of what this player's phone last sent.
-      const bond = (person, t) => d.party.bondFor(v.id, p.id, ch.id, person, t);
-      return lookView(ch, c, { ...d.look, esc, player: first(p.name), back, tools: d.tools(), printing: st.printing, icon: ICON, extra: out, bond });
-    } catch {
-      return cant(`${esc(String(ch?.name ?? "Their character"))}’s sheet couldn’t be read here.`);
+      return d.look.lookView(ch, d.sheetOf(ch), { player: first(p.name), back: { ...back, act: "k", do: "back" }, tools: d.tools(), extra: out });
+    } catch (err) {
+      console.error(err);
+      return `${topbar(back.href, back.label)}<div class="cc-note is-warn"><p>${esc(String(ch?.name ?? "Their character"))}’s sheet couldn’t be read here.</p></div>${out}`;
     }
   }
 }

@@ -128,8 +128,9 @@ export function normalPlay(z, raw) {
     rage: Boolean(p.rage),
     after: p.after === "lose" || p.after === "step" ? p.after : "",
     traits: list(p.traits).map((t) => ({ id: idOf(t?.id), t: text(t?.t, 120), skill: SKILLS[t?.skill] ? t.skill : "might", kind: ["body", "mind", "soul"].includes(t?.kind) ? t.kind : "body", pts: clamp(t?.pts ?? 1, 0, 9), cost: clamp(t?.cost, 0, 9), ...(t?.lasting ? { lasting: true } : {}) })).filter((t) => t.t).slice(0, MOST.traits),
-    linked: list(p.linked).map((t) => text(t, 60)).filter(Boolean).slice(0, 3),
+    linked: list(p.linked).slice(0, 3).map((t) => text(t, 60)),
     copy,
+    ...(p.start && typeof p.start === "object" ? { start: Object.fromEntries(POOL_KEYS.map((k) => [k, clamp(p.start[k], 0, poolMax(z, k))])) } : {}),
     log: list(p.log).map((x) => ({ t: text(x?.t, 200), n: text(x?.n, 80) })).filter((x) => x.t).slice(0, MOST.log),
   };
 }
@@ -299,6 +300,17 @@ export function newScene(z) {
   for (const b of p.bound) b.out = false;
   p.traits = hasPick(z, "shifter", "lasting-trait") ? p.traits.filter((t) => t.lasting).slice(0, 1) : [];
   p.copy = null;
+  // An oracle can rewind to here.
+  if (picksIn(z, "oracle")) p.start = { ...p.pools };
+  else delete p.start;
+}
+// The oracle's Aura: the scene plays again from its start, with every pool
+// back where it was. False when the phone never saw it start.
+export function rewind(z) {
+  const start = z.play.start;
+  if (start) z.play.pools = { ...start };
+  newScene(z);
+  return Boolean(start);
 }
 // A rest: half of every pool, and all of one whose question you answered.
 // answered is { stamina: 0..2 }, and the same question can't fill it twice

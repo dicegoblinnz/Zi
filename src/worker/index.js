@@ -11,7 +11,7 @@
 // The one way in without signing in is a table screen's code, which only
 // ever gets what the crew sees of that campaign's live table (table.js).
 import { authFor, hit, originsOf, providersOf, seen } from "./auth.js";
-import { changeParty, dropFromParty, showParty } from "./party.js";
+import { dropFromParty, showParty } from "./party.js";
 import { changeWorld, showWorld } from "./world.js";
 import { getPicture, mapsEnd, putPicture } from "./maps.js";
 import { screenCode, screenRoute, tableEnd, tableLeft, tableRoute, tableScreenOff } from "./table.js";
@@ -262,10 +262,10 @@ async function campaigns(request, env, url, method, user, id, sub, subId) {
     if (method === "PATCH") return gm ? renameCampaign(request, env, user, camp) : gmOnly();
     if (method === "DELETE") return gm ? endCampaign(env, camp) : gmOnly();
   }
-  // The party sheet's the whole crew's, so the GM and every player can change it.
+  // The party sheet from before the new rules, to read (party.js).
   if (sub === "party" && !subId) {
-    if (method === "GET") return showParty(env, url, camp, user, { json });
-    if (method === "POST") return changeParty(request, env, camp, user, { json, fail, body });
+    if (method === "GET") return showParty(env, camp, { json });
+    if (method === "POST") return fail(410, "The party sheet went with the old rules. Refresh this page.");
   }
   // The world, starting with its faction board (world.js). Everyone in the
   // campaign sees what the crew's been shown, and only the GM changes it.

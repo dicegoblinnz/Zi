@@ -1,21 +1,18 @@
 // What the crew's just been shown of the factions (stage 3 of
 // notes/faction-feel-plan.md), worked out from the board before and after as
 // forPlayer() in board.js made it, so it's only ever what they've been shown.
-// reveal.js puts it on a crew phone as a sheet, and the Worker hands the
-// table screen the same (src/worker/world.js, then screenOf() in
-// table-rules.js), which never gets a faction's id.
+// reveal.js puts it on a crew phone as a sheet.
 //
 // A reveal: { f, name, seal, part, title, lines }
-//   f       the faction's id (the phone's, for Its page. Never the screen's.)
+//   f       the faction's id, for Its page
 //   part    "card" (the crew's met it: its name, what it is, Want and Face),
 //           or one of PARTS in board.js
 //   lines   what it says, a line each: { label, text, big }, big being a
-//           Secret's tag
-import { BONDS, PARTS, ago, stepsOf } from "./board.js";
-import { diceLabel, stepsToDice } from "./dice.js";
+//           secret
+import { BONDS, PARTS, ago } from "./board.js";
 
 export const REVEAL = { items: 8, lines: 8, text: 240 };
-const TITLES = { power: "Power", res: "resources", assets: "other assets", agenda: "agendas", bonds: "bonds", threads: "threads", secret: "Secret" };
+const TITLES = { power: "people", res: "resources", assets: "other assets", agenda: "agendas", bonds: "standing", threads: "ties", secret: "secret" };
 const bare = (t) => String(t ?? "").replace(/[.!?…]+$/, "").trim();
 const cut = (t) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, REVEAL.text);
 const poss = (name) => `${bare(name)}’s`;
@@ -31,14 +28,12 @@ function linesOf(f, part, names) {
   switch (part) {
     case "card":
       add("What it is", f.about);
-      add("Want", f.want);
+      add("Wants", f.want);
       add("Face", f.face);
       break;
-    case "power": {
-      const from = (f.assets ?? []).filter((a) => a.power && !a.off).map((a) => `${a.text}${times(a)}`);
-      add("Power", `${diceLabel(stepsToDice(stepsOf(f)))}${from.length ? `, from ${andList(from)}` : ""}`);
+    case "power":
+      for (const a of (f.assets ?? []).filter((x) => x.power && !x.off)) add("", `${a.text}${times(a)}`);
       break;
-    }
     case "res":
       for (const r of f.res ?? []) add("", `${r.text}${times(r)}`);
       break;
@@ -46,7 +41,7 @@ function linesOf(f, part, names) {
       for (const a of (f.assets ?? []).filter((x) => !x.power)) add("", `${a.text}${times(a)}${a.does ? `: ${a.does}` : ""}`);
       break;
     case "agenda":
-      for (const a of f.agendas ?? []) add("", a.done ? `${bare(a.text)}. It’s happened.` : `${bare(a.text)}, ${ago(a.die) || `at d${a.die}`}`);
+      for (const a of f.agendas ?? []) add("", a.done ? `${bare(a.text)}. It’s happened.` : `${bare(a.text)}, ${ago(a.die)}`);
       break;
     case "bonds":
       for (const [l, label] of BONDS) for (const t of f[l] ?? []) add(label, t.text);
@@ -101,4 +96,4 @@ export const stillShown = (now, x) => {
 };
 
 // The parts as the sheet's line under the name says them, in a sentence.
-export const PART_SAID = { card: "a faction they hadn’t met", power: "its Power", res: "its resources", assets: "its other assets", agenda: "its agendas", bonds: "its bonds", threads: "its threads", secret: "its Secret" };
+export const PART_SAID = { card: "a faction they hadn’t met", power: "who it can call on", res: "its resources", assets: "what else it’s got", agenda: "its agendas", bonds: "how it’s doing", threads: "its ties", secret: "its secret" };

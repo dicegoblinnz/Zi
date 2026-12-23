@@ -20,7 +20,7 @@
 // A hostile line carries a cross at its middle, so it's told apart from a
 // bond by more than its colour (ember and gold are close for some
 // colour-blind players).
-import { die as kitDie, seal as kitSeal } from "../kit/kit.js";
+import { seal as kitSeal } from "../kit/kit.js";
 
 // How far round from the middle the factions sit, in a hundredth of the
 // ring's width. More factions, a wider ring and smaller names, and past
@@ -215,7 +215,7 @@ export function crossAt(mid, dir, k = 1) {
 //   sel       the tapped faction's id, or "crew"
 //   attrs     (id) => the button's attributes, for its tap
 //   label     (node) => what a screen reader hears for a faction
-//   crew      { name, dice } for the crew in the middle
+//   crew      { name } for the crew in the middle
 //   uid       a word to keep its arrows apart from another web's
 export function drawWeb(L, opts) {
   const { esc, sel = null, uid = "w" } = opts;
@@ -235,16 +235,12 @@ export function drawWeb(L, opts) {
   const marker = (k) => `<marker id="ww-${uid}-${k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto"><path class="ww-arrow is-${k === "h" ? "hostile" : "bond"}" d="M0 0L6 3L0 6Z"/></marker>`;
   const nodes = L.nodes.map((nd) => {
     const cls = ["ww-node", nd.mini ? "is-mini" : "", nd.hidden ? "is-hidden" : "", sel === nd.id ? "is-sel" : sel && sel !== nd.id && !near.has(nd.id) ? "is-dim" : ""].filter(Boolean).join(" ");
-    const sealed = Object.hasOwn(nd, "seal");
-    const die = nd.dice?.length ? kitDie(nd.dice[0], { own: "them", hide: true }) : '<span class="ww-unknown" aria-hidden="true">?</span>';
-    // Its seal, with its Power small on the seal's edge when it's known.
-    const mark = sealed ? `${kitSeal(nd.hidden ? null : nd.seal, { size: "sm", blank: nd.hidden || !nd.seal })}${nd.dice?.length ? `<span class="ww-pow">${kitDie(nd.dice[0], { own: "them", hide: true })}</span>` : ""}` : die;
-    return `<button type="button" class="${cls}${sealed ? " is-sealed" : ""}" style="left:${f1(nd.x)}%;top:${f1(nd.y)}%" ${opts.attrs(nd.id)} aria-pressed="${sel === nd.id}" aria-label="${esc(opts.label(nd))}"><span class="ww-die" aria-hidden="true">${mark}</span><span class="ww-name" aria-hidden="true">${esc(String(nd.name ?? "").replace(/^The /, ""))}</span></button>`;
+    const mark = kitSeal(nd.hidden ? null : nd.seal, { size: "sm", blank: nd.hidden || !nd.seal });
+    return `<button type="button" class="${cls} is-sealed" style="left:${f1(nd.x)}%;top:${f1(nd.y)}%" ${opts.attrs(nd.id)} aria-pressed="${sel === nd.id}" aria-label="${esc(opts.label(nd))}"><span class="ww-die" aria-hidden="true">${mark}</span><span class="ww-name" aria-hidden="true">${esc(String(nd.name ?? "").replace(/^The /, ""))}</span></button>`;
   }).join("");
   const c = opts.crew ?? {};
   const crewCls = ["ww-crew", sel === "crew" ? "is-sel" : sel && !near.has("crew") ? "is-dim" : ""].filter(Boolean).join(" ");
-  const crewDie = c.dice?.length ? kitDie(c.dice[0], { hide: true }) : '<span class="ww-unknown is-crew" aria-hidden="true">?</span>';
-  const crew = `<button type="button" class="${crewCls}" style="left:50%;top:50%" ${opts.attrs("crew")} aria-pressed="${sel === "crew"}" aria-label="${esc(c.label ?? "The crew")}"><span class="ww-die" aria-hidden="true">${crewDie}</span><span class="ww-name" aria-hidden="true">${esc(c.name || "The crew")}</span></button>`;
+  const crew = `<button type="button" class="${crewCls}" style="left:50%;top:50%" ${opts.attrs("crew")} aria-pressed="${sel === "crew"}" aria-label="${esc(c.label ?? "The crew")}"><span class="ww-die" aria-hidden="true"><span class="ww-you"></span></span><span class="ww-name" aria-hidden="true">${esc(c.name || "The crew")}</span></button>`;
   const size = L.n > MANY ? " is-many" : L.n > 8 ? " is-more" : "";
   // Past twelve the ring's wider than the screen, so its lines and arrows
   // come down in step, or they'd grow with it.
@@ -255,5 +251,5 @@ export function drawWeb(L, opts) {
 // What a line looks like, for the key.
 export function keyOf() {
   const swatch = (cls) => `<svg class="ww-swatch" viewBox="0 0 28 8" aria-hidden="true" focusable="false"><path class="ww-l ${cls}" d="M1 4H27"/>${/is-hostile/.test(cls) ? `<path class="ww-x${/is-snapped/.test(cls) ? " is-snapped" : ""}" d="${crossAt({ x: 14, y: 4 }, { x: 1, y: 0 }, 1.9)}"/>` : ""}</svg>`;
-  return `<ul class="ww-key"><li>${swatch("is-bond")}Bond</li><li>${swatch("is-hostile")}Hostile</li><li>${swatch("is-bond is-strained")}Strained</li><li>${swatch("is-hostile is-snapped")}Snapped</li></ul>`;
+  return `<ul class="ww-key"><li>${swatch("is-bond")}Friendly</li><li>${swatch("is-hostile")}Hostile</li><li>${swatch("is-bond is-strained")}Strained</li><li>${swatch("is-hostile is-snapped")}Snapped</li></ul>`;
 }

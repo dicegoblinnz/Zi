@@ -1,7 +1,7 @@
 // How it came to be (stage 8 of notes/builder-plan.md), on the World screen
 // and the World tab: the history a world built by answering came with, a
 // line for each answer, by age. It's hers to show the crew an age at a time
-// (Mo's pick, 30 Oct), and a line whose answer made a Secret never leaves her
+// (Mo's pick, 30 Oct), and a line whose answer made a secret never leaves her
 // phone, whatever's shown. Before she shows them, she can change a line or
 // take it out. A player's phone only ever gets the lines of the ages she's
 // shown (buildForPlayer() in world-record.js), and a name in a line links to
@@ -12,9 +12,9 @@
 // each, under how long the table said it was. The crew can read it, since
 // it's what they heard, unless she hides it again.
 import { agesOf, downtimeOf, isDowntime } from "./world-record.js";
-import { AGE_NAMES } from "./world-answer.js";
 import { tip } from "./tip.js";
 
+const AGE_NAMES = { 1: "Long ago", 2: "In living memory", 3: "This last year", 0: "The rest of it" };
 const AGE_SAY = { 1: "long ago", 2: "in living memory", 3: "this last year" };
 // What an age is, in a sentence: shown, hidden, and in a player's note.
 const WHAT = { 1: "what happened long ago", 2: "what happened in living memory", 3: "what happened this last year", 0: "the rest of it" };
@@ -55,7 +55,7 @@ export function makeStory(w) {
       const say = on ? `The crew can read ${whatOf(a)}${hers ? `, bar ${hers === 1 ? "the line that’s" : "the lines that are"} yours` : ""}.` : "Only you see these.";
       const show = seen
         ? `<div class="wb-show ws-show${on ? " is-on" : ""}"><p class="cc-small">${say}</p><button type="button" class="button sm${on ? "" : " primary"}" data-act="w" data-do="hist-show" data-age="${a}" aria-pressed="${on}">${on ? "Hide it again" : "Show the crew"}</button></div>`
-        : `<p class="cc-small">Every line here made a Secret, so it stays on your phone.</p>`;
+        : `<p class="cc-small">Every line here made a secret, so it stays on your phone.</p>`;
       const badge = `<span class="wb-badge${on && seen ? " is-on" : ""}">${on && seen ? "Shown" : "Hidden"}</span>`;
       return fold(`hist-${a}`, ageName(doc.build, a), glance, `${show}<ol class="ws-lines">${these.map((l) => lineView(l, rich)).join("")}</ol>`, badge);
     });
@@ -64,7 +64,7 @@ export function makeStory(w) {
     const downtimes = (doc.build.ages ?? []).filter((x) => lines.some((l) => l.age === 3 + x.n)).length;
     // What's here at a glance, and how showing it works behind the ?.
     const sum = [deck ? `${plural(deck, "line", "lines")} from the deck${hersAll ? `, ${hersAll} of them yours` : ""}.` : "", downtimes ? `${downtimes === 1 ? "A downtime’s" : `${plural(downtimes, "downtime", "downtimes")}’`} worth of what changed.` : ""].filter(Boolean).join(" ");
-    const how = [deck ? `You show the crew an age at a time. A line whose answer made a Secret is yours, and it stays on your phone whatever you show.` : "", downtimes ? "Each downtime that’s ended is an age of its own, a line for each thing that changed, and the crew can read it unless you hide it again." : ""];
+    const how = [deck ? `You show the crew an age at a time. A line whose answer made a secret is yours, and it stays on your phone whatever you show.` : "", downtimes ? "Each downtime that’s ended is an age of its own, a line for each thing that changed, and the crew can read it unless you hide it again." : ""];
     return `<section class="cc-sec ws-sec${glow}" data-wb="${esc(id)}" aria-labelledby="ws-h"><h2><span id="ws-h">How it came to be</span> ${tip("ws-how", how, "Showing the crew the history")}</h2>
       <p class="cc-small wb-sum">${sum}</p>
       <div class="cc-folds">${parts.join("")}</div></section>`;
@@ -76,7 +76,7 @@ export function makeStory(w) {
       return `<li class="ws-line wb-editing"><form class="cc-form pt-form ws-form" data-form="w-hist" data-lid="${esc(l.id)}"><label class="cc-field">The line <textarea name="text" maxlength="${MAX_LINE}" rows="3">${esc(l.text)}</textarea></label>
         <div class="cc-row"><button type="submit" class="button primary">Save it</button><button type="button" class="button" data-act="w" data-do="hist-edit" data-lid="">Cancel</button><button type="button" class="button danger" data-act="w" data-do="hist-drop" data-lid="${esc(l.id)}">Take it out</button></div></form></li>`;
     }
-    return `<li class="ws-line${l.hers ? " is-hers" : ""}"><div class="ws-line-in"><p class="ws-text">${rich(l.text)}</p>${l.hers ? '<p class="ws-hers">It made a Secret, so it stays on your phone.</p>' : ""}</div>
+    return `<li class="ws-line${l.hers ? " is-hers" : ""}"><div class="ws-line-in"><p class="ws-text">${rich(l.text)}</p>${l.hers ? '<p class="ws-hers">It made a secret, so it stays on your phone.</p>' : ""}</div>
       <button type="button" class="pt-reword ws-change" data-act="w" data-do="hist-edit" data-lid="${esc(l.id)}" aria-label="Change the line: ${esc(l.text)}">Change</button></li>`;
   }
 

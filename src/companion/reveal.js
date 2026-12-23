@@ -49,12 +49,12 @@ export function makeReveal({ d, esc }) {
 
   // A line of what it says. A Secret's tag is big, and a list is a list.
   function words(x) {
-    const listed = ["res", "assets", "agenda"].includes(x.part);
+    const listed = ["power", "res", "assets", "agenda"].includes(x.part);
     const lines = x.lines.map((l, i) => {
       const at = ` style="--i:${i}"`;
       if (l.big) return `<p class="zr-big"${at}><em>${esc(l.text)}</em></p>`;
       if (listed) return `<li${at}>${esc(l.text)}</li>`;
-      return `<p${at}>${l.label ? `<b class="zr-k">${esc(l.label)}</b> ` : ""}${l.label === "Want" ? `<em>${esc(l.text)}</em>` : esc(l.text)}</p>`;
+      return `<p${at}>${l.label ? `<b class="zr-k">${esc(l.label)}</b> ` : ""}${l.label === "Wants" ? `<em>${esc(l.text)}</em>` : esc(l.text)}</p>`;
     });
     return listed ? `<ul class="zr-list">${lines.join("")}</ul>` : lines.join("");
   }

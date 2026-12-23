@@ -1,0 +1,43 @@
+/* A character on paper (src/sheet/print.js): black on white whatever the
+   theme, on A4 or Letter. .ps-print is in the page only while it prints. */
+.ps-print { display: none; }
+.ps { color: #111; background: #fff; font: 10.5pt/1.35 "Fira Sans", system-ui, sans-serif; }
+.ps * { box-sizing: border-box; }
+.ps h3, .ps h4, .ps p, .ps ul { margin: 0; padding: 0; color: #111; font-family: inherit; }
+.ps h3 { font-size: 11pt; font-weight: 800; display: flex; justify-content: space-between; gap: 3mm; border-bottom: 1.5pt solid #111; padding-bottom: .8mm; margin: 4mm 0 1.5mm; }
+.ps h3 span { font-weight: 500; font-size: 9pt; }
+.ps ul { list-style: none; }
+.ps-top { display: flex; gap: 6mm; align-items: flex-end; }
+.ps-who { flex: 1; }
+.ps-line { display: flex; gap: 2mm; align-items: baseline; margin-top: 1.5mm; }
+.ps-line b { font-size: 8.5pt; }
+.ps-line span { flex: 1; border-bottom: .5pt solid #777; min-height: 5.5mm; }
+.ps-line.is-name span { font-size: 16pt; font-weight: 800; min-height: 8mm; }
+.ps-num { display: flex; gap: 4mm; text-align: center; }
+.ps-num p { display: grid; gap: 1mm; font-size: 8.5pt; }
+.ps-num span { display: grid; place-items: center; width: 13mm; height: 13mm; border: 1.2pt solid #111; font-size: 16pt; font-weight: 800; }
+.ps-num i { width: 13mm; height: 13mm; border: 1.2pt solid #111; transform: rotate(45deg) scale(.7); }
+.ps-about { margin-top: 2mm; }
+.ps-rule { font-size: 8.5pt; margin-top: 2.5mm; }
+.ps-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.ps-skill { margin-top: 2mm; break-inside: avoid; }
+.ps-skill h4 { font-size: 10pt; font-weight: 700; display: flex; justify-content: space-between; }
+.ps li { padding: .7mm 0; border-bottom: .4pt solid #bbb; break-inside: avoid; overflow-wrap: anywhere; }
+.ps li.is-blank { min-height: 6mm; }
+.ps-gap { display: inline-block; width: 9mm; border-bottom: .5pt solid #777; text-decoration: none; }
+.ps-boxes { display: flex; flex-wrap: wrap; gap: 1mm; }
+.ps-boxes i, .ps-once i { display: inline-block; width: 3.6mm; height: 3.6mm; border: .8pt solid #111; }
+.ps-once i { margin-right: 1.5mm; vertical-align: -.5mm; }
+.ps-two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.ps-power { break-inside: avoid; }
+.ps-bonds { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.ps-bonds th, .ps-bonds td { border: .5pt solid #777; padding: 1mm 1.5mm; text-align: left; vertical-align: top; color: #111; background: none; height: 8mm; }
+.ps-bonds tr { break-inside: avoid; }
+.ps-bonds th:first-child { width: 24%; }
+.ps-notes p { white-space: pre-wrap; min-height: 25mm; overflow-wrap: anywhere; }
+@media print {
+  @page { size: auto; margin: 12mm; }
+  .ps-on body > :not(.ps-print) { display: none !important; }
+  .ps-on, .ps-on body { background: #fff !important; }
+  .ps-on .ps-print { display: block; }
+}
