@@ -452,3 +452,5 @@ div.sh-drive { cursor: default; }
   .sheet summary::before { transition: none; }
 }
 @media (forced-colors: active) { .sh-name:not(.is-plain) { color: CanvasText; background: none; } }
+/* What's just happened, said over a card, sits above the card's own buttons. */
+.sh-dlg .cc-toast.cc-toast { bottom: 5.4rem; }
