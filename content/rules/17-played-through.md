@@ -2,7 +2,7 @@
 title: "Three Scenes Played Through"
 id: played-through
 slug: three-scenes-played-through
-order: 16
+order: 17
 partNumber: "Part III"
 updated: 2026-12-25
 ---

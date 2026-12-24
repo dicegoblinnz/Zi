@@ -7,7 +7,7 @@ On 24 Dec 2026 the game moved to a new core and the whole site moved with it. On
 ## Where things are
 
 - `content/rules/*.md`: the rules, a chapter a file. Front matter has `title`, `id`, `slug` (the address, so keep it), `order`, `partNumber` and `updated`. `_parts.yaml` describes the parts.
-- `src/sheet/powers.js`: every power's unlocks and menu, everyone's menu and what Aura buys, in Mo's words. The chapters pull them in (`{{menu summoner}}`, `{{unlocks summoner}}`, `{{powers}}`, `{{limits}}`, `{{universal}}`, `{{aura}}`) and the sheet reads the same lines, so change them there and nowhere else. `src/sheet/weapons.js` is the same for what steps buy with each weapon (`{{weapon sword}}`), and `src/sheet/gear.js` for everything else they carry (`{{gear light}}`, a group at a time).
+- `src/sheet/powers.js`: every power's unlocks and menu, everyone's menu and what Aura buys, in Mo's words. The chapters pull them in (`{{menu summoner}}`, `{{unlocks summoner}}`, `{{powers}}`, `{{limits}}`, `{{universal}}`, `{{aura}}`) and the sheet reads the same lines, so change them there and nowhere else. `src/sheet/weapons.js` is the same for what steps buy with each weapon (`{{weapon sword}}`), and `src/sheet/gear.js` for everything else they carry, armour and shields included (`{{gear light}}`, a group at a time; `stops` is what steps buy when a blow's been stopped).
 - `content/changes.md`: the change log, newest first. `changes-before.md` is the old rules' own.
 - `content/learn.md`: the Learn deck, 22 cards, each naming the section it teaches.
 - `content/worlds/retired.yaml`: the notices for the whole worlds that came off on 14 Nov, for campaigns that brought one in.

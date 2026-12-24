@@ -2,7 +2,7 @@
 title: "On Trial and Still to Come"
 id: still-to-come
 slug: on-trial-and-still-to-come
-order: 18
+order: 19
 partNumber: "Part III"
 updated: 2026-12-25
 ---
@@ -34,9 +34,13 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 - [Using abilities together](#s-combo).
 - The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
 
+**Armour and shields**
+
+- [All of it](#armour): [what armour takes](#s-armour) and what your steps buy when you've stopped a blow, [a shield taking a whole one](#s-shields), and [the things that look after Focus and Resolve](#s-finery).
+
 **Gear**
 
-- [All of it](#gear): what each thing does, [six things and two blanks](#s-carry), [losing it](#s-losing), [stuck and on the floor](#s-stuck), and [armour](#s-armour).
+- [All of it](#gear): what each thing does, [six things and two blanks](#s-carry), [losing it](#s-losing), and [stuck and on the floor](#s-stuck).
 
 **Growing**
 

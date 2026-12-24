@@ -2,7 +2,7 @@
 title: "Oracle"
 id: oracle
 slug: oracle
-order: 12
+order: 13
 partNumber: "Part II"
 updated: 2026-12-25
 ---

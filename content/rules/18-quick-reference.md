@@ -2,7 +2,7 @@
 title: "Quick Reference"
 id: quick-reference
 slug: quick-reference
-order: 17
+order: 18
 partNumber: "Part III"
 updated: 2026-12-25
 ---
@@ -35,12 +35,18 @@ Everything you'll reach for mid-session. The links go to the whole rule, which s
 - [The threat picks the pool](#s-hit): Stamina for a blade, a fall or a chase, Focus for a lie or a puzzle, Resolve for fear or shame.
 - On an empty pool, each 1 takes 2 from another.
 
+## Armour and shields {#s-qr-armour}
+
+- [Armour](#s-armour) takes some of one blow, once a scene: mostly 1, mail 2, plate 3.
+- [A shield](#s-shields) can take a whole one, once a scene, and then it's broken.
+- Stop a blow with steps to spare and they buy off the list for one thing you've got on.
+- [Robes, keepsakes, glasses and beads](#s-finery) do it for Resolve and Focus.
+
 ## Gear {#s-qr-gear}
 
 - [Everything you carry](#s-gear) does one job with no roll. In a round, using it takes your action.
 - On a roll, use one list and one piece of gear. If you didn't have to roll, take one thing that costs 1 step anyway, once a scene.
 - [Six things](#s-carry), and up to two can be blank till you need them.
-- [Armour](#s-armour) takes some of one blow, once a scene: leathers 1, mail 2, plate 3.
 - [Stuck or on the floor](#s-stuck): they spend an action sorting it, or can't leave the spot and do 1 less.
 
 ## Paying {#s-qr-paying}

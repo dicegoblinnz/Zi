@@ -171,7 +171,7 @@ export function normalPlay(z, raw) {
     pools[k] = obj(p.pools)[k] == null ? max : clamp(p.pools[k], 0, max);
   }
   const once = {};
-  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth", "armour", "gear"]) if (obj(p.once)[k]) once[k] = true;
+  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth", "armour", "armour-focus", "armour-resolve", "shield", "gear"]) if (obj(p.once)[k]) once[k] = true;
   // Taking stock was how you got Focus back before.
   if (obj(p.once).stock) once.vice = true;
   const asked = {};

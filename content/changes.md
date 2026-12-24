@@ -5,17 +5,21 @@ updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
 
-## 25 Dec 2026: Gear {#c-2026-12-25-gear}
+## 25 Dec 2026: Gear, armour and shields {#c-2026-12-25-gear}
 
-**Everything you carry does something now.** There are 50 things to pick from, from [rope](#g-rope) to [a kettle with somebody in it](#g-somebody). Each one does a job with no roll, and most have something your steps can buy as well. See [what gear does](#s-gear).
+**Everything you carry does something now.** There are 64 things to pick from, from [rope](#g-rope) to [a kettle with somebody in it](#g-somebody). Each one does a job with no roll, and most have something your steps can buy as well. See [what gear does](#s-gear).
 
 **You carry six things.** Leave up to two of them [blank](#s-carry), and say what they are when you need them. You don't count coins, arrows or lamp oil. See [losing it and getting more](#s-losing).
 
-**Armour** takes some of one blow for you, once a scene. See [armour](#s-armour).
+**Armour** takes some of one blow for you, once a scene, and gives your steps something to buy when you stop one. Each kind's got its own list, the way weapons have. See [what armour does](#s-armour).
+
+**Shields** can take a whole blow, and then they're broken. There are [four of them](#s-shields), and you can still hit people with all of them.
+
+**Focus and Resolve** have [things to wear](#s-finery) too, for when it's a lie or a threat and not a blade.
 
 **Stuck and on the floor** have a rule now. See [stuck, or on the floor](#s-stuck).
 
-**Weapons aren't on trial any more.** Every weapon's [list](#s-lists) is decided. Gear's all [on trial](#still-to-come).
+**Weapons aren't on trial any more.** Every weapon's [list](#s-lists) is decided. Gear, armour and shields are all [on trial](#still-to-come).
 
 **Your characters.** Everything you were carrying is still there, and nothing's been taken off anyone who's got more than six. If the sheet knows what a thing is from its name, it shows what it does. If it's got one wrong, tap it and change what it counts as. There's a list to pick from under Gear.
 

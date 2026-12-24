@@ -2,7 +2,7 @@
 title: "Summoner"
 id: summoner
 slug: summoner
-order: 11
+order: 12
 partNumber: "Part II"
 updated: 2026-12-25
 ---

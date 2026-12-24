@@ -12,7 +12,7 @@ import { tip } from "../companion/tip.js";
 import { plugOf, plugsIn } from "./plugs.js";
 import { makeRoll } from "./roll.js";
 import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
-import { BLANKS, GEAR, GEAR_GROUPS, armourOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, isBlank } from "./gear.js";
+import { BLANKS, GEAR_GROUPS, TAKEABLE, armourOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, goneFor, isBlank, shieldAt } from "./gear.js";
 import { WEAPONS, kindOf as weaponKind, weaponOf } from "./weapons.js";
 import { asPerm, bare, end, said } from "./words.js";
 
@@ -254,8 +254,8 @@ export function makeSheet(d) {
   // line of what it does.
   const asWeapon = (x) => { const w = weaponOf(weaponKind(x)); const g = gearOf(x); const say = [w && !g ? w.name : "", x.broken ? "Broken" : "", g?.once ? "One use" : ""].filter(Boolean).join(", "); return say ? `<i>${esc(say)}</i>` : ""; };
   const inShort = (x) => { const g = gearOf(x); return x.note || (g ? g.does.match(/^.+?[.](?=\s|$)/)[0] : ""); };
-  const gearBuys = (g) => (g.buys.length ? `<ul class="sh-list">${g.buys.map(([n, steps, say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say))}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul>` : "");
-  const gearTags = (g) => [g.once ? "One use" : "", g.hard ? "Hard to find" : ""].filter(Boolean).join(". ");
+  const gearBuys = (g) => (g.length ? `<ul class="sh-list">${g.map(([n, steps, ...say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say.at(-1)))}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul>` : "");
+  const gearTags = (g) => [g.once ? "One use" : "", g.hard ? "Hard to find" : "", g.whole ? "Takes one whole blow, and then it’s broken" : ""].filter(Boolean).join(". ");
   const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li${isBlank(x) ? ' class="is-blank"' : x.broken ? ' class="is-broken"' : ""}><button type="button" ${act("item", { i })}>${isBlank(x) ? "<span>Blank</span><small>Say what it is when you need it.</small>" : `<span>${esc(x.t)}${asWeapon(x)}</span>${inShort(x) ? `<small>${esc(inShort(x))}</small>` : ""}`}</button></li>`).join("")}</ul>` : ""}${room(z)}<div class="sh-row">${btn("Pick some gear", "gear-pick")}${btn("Leave one blank", "gear-blank", {}, "", z.items.filter(isBlank).length >= BLANKS || carried(z).length >= canCarry(z))}</div><form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
   // Six is what you can carry. Nobody's stopped, and nothing's taken off
   // someone who had more than that before there was a rule about it.
@@ -436,8 +436,9 @@ export function makeSheet(d) {
   const foot = (html) => `<div class="dlg-foot">${html}</div>`;
   // What they've got on that could take some of this hit, and what's left of it
   // once a trait or their armour's done its bit.
-  const plateFor = (z, g) => (g.k === "stamina" && !z.play.once.armour && g.n > 0 ? armourOn(z) : null);
-  const hitLeft = (z, g) => Math.max(0, g.n - (g.soak ?? 0) - (g.armour ? plateFor(z, g)?.armour ?? 0 : 0));
+  const plateFor = (z, g) => (!z.play.once[goneFor(g.k)] && g.n > 0 ? armourOn(z, g.k) : null);
+  const shieldFor = (z, g) => (g.k === "stamina" && !z.play.once.shield && g.n > 0 ? z.items[shieldAt(z)] ?? null : null);
+  const hitLeft = (z, g) => g.shield && shieldFor(z, g) ? 0 : Math.max(0, g.n - (g.soak ?? 0) - (g.armour ? plateFor(z, g)?.armour ?? 0 : 0));
   const DLG = {
     pool(g, z) {
       const k = g.k;
@@ -453,6 +454,7 @@ export function makeSheet(d) {
     hit(g, z) {
       const k = g.k;
       const plate = plateFor(z, g);
+      const shield = shieldFor(z, g);
       const n = hitLeft(z, g);
       const over = Math.max(0, n - z.play.pools[k] - (k === "stamina" && z.play.rage ? z.play.fury : 0));
       const spill = over ? `<div class="sh-warn"><p>Your ${R.POOLS[k].name} only has ${z.play.pools[k]}, so ${over} ${over === 1 ? "spills" : "spill"} over at double. That’s ${over * 2} off another pool.</p><div class="sh-seg" role="group" aria-label="Which pool it spills into">${R.POOL_KEYS.filter((x) => x !== k).map((x) => `<button type="button" ${act("hit-then", { k: x })} aria-pressed="${(g.then ?? spillTo(z, k)) === x}">${R.POOLS[x].name} ${z.play.pools[x]}</button>`).join("")}</div></div>` : "";
@@ -463,7 +465,7 @@ export function makeSheet(d) {
         <p class="sh-hint sh-row">${cap(R.POOLS[k].hits)}. The threat picks the pool, so ask your GM if you’re not sure.</p>
         ${k === "stamina" && z.play.rage ? '<p class="sh-hint">You’re in a Rage, so it comes off your Fury first.</p>' : ""}${spill}
         ${traits.length ? `<div class="sh-do"><h3>Lose a trait instead</h3><ul class="sh-list">${traits.map((t) => `<li><div>${esc(t.t)}<small>Ignores ${R.soakOf(z, t)}</small></div><button type="button" class="button" ${act("hit-soak", { id: t.id })} aria-pressed="${g.lose === t.id}">${g.lose === t.id ? "Losing it" : "Lose it"}</button></li>`).join("")}</ul></div>` : ""}
-        ${plate ? `<div class="sh-do"><h3>Let your armour take it ${tipOf("armour")}</h3><ul class="sh-list"><li><div>${plate.name}<small>Takes ${plate.armour} off, once a scene. It has to be something hitting you.</small></div><button type="button" class="button" ${act("hit-armour")} aria-pressed="${Boolean(g.armour)}">${g.armour ? "It’s taking it" : "Use it"}</button></li></ul></div>` : ""}
+        ${plate || shield ? `<div class="sh-do"><h3>Let what you’ve got on take it ${tipOf("armour")}</h3><ul class="sh-list">${plate ? `<li><div>${plate.name}<small>${esc(plate.does.match(/Takes [^.]+/)[0])}.${k === "stamina" ? " It has to be something hitting you." : ""}</small></div><button type="button" class="button" ${act("hit-armour")} aria-pressed="${Boolean(g.armour)}">${g.armour ? "Taking it" : "Use it"}</button></li>` : ""}${shield ? `<li><div>${esc(shield.t)}<small>Takes all of it, and then it’s broken till someone mends it.</small></div><button type="button" class="button" ${act("hit-shield")} aria-pressed="${Boolean(g.shield)}">${g.shield ? "Taking it" : "Use it"}</button></li>` : ""}</ul></div>` : ""}
         ${shrug ? `<div class="sh-do"><h3>Shrug it off</h3><p class="sh-hint">If it came from failing a physical roll, pay ${n} and take nothing. Stamina you pay comes back as Fury, and Stamina you lose doesn’t.</p><div class="sh-row">${btn(`${n} Fury`, "hit-shrug", { w: "fury" }, "", z.play.fury < n)}${btn(`${n} Stamina`, "hit-shrug", { w: "stamina" }, "", z.play.pools.stamina < n)}</div></div>` : ""}</div>
         ${foot(btn(n ? `Take ${n}` : "Take nothing", "hit-go", {}, "primary"))}`;
     },
@@ -621,8 +623,8 @@ export function makeSheet(d) {
     // only what could've been in your bag the whole time.
     gear(g, z) {
       const filling = z.items[g.i] && isBlank(z.items[g.i]);
-      const row = (x) => { const got = !filling && z.items.some((q) => gearOf(q) === x); return `<li><div><b>${esc(x.name)}</b>${gearTags(x) ? ` <i>${gearTags(x)}</i>` : ""}<small>${esc(x.does)}</small>${x.buys.map(([n, steps, say]) => `<small><b>${esc(n)}</b>, ${plural(steps, "step")}: ${esc(say)}</small>`).join("")}</div><button type="button" class="button" ${act("gear-take", { k: x.key })} aria-label="${got ? "Got it" : filling ? "That’s it" : "Take it"}: ${esc(x.name)}"${got ? ' aria-disabled="true"' : ""}>${got ? "Got it" : filling ? "That’s it" : "Take it"}</button></li>`; };
-      return `${head(filling ? "What have you had all along?" : "Pick some gear", tipOf("gear", "gear-d"))}<div class="dlg-body sh-gear">${filling ? "" : room(z)}${GEAR_GROUPS.map((q) => [q, GEAR.filter((x) => x.in === q.key && (!filling || fillsBlank(x)))]).filter(([, l]) => l.length).map(([q, l]) => fold(`gear-${q.key}`, q.name, l.length, `<ul class="sh-list">${l.map(row).join("")}</ul>`, false)).join("")}<p class="sh-hint">It’s all on trial. Weapons go in by name, on the sheet.</p></div>${foot(btn("Done", "close", {}, "primary"))}`;
+      const row = (x) => { const got = !filling && z.items.some((q) => gearOf(q) === x); return `<li><div><b>${esc(x.name)}</b>${gearTags(x) ? ` <i>${gearTags(x)}</i>` : ""}<small>${esc(x.does)}</small>${x.stops ? "<small>When you stop a blow:</small>" : ""}${[...x.buys, ...(x.stops ?? [])].map(([n, steps, ...say]) => `<small><b>${esc(n)}</b>, ${plural(steps, "step")}: ${esc(say.at(-1))}</small>`).join("")}</div><button type="button" class="button" ${act("gear-take", { k: x.key })} aria-label="${got ? "Got it" : filling ? "That’s it" : "Take it"}: ${esc(x.name)}"${got ? ' aria-disabled="true"' : ""}>${got ? "Got it" : filling ? "That’s it" : "Take it"}</button></li>`; };
+      return `${head(filling ? "What have you had all along?" : "Pick some gear", tipOf("gear", "gear-d"))}<div class="dlg-body sh-gear">${filling ? "" : room(z)}${GEAR_GROUPS.map((q) => [q, TAKEABLE.filter((x) => x.in === q.key && (!filling || fillsBlank(x)))]).filter(([, l]) => l.length).map(([q, l]) => fold(`gear-${q.key}`, q.name, l.length, `<ul class="sh-list">${l.map(row).join("")}</ul>`, false)).join("")}<p class="sh-hint">It’s all on trial. Weapons go in by name, on the sheet.</p></div>${foot(btn("Done", "close", {}, "primary"))}`;
     },
     item(g, z) {
       const x = z.items[g.i];
@@ -631,8 +633,8 @@ export function makeSheet(d) {
       const gear = gearOf(x);
       const w = weaponOf(weaponKind(x));
       const byName = gearOf({ t: x.t }) ?? weaponOf(weaponKind({ t: x.t }));
-      const buys = w ? `<div class="sh-do is-first"><h3>What your steps buy with it</h3><p class="sh-hint">${esc(w.where)} A hit’s 1 damage, and each of these works once a roll.</p><ul class="sh-list">${w.buys.map(([n, steps, , most, say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say))}${most > 1 ? ` Up to ${most} times.` : ""}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul></div>` : "";
-      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body">${gear ? `<div class="sh-do is-first"><h3>What it does ${tipOf("gear", "gear-i")}</h3>${gearTags(gear) ? `<p class="sh-hint">${gearTags(gear)}.</p>` : ""}<p>${esc(gear.does)}</p>${gear.armour && z.play.once.armour ? '<p class="sh-hint">It’s taken one this scene.</p>' : ""}${gear.buys.length ? `<h3>What your steps buy with it</h3>${gearBuys(gear)}` : ""}</div>` : ""}${gear && !gear.as ? "" : buys}<label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">What it counts as <small>it decides what it does, and what your steps can buy</small><select name="w"><option value="">${byName ? `Going by its name, ${esc(byName.name.toLowerCase())}` : "Nothing special"}</option><option value="none"${x.w === "none" ? " selected" : ""}>Nothing special</option><optgroup label="Weapons">${WEAPONS.map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>${GEAR_GROUPS.map((q) => `<optgroup label="${esc(q.name)}">${GEAR.filter((w) => w.in === q.key).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="sh-f">Anything else about it <small>who gave it to you, or what’s different about yours</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${gear?.once && !x.broken ? btn("I’ve used it", "item-used") : btn(x.broken ? "It’s mended" : "It’s broken", "item-broken")}${btn("Get rid of it", "item-off")}`)}</form>`;
+      const buys = w ? `<div class="sh-do is-first"><h3>What your steps buy ${gearOf(x)?.stops ? "when you hit with it" : "with it"}</h3><p class="sh-hint">${esc(w.where)} A hit’s 1 damage, and each of these works once a roll.</p><ul class="sh-list">${w.buys.map(([n, steps, , most, say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say))}${most > 1 ? ` Up to ${most} times.` : ""}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul></div>` : "";
+      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body">${gear ? `<div class="sh-do is-first"><h3>What it does ${tipOf("gear", "gear-i")}</h3>${gearTags(gear) ? `<p class="sh-hint">${gearTags(gear)}.</p>` : ""}<p>${esc(gear.does)}</p>${gear.armour && z.play.once[goneFor(gear.pool ?? "stamina")] ? `<p class="sh-hint">${gear.many ? "They’ve" : "It’s"} taken one this scene.</p>` : ""}${gear.buys.length ? `<h3>What your steps buy with it</h3>${gearBuys(gear.buys)}` : ""}${gear.stops ? `<h3>What your steps buy when you stop a blow</h3>${gearBuys(gear.stops)}` : ""}</div>` : ""}${gear && !gear.as ? "" : buys}<label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">What it counts as <small>it decides what it does, and what your steps can buy</small><select name="w"><option value="">${byName ? `Going by its name, ${esc(byName.name.toLowerCase())}` : "Nothing special"}</option><option value="none"${x.w === "none" ? " selected" : ""}>Nothing special</option><optgroup label="Weapons">${WEAPONS.filter((w) => !gearNamed(w.key)).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>${GEAR_GROUPS.map((q) => `<optgroup label="${esc(q.name)}">${TAKEABLE.filter((w) => w.in === q.key).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="sh-f">Anything else about it <small>who gave it to you, or what’s different about yours</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${gear?.once && !x.broken ? btn("I’ve used it", "item-used") : btn(x.broken ? "It’s mended" : "It’s broken", "item-broken")}${btn("Get rid of it", "item-off")}`)}</form>`;
     },
   };
   const spillTo = (z, k) => R.POOL_KEYS.filter((x) => x !== k).sort((a, b) => z.play.pools[b] - z.play.pools[a])[0];
@@ -661,17 +663,19 @@ export function makeSheet(d) {
   const lostSay = (got) => [got.fury ? `${got.fury} Fury` : "", ...R.POOL_KEYS.map((k) => (got[k] ? `${got[k]} ${R.POOLS[k].name}` : ""))].filter(Boolean).join(" and ");
   // A hit coming off, and what it cost going in the story: on the end of the
   // roll that let it through, or as a line of its own.
-  function takeHit({ k, n, then = null, lose = null, armour = false }) {
+  function takeHit({ k, n, then = null, lose = null, armour = false, shield = false }) {
     change("taking a hit", (z) => {
       const gone = lose && z.play.traits.find((t) => t.id === lose);
       if (gone) z.play.traits = z.play.traits.filter((t) => t !== gone);
-      const plate = armour && !z.play.once.armour ? armourOn(z) : null;
-      if (plate) z.play.once.armour = true;
+      const plate = armour && !z.play.once[goneFor(k)] ? armourOn(z, k) : null;
+      if (plate) z.play.once[goneFor(k)] = true;
+      const held = shield && !z.play.once.shield ? z.items[shieldAt(z)] : null;
+      if (held) { held.broken = true; z.play.once.shield = true; }
       const got = R.hurt(z, k, n, { then: then ?? spillTo(z, k) });
       const lost = [lostSay(got), gone ? bare(gone.t) : ""].filter(Boolean).join(" and ");
-      if (!roll.took(z, lost) && (lost || plate)) R.tell(z, plate ? `My ${plate.name.toLowerCase()} ${plate.key === "leathers" ? "take" : "takes"} the worst of it.` : "I take a hit.", { n: `Lost ${lost || "nothing"}` });
+      if (!roll.took(z, held ? "a shield" : lost) && (lost || plate || held)) R.tell(z, held ? "My shield takes all of it, and that’s the end of my shield." : plate ? `My ${plate.name.toLowerCase()} ${plate.many ? "take" : "takes"} the worst of it.` : "I take a hit.", { n: `Lost ${lost || "nothing"}` });
       if (got.out) R.tell(z, "That puts me out of the scene.");
-      return `${plate ? "Your armour’s done its bit for the scene. " : ""}${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
+      return `${held ? "Your shield’s broken. " : ""}${plate ? `Your ${plate.name.toLowerCase()} ${plate.many ? "have" : "has"} done ${plate.many ? "their" : "its"} bit for the scene. ` : ""}${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
     });
   }
 
@@ -755,6 +759,7 @@ export function makeSheet(d) {
       const n = Number(el.dataset.n) || 0;
       const { k } = el.dataset;
       const armour = Boolean(el.dataset.armour);
+      if (el.dataset.shield) return takeHit({ k, n: 0, shield: true });
       const spare = z.play.pools[k] + (k === "stamina" && z.play.rage ? z.play.fury : 0);
       const choice = n > spare || (z.play.traits.length && R.picksIn(z, "shifter")) || (k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off"));
       // With armour on, n's what's left once it's taken its bit.
@@ -765,7 +770,8 @@ export function makeSheet(d) {
     "hit-n": (el) => { G().n = Math.max(0, G().n + by(el)); d.draw(); },
     "hit-k": (el) => { Object.assign(G(), { k: el.dataset.k, then: null }); d.draw(); },
     "hit-then": (el) => { G().then = el.dataset.k; d.draw(); },
-    "hit-armour": () => { G().armour = !G().armour; d.draw(); },
+    "hit-armour": () => { Object.assign(G(), { armour: !G().armour, shield: false }); d.draw(); },
+    "hit-shield": () => { Object.assign(G(), { shield: !G().shield, armour: false }); d.draw(); },
     "hit-soak"(el) {
       const g = G();
       const t = d.sheet().play.traits.find((x) => x.id === el.dataset.id);
@@ -776,12 +782,12 @@ export function makeSheet(d) {
       const g = G();
       const n = hitLeft(d.sheet(), g);
       const plate = Boolean(g.armour && plateFor(d.sheet(), g));
-      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once.armour = true; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
+      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once[goneFor(g.k)] = true; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
       d.close();
     },
     "hit-go"() {
       const g = G();
-      takeHit({ k: g.k, n: hitLeft(d.sheet(), g), then: g.then, lose: g.lose, armour: Boolean(g.armour && plateFor(d.sheet(), g)) });
+      takeHit({ k: g.k, n: hitLeft(d.sheet(), g), then: g.then, lose: g.lose, armour: Boolean(g.armour && plateFor(d.sheet(), g)), shield: Boolean(g.shield && shieldFor(d.sheet(), g)) });
       d.close();
     },
 

@@ -6,7 +6,7 @@
 import * as R from "./rules.js";
 import { STOP, bare, doing, lineFor } from "./words.js";
 import { plugOf, plugsIn } from "./plugs.js";
-import { armourOn, gearNamed, gearOf } from "./gear.js";
+import { armourOn, gearNamed, gearOf, goneFor, shieldAt, stopsOn } from "./gear.js";
 import { WEAPONS, kindOf, usingFor, weaponOf } from "./weapons.js";
 
 const D20 = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2.5 43 13.2v21.6L24 45.5 5 34.8V13.2z"/><path d="M24 11.5 35.5 31h-23z" fill="none"/><path d="M24 2.5v9M43 13.2 35.5 31M5 13.2 12.5 31M24 45.5 12.5 31h23zM5 34.8 12.5 31M43 34.8 35.5 31M24 11.5 5 13.2M24 11.5l19 1.7" fill="none" stroke-width="1"/></svg>';
@@ -216,7 +216,7 @@ export function makeRoll(X) {
       : gap > 0 ? `You rolled ${mineIs} and +${add} makes ${v.total}. They rolled ${x.foe}.` : gap ? `You rolled ${mineIs}. They rolled ${x.foe} and +${add} makes ${v.target}.` : `You rolled ${mineIs} and they rolled ${x.foe}.`;
     const hits = v.ok && !defend && x.fights ? `In a fight that’s <span class="sh-dmg">${harm()}</span> damage. ${tipOf("damage", "damage-r")}` : "";
     const says = defend
-      ? v.ok ? `Nothing gets through.${v.steps && x.fights ? " You do 1 damage back." : ""}${left ? ` You’ve got ${plural(left, "step")} to use on them.` : ""}` : x.taken ? `It cost you ${esc(x.lost || "nothing")}.` : `That’s ${cost} off your ${R.POOLS[r.threat].name}${v.theirs ? `: 1 for being hit, and ${v.theirs} for how far short it was` : ""}.`
+      ? v.ok ? `Nothing gets through.${v.steps && x.fights ? ` You do ${1 + x.bought.reduce((n, b) => n + b.dmg, 0)} damage back.` : ""}${left ? ` You’ve got ${plural(left, "step")} to use on them.` : ""}` : x.taken ? `It cost you ${esc(x.lost || "nothing")}.` : `That’s ${cost} off your ${R.POOLS[r.threat].name}${v.theirs ? `: 1 for being hit, and ${v.theirs} for how far short it was` : ""}.`
       : v.ok ? `It works${left ? `, with ${plural(left, "step")} to spend` : ""}. ${hits}`
         : v.theirs ? `Your GM gets ${plural(v.theirs, "step")} to use against you.` : "Just a miss, and nothing worse.";
     const cost2 = !defend && x.taken && x.lost ? ` It cost you ${esc(x.lost)}.` : "";
@@ -233,10 +233,12 @@ export function makeRoll(X) {
     const v = now();
     const owed = r.mode === "defend" && !v.ok && !r.res.taken;
     const n = R.costOf(v);
-    // Armour's only good against something hitting them, once a scene.
-    const plate = owed && r.threat === "stamina" && r.res.fights && !z.play.once.armour ? armourOn(z) : null;
+    // Armour's only good against someone or something coming at them, once a
+    // scene for each pool, and a shield takes all of a blow and breaks.
+    const plate = owed && r.res.fights && !z.play.once[goneFor(r.threat)] ? armourOn(z, r.threat) : null;
+    const shield = owed && r.threat === "stamina" && r.res.fights && !z.play.once.shield ? z.items[shieldAt(z)] : null;
     const left = plate ? Math.max(0, n - plate.armour) : 0;
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} ${plate.key === "leathers" ? "take" : "takes"} ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} ${plate.many ? "take" : "takes"} ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}${shield ? btn("Your shield takes all of it, and breaks", "hit-now", { n: 0, all: n, k: r.threat, shield: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode !== "defend" && !v.ok && later(z, v) ? "Leave it there" : "Done", "r-done", {}, !v.ok && later(z, v) ? "is-coming" : "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 
@@ -281,6 +283,10 @@ export function makeRoll(X) {
     const kinds = [...mine.map(weaponOf), ...WEAPONS.filter((w) => !mine.includes(w.key))].filter(Boolean);
     const pick = list ? `<label class="sh-f sh-using">What you’re using<select data-in="r-using">${kinds.map((w) => `<option value="${w.key}"${w === list ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label>` : "";
     const buys = list ? list.buys.map(([name, n, dmg, most, say]) => row(esc(name), esc(say), n, `w-${list.key}-${name}`, { dmg, who: name }, { most })) : [];
+    // What they've got on, once they've stopped something with it: the list for
+    // one of them a roll.
+    const worn = x.bought.find((b) => b.k.startsWith("s-"))?.k.split("-")[1];
+    if (defend && x.fights) for (const g of stopsOn(z, r.threat)) for (const [name, n, dmg, say] of g.stops) buys.push(row(`${esc(g.name)}: ${esc(name)}`, esc(cap(say)), n, `s-${g.key}-${name}`, { dmg }, { off: Boolean(worn) && worn !== g.key }));
     const any = [];
     if (x.fights) for (const a of R.UNIVERSAL) any.push(row(named(z, a), esc(a.text), a.steps, a.key, {}));
     for (const p of z.powers) for (const a of R.powerOf(p.key).menu) {
@@ -293,7 +299,7 @@ export function makeRoll(X) {
     if (v2(x) && x.level <= x.ch) for (const k of R.POOL_KEYS) if (z.play.pools[k] < R.poolMax(z, k)) any.push(row(`1 ${R.POOLS[k].name} back`, "One pool, once a roll.", 1, `back-${k}`, {}, { off: x.bought.some((b) => b.k.startsWith("back-")) }));
     if (!buys.length && !any.length && !gear.length) return "";
     const part = (key, title, rows) => (rows.length ? (buys.length ? `<details class="sh-more" data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary>${title}</summary><ul class="sh-list">${rows.join("")}</ul></details>` : `<h4 class="sh-ask">${title}</h4><ul class="sh-list">${rows.join("")}</ul>`) : "");
-    return `<div class="sh-do"><h3>Spend your steps ${tipOf("weapons", "weapons-r")}</h3><p class="sh-hint">${left ? `${plural(left, "step")} left. Each thing works once a roll.` : "None left."}${x.fights && !defend ? ` The hit’s at ${harm()} damage.` : ""}</p>${pick}${buys.length ? `<ul class="sh-list">${buys.join("")}</ul>` : ""}${part("r-gear", "With something you’re carrying", gear)}${part("r-any", "Whatever you’re using", any)}</div>`;
+    return `<div class="sh-do"><h3>Spend your steps ${defend ? tipOf("armour", "armour-r") : tipOf("weapons", "weapons-r")}</h3><p class="sh-hint">${left ? `${plural(left, "step")} left. Each thing works once a roll${defend && buys.length ? ", and it’s one thing you’ve got on" : ""}.` : "None left."}${x.fights && !defend ? ` The hit’s at ${harm()} damage.` : ""}</p>${pick}${buys.length ? `<ul class="sh-list">${buys.join("")}</ul>` : ""}${part("r-gear", "With something you’re carrying", gear)}${part("r-any", "Whatever you’re using", any)}</div>`;
   }
   const v2 = (x) => x.die != null;
 

@@ -26,7 +26,8 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 16. **Bonds:** the level's the bigger column, and the GM's use of a line is 1 step.
 17. **The GM's side:** the challenge guide, foe hits, boss sizes, when it's a crowd, a swing that goes wrong only costing the steps, and Reads your tricks at 3.
 18. **The nine skill names.**
-19. **Gear, all of it** (`src/sheet/gear.js` and the Gear chapter): 50 things, one job each with no roll, one piece of gear a roll beside a list, one free 1 step thing a scene when you didn't roll, six things with two blanks, the GM spending a step to break one, no coins, armour once a scene at 1, 2 and 3, and what stuck and on the floor mean. The things under Only in Abnu lean on his canon, and what they do is new.
+19. **Gear, all of it** (`src/sheet/gear.js` and the Gear chapter): 47 things, one job each with no roll, one piece of gear a roll beside a list, one free 1 step thing a scene when you didn't roll, six things with two blanks, the GM spending a step to break one, no coins, and what stuck and on the floor mean. The things under Only in Abnu lean on his canon, and what they do is new.
+20. **Armour and shields** (the same file, and the Armour and Shields chapter): 17 things. Armour takes 1, 2 or 3 off one blow a scene, every suit and shield has a list for when you've stopped a blow, a shield can take a whole blow and break, and four things look after Focus and Resolve.
 
 ## Asked, no answer yet
 

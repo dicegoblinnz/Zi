@@ -31,7 +31,7 @@ export function sheetHtml(name, z, { blank = false, pics = null } = {}) {
     <div class="ps-groups">${R.GROUPS.map(group).join("")}</div>
     ${powers}
     <section><h3>Bonds</h3><table class="ps-bonds"><thead><tr><th>Who</th><th>Yours, to call on</th><th>Theirs, to use against you</th></tr></thead><tbody>${z.bonds.map(bond).join("")}${empty.repeat(blank ? 6 : 1)}</tbody></table></section>
-    <div class="ps-two"><section><h3>What you carry</h3><ul>${z.items.map((x) => { const g = gearOf(x); return `<li><b>${esc(x.t)}</b>${x.broken ? " (broken)" : ""}${x.note ? ` ${esc(x.note)}` : ""}${g ? ` ${esc(g.does.match(/^.+?[.](?=\s|$)/)[0])}${g.buys.map(([name, n]) => ` <i>${esc(name)}</i> (${n}).`).join("")}` : ""}</li>`; }).join("")}${blanks(room(z.items, blank ? 8 : 4))}</ul></section>
+    <div class="ps-two"><section><h3>What you carry</h3><ul>${z.items.map((x) => { const g = gearOf(x); return `<li><b>${esc(x.t)}</b>${x.broken ? " (broken)" : ""}${x.note ? ` ${esc(x.note)}` : ""}${g ? ` ${esc(g.does.match(/^.+?[.](?=\s|$)/)[0])}${[...g.buys, ...(g.stops ?? [])].map(([name, n]) => ` <i>${esc(name)}</i> (${n}).`).join("")}` : ""}</li>`; }).join("")}${blanks(room(z.items, blank ? 8 : 4))}</ul></section>
       <section><h3>Once a scene</h3><ul class="ps-once">${Object.values(R.RECOVER).map((r) => `<li><i></i><b>${r.name}.</b> ${esc(r.text)}</li>`).join("")}</ul></section></div>
     ${blank || !told.length ? "" : `<section><h3>What’s happened lately</h3><ul class="ps-told">${told.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></section>`}
     <section class="ps-notes"><h3>Notes</h3><p>${esc(z.notes)}</p></section></article>`;

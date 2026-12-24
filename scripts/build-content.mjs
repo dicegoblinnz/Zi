@@ -336,7 +336,10 @@ const DRAW = {
   universal: () => UNIVERSAL.map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
   limits: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.limit}`).join("\n"),
   weapon: (key) => { const w = weaponOf(key); return w && `### ${w.name} {#w-${key}}\n\n${w.where}\n\n${w.buys.map(([name, steps, , most, say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}${most > 1 ? `, up to ${most} times` : ""}): ${say[0].toUpperCase()}${say.slice(1)}`).join("\n")}`; },
-  gear: (group) => GEAR.filter((g) => g.in === group).map((g) => `### ${g.name} {#g-${g.key}}\n\n${[g.once && "One use.", g.hard && "Hard to find."].filter(Boolean).map((s) => `*${s}* `).join("")}${g.does}${g.buys.length ? `\n\n${g.buys.map(([name, steps, say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}): ${say[0].toUpperCase()}${say.slice(1)}`).join("\n")}` : ""}`).join("\n\n"),
+  gear: (group) => GEAR.filter((g) => g.in === group).map((g) => {
+    const list = (l) => l.map(([name, steps, ...say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}): ${say.at(-1)[0].toUpperCase()}${say.at(-1).slice(1)}`).join("\n");
+    return [`### ${g.name} {#g-${g.key}}`, `${[g.once && "One use.", g.hard && "Hard to find."].filter(Boolean).map((s) => `*${s}* `).join("")}${g.does}`, g.buys.length && list(g.buys), g.stops && `When you stop a blow:\n\n${list(g.stops)}`].filter(Boolean).join("\n\n");
+  }).join("\n\n"),
   aura: () => AURA_USES.map((a) => `- **${a.name}:** ${a.text}`).join("\n"),
 };
 let warnings = 0;

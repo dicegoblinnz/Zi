@@ -60,7 +60,7 @@ Back to Bram, 1 ahead of the guard. The guard rolls a 9.
 
 Out of a fight, a plain success gets you what you were after and nothing more. In a fight, landing a blow does 1 damage, and a plain failure when you're defending costs you 1 from one of your [pools](#the-three-pools). Beat a foe's blow by a step or more, and you do 1 damage back to whoever threw it.
 
-Your steps buy more after that, off your weapon's list. See [What steps buy](#s-steps-buy).
+Your steps buy more after that, off your weapon's list, or off your [armour's](#s-armour) when you've stopped a blow. See [What steps buy](#s-steps-buy).
 
 :::trial
 The 1 damage when a blow lands, and the 1 back when you stop one with a step to spare.

@@ -2,7 +2,7 @@
 title: "Bonds"
 id: bonds
 slug: bonds
-order: 8
+order: 9
 partNumber: "Part I"
 updated: 2026-12-25
 ---

@@ -2,7 +2,7 @@
 title: "Berserker"
 id: berserker
 slug: berserker
-order: 13
+order: 14
 partNumber: "Part II"
 updated: 2026-12-25
 ---

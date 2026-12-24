@@ -2,7 +2,7 @@
 title: "Shifter"
 id: shifter
 slug: shifter
-order: 14
+order: 15
 partNumber: "Part II"
 updated: 2026-12-25
 ---

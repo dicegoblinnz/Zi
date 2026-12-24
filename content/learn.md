@@ -151,6 +151,16 @@ Vesk's knife can only do 1 more damage, but for another step she can lift the gu
 :::
 ::::
 
+::::card[Armour and shields]{#l-armour teaches=s-armour}
+Once a scene, your armour takes some of a blow for you. A shield can take all of one, and then it's broken.
+
+When you stop a blow and you've got steps to spare, spend them on something you're wearing.
+
+:::example
+Bram stops a sword on his plate with 2 steps over. The guard takes 1 back, and Bram spends the 2 on Look at your sword, so it's bent and no use to anybody.
+:::
+::::
+
 ::::card[What you carry]{#l-gear teaches=s-gear}
 Everything you carry does one job with no roll, and most of it has something your steps can buy. You carry six things, and you can leave two of them blank till you need them.
 

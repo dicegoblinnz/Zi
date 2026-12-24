@@ -2,11 +2,11 @@
 title: "Gear"
 id: gear
 slug: gear
-order: 6
+order: 7
 partNumber: "Part I"
 updated: 2026-12-25
 ---
-Everything you carry does one job without anybody rolling for it. Most of it's got something your steps can buy as well, the same way a weapon has.
+Everything you carry does one job without anybody rolling for it. Most of it's got something your steps can buy as well, the same way a weapon has. What you wear and what you hide behind are in [Armour and Shields](#armour).
 
 :::trial
 This whole chapter. It's new, so play with it and see what gets used.
@@ -30,7 +30,7 @@ There's a cliff in the way, challenge 4, and Vesk's Agility is 2, so she needs a
 
 ## Carrying six things {#s-carry}
 
-You carry six things. Every weapon and everything in this chapter counts as one, even if you're wearing it or riding it. Ordinary clothes don't count, and neither does anything a power gives you, or anything that only matters to you, like a ring or an old letter.
+You carry six things. Every weapon, everything in [Armour and Shields](#armour) and everything in this chapter counts as one, even if you're wearing it or riding it. Ordinary clothes don't count, and neither does anything a power gives you, or anything that only matters to you, like a ring or an old letter.
 
 **You can leave up to two of the six blank.** When you need something, say you've had it all along and fill one in. It has to be plain, and it has to be something that could've been in your bag the whole time, so rope's fine and a horse isn't. It can't be armour, or anything marked *One use* or *Hard to find*. Once you've filled a blank, that's what it is till you rest somewhere with a market.
 
@@ -51,18 +51,6 @@ If you're making a character and don't want to think about it, take a weapon, wh
 ## Stuck, or on the floor {#s-stuck}
 
 Plenty of weapons and gear leave someone **stuck** or **on the floor**. They can spend their next action getting loose or getting up. If they don't, they can't leave the spot, and they do 1 less damage with every blow till they do. It's 1 less in all, however many ways you've got them. The GM picks which. If what you hit them with says something different, like a bow's [Stuck to the door](#w-bow), go with that.
-
-## Armour {#s-armour}
-
-Armour takes some of one blow for you, once a scene. Say so after you've heard what the blow would cost you. It only works on something that hits you and comes off your [Stamina](#s-hit), so plate won't help with a lie or a cold night. Wear two lots and only the better one counts.
-
-:::example
-A brute gets Bram with 3 steps to spare, so that's 4 off his Stamina. He says his plate's taking it, and that covers 3, so he loses 1.
-:::
-
-A foe's armour is already in its [hits](#s-foes), so you don't have to track it.
-
-{{gear armour}}
 
 ## Climbing and getting in {#s-gear-climbing}
 

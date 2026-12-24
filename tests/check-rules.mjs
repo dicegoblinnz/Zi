@@ -6,7 +6,7 @@ import { gotSaid } from "../src/table/round.js";
 import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
 import { WEAPONS, kindIn, kindOf, usingFor, weaponOf } from "../src/sheet/weapons.js";
-import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, armourOn, carried, fillsBlank, gearNamed, gearOf } from "../src/sheet/gear.js";
+import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, TAKEABLE, armourOn, carried, fillsBlank, gearNamed, gearOf, shieldAt, stopsOn } from "../src/sheet/gear.js";
 import { CREW } from "../src/sheet/crew.js";
 import { asPerm, lineFor } from "../src/sheet/words.js";
 
@@ -197,8 +197,14 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
 // Gear: every thing's in a group and known by its own name or what it's been
 // called, and nothing on it adds damage or costs more than 2 steps.
 {
-  same([new Set(GEAR.map((g) => g.key)).size, GEAR.filter((g) => !GEAR_GROUPS.some((q) => q.key === g.in)), GEAR.filter((g) => WEAPONS.some((w) => w.key === g.key) || g.key === "none")], [GEAR.length, [], []], "one key each, and none that's a weapon's");
+  same([new Set(GEAR.map((g) => g.key)).size, GEAR.filter((g) => !GEAR_GROUPS.some((q) => q.key === g.in)), GEAR.filter((g) => (WEAPONS.some((w) => w.key === g.key) && g.as !== g.key) || g.key === "none")], [GEAR.length, [], []], "one key each, and none that's a weapon's, bar the shield");
   same(GEAR.filter((g) => ![g, undefined].includes(GEAR.find((q) => q.found.test(g.name)))).map((g) => g.key), [], "nothing answers to another thing's name");
+  same(GEAR.flatMap((g) => g.stops ?? []).filter(([name, n, dmg, say]) => !name || ![1, 2].includes(n) || ![0, 1].includes(dmg) || Boolean(dmg) !== /2 back/.test(say) || !say.endsWith(".")), [], "what steps buy when a blow's stopped");
+  const wearing = (...items) => ({ items: items.map((t) => ({ t })) });
+  same([stopsOn(wearing("A knife")), stopsOn(wearing("Mail", "A shield", "A helmet")), stopsOn(wearing("Mail", "Worry beads"), "focus"), stopsOn(wearing("Mail"), "resolve")].map((l) => l.map((g) => g.key)), [["bare"], ["mail", "shield", "helmet"], ["beads"], []], "what's got a list when a blow's stopped");
+  same([armourOn(wearing("Plate armour", "Robes of office"), "resolve").key, armourOn(wearing("Plate armour"), "focus"), shieldAt(wearing("A knife", "A buckler")), shieldAt(wearing("A knife"))], ["robes", null, 1, -1], "each pool's got its own, and where the shield is");
+  same(["A shield", "Tower shield", "My buckler", "A mirror shield"].map((t) => [gearOf({ t }).key, kindOf({ t })]), [["shield", "shield"], ["tower", "shield"], ["buckler", "shield"], ["mirror", "shield"]], "every shield's got the shield list to hit with");
+  same([gearOf({ t: "Hers", w: "shield" }).key, kindOf({ t: "Hers", w: "shield" }), kindOf({ t: "Spiked armour" }), TAKEABLE.some((g) => g.bare)], ["shield", "shield", "", false], "one they'd already said was a shield still is");
   same(GEAR.flatMap((g) => g.buys).filter(([name, n, say]) => !name || ![1, 2].includes(n) || !say.endsWith(".") || /more damage/.test(say)), [], "what steps buy");
   const is = (t, w) => gearOf({ t, ...(w ? { w } : {}) })?.key ?? "";
   same([is("A set of picks"), is("Worn leathers"), is("Plate armour"), is("A torn map"), is("An old letter"), is("Court clothes"), is("A length of rope", "none"), is("Dock clothes", "clothes")], ["picks", "leathers", "plate", "map", "", "clothes", "", "clothes"], "known by its name, unless they say otherwise");
@@ -212,7 +218,8 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   same(armourOn(z).key, "leathers", "and broken armour's no use");
   z.play.once.armour = true;
   z.play.once.gear = true;
-  same(R.normal(z).play.once, { armour: true, gear: true }, "both are kept");
+  Object.assign(z.play.once, { shield: true, "armour-focus": true });
+  same(R.normal(z).play.once, { armour: true, "armour-focus": true, shield: true, gear: true }, "they're all kept");
   R.newScene(z);
   same(z.play.once, {}, "and back with a new scene");
   same(["rope", "crowbar", "horse", "plate", "purse", "pebble"].map((k) => fillsBlank(gearNamed(k))), [true, true, false, false, false, false], "what a blank can turn out to be");
