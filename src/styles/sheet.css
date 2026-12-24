@@ -200,7 +200,7 @@ div.sh-drive { cursor: default; }
 .sh-lvh .n { min-width: 1.4em; color: var(--g); font: 800 1.5rem/1 var(--display); }
 .sh-lv > .sh-can { padding-left: 2.6rem; }
 .sh-lv > .sh-can li > * { min-height: 36px; padding: 0.2rem 0; }
-.sh-pws { display: flex; flex-wrap: wrap; margin: 1rem 0 0; }
+.sh-seg.sh-pws { display: flex; flex-wrap: wrap; margin: 1rem 0 0; }
 .sh-pws button { flex: 1 1 auto; white-space: nowrap; }
 .sh-pws small { margin-left: 0.35rem; font-weight: 500; opacity: 0.8; }
 .sh-seg.is-kind small { display: block; font-weight: 500; font-size: 0.93rem; }
@@ -604,8 +604,9 @@ div.sh-drive { cursor: default; }
     .sh-in .sh-nine button { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
   }
   .sh-in > .sh-part:first-of-type { padding-top: 0; }
-  .sh-in > .sh-part:first-of-type > .sh-h:first-child, .sh-in > .sh-pws { padding-right: 2.2rem; }
+  .sh-in > .sh-part:first-of-type > .sh-h:first-child { padding-right: 2.2rem; }
   .sh-in > .is-book { margin-right: 2.2rem; }
+  .sh-in > .sh-seg.sh-pws { margin: 0 2.2rem 0.8rem 0; }
   .sh-panel .sh-two { grid-template-columns: minmax(0, 1fr); }
   .sh-panel.is-held { opacity: 0.75; outline: 3px solid var(--violet); }
   .sh-grip { position: absolute; top: 0.55rem; right: 0.45rem; z-index: 2; display: grid; place-items: center; width: 36px; height: 40px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; }
