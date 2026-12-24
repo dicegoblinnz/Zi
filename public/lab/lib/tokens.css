@@ -1,0 +1,59 @@
+/* The site's own colours and type (src/styles/site.css), for the lab pages. */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/bitter@5.3.1/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/bitter@5.3.1/700.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/600.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/700.css");
+:root {
+  --bg: #101118;
+  --pattern: transparent;
+  --surface: #1a1c26;
+  --panel: #212433;
+  --line: #2f3242;
+  --line-soft: #252836;
+  --ink: #ecebe6;
+  --muted: #a3a6b3;
+  --gold: #ff8a5c;
+  --gold-ink: #ff9d76;
+  --on-gold: #1c0c05;
+  --button: #ff8a5c;
+  --violet: #aeb2ff;
+  --select: #33284a;
+  --bracket: transparent;
+  --bar-bg: rgba(16, 17, 24, 0.94);
+  --display: "Bitter", Georgia, serif;
+  --body: "Fira Sans", "Segoe UI", system-ui, sans-serif;
+  --measure: 68ch;
+  --rail: 18.5rem;
+  --bar: 3.75rem;
+  --hex: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  --chamfer: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  --band: #23264a;
+  --band-ink: #f4f2ec;
+  --band-muted: #b8bbd8;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f6f4;
+  --pattern: transparent;
+  --surface: #ffffff;
+  --panel: #f0f0ed;
+  --line: #dcdde2;
+  --line-soft: #e8e8ec;
+  --ink: #17181d;
+  --muted: #5d606c;
+  --gold: #e0602b;
+  --gold-ink: #b2461a;
+  --on-gold: #ffffff;
+  --button: #c24e1b;
+  --violet: #3b3fa8;
+  --select: #fbe3d8;
+  --bracket: transparent;
+  --bar-bg: rgba(246, 246, 244, 0.94);
+  color-scheme: light;
+}
+/* Body, Mind and Soul's colours, dark then light */
+:root { --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0; --aura: #ffd089; }
+:root[data-theme="light"] { --g-body: #b2461a; --g-mind: #3b3fa8; --g-soul: #1a6b4c; --aura: #a35a00; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 18px/1.5 var(--body); }
