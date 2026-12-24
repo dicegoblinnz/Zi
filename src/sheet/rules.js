@@ -29,7 +29,7 @@ export const SKILLS = {
 export const SKILL_KEYS = Object.keys(SKILLS);
 export const POOLS = {
   stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Your physical skills are 1 lower, and you can’t push them." },
-  focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Your mental skills are 1 lower, and you act before the telegraphs." },
+  focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Your mental skills are 1 lower, and you act before you’ve seen what’s coming." },
   resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Channel and anything you do with your power is 1 lower, and you can’t use Aura." },
 };
 export const POOL_KEYS = Object.keys(POOLS);
@@ -52,7 +52,7 @@ export const half = (n) => Math.ceil(n / 2);
 // all three back.
 export const RECOVER = {
   breath: { name: "Catch your breath", pool: "stamina", cost: "your action", text: "Spend an action and get back half your Stamina." },
-  vice: { name: "Give in to your vice", pool: "focus", cost: "", text: "Lose something for the sake of it and get back half your Focus." },
+  vice: { name: "Give in to your vice", pool: "focus", cost: "", text: "Lose something for the sake of your vice and get back half your Focus." },
   chase: { name: "Go after your aspiration", pool: "resolve", cost: "", text: "Do something towards it and get back half your Resolve." },
 };
 export const QUESTIONS = {

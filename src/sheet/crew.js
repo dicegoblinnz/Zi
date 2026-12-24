@@ -1,4 +1,4 @@
-// The six ready-made characters, on the new rules and at Power 1: pick one
+// The six ready-made characters, on the new rules, each with 6 permissions: pick one
 // and they're yours to play and change. The words are the crew's own from the
 // book before (src/sheet/old-crew.json, which characters saved off them still
 // move across from).

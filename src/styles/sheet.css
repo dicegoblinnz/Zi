@@ -580,12 +580,14 @@ div.sh-drive { cursor: default; }
   .sh-switch button[aria-pressed="true"] { background: var(--panel); border-color: var(--muted); color: var(--ink); }
   .sh-desk { display: grid; grid-template-columns: clamp(17.5rem, 24vw, 25rem) minmax(0, 1fr); align-items: start; gap: 1.2rem; padding: 0.8rem 0 1.4rem; }
   .sh-lead { min-width: 0; padding: 0 16px 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
+  .sh-lead .sh-land { flex-wrap: wrap; }
+  .sh-lead .sh-land > div:last-child { flex: 1 1 13rem; }
   .sh-lead .sh-leave { margin: 0.5rem 0 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
   .sh-lead .is-defend.sh-doing { margin-inline: -16px; padding-inline: 16px; box-shadow: none; clip-path: none; }
   .sh-lead .sh-chs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* Everything fits under one screen, and a long panel scrolls inside itself. */
-  .sh-board { --room: max(30rem, 100dvh - 17.2rem); columns: 16.5rem; column-gap: 1.1rem; }
-  .sh-lead { max-height: max(30rem, 100dvh - 17.2rem); overflow: hidden auto !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
+  .sh-board { --room: max(30rem, 100dvh - 18.9rem); columns: 16.5rem; column-gap: 1.1rem; }
+  .sh-lead { max-height: max(30rem, 100dvh - 18.9rem); overflow: hidden auto !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel { container: panel / inline-size; position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
   .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel:is(.is-power, .is-people) .sh-in { max-height: calc(var(--room) * 0.56); }
@@ -594,12 +596,15 @@ div.sh-drive { cursor: default; }
   @container panel (max-width: 19rem) {
     .sh-in { padding-inline: 0.8rem; }
     .sheet .sh-in h2 { font-size: 1.2rem; }
+    .sheet .sh-pws button { padding-inline: 0.35rem; font-size: 0.92rem; }
+    .sh-pws small { display: none; }
     .sh-in .sh-h > .button { min-height: 40px; padding: 0 0.8rem; }
     .sh-in input::placeholder { font-size: 0.95rem; }
     .sh-in .sh-nine button { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
   }
   .sh-in > .sh-part:first-of-type { padding-top: 0; }
   .sh-in > .sh-part:first-of-type > .sh-h:first-child, .sh-in > .sh-pws { padding-right: 2.2rem; }
+  .sh-in > .is-book { margin-right: 2.2rem; }
   .sh-panel .sh-two { grid-template-columns: minmax(0, 1fr); }
   .sh-panel.is-held { opacity: 0.75; outline: 3px solid var(--violet); }
   .sh-grip { position: absolute; top: 0.55rem; right: 0.45rem; z-index: 2; display: grid; place-items: center; width: 36px; height: 40px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; }
@@ -611,3 +616,10 @@ div.sh-drive { cursor: default; }
   .sheet:has(.sh-desk) .sh-dock .sh-vit { grid-column: 1; }
   .sheet:has(.sh-desk) .sh-dock .sh-go { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
 }
+
+/* A message never stops what's under it being tapped, only its Undo does. */
+.sheet ~ .cc-toast, .cc-toast { pointer-events: none; }
+.cc-toast button { pointer-events: auto; }
+.sh-price { flex: none; color: var(--muted); font: 600 0.92rem/1.3 var(--body); }
+.sh-do.is-first { margin-top: 0; }
+.sh-seg.is-book { margin: 0 0 0.9rem; }

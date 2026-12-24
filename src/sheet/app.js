@@ -446,6 +446,8 @@ function route() {
   const id = q.get("c");
   const camp = id ? null : q.get("camp");
   if (view.name === "sheet" && current()) sheet.gather();
+  // What was said about the last screen doesn't sit over this one.
+  if (Date.now() - (ui.toastAt ?? 0) > 700) toastBox.classList.remove("show");
   const was = view;
   view = id ? { name: "sheet", id, tab: tabOf(q.get("t")) }
     : camp ? (q.get("look") ? { name: "look", id: camp, who: q.get("look") } : q.has("world") ? { name: "world", id: camp, f: q.get("f") || "", p: q.get("p") || "", m: q.get("m") || "", pin: q.get("pin") || "" } : { name: "camp", id: camp })
@@ -527,7 +529,7 @@ const ACT = {
   theme() { flipTheme(); render(); },
   close: () => closeDialog(),
   nav(el, e) { e.preventDefault(); goTo(el.getAttribute("href")); },
-  tab(el, e) { e.preventDefault(); if (el.dataset.show) ui.open.add(el.dataset.show); toPlace(el.dataset.t, el.dataset.at); },
+  tab(el, e) { e.preventDefault(); if (el.dataset.book) sheet.story(); if (el.dataset.show) ui.open.add(el.dataset.show); toPlace(el.dataset.t, el.dataset.at); },
   new: () => startNew(),
   play: (el) => playCrew(el.dataset.c),
   made() {

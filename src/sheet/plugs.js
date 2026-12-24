@@ -41,13 +41,16 @@ export const PLUGS = {
     },
   },
   berserker: {
-    onRoll: ["ground-slam", "hurl", "charge", "execute"],
+    onRoll: ["ground-slam", "hurl", "charge"],
     onStop: ["bodyguard"],
     push: (z) => (R.unlocked(z, "berserker", 1) ? { name: "Fury", have: z.play.fury, worth: R.furyStep(z) } : null),
     strip: (z) => (R.unlocked(z, "berserker", 1) ? `Fury ${z.play.fury}${z.play.rage ? ", in a Rage" : ""}` : ""),
-    after(z, x, { btn, body, canPush }) {
+    after(z, x, { btn, body, canPush, hit }) {
+      // A hit's landed, so there's something to double.
+      const finish = hit && !x.exec && R.hasPick(z, "berserker", "execute") ? [{ name: "Execute", say: "Doubles this hit’s damage, but not what Fury bought.", buttons: `${btn("3 Fury", "r-execute", { w: "fury" }, "", z.play.fury < 3)}${btn("3 Stamina", "r-execute", { w: "stamina" }, "", !R.canPay(z, "stamina", 3))}` }] : [];
       if (!body || !R.unlocked(z, "berserker", 1)) return [];
       return [
+        ...finish,
         ...(z.play.fury ? [{ name: "Spend Fury", say: `You’ve got ${z.play.fury}.`, gain: R.furyStep(z), buttons: btn("1 Fury", "r-fury") }] : []),
         { name: "Push it", say: "It comes back as 1 Fury.", gain: 1, off: !canPush, buttons: btn("1 Stamina", "r-stam", {}, "", !canPush || !R.canPay(z, "stamina", 1)) },
       ];

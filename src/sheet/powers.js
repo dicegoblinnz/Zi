@@ -21,6 +21,7 @@ export const POWERS = [
     key: "summoner", name: "Summoner", slug: "summoner", pool: "resolve",
     line: "You call up a host and spend it to win rolls, and you keep the foes you’ve beaten.",
     perPick: "Each summoner pick gives you 1 pact.",
+    terms: "Your host’s the summons you’ve called up, and you spend them on rolls. A bound’s a foe you’ve beaten that serves you now, and each one takes a pact.",
     limit: "One bound acts as if its challenge were 3 higher for a round, even past 10.",
     unlocks: [
       { at: 1, name: "Calling your host, on d4s", text: "Pay Resolve and roll a d4 for each point. The total’s how many summons you’ve got." },

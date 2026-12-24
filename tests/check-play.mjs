@@ -311,11 +311,13 @@ const PLAY = {
     await p.look("gear");
     await p.tap("item", { i: 0 });
     await p.look("something carried");
+    if (!(await page.innerText("#cc-dialog")).includes("Run them through")) p.say("a sabre doesn't say what steps buy with it");
     await p.send("item-edit", { note: "3 steps to hit everyone close" });
     await p.closed("something carried");
     await p.tab("story");
     await p.send("tell", { t: "We buried Jack at dawn" });
     p.same((await p.z()).story.at(-1).t, "We buried Jack at dawn", "a line of her own");
+    await p.tap("book", { k: "notes" });
     await page.fill("#sh-notes-in", "Line one\nLine two");
     await p.look("the story");
     await page.waitForTimeout(400);
@@ -600,6 +602,21 @@ const PLAY = {
     await p.tap("aura-use", { k: "berserker" });
     z = await p.z();
     p.same([z.play.fury, z.play.rage, z.play.aura], [15, true, 0], "Last stand fills it");
+    // Execute waits for a hit, and doubles what it does. Off the Powers tab,
+    // an ability that goes on a roll opens one with it on.
+    await p.tap("roll-with", { a: "ground-slam" });
+    if (!(await page.$('#app [data-act="r-add"][data-k="ground-slam"][aria-pressed="true"]'))) p.say("a slam off the Powers tab isn't on the roll");
+    await p.tap("r-ch", { n: 5 });
+    await p.dice([16, 20], [10, 20]);
+    await p.tap("r-go");
+    await page.selectOption('#app [data-in="r-using"]', "sword");
+    await p.tap("r-spend", { k: "w-sword-Cut" });
+    await p.look("a hit to finish");
+    await p.tap("r-execute", { w: "fury" });
+    p.same((await page.innerText("#app .sh-dmg")).trim(), "4", "2 damage, doubled");
+    if (await page.$('#app [data-act="r-execute"]')) p.say("Execute twice on a hit");
+    await p.tap("r-done");
+    await p.tab("power");
     await p.roll("might", 5, 8, { foe: 12 });
     await p.tap("r-fury");
     await p.has("and +6 makes 14", "2 steps a Fury at the 9th");
