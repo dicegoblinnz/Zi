@@ -21,6 +21,9 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   const b = make({ might: 4, agility: 1 }, { powers: [{ key: "summoner", picks: ["a-week-by-morning"], under: { "a-week-by-morning": "endure" } }] });
   same([R.levelIn(b, "might"), R.levelIn(b, "agility"), R.levelIn(b, "channel"), R.levelIn(b, "endure")], [4, 1, 0, 1], "a permission's 1, an ability's 1, and nothing's 0");
   same(b.play.pools, { stamina: 8, focus: 3, resolve: 3 }, "3 and the permissions under each group, and an ability doesn't move them");
+  const at = (n, falls) => R.isFull(make({ might: n }, { falls }), "might");
+  same([at(4, 0), at(5, 0), at(5, 1), at(7, 1), at(8, 2), at(9, 2), at(9, 3), at(10, 3)], [false, true, false, true, false, true, false, true], "5 to start with, then 7, 9 and 10 as the mountains come down");
+  same(R.levelIn(make({ might: 8 }), "might"), 8, "and someone already past it keeps what they've got");
   const full = make({ might: 14 });
   same([R.levelIn(full, "might"), R.isFull(full, "might"), full.perms.might.length], [10, true, 14], "10's the top, and nobody loses a line they wrote");
   same(R.levelIn(R.normal({ v: 1, core: 2, perms: { might: ["a"] }, powers: [{ key: "berserker", picks: ["bodyguard"] }] }), R.powerOf("berserker").menu.find((m) => m.key === "bodyguard").skill), 1, "one with no skill picked goes where it fits");

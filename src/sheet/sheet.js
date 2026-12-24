@@ -177,9 +177,11 @@ export function makeSheet(d) {
     const open = d.isOpen("perms-edit");
     const s = open ? ui.skill || picked(z) || "might" : picked(z);
     const off = (k) => R.levelIn(z, k) - R.levelNow(z, k);
-    const one = (k) => `<div class="sh-one is-${R.groupOf(k).key}"><div class="sh-h"><h3>${R.SKILLS[k].name}${off(k) ? ` <small>${off(k)} off for an empty pool</small>` : ""}</h3>${btn(`Use ${R.SKILLS[k].name}`, "roll-skill", { s: k })}</div><p class="sh-hint">${esc(R.SKILLS[k].for)}</p>${linesUnder(z, k) ? `<ul class="sh-can">${under(z, k)}</ul>` : '<p class="sh-hint">Nothing’s under it yet, and you can still try it.</p>'}</div>`;
+    const one = (k) => `<div class="sh-one is-${R.groupOf(k).key}"><div class="sh-h"><h3>${R.SKILLS[k].name}${off(k) ? ` <small>${off(k)} off for an empty pool</small>` : ""}</h3>${btn(`Use ${R.SKILLS[k].name}`, "roll-skill", { s: k })}</div><p class="sh-hint">${esc(R.SKILLS[k].for)}${R.isFull(z, k) ? ` ${fullSay(z)}` : ""}</p>${linesUnder(z, k) ? `<ul class="sh-can">${under(z, k)}</ul>` : '<p class="sh-hint">Nothing’s under it yet, and you can still try it.</p>'}</div>`;
     const all = () => R.SKILL_KEYS.filter((k) => linesUnder(z, k)).map((k) => `<section class="sh-few is-${R.groupOf(k).key}"><h3>${R.SKILLS[k].name}</h3><ul class="sh-can">${under(z, k)}</ul></section>`).join("");
-    const points = `<div class="sh-line sh-points"><div>Growth points ${tipOf("growth")}</div>${step(z.growth, "growth", {}, { hi: 999, name: "Growth points" })}</div>`;
+    const top = R.ceilingOf(z);
+    const points = `<div class="sh-points"><div class="sh-line"><div>Growth points ${tipOf("growth")}</div>${step(z.growth, "growth", {}, { hi: 999, name: "Growth points" })}</div>
+      <div class="sh-line"><div><span>Mountains down ${tipOf("ceiling")}<small>${top < R.MAX_LEVEL ? `Skills stop at ${top} for now` : `Skills go all the way to ${top}`}</small></span></div>${step(z.falls, "falls", {}, { hi: R.CEILINGS.length - 1, name: "Mountains your crew’s brought down" })}</div></div>`;
     return `<section class="sh-part" id="sh-can"><div class="sh-h"><div><h2>What I can do</h2>${tipOf("skills", "p-can")}</div>${btn(open ? "Done" : "Change", "flip", { k: "perms-edit" }, open ? "primary" : "")}</div>${grid(z, s, "skill")}${open ? permsEdit(z, s) : s ? one(s) : `${all()}<p class="sh-hint">Tap a line to use it, or a skill to see just what’s under it.</p>`}${points}</section>`;
   }
 
@@ -375,11 +377,12 @@ export function makeSheet(d) {
   function permsEdit(z, s) {
     const full = R.isFull(z, s);
     const abil = R.abilitiesOn(z, s);
-    return `<section class="sh-one is-${R.groupOf(s).key}" id="sh-perms-edit"><div class="sh-h"><h3>${R.SKILLS[s].name}</h3><small class="sh-hint">${R.boughtOn(z, s)} of ${R.MAX_LEVEL}</small></div><p class="sh-hint">${esc(R.SKILLS[s].for)}</p>
+    return `<section class="sh-one is-${R.groupOf(s).key}" id="sh-perms-edit"><div class="sh-h"><h3>${R.SKILLS[s].name}</h3><small class="sh-hint">${R.boughtOn(z, s)} of ${Math.max(R.boughtOn(z, s), R.ceilingOf(z))}</small></div><p class="sh-hint">${esc(R.SKILLS[s].for)}</p>
       ${z.perms[s].length ? `<ul class="sh-can">${z.perms[s].map((t, i) => `<li><button type="button" ${act("perm", { s, i })}><span>${esc(t)}</span><i>Change</i></button></li>`).join("")}</ul>` : ""}
-      ${full ? `<p class="sh-hint">That’s ${R.MAX_LEVEL}, which is as high as a skill goes. Put the next thing under another one.</p>` : `<form class="sh-add" data-form="perm" data-s="${s}"><input name="t" maxlength="200" autocomplete="off" aria-label="A new permission under ${R.SKILLS[s].name}" placeholder="I can…"><button class="button">Add</button></form>`}
+      ${full ? `<p class="sh-hint">${fullSay(z)} Put the next thing under another one.</p>` : `<form class="sh-add" data-form="perm" data-s="${s}"><input name="t" maxlength="200" autocomplete="off" aria-label="A new permission under ${R.SKILLS[s].name}" placeholder="I can…"><button class="button">Add</button></form>`}
       ${abil.map(({ p, x }) => underPick(z, p, x)).join("")}</section>`;
   }
+  const fullSay = (z) => (R.ceilingOf(z) < R.MAX_LEVEL ? `It’s full. No skill goes over ${R.ceilingOf(z)} till your crew brings down ${["its first", "a second", "a third"][z.falls]} mountain.` : `It’s full. ${R.MAX_LEVEL}’s as high as a skill goes.`);
   // Which skill one of their abilities sits under.
   const underPick = (z, p, x) => `<label class="sh-f sh-under">${named(z, x)} is under<select data-in="under" data-p="${p}" data-k="${x.key}">${R.SKILL_KEYS.map((s) => { const here = R.powerIn(z, p).under[x.key] === s; return `<option value="${s}"${here ? " selected" : ""}${!here && R.isFull(z, s) ? " disabled" : ""}>${R.SKILLS[s].name} ${R.levelIn(z, s)}</option>`; }).join("")}</select></label>`;
   const words = (key, label, value, hint = "", max = 300) => `<label class="sh-f">${label}${hint ? ` <small>${hint}</small>` : ""}${key === "name" ? `<input data-in="${key}" maxlength="${max}" autocomplete="off" value="${esc(value)}">` : `<textarea class="is-line" data-in="${key}" maxlength="${max}" rows="${value.length > 34 ? 2 : 1}">${esc(value)}</textarea>`}</label>`;
@@ -667,6 +670,7 @@ export function makeSheet(d) {
     "pic-keep"() { const g = G(); if (d.setPic(g.k, g.pic)) d.close(); },
     "pic-off"() { const g = G(); if (!twice("pic")) return; d.setPic(g.k, ""); d.close(); },
     growth: (el) => change("changing your growth points", (z) => { z.growth = Math.max(0, z.growth + by(el)); done(z, "points"); }, { say: false }),
+    falls: (el) => change("the mountains your crew’s brought down", (z) => { const was = R.ceilingOf(z); z.falls = R.clamp(z.falls + by(el), 0, R.CEILINGS.length - 1); return by(el) > 0 && R.ceilingOf(z) > was ? `A mountain’s down. Your skills can go to ${R.ceilingOf(z)} now.` : null; }, { say: "own" }),
     "ability-host"(el) {
       const x = R.powerOf(el.dataset.p).menu.find((m) => m.key === el.dataset.a);
       change(`using ${x.name}`, (z) => { if (z.play.summons < x.host) return ""; z.play.summons -= x.host; tellUse(z, x); return `You’ve used ${z.names[x.key] || x.name}, for ${x.host} summons.`; });
@@ -842,7 +846,7 @@ export function makeSheet(d) {
         const on = p.picks.includes(el.dataset.a);
         const x = R.powerOf(p.key).menu.find((m) => m.key === el.dataset.a);
         const s = R.isFull(z, x.skill) ? R.SKILL_KEYS.find((k) => !R.isFull(z, k)) : x.skill;
-        if (!on && !s) return "Every skill’s full.";
+        if (!on && !s) return `Every skill’s full. ${fullSay(z).replace("It’s full. ", "")}`;
         const paid = on ? "" : spend(z);
         p.picks = on ? p.picks.filter((k) => k !== x.key) : [...p.picks, x.key];
         p.under = { ...p.under };

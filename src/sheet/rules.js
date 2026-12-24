@@ -30,7 +30,7 @@ export const SKILL_KEYS = Object.keys(SKILLS);
 export const POOLS = {
   stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Physical actions drop a step, and you can’t push them." },
   focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Mental actions drop a step, and you act before the telegraphs." },
-  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Power and channelling actions drop a step, and you can’t use Aura." },
+  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Channel and anything you do with your power is 1 lower, and you can’t use Aura." },
 };
 export const POOL_KEYS = Object.keys(POOLS);
 export const groupOf = (skill) => GROUPS.find((g) => g.skills.includes(skill));
@@ -42,9 +42,10 @@ export const MAX_CHALLENGE = 10;
 // A skill's level is how much is written under it, from 0 to here.
 export const MAX_LEVEL = 10;
 export const START_PERMS = 6;
-// Pools go up with permissions. Whether an ability raises its pool too is
-// still Mo's to say, and this is the one place that decides it.
-export const ABILITIES_RAISE_POOLS = false;
+// How high a skill can go for now, which the whole crew shares. It goes up
+// each time they bring a mountain down: 5 to start with, then 7, 9 and 10.
+export const CEILINGS = [5, 7, 9, 10];
+export const ceilingOf = (z) => CEILINGS[Math.min(z.falls, CEILINGS.length - 1)];
 export const half = (n) => Math.ceil(n / 2);
 
 // Each of these gives back half a pool, once a scene, and a new scene brings
@@ -84,6 +85,8 @@ export function normal(raw = {}) {
     about: text(r.about, 300),
     // Growth points they haven't spent.
     growth: clamp(r.growth, 0, 999),
+    // Mountains the crew's brought down, which is what lifts the ceiling.
+    falls: clamp(r.falls, 0, CEILINGS.length - 1),
     perms: Object.fromEntries(SKILL_KEYS.map((k) => [k, list(obj(r.perms)[k]).map((t) => text(t)).filter(Boolean).slice(0, MOST.perms)])),
     powers: [],
     names: {},
@@ -194,7 +197,6 @@ export const unlocksIn = (z, key) => (powerOf(key)?.unlocks ?? []).filter((u) =>
 export const nextUnlock = (z, key) => (powerOf(key)?.unlocks ?? []).find((u) => !unlocked(z, key, u.at)) ?? null;
 
 export const permsIn = (z, group) => GROUPS.find((g) => g.key === group).skills.reduce((n, s) => n + z.perms[s].length, 0);
-export const abilitiesIn = (z, group) => GROUPS.find((g) => g.key === group).skills.reduce((n, s) => n + abilitiesOn(z, s).length, 0);
 export const permCount = (z) => SKILL_KEYS.reduce((n, s) => n + z.perms[s].length, 0);
 // Traits under a skill work as permissions, so each one's a step on it. They
 // don't move the pools, which come from the permissions you've written.
@@ -203,13 +205,14 @@ export const traitsOn = (z, skill) => (z.play?.traits ?? []).filter((t) => t.ski
 export const abilitiesOn = (z, skill) => z.powers.flatMap((p) => p.picks.filter((k) => p.under[k] === skill).map((k) => ({ p: p.key, x: powerOf(p.key).menu.find((m) => m.key === k) })));
 // Everything they've bought under it, which is its level till it's full.
 export const boughtOn = (z, skill) => z.perms[skill].length + abilitiesOn(z, skill).length;
-export const isFull = (z, skill) => boughtOn(z, skill) >= MAX_LEVEL;
+// Nothing more goes under one that's at the ceiling. Someone who was already
+// past it keeps what they've got.
+export const isFull = (z, skill) => boughtOn(z, skill) >= ceilingOf(z);
 export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill) + traitsOn(z, skill).length);
 export const bestLevel = (z) => Math.max(...SKILL_KEYS.map((s) => levelIn(z, s)));
 
 export function poolMax(z, pool) {
   let n = POOL_BASE + permsIn(z, POOLS[pool].group);
-  if (ABILITIES_RAISE_POOLS) n += abilitiesIn(z, POOLS[pool].group);
   if (pool === "focus") n += picksIn(z, "oracle") + (hasPick(z, "oracle", "still-mind") ? 2 : 0);
   if (pool === "stamina") n += picksIn(z, "berserker") + (hasPick(z, "berserker", "iron-hide") ? 2 : 0);
   return n;
@@ -217,7 +220,6 @@ export function poolMax(z, pool) {
 // Where a pool's number comes from, for its tip.
 export function poolParts(z, pool) {
   const out = [["Everyone starts on", POOL_BASE], [`Permissions under ${GROUPS.find((g) => g.pool === pool).name}`, permsIn(z, POOLS[pool].group)]];
-  if (ABILITIES_RAISE_POOLS && abilitiesIn(z, POOLS[pool].group)) out.push(["Abilities under them", abilitiesIn(z, POOLS[pool].group)]);
   if (pool === "focus" && picksIn(z, "oracle")) out.push(["Oracle picks", picksIn(z, "oracle")]);
   if (pool === "focus" && hasPick(z, "oracle", "still-mind")) out.push(["Still mind", 2]);
   if (pool === "stamina" && picksIn(z, "berserker")) out.push(["Berserker picks", picksIn(z, "berserker")]);

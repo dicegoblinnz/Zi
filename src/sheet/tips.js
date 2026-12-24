@@ -5,6 +5,7 @@ export const TIPS = {
   skills: { t: "Your skills", to: "s-skills", say: ["The number’s how good you are, from 0 to 10. It goes up by 1 for each permission and each ability under it."] },
   permissions: { t: "Permissions", to: "s-permissions", say: ["Each one lets you do what it says, and makes its skill 1 higher."] },
   growth: { t: "Growth points", to: "s-picks", say: ["Your GM gives you 0 to 3 at the end of a session, going by what the crew did. Every new permission or ability costs 1.", "Add one while you’ve got points here, and it takes the point off for you."] },
+  ceiling: { t: "How high a skill goes", to: "s-skills", say: ["No skill goes over 5 till your crew brings down its first mountain. Then it’s 7, then 9, then 10, and it’s the same for all of you.", "Anyone who’s already past it keeps what they’ve got."] },
   concept: { t: "Your concept", to: "s-concept", say: ["One line in your own words about who you are, like “a lightning-blooded runaway from a noble house”."] },
   start: { t: "How many to start with", to: "s-making", say: ["Six permissions, with 2 under any one skill at most, and one ability from a power if you want one."] },
   stamina: { t: "Stamina", to: "s-pools", say: ["What a blade, a fall, cold or a long chase comes off, and what you spend on physical actions.", "On 0, your physical skills are 1 lower and you can’t push them."] },
