@@ -6,7 +6,7 @@
 import * as R from "./rules.js";
 import { STOP, bare, doing, lineFor } from "./words.js";
 import { plugOf, plugsIn } from "./plugs.js";
-import { armourOn, gearNamed, gearOf, goneFor, shieldAt, stopsOn } from "./gear.js";
+import { armoursOn, gearNamed, gearOf, goneFor, shieldAt, stopsOn } from "./gear.js";
 import { WEAPONS, kindOf, usingFor, weaponOf } from "./weapons.js";
 
 const D20 = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2.5 43 13.2v21.6L24 45.5 5 34.8V13.2z"/><path d="M24 11.5 35.5 31h-23z" fill="none"/><path d="M24 2.5v9M43 13.2 35.5 31M5 13.2 12.5 31M24 45.5 12.5 31h23zM5 34.8 12.5 31M43 34.8 35.5 31M24 11.5 5 13.2M24 11.5l19 1.7" fill="none" stroke-width="1"/></svg>';
@@ -235,10 +235,10 @@ export function makeRoll(X) {
     const n = R.costOf(v);
     // Armour's only good against someone or something coming at them, once a
     // scene for each pool, and a shield takes all of a blow and breaks.
-    const plate = owed && r.res.fights && !z.play.once[goneFor(r.threat)] ? armourOn(z, r.threat) : null;
+    const plates = owed && !z.play.once[goneFor(r.threat)] ? armoursOn(z, r.threat, { cold: !r.res.fights }) : [];
     const shield = owed && r.threat === "stamina" && r.res.fights && !z.play.once.shield ? z.items[shieldAt(z)] : null;
-    const left = plate ? Math.max(0, n - plate.armour) : 0;
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} ${plate.many ? "take" : "takes"} ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}${shield ? btn("Your shield takes all of it, and breaks", "hit-now", { n: 0, all: n, k: r.threat, shield: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    const takes = (g) => { const left = Math.max(0, n - g.armour); return btn(`${g.name} ${g.many ? "take" : "takes"} ${Math.min(n, g.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: g.key }, "is-coming is-wide"); };
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plates.map(takes).join("")}${shield ? btn("Your shield takes all of it, and breaks", "hit-now", { n: 0, all: n, k: r.threat, shield: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode !== "defend" && !v.ok && later(z, v) ? "Leave it there" : "Done", "r-done", {}, !v.ok && later(z, v) ? "is-coming" : "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 

@@ -48,7 +48,7 @@ export const WEAPONS = [
     ],
   },
   {
-    key: "spear", name: "Spear", where: "Melee and close range.", found: /spear|lance|pike|trident|boat ?hook|harpoon/i,
+    key: "spear", name: "Spear", where: "Melee and close range.", found: /spear|lance|\bpike|trident|boat ?hook|harpoon/i,
     buys: [
       ["Thrust", 1, 1, 1, "1 more damage."],
       ["Lean on it", 2, 1, 1, "1 more damage."],
@@ -165,8 +165,8 @@ export const WEAPONS = [
 export const weaponOf = (key) => WEAPONS.find((w) => w.key === key) ?? null;
 // The longest names are looked for first, so a crossbow isn't a bow.
 const LOOK = ["crossbow", "big", "thrown", "hammer", "spear", "bow", "whip", "shield", "staff", "dagger", "sword", "claws"].map(weaponOf);
-// Chain mail isn't a chain, a lockpick isn't a pickaxe and spikes aren't a pike.
-const NOT = /chain ?(mail|shirt)|lock ?pick|(throwing|fishing) net|spiked (armou?r|leathers|mail|plate|coat)/i;
+// Chain mail isn't a chain and a lockpick isn't a pickaxe.
+const NOT = /chain ?(mail|shirt)|lock ?pick|(throwing|fishing) net/i;
 export const kindIn = (words) => (NOT.test(words) ? "" : LOOK.find((w) => w.found.test(words))?.key ?? "");
 // What one of the things they carry is as a weapon, by what they've said or its
 // name. One they've said is gear isn't one, bar a crowbar.

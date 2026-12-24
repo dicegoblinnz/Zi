@@ -6,7 +6,7 @@ import { gotSaid } from "../src/table/round.js";
 import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
 import { WEAPONS, kindIn, kindOf, usingFor, weaponOf } from "../src/sheet/weapons.js";
-import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, TAKEABLE, armourOn, carried, fillsBlank, gearNamed, gearOf, shieldAt, stopsOn } from "../src/sheet/gear.js";
+import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, TAKEABLE, armourOn, armoursOn, carried, fillsBlank, gearNamed, gearOf, shieldAt, stopsOn } from "../src/sheet/gear.js";
 import { CREW } from "../src/sheet/crew.js";
 import { asPerm, lineFor } from "../src/sheet/words.js";
 
@@ -161,7 +161,7 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   same([z.growth, z.powers[0].picks, z.notes], [3, ["old-life"], "x"], "gives the points back for what's gone, and keeps what it couldn't have known about");
 }
 // What the GM and the table read is what the player's sheet took.
-for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got through, ${R.costOf({ ok: false, theirs })} off their pool`, `under by ${theirs} steps`);
+for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got through, ${R.costOf({ ok: false, theirs })} off their pool, before any armour`, `under by ${theirs} steps`);
 // Nothing it's given breaks it, and nothing a player wrote is dropped.
 for (const bad of [null, 1, "x", [], { perms: 3, powers: "x", bonds: [null, {}], items: [1, null], play: { pools: 9, traits: [{}], bound: "x" } }]) R.normal(bad);
 same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ concept: "x" }), "tidying twice changes nothing");
@@ -203,6 +203,14 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   const wearing = (...items) => ({ items: items.map((t) => ({ t })) });
   same([stopsOn(wearing("A knife")), stopsOn(wearing("Mail", "A shield", "A helmet")), stopsOn(wearing("Mail", "Worry beads"), "focus"), stopsOn(wearing("Mail"), "resolve")].map((l) => l.map((g) => g.key)), [["bare"], ["mail", "shield", "helmet"], ["beads"], []], "what's got a list when a blow's stopped");
   same([armourOn(wearing("Plate armour", "Robes of office"), "resolve").key, armourOn(wearing("Plate armour"), "focus"), shieldAt(wearing("A knife", "A buckler")), shieldAt(wearing("A knife"))], ["robes", null, 1, -1], "each pool's got its own, and where the shield is");
+  same([armoursOn(wearing("Robes of office", "Keepsake"), "resolve"), armoursOn(wearing("Plate armour", "Leathers")), armoursOn(wearing("Plate armour", "Furs"), "stamina", { cold: true }), armoursOn(wearing("Plate armour"), "stamina", { cold: true })].map((l) => l.map((g) => g.key)), [["robes", "keepsake"], ["plate"], ["furs"], []], "you pick between robes and a keepsake, and only furs do the cold");
+  same([gearOf({ t: "A fur-lined cloak" }).key, kindOf({ t: "Spiked shield" }), stopsOn(wearing("Mirror shield"), "resolve").map((g) => g.key)], ["cloak", "shield", ["mirror"]], "a fur cloak's a cloak, and a mirror shield works on a curse");
+  {
+    const q = R.fresh({ items: [{ t: "A shield", broken: true }] });
+    q.play.once.shield = true;
+    R.rewind(q);
+    same(q.items[0].broken, undefined, "a rewound scene gives the shield back");
+  }
   same(["A shield", "Tower shield", "My buckler", "A mirror shield"].map((t) => [gearOf({ t }).key, kindOf({ t })]), [["shield", "shield"], ["tower", "shield"], ["buckler", "shield"], ["mirror", "shield"]], "every shield's got the shield list to hit with");
   same([gearOf({ t: "Hers", w: "shield" }).key, kindOf({ t: "Hers", w: "shield" }), kindOf({ t: "Spiked armour" }), TAKEABLE.some((g) => g.bare)], ["shield", "shield", "", false], "one they'd already said was a shield still is");
   same(GEAR.flatMap((g) => g.buys).filter(([name, n, say]) => !name || ![1, 2].includes(n) || !say.endsWith(".") || /more damage/.test(say)), [], "what steps buy");

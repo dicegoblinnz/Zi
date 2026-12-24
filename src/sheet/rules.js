@@ -6,6 +6,7 @@
 //
 // A character's new sheet is kept as `z` on the saved character, beside the
 // old rules' build and state, which nothing here ever touches (move.js).
+import { gearOf } from "./gear.js";
 import { powerOf } from "./powers.js";
 
 export { AURA_USES, PICKS_AT, POWERS, UNIVERSAL, powerOf } from "./powers.js";
@@ -407,6 +408,9 @@ export function newScene(z) {
 export function rewind(z) {
   const start = z.play.start;
   if (start) z.play.pools = { ...start };
+  // A shield that took a blow in it never did.
+  const shield = z.play.once.shield && z.items.find((x) => x.broken && gearOf(x)?.whole);
+  if (shield) delete shield.broken;
   newScene(z);
   return Boolean(start);
 }

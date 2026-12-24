@@ -137,4 +137,4 @@ export function leave(doc, user) {
 
 // How an answer reads, for a card.
 const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
-export const gotSaid = (g) => (g.ok ? `Stopped it${g.steps ? `, ${plural(g.steps, "step")} over` : ""}` : `It got through, ${1 + g.theirs} off their pool`);
+export const gotSaid = (g) => (g.ok ? `Stopped it${g.steps ? `, ${plural(g.steps, "step")} over` : ""}` : `It got through, ${1 + g.theirs} off their pool, before any armour`);

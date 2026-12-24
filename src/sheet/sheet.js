@@ -12,7 +12,7 @@ import { tip } from "../companion/tip.js";
 import { plugOf, plugsIn } from "./plugs.js";
 import { makeRoll } from "./roll.js";
 import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
-import { BLANKS, GEAR_GROUPS, TAKEABLE, armourOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, goneFor, isBlank, shieldAt } from "./gear.js";
+import { BLANKS, GEAR_GROUPS, TAKEABLE, armourOn, armoursOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, goneFor, isBlank, shieldAt } from "./gear.js";
 import { WEAPONS, kindOf as weaponKind, weaponOf } from "./weapons.js";
 import { asPerm, bare, end, said } from "./words.js";
 
@@ -436,9 +436,10 @@ export function makeSheet(d) {
   const foot = (html) => `<div class="dlg-foot">${html}</div>`;
   // What they've got on that could take some of this hit, and what's left of it
   // once a trait or their armour's done its bit.
-  const plateFor = (z, g) => (!z.play.once[goneFor(g.k)] && g.n > 0 ? armourOn(z, g.k) : null);
+  const platesFor = (z, g) => (!z.play.once[goneFor(g.k)] && g.n > 0 ? armoursOn(z, g.k) : []);
+  const plateFor = (z, g) => platesFor(z, g).find((x) => x.key === g.armour) ?? null;
   const shieldFor = (z, g) => (g.k === "stamina" && !z.play.once.shield && g.n > 0 ? z.items[shieldAt(z)] ?? null : null);
-  const hitLeft = (z, g) => g.shield && shieldFor(z, g) ? 0 : Math.max(0, g.n - (g.soak ?? 0) - (g.armour ? plateFor(z, g)?.armour ?? 0 : 0));
+  const hitLeft = (z, g) => g.shield && shieldFor(z, g) ? 0 : Math.max(0, g.n - (g.soak ?? 0) - (plateFor(z, g)?.armour ?? 0));
   const DLG = {
     pool(g, z) {
       const k = g.k;
@@ -453,7 +454,7 @@ export function makeSheet(d) {
     // A hit, from a roll or not, with what this character can do about it.
     hit(g, z) {
       const k = g.k;
-      const plate = plateFor(z, g);
+      const plates = platesFor(z, g);
       const shield = shieldFor(z, g);
       const n = hitLeft(z, g);
       const over = Math.max(0, n - z.play.pools[k] - (k === "stamina" && z.play.rage ? z.play.fury : 0));
@@ -465,7 +466,7 @@ export function makeSheet(d) {
         <p class="sh-hint sh-row">${cap(R.POOLS[k].hits)}. The threat picks the pool, so ask your GM if you’re not sure.</p>
         ${k === "stamina" && z.play.rage ? '<p class="sh-hint">You’re in a Rage, so it comes off your Fury first.</p>' : ""}${spill}
         ${traits.length ? `<div class="sh-do"><h3>Lose a trait instead</h3><ul class="sh-list">${traits.map((t) => `<li><div>${esc(t.t)}<small>Ignores ${R.soakOf(z, t)}</small></div><button type="button" class="button" ${act("hit-soak", { id: t.id })} aria-pressed="${g.lose === t.id}">${g.lose === t.id ? "Losing it" : "Lose it"}</button></li>`).join("")}</ul></div>` : ""}
-        ${plate || shield ? `<div class="sh-do"><h3>Let what you’ve got on take it ${tipOf("armour")}</h3><ul class="sh-list">${plate ? `<li><div>${plate.name}<small>${esc(plate.does.match(/Takes [^.]+/)[0])}.${k === "stamina" ? " It has to be something hitting you." : ""}</small></div><button type="button" class="button" ${act("hit-armour")} aria-pressed="${Boolean(g.armour)}">${g.armour ? "Taking it" : "Use it"}</button></li>` : ""}${shield ? `<li><div>${esc(shield.t)}<small>Takes all of it, and then it’s broken till someone mends it.</small></div><button type="button" class="button" ${act("hit-shield")} aria-pressed="${Boolean(g.shield)}">${g.shield ? "Taking it" : "Use it"}</button></li>` : ""}</ul></div>` : ""}
+        ${plates.length || shield ? `<div class="sh-do"><h3>Let what you’ve got on take it ${tipOf("armour")}</h3><ul class="sh-list">${plates.map((p) => `<li><div>${p.name}<small>${esc(p.does.match(/Takes [^.]+/)[0])}.${k === "stamina" && !p.cold ? " It has to be something hitting you." : ""}</small></div><button type="button" class="button" ${act("hit-armour", { k: p.key })} aria-pressed="${g.armour === p.key}">${g.armour === p.key ? "Taking it" : "Use it"}</button></li>`).join("")}${shield ? `<li><div>${esc(shield.t)}<small>Takes all of it, and then it’s broken till someone mends it.</small></div><button type="button" class="button" ${act("hit-shield")} aria-pressed="${Boolean(g.shield)}">${g.shield ? "Taking it" : "Use it"}</button></li>` : ""}</ul></div>` : ""}
         ${shrug ? `<div class="sh-do"><h3>Shrug it off</h3><p class="sh-hint">If it came from failing a physical roll, pay ${n} and take nothing. Stamina you pay comes back as Fury, and Stamina you lose doesn’t.</p><div class="sh-row">${btn(`${n} Fury`, "hit-shrug", { w: "fury" }, "", z.play.fury < n)}${btn(`${n} Stamina`, "hit-shrug", { w: "stamina" }, "", z.play.pools.stamina < n)}</div></div>` : ""}</div>
         ${foot(btn(n ? `Take ${n}` : "Take nothing", "hit-go", {}, "primary"))}`;
     },
@@ -663,11 +664,11 @@ export function makeSheet(d) {
   const lostSay = (got) => [got.fury ? `${got.fury} Fury` : "", ...R.POOL_KEYS.map((k) => (got[k] ? `${got[k]} ${R.POOLS[k].name}` : ""))].filter(Boolean).join(" and ");
   // A hit coming off, and what it cost going in the story: on the end of the
   // roll that let it through, or as a line of its own.
-  function takeHit({ k, n, then = null, lose = null, armour = false, shield = false }) {
+  function takeHit({ k, n, then = null, lose = null, armour = "", shield = false }) {
     change("taking a hit", (z) => {
       const gone = lose && z.play.traits.find((t) => t.id === lose);
       if (gone) z.play.traits = z.play.traits.filter((t) => t !== gone);
-      const plate = armour && !z.play.once[goneFor(k)] ? armourOn(z, k) : null;
+      const plate = armour && !z.play.once[goneFor(k)] ? armourOn(z, k, armour) : null;
       if (plate) z.play.once[goneFor(k)] = true;
       const held = shield && !z.play.once.shield ? z.items[shieldAt(z)] : null;
       if (held) { held.broken = true; z.play.once.shield = true; }
@@ -758,7 +759,7 @@ export function makeSheet(d) {
       const z = d.sheet();
       const n = Number(el.dataset.n) || 0;
       const { k } = el.dataset;
-      const armour = Boolean(el.dataset.armour);
+      const armour = el.dataset.armour ?? "";
       if (el.dataset.shield) return takeHit({ k, n: 0, shield: true });
       const spare = z.play.pools[k] + (k === "stamina" && z.play.rage ? z.play.fury : 0);
       const choice = n > spare || (z.play.traits.length && R.picksIn(z, "shifter")) || (k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off"));
@@ -768,26 +769,26 @@ export function makeSheet(d) {
     },
     hit: (el) => open({ kind: "hit", n: Number(el.dataset.n) || 1, k: el.dataset.k || "stamina" }),
     "hit-n": (el) => { G().n = Math.max(0, G().n + by(el)); d.draw(); },
-    "hit-k": (el) => { Object.assign(G(), { k: el.dataset.k, then: null }); d.draw(); },
+    "hit-k": (el) => { Object.assign(G(), { k: el.dataset.k, then: null, armour: "", shield: false }); d.draw(); },
     "hit-then": (el) => { G().then = el.dataset.k; d.draw(); },
-    "hit-armour": () => { Object.assign(G(), { armour: !G().armour, shield: false }); d.draw(); },
-    "hit-shield": () => { Object.assign(G(), { shield: !G().shield, armour: false }); d.draw(); },
+    "hit-armour": (el) => { Object.assign(G(), { armour: G().armour === el.dataset.k ? "" : el.dataset.k, shield: false }); d.draw(); },
+    "hit-shield": () => { Object.assign(G(), { shield: !G().shield, armour: "", lose: null, soak: 0 }); d.draw(); },
     "hit-soak"(el) {
       const g = G();
       const t = d.sheet().play.traits.find((x) => x.id === el.dataset.id);
-      Object.assign(g, g.lose === el.dataset.id || !t ? { lose: null, soak: 0 } : { lose: t.id, soak: R.soakOf(d.sheet(), t) });
+      Object.assign(g, g.lose === el.dataset.id || !t ? { lose: null, soak: 0 } : { lose: t.id, soak: R.soakOf(d.sheet(), t), shield: false });
       d.draw();
     },
     "hit-shrug"(el) {
       const g = G();
       const n = hitLeft(d.sheet(), g);
-      const plate = Boolean(g.armour && plateFor(d.sheet(), g));
+      const plate = Boolean(plateFor(d.sheet(), g));
       change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once[goneFor(g.k)] = true; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
       d.close();
     },
     "hit-go"() {
       const g = G();
-      takeHit({ k: g.k, n: hitLeft(d.sheet(), g), then: g.then, lose: g.lose, armour: Boolean(g.armour && plateFor(d.sheet(), g)), shield: Boolean(g.shield && shieldFor(d.sheet(), g)) });
+      takeHit({ k: g.k, n: hitLeft(d.sheet(), g), then: g.then, lose: g.lose, armour: plateFor(d.sheet(), g)?.key ?? "", shield: Boolean(g.shield && shieldFor(d.sheet(), g)) });
       d.close();
     },
 

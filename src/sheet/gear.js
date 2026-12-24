@@ -38,43 +38,43 @@ export const GEAR = [
   // ------------------------------------------------------------------ armour
   { key: "bare", in: "suits", bare: true, name: "Just your clothes", found: /(?!)/,
     does: "They don’t take anything off a blow, but nothing slows you down and they don’t use up one of your six.",
-    buys: [], stops: [["Not there", 1, 0, "they go stumbling past you, one band any way you like."], ["You hit your mate", 2, 0, "someone beside them takes 2 from that blow, if you beat them too."]] },
+    buys: [], stops: [["Not there", 1, 0, "you’ve swapped places, so they’re standing where you were."], ["You hit your mate", 2, 0, "someone beside them takes 2 from that blow, if you beat them too."]] },
   { key: "leathers", in: "suits", name: "Leathers", many: true, armour: 1, big: true, found: /^(?!.*spiked).*(leathers|leather (armou?r|coat|jerkin)|padded|gambeson)/i,
     does: "Takes 1 off one blow a scene. You can climb, swim, run and sleep in it.",
-    buys: [], stops: [["Roll with it", 1, 0, "you’re one band away, on your feet, wherever you like."], ["Round the back", 2, 0, "you’re behind them, and you get 1 step on your next go at them."]] },
+    buys: [], stops: [["Roll with it", 1, 0, "you’re one band away, and it can be somewhere you’d have to climb to, like a balcony."], ["Round the back", 2, 0, "you’re behind them, and you get 1 step on your next go at them."]] },
   { key: "hidden", in: "suits", name: "Hidden mail", armour: 1, big: true, found: /hidden mail|mail under|secret armou?r/i,
     does: "Takes 1 off one blow a scene. It’s fine mesh under your ordinary clothes, so nobody knows you’ve got it on till they hit you or hug you.",
     buys: [], stops: [["Play dead", 1, 0, "you drop, and everyone who saw it thinks you’re done for. No blow’s aimed at you till you do something."], ["Who sent you", 1, 0, "the GM tells you who wants you dead, or that it was their own idea."]] },
-  { key: "furs", in: "suits", name: "Furs and hide", many: true, armour: 1, big: true, found: /\bfurs?\b|bear ?skin|wolf ?skin|hide armou?r/i,
-    does: "Takes 1 off one blow a scene, and a freezing night counts as a blow. You can sleep out in the snow. Any animal can smell you coming.",
-    buys: [], stops: [["Bigger than you look", 1, 0, "one of them who’s weaker than you backs off a band."], ["Bear hug", 2, 0, "you’ve got hold of them. Neither of you goes anywhere till they spend an action breaking out or you let go."]] },
+  { key: "furs", in: "suits", name: "Furs and hide", many: true, armour: 1, big: true, cold: true, found: /^(?!.*(cloak|\bhat\b|lined|boots|gloves|trim)).*\bfurs?\b|bear ?skin|wolf ?skin|hide armou?r/i,
+    does: "Takes 1 off one blow a scene, and a freezing night counts as one too. You can sleep out in the snow. Any animal can smell you coming.",
+    buys: [], stops: [["Bigger than you look", 1, 0, "one of them backs off a band, if its challenge is lower than your best skill."], ["Bear hug", 2, 0, "you’ve got hold of them. Neither of you goes anywhere till they spend an action breaking out or you let go."]] },
   { key: "spikes", in: "suits", name: "Spiked armour", armour: 1, big: true, found: /spiked (armou?r|leathers|mail|plate|coat)/i,
     does: "Takes 1 off one blow a scene. Anything that grabs you, holds you or swallows you takes 1 each round it keeps at it. You can’t squeeze through a crowd in it, and nobody’s going to carry you.",
     buys: [], stops: [["Lean in", 1, 1, "you do 2 back and not 1."], ["Who’s next", 2, 0, "nobody else comes into melee with you till the end of the next round."]] },
-  { key: "mail", in: "suits", name: "Mail", armour: 2, big: true, found: /chain ?(mail|shirt)|\bmail (shirt|coat|armou?r)\b|^(a |my )?mail$|scale armou?r|brigandine/i,
+  { key: "mail", in: "suits", name: "Mail", armour: 2, big: true, found: /chain ?(mail|shirt)|\bmail (shirt|coat|armou?r)\b|^(a |my )?mail$|(scale|ring) (mail|armou?r)|brigandine/i,
     does: "Takes 2 off one blow a scene. It clinks, so you can’t sneak up on anyone who’s awake, and you can’t swim in it.",
-    buys: [], stops: [["Keep walking", 1, 0, "you walk straight through it. You’re one band closer to whoever threw it, and a friend can come along behind you."], ["Caught in the rings", 2, 0, "their weapon’s snagged in your mail. They let go of it, or they’re stuck."]] },
-  { key: "plate", in: "suits", name: "Plate armour", armour: 3, big: true, found: /plate (armou?r|mail)|full plate|^(a )?suit of armou?r/i,
+    buys: [], stops: [["Keep walking", 1, 0, "you walk straight through it. You’re one band closer to whoever threw it, and a friend can come along behind you."], ["Caught in the rings", 2, 0, "their weapon’s snagged in your mail, so they let go of it or they’re stuck."]] },
+  { key: "plate", in: "suits", name: "Plate armour", armour: 3, big: true, found: /plate (armou?r|mail)|full plate|breast ?plate|^(a |my )?plate$|^(a )?suit of armou?r/i,
     does: "Takes 3 off one blow a scene. You can’t sneak, swim, climb or run in it, or get it on without help.",
-    buys: [], stops: [["Through me", 1, 0, "nobody gets past you till the end of the next round. If they want what’s behind you, they’ve got to go at you."], ["Look at your sword", 2, 0, "what they hit you with is bent or broken. If it was a fist or teeth, their next blow does 2 less."]] },
+    buys: [], stops: [["Through me", 1, 0, "nobody gets past you till the end of the next round. If they want what’s behind you, they’ve got to go at you."], ["Look at your sword", 2, 0, "what they hit you with is bent or broken, so they do 1 less with every blow till they get another. Fists and teeth count, and those don’t get better this scene."]] },
   // ----------------------------------------------------------------- shields
   { key: "buckler", in: "shields", name: "Buckler", as: "shield", whole: true, big: true, found: /buckler|\btarge\b/i,
     does: "It’s strapped to your arm, so that hand’s still free to climb, load a crossbow or hold a lantern.",
-    buys: [], stops: [["Back in their face", 1, 1, "you do 2 back and not 1."], ["Wide open", 1, 0, "the next friend to go at them gets 1 step."]] },
+    buys: [], stops: [["Back in their face", 1, 1, "you do 2 back and not 1."], ["Free hand", 1, 0, "you’ve drawn, lit, loaded or picked something up while you were at it, and it doesn’t use your action."]] },
   { key: "tower", in: "shields", name: "Tower shield", as: "shield", whole: true, big: true, found: /tower shield|pavise|great ?shield/i,
-    does: "Spend your action planting it, and nothing thrown or shot from that side gets to you or the two people behind you till you pick it up. You can’t run or sneak with it.",
+    does: "Spend your action planting it, and nothing thrown, shot or breathed from that side gets to you or the two people behind you, till you move or somebody walks round it. You can’t run or sneak with it.",
     buys: [], stops: [["Not one step", 1, 0, "nothing moves you or knocks you down till the end of the next round."], ["All of you, back", 2, 0, "everyone in melee with you goes back a band, if you beat them too."]] },
-  { key: "mirror", in: "shields", name: "Mirror shield", as: "shield", whole: true, hard: true, big: true, found: /(mirror(ed)?|polished|silvered) shield/i,
-    does: "You can see what’s behind you, what’s round the corner and what you really shouldn’t look straight at.",
-    buys: [], stops: [["In their eyes", 1, 0, "if there’s any light, their next blow can’t be at you."], ["Have it back", 2, 1, "if it was a power, it does to them what it was going to do to you, and that’s 2 back and not 1."]] },
+  { key: "mirror", in: "shields", name: "Mirror shield", as: "shield", whole: true, hard: true, any: true, big: true, found: /(mirror(ed)?|polished|silvered) shield/i,
+    does: "You can see what’s behind you, what’s round the corner and what you really shouldn’t look straight at. Its list works when it was your Focus or your Resolve they were after as well.",
+    buys: [], stops: [["Dazzled", 1, 0, "if there’s any light, their next blow can’t be at you."], ["Have it back", 2, 1, "if it was a power, it does to them what it was going to do to you, and that’s 2 back and not 1."]] },
   // The plain one's last, so the others get their own names seen first. It's
   // got the weapon's key, so one that somebody's already said is a shield is.
   { key: "shield", in: "shields", name: "Round shield", as: "shield", whole: true, big: true, found: /shield/i,
-    does: "When an arrow or a knife comes at someone beside you, you can roll to stop it in their place.",
-    buys: [], stops: [["Shove", 1, 0, "they go back a band."], ["Both of us", 2, 0, "if someone beside you has a blow coming this round, you’ve stopped that one too, if your roll beats it."]] },
+    does: "When an arrow or a knife comes at someone beside you, you can roll to stop it in their place. It doesn’t use your action.",
+    buys: [], stops: [["Move up", 1, 0, "you and everyone beside you go one band together, any way you like."], ["Both of us", 2, 0, "if someone beside you has a blow coming this round, you’ve stopped that one too, if your roll beats it."]] },
   // ----------------------------------------------------------- everything else
   { key: "helmet", in: "bits", name: "Helmet", big: true, found: /^(?!.*diving).*\bhelm(et)?\b/i,
-    does: "Nothing knocks you out or leaves your head ringing. With the visor down nobody can see who you are, and you can’t hear anyone whisper.",
+    does: "Nothing knocks you out or leaves your head ringing till all three of your pools are on 0. With the visor down nobody can see who you are, and you can’t hear anyone whisper.",
     buys: [], stops: [["Headbutt", 1, 0, "their next blow does 1 less."]] },
   { key: "gauntlets", in: "bits", name: "Gauntlets", many: true, big: true, found: /gauntlets?|(steel|iron|mail) gloves/i,
     does: "You can grab a blade, a hot pan or a thorn bush and not get hurt. You can’t pick a lock or tie a decent knot in them.",
@@ -255,15 +255,22 @@ export const fillsBlank = (g) => !g.big && !g.hard && !g.once;
 export const carried = (z) => z.items.filter((x) => isBlank(x) || gearOf(x) || weaponOf(kindOf(x)));
 const ready = (z) => z.items.filter((x) => !x.broken).map(gearOf).filter(Boolean);
 export const poolOf = (g) => g.pool ?? "stamina";
-// The best armour they've got on for a pool, which is all that counts, and
-// what says it's had its go this scene.
-export const armourOn = (z, pool = "stamina") => ready(z).filter((g) => g.armour && poolOf(g) === pool).sort((a, b) => b.armour - a.armour)[0] ?? null;
+// What they've got on that could take some of something off a pool. It's one
+// blow a scene for each pool, so for Stamina that's the best they've got on,
+// and for the others it's whichever suits what was said. Something that can't
+// fight back only counts when it's cold and they're in furs.
+export function armoursOn(z, pool = "stamina", { cold = false } = {}) {
+  const on = [...new Set(ready(z))].filter((g) => g.armour && poolOf(g) === pool && (!cold || g.cold)).sort((a, b) => b.armour - a.armour);
+  return pool === "stamina" ? on.slice(0, 1) : on;
+}
+export const armourOn = (z, pool = "stamina", key = "") => armoursOn(z, pool).find((g) => !key || g.key === key) ?? armoursOn(z, pool, { cold: true }).find((g) => g.key === key) ?? null;
+// What says it's had its go this scene.
 export const goneFor = (pool) => (pool === "stamina" ? "armour" : `armour-${pool}`);
 // Where the shield is that could take a whole blow, or -1.
 export const shieldAt = (z) => z.items.findIndex((x) => !x.broken && gearOf(x)?.whole);
 // What's got something to buy when a blow at that pool's been stopped. With no
 // armour on, it's their clothes.
 export const stopsOn = (z, pool = "stamina") => {
-  const on = [...new Set(ready(z))].filter((g) => g.stops && poolOf(g) === pool);
+  const on = [...new Set(ready(z))].filter((g) => g.stops && (g.any || poolOf(g) === pool));
   return pool === "stamina" && !on.some((g) => g.in === "suits") ? [gearNamed("bare"), ...on] : on;
 };
