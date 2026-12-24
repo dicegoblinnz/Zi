@@ -416,7 +416,7 @@ export function makeTracks({ d, act, btn, step, fold, esc, tipOf }) {
         const pool = k === "spirit" ? "resolve" : "focus";
         if (!R.pay(z, pool, cost)) return `That’s ${cost} ${R.POOLS[pool].name}, and you haven’t got it.`;
         for (const t of names) o.awake.push(row({ t, spirit: k === "spirit", whole: k === "whole", grudge: false }));
-        tell(z, `I wake ${names.join(", ")}.`, `${cost} ${R.POOLS[pool].name}`);
+        tell(z, `I wake ${names.map((n) => n.replace(/^(The|A|An|My|Our|That|This|Some)(?= )/, (w) => w.toLowerCase())).join(", ").replace(/, ([^,]+)$/, " and $1")}.`, `${cost} ${R.POOLS[pool].name}`);
         return `Awake, for ${cost} ${R.POOLS[pool].name}.`;
       },
       gone(z, el) { const x = drop(z.own.speaker, "awake", el); return x ? `${x.t}, gone quiet.` : ""; },
