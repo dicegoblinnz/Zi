@@ -7,7 +7,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 ## 25 Dec 2026: 17 new powers to try {#c-2026-12-25-powers}
 
-**There are 21 powers now.** The 17 new ones are the [Blade](#blade), [Brewer](#brewer), [Broker](#broker), [Bulwark](#bulwark), [Deceiver](#deceiver), [Elementalist](#elementalist), [Gatherer](#gatherer), [Mender](#mender), [Packmate](#packmate), [Quickmind](#quickmind), [Scarred](#scarred), [Scribe](#scribe), [Seeker](#seeker), [Shade](#shade), [Singer](#singer), [Speaker](#speaker) and [Stiller](#stiller). Each has a page of its own, and there's [one page](#shared-powers) for the rules they share.
+**There are 21 powers now.** The 17 new ones are the [Blade](#s-blade-core), [Brewer](#s-brewer-core), [Broker](#s-broker-core), [Bulwark](#s-bulwark-core), [Deceiver](#s-deceiver-core), [Elementalist](#s-elementalist-core), [Gatherer](#s-gatherer-core), [Mender](#s-mender-core), [Packmate](#s-packmate-core), [Quickmind](#s-quickmind-core), [Scarred](#s-scarred-core), [Scribe](#s-scribe-core), [Seeker](#s-seeker-core), [Shade](#s-shade-core), [Singer](#s-singer-core), [Speaker](#s-speaker-core) and [Stiller](#s-stiller-core). Each has a page of its own, and there's [one page](#s-share-pick) for the rules they share.
 
 **They're all on trial.** None of the 17 is settled, so play them and tell us how they go. Names, costs and numbers could all change. The summoner, oracle, berserker and shifter haven't changed.
 
