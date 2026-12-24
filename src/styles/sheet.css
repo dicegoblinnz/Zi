@@ -112,7 +112,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sheet :is(.sh-band, .sh-dock) :is(button, a, input):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 1px; }
 .sheet .sh-tabs a:focus-visible { outline: 3px solid var(--band-ink); outline-offset: -4px; }
 html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(var(--dock, 11rem) + 10px); }
-@media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.85rem; } }
+@media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.78rem; } .sh-pool .k b { font-size: 1.2rem; } .sheet .sh-pws button { padding-inline: 0.35rem; font-size: 0.92rem; } .sh-pws small { display: none; } }
 @media (max-height: 700px) { .sheet .sh-concept { font-size: 1.25rem; } .sh-about, .sh-kind { margin-top: 0.2rem !important; } .sh-tabs a { min-height: 48px; } }
 @media (max-height: 420px) { .sheet .sh-dock { position: static; } }
 @media (max-height: 640px) { .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
