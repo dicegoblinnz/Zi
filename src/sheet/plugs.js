@@ -54,7 +54,7 @@ export const PLUGS = {
     },
   },
   shifter: {
-    strip: (z) => [z.play.traits.length ? plural(z.play.traits.length, "trait") : "", z.play.copy ? "copy out" : ""].filter(Boolean).join(", "),
+    strip: (z) => [z.play.traits.length ? plural(z.play.traits.length, "trait") : "", z.play.copy ? "your copy’s out" : ""].filter(Boolean).join(", "),
   },
 };
 export const plugOf = (key) => PLUGS[key] ?? {};

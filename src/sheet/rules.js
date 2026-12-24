@@ -134,7 +134,9 @@ export function normalPlay(z, raw) {
     traits: list(p.traits).map((t) => ({ id: idOf(t?.id), t: text(t?.t, 120), skill: SKILLS[t?.skill] ? t.skill : "might", kind: ["body", "mind", "soul"].includes(t?.kind) ? t.kind : "body", pts: clamp(t?.pts ?? 1, 0, 9), cost: clamp(t?.cost, 0, 9), ...(t?.lasting ? { lasting: true } : {}) })).filter((t) => t.t).slice(0, MOST.traits),
     linked: list(p.linked).slice(0, 3).map((t) => text(t, 60)),
     copy,
-    ...(p.start && typeof p.start === "object" ? { start: Object.fromEntries(POOL_KEYS.map((k) => [k, clamp(p.start[k], 0, poolMax(z, k))])) } : {}),
+    ...(p.start && typeof p.start === "object" ? { start: Object.fromEntries(POOL_KEYS.map((k) => [k, clamp(p.start[k], 0, poolMax(z, k))])) }
+      // Nothing's been spent, so this is the start of their first scene.
+      : picksIn(z, "oracle") && POOL_KEYS.every((k) => pools[k] === poolMax(z, k)) ? { start: { ...pools } } : {}),
     log: list(p.log).map((x) => ({ t: text(x?.t, 200), n: text(x?.n, 80) })).filter((x) => x.t).slice(0, MOST.log),
   };
 }

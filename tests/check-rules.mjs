@@ -142,7 +142,7 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   same(at({ mode: "defend", who: "The champion" }, 2, "agility"), "The champion comes at me. I try to dodge it, but it gets through.", "something that got through");
   same(at({ mode: "defend", words: "dive behind the cart" }, 2, "agility"), "I try to dive behind the cart, but it gets through.", "their own way of stopping it");
   same(["I can fight with a hammer and shield", "I can pick any lock", "I can be anyone", "People tell me things they shouldn’t", "Sailor", ""].map((line) => at({ line }, 20)), ["I fight with a hammer and shield.", "I can pick any lock, and I do.", "I can be anyone, and I am.", "People tell me things they shouldn’t.", "I use Attune (Sailor), and it works.", "I use Attune, and it works."], "a line of theirs, being done");
-  same(["climb a wall", "Climb a wall", "Bend iron bars", "i can swim", "can climb walls", "Captain of the guard", "Forge master", "sailor", "he fears me", "lock picking"].map(asPerm), ["I can climb a wall", "I can climb a wall", "I can bend iron bars", "I can swim", "I can climb walls", "Captain of the guard", "Forge master", "sailor", "he fears me", "lock picking"], "a permission as they'd say it");
+  same(["climb a wall", "Climb a wall", "Bend iron bars", "i can swim", "can climb walls", "Captain of the guard", "Forge master", "sailor", "he fears me", "lock picking", "pin a grown man to the deck"].map(asPerm), ["I can climb a wall", "I can climb a wall", "I can bend iron bars", "I can swim", "I can climb walls", "Captain of the guard", "Forge master", "sailor", "he fears me", "lock picking", "I can pin a grown man to the deck"], "a permission as they'd say it");
   const z = R.fresh({ story: [{ t: "One" }, 3, {}, { t: "Two", n: "Might", own: 1, k: "nope" }, { k: "scene" }] });
   same(z.story.map((x) => [x.t, x.n ?? "", x.k ?? "", x.own ?? false]), [["One", "", "", false], ["Two", "Might", "", true], ["", "", "scene", false]], "a story's tidied, not lost");
   R.tell(z, "", { k: "scene" });
@@ -151,6 +151,12 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   same([z.story.length, R.thisScene(z).map((x) => x.t)], [4, ["Three"]], "two breaks in a row are one");
   for (let i = 0; i < 300; i += 1) R.tell(z, `Line ${i}`);
   same([z.story.length, z.story.at(-1).t], [R.MOST.story, "Line 299"], "the newest are kept");
+}
+// An oracle who's never tapped New scene can still rewind to where they began.
+{
+  const z = R.fresh({ powers: [{ key: "oracle", picks: ["glimpse"] }] });
+  R.pay(z, "focus", 2);
+  same([R.rewind(R.normal(z)), R.normal(z).play.start.focus], [true, R.poolMax(z, "focus")], "the first scene's start is known");
 }
 // A power with nothing of its own on the sheet yet still works.
 same(plugOf("a power nobody's written"), {}, "no plug, no trouble");

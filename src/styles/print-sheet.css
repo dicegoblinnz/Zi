@@ -23,7 +23,7 @@
 .ps-num span { display: grid; place-items: center; width: 13mm; height: 13mm; border: 1.2pt solid #111; font-size: 16pt; font-weight: 800; }
 .ps-num i { width: 13mm; height: 13mm; border: 1.2pt solid #111; transform: rotate(45deg) scale(.7); }
 .ps-about { margin-top: 2mm; }
-.ps-rule { font-size: 8.5pt; margin-top: 2.5mm; }
+.ps .ps-rule { font-size: 8.5pt; margin-top: 3mm; }
 .ps-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .ps-skill li, .ps-told li { font-family: "Bitter", Georgia, serif; font-size: 9.5pt; }
 .ps-skill { margin-top: 2mm; break-inside: avoid; }

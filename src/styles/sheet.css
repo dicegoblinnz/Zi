@@ -454,3 +454,6 @@ div.sh-drive { cursor: default; }
 @media (forced-colors: active) { .sh-name:not(.is-plain) { color: CanvasText; background: none; } }
 /* What's just happened, said over a card, sits above the card's own buttons. */
 .sh-dlg .cc-toast.cc-toast { bottom: 5.4rem; }
+.sh-drives + .sh-warn { margin-top: 0.9rem; }
+.sh-host { display: block; color: var(--muted); font-size: 0.95rem; }
+.sh-dlg .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }

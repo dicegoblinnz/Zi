@@ -78,5 +78,6 @@ export function asPerm(words) {
   const t = bare(words).replace(/^can /i, "");
   if (!t || /^I\b/i.test(t)) return t.replace(/^i\b/, "I");
   const thing = /^\w+ (an?|the|any|my|people|someone|through|with|into?|on|over|up|out|to|from|off|past|like)\b|[^s]s$/i.test(t);
+  if (/^(?!(he|she|they|it|we|you|my|our|the|an?|of|from)\b)[a-z]+ (an?|the|any|my|someone|people|into|through)\b/.test(t)) return `I can ${t}`;
   return DO.has(first(t)) && !/^\w+ \w+ing\b/.test(t) && (/^[a-z]/.test(t) || thing) ? `I can ${low(t)}` : t;
 }

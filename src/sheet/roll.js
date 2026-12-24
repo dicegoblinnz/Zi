@@ -74,7 +74,7 @@ export function makeRoll(X) {
   // Every line of theirs, and every skill for when none of them fits.
   const picker = (z) => `<h3 class="sh-ask">What are you using?</h3><ul class="sh-can">${R.SKILL_KEYS.flatMap((s) => linesOf(z, s).map((t) => `<li><button type="button" ${act("r-line", { s, t })} aria-pressed="${r.line === t && r.skill === s}"><span>${esc(t)}</span>${tag(z, s)}</button></li>`)).join("")}</ul>
     <p class="sh-ask">Or just use a skill</p><div class="sh-just" role="group" aria-label="Skills">${R.SKILL_KEYS.map((s) => `<button type="button" class="is-${R.groupOf(s).key}" ${act("r-skill", { s })} aria-pressed="${r.skill === s && !r.line}">${R.SKILLS[s].name} <small>${sign(fits(z, s))}</small></button>`).join("")}</div>`;
-  const stopRow = (z, s) => `<li><button type="button" ${act("r-skill", { s })} aria-pressed="${r.skill === s}"><span><b>${cap(STOP[s])}</b>${linesOf(z, s).length ? ` ${linesOf(z, s).map((t) => `${esc(bare(t))}.`).join(" ")}` : ""}</span>${tag(z, s)}</button></li>`;
+  const stopRow = (z, s) => `<li><button type="button" ${act("r-skill", { s })} aria-pressed="${r.skill === s}"><span><b>${cap(STOP[s])}</b>${linesOf(z, s).length ? ` ${linesOf(z, s).map((t) => `${esc(cap(bare(t)))}.`).join(" ")}` : ""}</span>${tag(z, s)}</button></li>`;
 
   function actTop(z) {
     const say = r.line ? (/^I /.test(doing(r.line, r.skill)) && !/^I use /.test(doing(r.line, r.skill)) ? doing(r.line, r.skill).replace(/, and I do$/, "") : bare(r.line)) : r.skill ? `I use ${R.SKILLS[r.skill].name}` : "";
@@ -110,7 +110,7 @@ export function makeRoll(X) {
     const foes = d.live.foes(ch);
     // The bonus they saw on the skill, and only what's changed it since.
     const { roll } = count(z);
-    const extra = roll.parts.slice(2).map(([a, x]) => `, ${sign(x)} ${a === "Help" ? "from bonds and help" : esc(a.charAt(0).toLowerCase() + a.slice(1))}`).join("");
+    const extra = roll.parts.slice(2).map(([a, x]) => `, ${sign(x)} ${{ Help: "from bonds and help", "Against you": "against you", "Pushed up": "pushed up", "Paying with the roll": "for paying with the roll" }[a] ?? `because ${esc(/^Your/.test(a) ? a.replace("Your", "your") : a)}`}`).join("");
     return `<div class="sh-against"><h3 class="sh-ask" tabindex="-1">How hard is it? ${tipOf("challenge")}</h3>
       <div class="sh-chs" role="group" aria-label="Challenge">${Array.from({ length: R.MAX_CHALLENGE }, (_, i) => { const g = given(z, { ch: i + 1 }); const say = g.sure ? "no roll" : `${Math.max(1, g.need)}+`; return `<button type="button" ${act("r-ch", { n: i + 1 })} aria-pressed="${r.ch === i + 1}" aria-label="Challenge ${i + 1}, ${g.sure ? "no roll needed" : g.need > 20 ? "past what a 20 gets you" : `you need ${Math.max(1, g.need)} or more`}"${g.need > 20 && !g.sure ? ' class="is-far"' : ""}><b>${i + 1}</b><small>${say}</small></button>`; }).join("")}</div>
       ${foes.length ? `<div class="sh-row sh-foepick" role="group" aria-label="Against">${foes.map((f) => btn(`${esc(f.name)} <small>${f.c}</small>`, "r-ch", { n: f.c })).join("")}</div>` : ""}${r.ch ? `<p class="sh-hint">You’ve got ${sign(R.bonusOf(z, r.skill))}${extra}. Challenge ${r.ch} takes ${roll.target}.</p>` : ""}</div>`;
@@ -124,16 +124,16 @@ export function makeRoll(X) {
     const calls = z.bonds.filter((b) => R.callsLeft(b) > 0);
     const list = adds(z);
     const way = { pool: (x) => `${x.n} ${R.POOLS[pool].name}`, off: (x) => `−${x.n * R.STEP} on the roll`, fury: (x) => `${x.n} Fury`, stamina: (x) => `${x.n} Stamina` };
-    const row = (x) => `<div class="sh-abil"><p><b>${named(z, x)}</b> ${esc(x.text)}</p><div class="sh-seg" role="group" aria-label="${esc(x.name)}">${x.ways.map((w) => `<button type="button" ${act("r-add", { k: x.key, w })} aria-pressed="${r.add[x.key] === w}"${w !== "fury" && !can ? " disabled" : ""}>${way[w](x)}</button>`).join("")}</div></div>`;
+    const row = (x) => `<div class="sh-abil"><p><b>${named(z, x)}</b> ${esc(x.text)}</p><div class="sh-seg" role="group" aria-label="${esc(x.name)}">${x.ways.map((w) => `<button type="button" ${act("r-add", { k: x.key, w })} aria-pressed="${r.add[x.key] === w}"${(w !== "fury" && !can) || (w === "fury" && r.add[x.key] !== w && n.fury + x.n > z.play.fury) ? " disabled" : ""}>${way[w](x)}</button>`).join("")}</div></div>`;
     const rest = list.filter((x) => !x.power);
     const on = r.open || r.more || rest.some((x) => r.add[x.key]);
     return `<div class="sh-extras"><h3 class="sh-ask">Put more into it</h3>
       <div class="sh-line"><div><span>Push it ${tipOf("push")}<small>${can ? r.ch ? `1 ${R.POOLS[pool].name}. ${does(given(z, { push: r.push + 1 }), r.push > 0)}` : `1 ${R.POOLS[pool].name} each, for +3` : "Your Stamina’s on 0, so you can’t push this"}</small></span></div>${step(r.push, "r-push", {}, { hi: can ? 20 : 0, name: "Steps pushed" })}</div>
-      ${pool === "stamina" ? plugsIn(z).map(([, plug]) => plug.push?.(z)).filter((q) => q && (q.have || r.fury)).map((q) => `<div class="sh-line"><div><span>Spend ${q.name}<small>${r.ch ? does(given(z, { fury: r.fury + 1 }), r.fury > 0) : `+${q.worth * R.STEP} for each 1`}. You’ve got ${q.have}</small></span></div>${step(r.fury, "r-rage", {}, { hi: q.have, name: `${q.name} spent` })}</div>`).join("") : ""}
+      ${pool === "stamina" ? plugsIn(z).map(([, plug]) => plug.push?.(z)).filter((q) => q && (q.have || r.fury)).map((q) => `<div class="sh-line"><div><span>Spend ${q.name}<small>${r.fury >= q.have - n.fury + r.fury ? "That’s all of it" : r.ch ? does(given(z, { fury: r.fury + 1 }), r.fury > 0) : `+${q.worth * R.STEP} for each`}. You’ve got ${q.have}</small></span></div>${step(r.fury, "r-rage", {}, { hi: q.have - n.fury + r.fury, name: `${q.name} spent` })}</div>`).join("") : ""}
+      ${n.base ? `<h4 class="sh-ask">Which pool pays? ${tipOf("will")}</h4><div class="sh-seg" role="group" aria-label="Which pool pays">${R.POOL_KEYS.map((k) => `<button type="button" ${act("r-from", { k })} aria-pressed="${from === k}">${n.base * (k === pool ? 1 : 2)} ${R.POOLS[k].name}</button>`).join("")}</div>` : ""}
       ${calls.map((b) => { const on = r.bond === b.id; const t = b.yours.at(-1) ?? b.theirs.at(-1) ?? ""; return `<button type="button" class="sh-because" ${act("r-bond", { id: b.id })} aria-pressed="${on}"><span><b>Because of ${esc(b.who)}</b> ${esc(bare(t))}.</span><small>${on ? "+3 added" : r.ch ? does(given(z, { bond: b.id })) : "+3 on it"}. ${timesLeft(R.callsLeft(b))}</small></button>`; }).join("")}
       ${calls.length ? `<p class="sh-hint">Only when what you’re doing involves them. ${tipOf("level", "level-r")}</p>` : ""}
       ${list.filter((x) => x.power).map(row).join("")}
-      ${n.base ? `<h4 class="sh-ask">Which pool pays? ${tipOf("will")}</h4><div class="sh-seg" role="group" aria-label="Which pool pays">${R.POOL_KEYS.map((k) => `<button type="button" ${act("r-from", { k })} aria-pressed="${from === k}">${n.base * (k === pool ? 1 : 2)} ${R.POOLS[k].name}</button>`).join("")}</div>` : ""}
       <details class="sh-more" data-open="r-extra"${d.isOpen("r-extra") || on ? " open" : ""}><summary>More you can do<small>${rest.map((x) => esc(z.names[x.key] || x.name)).join(", ")}, help</small></summary>
       ${rest.map(row).join("")}
       <button type="button" class="sh-because" ${act("r-open")} aria-pressed="${r.open}"><span><b>A friend opened them up</b></span><small>${r.open ? "+3 added" : r.ch ? does(given(z, { open: true })) : "+3 on it"}</small></button>
@@ -174,10 +174,11 @@ export function makeRoll(X) {
   const lineNow = () => lineFor({ mode: r.mode, skill: r.skill, line: r.line, words: r.words, who: r.tele?.who ?? "", v: now() });
   // What they'd have if they spent that, in a few words.
   function ends(gain) {
+    const was = now().ok;
     const v = now(gain);
-    if (v.ok) return r.mode === "defend" ? "then nothing gets through" : v.steps ? `then it works, with ${plural(v.steps, "step")}` : "then it works";
-    if (r.mode === "defend") return `then it costs you ${R.costOf(v)}`;
-    return v.theirs ? `then it’s ${plural(v.theirs, "step")} short` : "then it just misses";
+    if (v.ok) return r.mode === "defend" ? "nothing gets through" : was ? `you’re ${plural(v.steps, "step")} over` : `it works${v.steps ? `, ${plural(v.steps, "step")} over` : ""}`;
+    if (r.mode === "defend") return `it costs you ${R.costOf(v)}`;
+    return v.theirs ? `it’s still ${plural(v.theirs, "step")} short` : "it still just misses";
   }
 
   function result(z) {
@@ -197,7 +198,7 @@ export function makeRoll(X) {
       ? v.ok ? `Nothing gets through.${left ? ` You’ve got ${plural(left, "step")} to use on them.` : ""}` : x.taken ? `It cost you ${esc(x.lost || "nothing")}.` : `That’s ${cost} off your ${R.POOLS[r.threat].name}${v.theirs ? `: 1 for being hit, and ${v.theirs} for how far short it was` : ""}.`
       : v.ok && R.poolFor(r.skill) !== "stamina" ? `It works${left ? `, and takes ${plural(left, "step")} off whatever’s in your way` : ""}. In a fight that’s <span class="sh-dmg">${Math.max(0, R.damageOf(v, extra) - x.spent)}</span> damage. ${tipOf("damage", "damage-r")}`
       : v.ok ? `It works${left ? `, with ${plural(left, "step")} over` : ""}. In a fight that’s <span class="sh-dmg">${Math.max(0, R.damageOf(v, extra) - x.spent)}</span> damage${extra ? ", Harder and all" : ""}${left ? `. Out of one it’s ${plural(left, "step")} off whatever’s in your way` : ""}. ${tipOf("damage", "damage-r")}`
-        : v.theirs ? `It doesn’t work, and your GM gets ${plural(v.theirs, "step")} to use against you.` : "It doesn’t work, and that’s all.";
+        : v.theirs ? `Your GM gets ${plural(v.theirs, "step")} to use against you.` : "Just a miss, and nothing worse.";
     const cost2 = !defend && x.taken && x.lost ? ` It cost you ${esc(x.lost)}.` : "";
     const aura = x.aura ? `<div class="sh-warn is-aura"><p><b>${x.aura === "20" ? "A natural 20" : "That’s your number"}.</b> ${x.held ? "You’re already holding an Aura, so use it now or give it to a friend." : "You’ve got an Aura."}</p>${x.held ? `<div class="sh-row">${btn("Use it or give it", "aura")}</div>` : ""}</div>` : "";
     const paid = `${x.paid.length ? `You used ${x.paid.map(esc).join(" and ")}.` : ""}${x.who ? ` You called on ${esc(x.who)}.` : ""}`;
@@ -205,7 +206,7 @@ export function makeRoll(X) {
     return `<section class="sh-out${v.ok ? "" : " is-bad"}${defend ? " is-defend" : ""}"><h2 class="sr-only">How it went</h2><div class="sh-land">${face}<div><p class="sh-told" tabindex="-1">${esc(mine?.t ?? lineNow())}</p>${mine ? `<button type="button" class="sh-link" ${act("told", { id: x.sid })}>${mine.own || r.words ? "Change the words" : "Say it your way"}</button>` : ""}</div></div>
       ${marks ? `<p class="sh-marks${v.ok ? "" : " is-gm"}" aria-hidden="true">${"<i></i>".repeat(Math.min(12, marks))}</p>` : ""}
       <p class="sh-says">${says}${cost2}</p>${v.ok ? "" : turn}${aura}<p class="sh-hint">${sum} ${paid}</p>
-      ${!defend && !v.ok && v.theirs && !x.taken ? `<div class="sh-row">${btn("Take it off a pool", "hit", { n: v.theirs, k: R.poolFor(r.skill) })}</div>` : ""}
+      ${!defend && !v.ok && v.theirs && !x.taken ? `<div class="sh-row">${btn(`Take ${v.theirs} off a pool`, "hit", { n: v.theirs, k: R.poolFor(r.skill) })}</div>` : ""}
       ${v.ok ? `${turn}${spends(z, left)}` : ""}</section>`;
   }
   function resultDock(z) {
@@ -223,7 +224,7 @@ export function makeRoll(X) {
     const h = { btn, v, body: R.poolFor(r.skill) === "stamina", canPush: R.canPush(z, r.skill) };
     const out = plugsIn(z).flatMap(([, plug]) => plug.after?.(z, x, h) ?? []);
     if (!out.length) return "";
-    return `<div class="sh-do"><h3>${v.ok ? "You can still add to it" : "It’s not over yet"}</h3><ul class="sh-list">${out.map((o) => `<li><div><b>${o.name}</b><small>${o.say}${o.gain && !o.off ? ` ${plural(o.gain, "step")}, ${ends(o.gain)}.` : ""}</small></div><div class="sh-row">${o.buttons}</div></li>`).join("")}</ul></div>`;
+    return `<div class="sh-do"><h3>${v.ok ? "You can still add to it" : "It’s not over yet"}</h3><ul class="sh-list">${out.map((o) => `<li><div><b>${o.name}</b><small>${o.say}${o.gain && !o.off ? ` It’s ${plural(o.gain, "step")}, and then ${ends(o.gain)}.` : ""}</small></div><div class="sh-row">${o.buttons}</div></li>`).join("")}</ul></div>`;
   }
   const canSpend = (z, left) => spends(z, left).split("<button").slice(1).some((x) => !x.slice(0, x.indexOf(">")).includes(" disabled"));
   // What the steps you've won can buy besides damage.

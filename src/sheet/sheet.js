@@ -123,7 +123,7 @@ export function makeSheet(d) {
       const list = theirs ? b.theirs : b.yours;
       const left = R.callsLeft(b);
       const n = b.yours.length + b.theirs.length - 1;
-      const inner = `<b>${esc(b.who || "Someone")}</b><small>${look ? (left ? `${plural(left, "call")} left` : "no calls left") : left ? `You can call on them ${left === 1 ? "once" : left === 2 ? "twice" : `${left} times`}` : R.levelOf(b) ? "Called on this session" : "No lines yet"}${look ? `, level ${R.levelOf(b)}` : ""}</small>${list.length ? `<span>${esc(list.at(-1))}${theirs ? " <i>They can use that against you.</i>" : ""}${n > 0 ? ` <i>And ${n} more.</i>` : ""}</span>` : ""}`;
+      const inner = `<b>${esc(b.who || "Someone")}</b><small>${look ? (left ? `${plural(left, "call")} left` : "no calls left") : left ? `You can call on them ${left === 1 ? "once" : left === 2 ? "twice" : `${left} times`}` : R.levelOf(b) ? "Called on this session" : "No lines yet"}${look ? `, level ${R.levelOf(b)}` : ""}</small>${list.length ? `<span>${esc(theirs || n > 0 ? end(list.at(-1)) : list.at(-1))}${theirs ? " <i>They can use that against you.</i>" : ""}${n > 0 ? ` <i>And ${n} more.</i>` : ""}</span>` : ""}`;
       return `<li class="${theirs ? "is-theirs" : "is-yours"}${left ? "" : " is-spent"}">${look ? `<div>${inner}</div>` : `<button type="button" ${act("person", { id: b.id })}>${inner}</button>`}</li>`;
     }).join("")}</ul>`;
   }
@@ -171,7 +171,7 @@ export function makeSheet(d) {
 
   const part = (id, title, body, tipKey = "", more = "") => `<section class="sh-part" id="sh-${id}"><div class="sh-h"><div><h2>${title}</h2>${tipKey ? tipOf(tipKey, `p-${id}`) : ""}</div>${more}</div>${body}</section>`;
 
-  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="Something else you carry"><button class="button">Add</button></form>`;
+  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
   function page(ch, z) {
     const p = z.play;
     const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
@@ -213,10 +213,10 @@ export function makeSheet(d) {
       const p = z.play;
       const out = p.bound.filter((b) => b.out);
       const die = R.summonDie(z);
-      return `<div class="sh-track"><div><span class="big">${p.summons}</span> ${p.summons === 1 ? "summon" : "summons"} ${tipOf("host")}${z.names.host ? `<small>${esc(z.names.host)}</small>` : ""}</div>${btn(`Call your host (d${die}s)`, "host", {}, "primary")}</div>
+      return `<div class="sh-track"><div><span class="big">${p.summons}</span> ${p.summons === 1 ? "summon" : "summons"} ${tipOf("host")}${z.names.host && p.summons ? `<small class="sh-host">${esc(z.names.host)}</small>` : ""}</div>${btn(`Call your host (d${die}s)`, "host", {}, "primary")}</div>
         <div class="sh-line"><div>Move it by hand</div>${step(p.summons, "summons", {}, { hi: 9999, name: "Summons" })}</div>
         ${fold("bound", "The bound", `${plural(p.bound.length, "pact")} of ${R.pactsOf(z)}${out.length ? `, ${out.length} out` : ""}`, `${p.bound.length ? `<ul class="sh-list">${p.bound.map((b) => boundRow(z, b)).join("")}</ul>` : '<p class="sh-hint">A foe at or below your Power that drops can be bound for free.</p>'}<div class="sh-row">${btn("Bind a foe", "bind")}${tipOf("bound")}</div>`, false)}
-        ${R.hasPick(z, "summoner", "true-name") ? `<label class="sh-f">True name <small>For the bound you’ve given one to</small><input data-in="trueName" maxlength="80" autocomplete="off" value="${esc(pw.trueName)}"></label><label class="sh-f">Its signature move<input data-in="signature" maxlength="300" autocomplete="off" value="${esc(pw.signature)}"></label>` : ""}`;
+        ${R.hasPick(z, "summoner", "true-name") ? `<label class="sh-f">True name <small>For the bound you’ve given one to</small><input data-in="trueName" maxlength="80" autocomplete="off" value="${esc(pw.trueName)}"></label><label class="sh-f">Its signature move<textarea class="is-line" data-in="signature" maxlength="300" rows="${pw.signature.length > 34 ? 2 : 1}">${esc(pw.signature)}</textarea></label>` : ""}`;
     },
     oracle(z, pw) {
       const linked = R.hasPick(z, "oracle", "linked-fates");
@@ -340,7 +340,7 @@ export function makeSheet(d) {
       const p = R.POOLS[k];
       const max = R.poolMax(z, k);
       const more = Object.entries(R.RECOVER).find(([, r]) => r.pool === k);
-      return `${head(p.name, tipOf(k, `dlg-${k}`))}<div class="dlg-body"><div class="sh-line"><div>Now, of ${max}</div>${step(z.play.pools[k], "pool-by", { k }, { hi: max, name: p.name })}</div>
+      return `${head(p.name, tipOf(k, `dlg-${k}`))}<div class="dlg-body"><div class="sh-line"><div>What you’ve got, of ${max}</div>${step(z.play.pools[k], "pool-by", { k }, { hi: max, name: p.name })}</div>
         <p class="sh-hint">${R.poolParts(z, k).map(([a, n]) => `${a}: ${n}`).join(" · ")}</p>
         <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))} With all three on 0, you’re out of the scene.</p><p class="sh-hint">It’s the ${{ stamina: "first", focus: "middle", resolve: "last" }[k]} third of your name at the top, which empties as this does.</p>
         <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", Boolean(z.play.once[more[0]]) || z.play.pools[k] >= max)}${btn("Rest", "rest")}</div></div>`;
@@ -553,12 +553,12 @@ export function makeSheet(d) {
       const r = R.RECOVER[el.dataset.k];
       if (el.dataset.k === "chase" && !d.sheet().aspiration && !d.sheet().vice) { d.tab("build", "drives-edit"); return d.toast("Write what you’re after first."); }
       if (el.dataset.k === "chase") return open({ kind: "drive", k: d.sheet().aspiration ? "aspiration" : "vice" });
-      change(r.name.toLowerCase(), (z) => { const n = R.recover(z, el.dataset.k); R.tell(z, el.dataset.k === "breath" ? "I catch my breath." : "I take stock."); return `${n} ${R.POOLS[r.pool].name} back.${el.dataset.k === "stock" ? " Ask your GM one question they have to answer truthfully." : ""}`; });
+      change(r.name.toLowerCase(), (z) => { const n = R.recover(z, el.dataset.k); R.tell(z, el.dataset.k === "breath" ? "I catch my breath." : "I stop and take stock."); return `${n} ${R.POOLS[r.pool].name} back.${el.dataset.k === "stock" ? " Ask your GM one question they have to answer truthfully." : ""}`; });
       if (el.dataset.dlg) d.close();
     },
     "last-off": () => change("acting last", (z) => { z.play.last = false; }, { say: false }),
     "after-off": () => change("your Rage ending", (z) => { z.play.after = ""; }, { say: false }),
-    scene: () => change("starting a new scene", (z) => { R.newScene(z); R.tell(z, "", { k: "scene" }); return "A new scene. Your once-a-scene moves are back."; }),
+    scene: () => change("starting a new scene", (z) => { const went = z.play.summons; R.newScene(z); R.tell(z, "", { k: "scene" }); return `A new scene. Your once-a-scene moves are back${went ? `, and your ${plural(went, "summon")} ${went === 1 ? "has" : "have"} gone` : ""}.`; }),
     session: () => change("starting a new session", (z) => { R.newSession(z); R.tell(z, new Date().toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "long" }), { k: "session" }); return `A new session. You’ve got your Aura${z.bonds.length ? ", and every bond’s calls are back" : ""}.`; }),
     rest: () => open({ kind: "rest", a: {}, say: {} }),
     "rest-q"(el) {
@@ -665,7 +665,7 @@ export function makeSheet(d) {
     bind: (el) => open({ kind: "bind", id: el.dataset.id ?? "" }),
     unbind(el) {
       if (!twice(`unbind-${el.dataset.id}`)) return;
-      change("letting a bound go", (z) => { z.play.bound = z.play.bound.filter((b) => b.id !== el.dataset.id); return "It’s gone."; });
+      change("letting a bound go", (z) => { letGo(z, el.dataset.id); return "It’s gone."; });
       d.close();
     },
     "bound-hits": (el) => change("a bound’s hits", (z) => { const b = z.play.bound.find((x) => x.id === el.dataset.id); if (!b) return ""; b.hits = R.clamp(b.hits + by(el), 0, b.max); if (!b.hits && b.out) { b.out = false; return `${b.name} drops out.`; } return null; }, { say: "own" }),
@@ -682,7 +682,7 @@ export function makeSheet(d) {
         const free = b.stored;
         b.out = true;
         b.stored = false;
-        R.tell(z, `I call up ${b.name}.`);
+        R.tell(z, `I call up ${low1(b.name)}.`);
         return `${b.name}’s out${free ? "" : `, for ${R.boundCost(b.ch)} summons`}. It rolls at +${R.boundBonus(b.ch)}.`;
       });
     },
@@ -745,7 +745,7 @@ export function makeSheet(d) {
         if (w === "fury" ? !R.spendFury(z, n) : !R.pay(z, pool === "either" ? "stamina" : pool, n, w)) return "";
         if (x.key === "war-cry") { tellUse(z, x); return "Everyone in close range, you too, gets 1 back in the pool they choose."; }
         tellUse(z, x);
-        return `${z.names[x.key] || x.name}, paid for.`;
+        return `You’ve used ${z.names[x.key] || x.name}.`;
       });
       d.close();
     },
@@ -799,6 +799,18 @@ export function makeSheet(d) {
     z.play.fury = Math.min(z.play.fury, R.poolMax(z, "stamina"));
   }
   const low1 = (t) => (/^(The|A|An|My|Some)\b/.test(t ?? "") ? t.charAt(0).toLowerCase() + t.slice(1) : t ?? "");
+  const lower = (t) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const grew = (z, t, s) => R.tell(z, t, { n: `A trait on ${R.SKILLS[s].name}` });
+  // One of the bound let go. With none left, the name and move it was given
+  // go too.
+  function letGo(z, id) {
+    const b = z.play.bound.find((x) => x.id === id);
+    if (!b) return;
+    z.play.bound = z.play.bound.filter((x) => x !== b);
+    const pw = R.powerIn(z, "summoner");
+    if (pw && !z.play.bound.length) Object.assign(pw, { trueName: "", signature: "" });
+    R.tell(z, `I let ${low1(b.name)} go.`);
+  }
   function callHost(g, dice) {
     change("calling your host", (z) => {
       if (g.greater && !(z.play.aura && z.play.pools.resolve)) return "";
@@ -829,12 +841,12 @@ export function makeSheet(d) {
         if (!o.name) return "";
         if (b) Object.assign(b, o, { hits: Math.min(b.hits, max) });
         else {
-          if (f.get("swap")) z.play.bound = z.play.bound.filter((x) => x.id !== f.get("swap"));
+          if (f.get("swap")) letGo(z, f.get("swap"));
           z.play.bound.push({ id: R.newId(), ...o, hits: max, out: false, stored: false });
         }
         if (b) return "Saved.";
-        R.tell(z, `I bind ${o.name}.`, { n: `Challenge ${o.ch}` });
-        return `You’ve bound ${o.name}. Write a bond with them, and it grows.`;
+        R.tell(z, `I bind ${low1(o.name)}.`, { n: `Challenge ${o.ch}` });
+        return `You’ve bound ${low1(o.name)}. Write a bond with them, and it grows.`;
       });
       d.close();
     },
@@ -848,12 +860,14 @@ export function makeSheet(d) {
           if (z.play.once.adapt || R.pointsUsed(z) >= R.traitPoints(z) || !R.text(o.t)) return "";
           z.play.once.adapt = true;
           z.play.traits.push({ id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: o.kind, pts: 1, cost: 0 });
+          grew(z, `I grow ${lower(R.text(o.t, 120))} as it hits me.`, o.skill);
           ok = true;
           return "Grown, free. It resists what just hit you.";
         }
         if (g.a === "enlarge-and-shrink") {
           if (R.pointsUsed(z) >= R.traitPoints(z) || !R.text(o.t) || !R.pay(z, "stamina", g.size)) return "";
           z.play.traits.push({ id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: "body", pts: 1, cost: g.size });
+          grew(z, `I change size: ${lower(R.text(o.t, 120))}.`, o.skill);
           ok = true;
           return `${R.text(o.t, 120)}, for ${g.size} Stamina.`;
         }
@@ -862,6 +876,7 @@ export function makeSheet(d) {
         if (!t) return "";
         if (g.a === "mimic") R.pay(z, "focus", 1);
         refit(z, was);
+        grew(z, g.a === "graft" ? `I grow ${lower(t.t)} on a friend.` : g.a ? `I change: ${lower(t.t)}.` : `I grow ${lower(t.t)}.`, t.skill);
         ok = true;
         return `${t.t}, on ${R.SKILLS[t.skill].name}${g.a === "graft" ? ". They’ve got it, off your points" : ""}.`;
       });
@@ -891,7 +906,7 @@ export function makeSheet(d) {
       change("introducing a fact", (z) => {
         if (!z.play.aura || !z.play.pools.resolve) return "";
         z.play.aura = 0;
-        const x = R.tell(z, t ? end(t) : "I say something, and it’s true.", { n: "Introduce a fact, with my Aura" });
+        const x = R.tell(z, t ? end(t) : "I say something, and it’s true.", { n: "Aura, Introduce a fact" });
         if (t) x.own = true;
         return "It’s true now.";
       });
@@ -968,7 +983,7 @@ export function makeSheet(d) {
   };
 
   // An ability in the story: what it looked like, with its name underneath.
-  const tellUse = (z, x, by = "") => { const name = z.names[x.key] || x.name; R.tell(z, x.did ?? (by ? `I spend my Aura on ${name}.` : `I use ${name}.`), x.did ? { n: by ? `${name}, with my Aura` : name } : {}); };
+  const tellUse = (z, x, by = "") => { const name = z.names[x.key] || x.name; R.tell(z, x.did ?? (by ? `I spend my Aura on ${name}.` : `I use ${name}.`), x.did ? { n: by ? `Aura, ${name}` : name } : {}); };
   // Everything typed into the boxes on this screen and not added yet.
   function gather() {
     const all = [...document.querySelectorAll('#app form:is([data-form="perm"], [data-form="item"], [data-form="bond-new"], [data-form="tell"])')].filter((f) => f.checkValidity() && String(f.elements.t.value).trim()).map((f) => [f, new FormData(f)]);

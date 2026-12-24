@@ -222,7 +222,7 @@ const PLAY = {
     // The other five skills' pools, a hit that spills, and out of the scene.
     await p.roll("reason", 5, 2, { own: true });
     // +3 and 2 is 5 against 15: 10 under, 3 steps.
-    await p.has("your GM gets 3 steps", "a bad miss");
+    await p.has("Your GM gets 3 steps", "a bad miss");
     await p.tap("r-done");
     const was = await p.z();
     await p.tap("hit");
