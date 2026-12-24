@@ -112,7 +112,7 @@ export function makeTracks({ d, act, btn, step, fold, esc, tipOf }) {
         ${o.black ? warn("<b>You’re all black.</b> You’ve got every gift till the end of next round.", row1(b("scarred", "black-off", "It’s over"))) : ""}
         ${list(now.map((p) => li(`<b>${cap(p)}</b>`, `${cap(PLACE_GIFT[p])}${p === cover ? ". Covered, so it’s always on" : p === o.to && p !== o.from && o.from ? `. It’s slid there from your ${o.from}` : ""}`, p === cover || o.black ? "" : chip("scarred", "open", open.includes(p) ? "Open" : "Open it", open.includes(p), { k: p }).replace("<button", '<button class="button"'))))}
         ${free > 0 ? `<div class="sh-warn"><p>${free === 1 ? "Your pick raises a pool" : `Your picks raise pools ${free} times`} by 1. Which?</p><div class="sh-row">${R.POOL_KEYS.map((k) => b("scarred", "raise", R.POOLS[k].name, { k })).join("")}</div></div>` : ""}
-        ${hint(`${used(z, "burn") ? "You’ve burnt a piece of your soul this scene." : "Burning a piece of your soul’s on the roll, before you throw it or after."} ${clear.length ? `You’ve got ${plural(clear.length, "clear place")} left.` : "There’s nowhere clear left."}`)}
+        ${hint(`${used(z, "burn") ? "You’ve burnt a piece of your soul this scene." : "Burning a piece of your soul’s on the roll, once it’s landed."} ${clear.length ? `You’ve got ${plural(clear.length, "clear place")} left.` : "There’s nowhere clear left."}`)}
         ${has(z, "scarred", "wandering-scar") && clear.length && !o.from ? `<h3 class="sh-row">Slide a scar, 1 from any pool</h3><div class="sh-add"><select name="from" id="sh-slide-from" aria-label="Which scar">${o.scars.map((p) => `<option value="${p}">${cap(p)}</option>`).join("")}</select><select name="to" id="sh-slide-to" aria-label="Where to">${clear.map((p) => `<option value="${p}">to your ${p}</option>`).join("")}</select></div><div class="sh-row">${R.POOL_KEYS.map((k) => b("scarred", "slide", `1 ${R.POOLS[k].name}`, { k }, "", !can(z, k, 1))).join("")}</div>` : ""}
         ${at(z, "scarred", 7) ? `<h3 class="sh-row">The one you cover</h3>${chips("The scar you cover", o.scars.map((p) => chip("scarred", "cover", cap(p), o.cover === p, { k: p })))}` : ""}
         ${has(z, "scarred", "deep-pocket") ? field("scarred.pocket", "In your deep pocket", o.pocket, { max: 120, eg: "The duke’s ledger" }) : ""}
@@ -125,7 +125,7 @@ export function makeTracks({ d, act, btn, step, fold, esc, tipOf }) {
       return `${big(o.moments, null, `${o.moments === 1 ? "moment" : "moments"} ${o.gone ? "while you’re gone" : "held"}`, o.gone ? b("shade", "out", "Step out", {}, "primary") : "")}
         ${o.gone ? hint("Nobody can aim at you, and you can’t act or use a power till you step out.") : ""}
         ${o.gone ? "" : `<h3>Vanish at the end of your turn</h3>${row1(...Array.from({ length: most }, (_, i) => b("shade", "vanish", `${i + 1} Focus`, { n: i + 1 }, "", !can(z, "focus", i + 1))))}`}
-        ${o.moments || o.gone ? row1(b("shade", "moment", "Spend a moment", {}, "", !o.moments), b("shade", "spare", spare ? `Add a spare one, ${spare} left` : "No spare ones left this session", {}, "", !spare)) : spare ? hint(`You’ve got ${plural(spare, "spare moment")} left this session, for when you step out.`) : ""}
+        ${o.moments || o.gone ? row1(b("shade", "moment", o.gone && !at(z, "shade", 7) ? "Step out to spend one" : "Spend a moment", {}, "", !o.moments || (o.gone && !at(z, "shade", 7))), b("shade", "spare", spare ? `Add a spare one, ${spare} left` : "No spare ones left this session", {}, "", !spare)) : spare ? hint(`You’ve got ${plural(spare, "spare moment")} left this session, for when you step out.`) : ""}
         ${o.moments ? hint("Setting up your next blow’s on the roll, for 1 moment.") : ""}
         ${o.gone ? row1(b("shade", "found", "They found me")) : ""}
         ${at(z, "shade", 9) ? row1(once(z, "shade", "here-all-along", "I’ve been here all along", "session")) : ""}`;
@@ -523,7 +523,7 @@ export function makeTracks({ d, act, btn, step, fold, esc, tipOf }) {
     stiller: {
       hits(z, el) { const x = find(z.own.stiller.foes, el); if (x) x.hits = R.clamp(x.hits + by(el), 0, 999); return NO; },
       lock(z, el) { const x = find(z.own.stiller.foes, el); if (!x) return ""; const on = !x.on.includes(el.dataset.k); if (on && !R.pay(z, "stamina", 1)) return "That’s 1 Stamina, and you haven’t got it."; x.on = flip(x.on, el.dataset.k); return on ? (O.isCaught(z, x) ? `Caught. ${x.t} is beaten, alive and held.` : `${LOCK_NAME[el.dataset.k]} on, for 1 Stamina.`) : `${LOCK_NAME[el.dataset.k]} off.`; },
-      foe(z, el, f) { z.own.stiller.foes.push(row({ t: R.text(f.get("t"), 80), hits: R.clamp(f.get("n") || 1, 0, 999), on: [] })); return NO; },
+      foe(z, el, f) { z.own.stiller.foes.push(row({ t: R.text(f.get("t"), 80), hits: R.clamp(f.get("n") || 9, 0, 999), on: [] })); return f.get("n") ? NO : "Ask your GM how many hits it’s got left, and put that in."; },
       "foe-off"(z, el) { drop(z.own.stiller, "foes", el); return NO; },
       gear(z) { const o = z.own.stiller; o.off = !o.off; return NO; },
     },
@@ -562,12 +562,19 @@ export function makeTracks({ d, act, btn, step, fold, esc, tipOf }) {
   function run(p, what, el, f = null) {
     const was = JSON.stringify(d.sheet());
     let out = null;
+    // Something typed that can't go in is tried on a copy first, so what they
+    // typed stays where it is while they put it right.
+    if (f) {
+      const z = JSON.parse(was);
+      const no = DO[p][what](z, el, f);
+      if (typeof no === "string" && JSON.stringify(z) === was) return void (no && d.toast(no));
+    }
     d.change(`that with the ${R.powerOf(p).name.toLowerCase()}`, (z) => {
       if (!z.own[p]) return "";
       out = what === "once" ? (z.play.once[el.dataset.k] ? "" : (z.play.once[el.dataset.k] = true, ONCE[el.dataset.k](z))) : DO[p][what](z, el, f);
       return typeof out === "string" ? out : out?.say ?? null;
     }, { say: "own" });
-    // Something typed that couldn't go in is said, and nothing else changed.
+    // Something that couldn't be done is said, and nothing changed.
     if (typeof out === "string" && out && JSON.stringify(d.sheet()) === was) d.toast(out);
     return out;
   }

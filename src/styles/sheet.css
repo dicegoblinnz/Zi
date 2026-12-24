@@ -632,8 +632,10 @@ div.sh-drive { cursor: default; }
 
 /* The powers on trial: what each one's keeping, and picking one */
 .sheet .sh-trial { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.55rem; border: 1px solid var(--gold-ink); border-radius: 99px; color: var(--gold-ink); font: 600 0.85rem/1.5 var(--body); vertical-align: middle; letter-spacing: 0; }
-.sheet .sh-kindof { margin: 1.4rem 0 0; font: 700 1.15rem/1.3 var(--display); }
-.sheet .sh-warn.sh-ontrial { margin: 1.4rem 0 0; }
+.sheet .sh-kindof { margin: 0.8rem 0 0; font: 700 1.15rem/1.3 var(--display); }
+.sheet .sh-ontrial { margin: 1.2rem 0 0; }
+.sh-look { margin: 0.2rem 0 0.8rem; padding: 0.9rem 1rem; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 12px; }
+.sh-look h3 { margin: 0 0 0.3rem; }
 .sh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.35rem 0 0.6rem; }
 .sh-chips button { min-height: 44px; padding: 0.3rem 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
 .sh-chips button small { display: block; color: inherit; font-weight: 500; font-size: 0.9rem; }

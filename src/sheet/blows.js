@@ -32,6 +32,18 @@ const listOf = (p, more = {}) => ({ key: `own-${p}`, ...R.powerOf(p).list, ...mo
 // Swings a blow at somebody, or tries something that isn't one.
 const won = (h) => h.v.ok && !h.defend;
 
+// Steps that aren't off their own die, so they can't buy a point back and a
+// doubled hit doesn't double them.
+const lend = (x, n) => { x.after += n; x.hot += n; x.lent += n; };
+// A burn makes the die a 20 with 3 more steps, and in a blow those are damage.
+export function burnt(x) {
+  const n = N("scarred").steps;
+  Object.assign(x, { die: 20, summons: 0, burnt: true });
+  lend(x, n);
+  if (x.fights && !x.defend) { x.spent += n; x.adds.push({ say: "The burn", n }); }
+  x.paid.push("a piece of your soul");
+}
+
 // Every pair of what's stirred, each one by itself, and three from the 9th pick.
 function clashes(z) {
   const s = z.own.elementalist.stirred;
@@ -64,17 +76,24 @@ export const BLOWS = {
       if (on("finish")) finish(z, x);
     },
     settle(z, x, v) {
-      if (!v.ok || !x.techs || x.linked) return;
-      x.linked = true;
-      z.own.blade.chain.push(...x.techs.map((t) => ({ id: R.newId(), t })));
-      x.notes.push(`${x.techs.join(" and ")} worked, so ${x.techs.length > 1 ? "they’re links" : "it’s a link"}. That’s ${z.own.blade.chain.length} in your chain.`);
+      if (!x.techs) return;
+      const o = z.own.blade;
+      // A roll that's turned round (dice swapped, or rolled again) takes its
+      // links with it.
+      if (x.linked) { o.chain = o.chain.filter((c) => !x.linked.includes(c.id)); x.notes = x.notes.filter((t) => t !== x.linkSay); x.linked = null; }
+      if (!v.ok) return;
+      const links = x.techs.map((t) => ({ id: R.newId(), t }));
+      x.linked = links.map((c) => c.id);
+      o.chain.push(...links);
+      x.linkSay = `${x.techs.join(" and ")} worked, so ${x.techs.length > 1 ? "they’re links" : "it’s a link"}. That’s ${o.chain.length} in your chain.`;
+      x.notes.push(x.linkSay);
     },
     after(z, x, { btn, v, defend }) {
       const n = z.own.blade.chain.length;
       return defend && v.ok && x.fights && n && !x.last && has(z, "blade", "last-word") ? [{ name: "Last word", say: "Put your finisher into it, and the attacker takes all of it.", gain: n, buttons: btn("2 Stamina", "r-own", { p: "blade", do: "last" }, "", !R.canPay(z, "stamina", 2)) }] : [];
     },
     taps: {
-      last(z, x) { if (!R.pay(z, "stamina", 2)) return false; x.gone.stamina += 2; x.last = true; x.after += z.own.blade.chain.length; finish(z, x); },
+      last(z, x) { if (!R.pay(z, "stamina", 2)) return false; x.gone.stamina += 2; x.last = true; lend(x, z.own.blade.chain.length); finish(z, x); },
     },
   },
   bulwark: {
@@ -120,7 +139,7 @@ export const BLOWS = {
     strip: (z) => (z.own.gatherer.pile.length ? `${plural(z.own.gatherer.pile.length, "die", "dice")} in your pile` : ""),
     after(z, x, { btn, defend, skill }) {
       const n = z.own.gatherer.pile.length;
-      if (!n || z.own.gatherer.burst) return [];
+      if (!n || z.own.gatherer.burst || x.shook) return [];
       if (defend) return has(z, "gatherer", "brace") ? [{ name: "Brace", say: `You’ve got ${plural(n, "die", "dice")}, and each one’s 1 step.`, buttons: `${btn("1 die", "r-own", { p: "gatherer", do: "brace", n: 1 })}${n > 1 ? btn(`All ${n}`, "r-own", { p: "gatherer", do: "brace", n }) : ""}` }] : [];
       return [
         { name: "Let go of your pile", say: `All ${n} of them. Each one’s a step, and 1 damage if it’s a blow and it lands.`, gain: n, buttons: btn("Let go", "r-own", { p: "gatherer", do: "let" }) },
@@ -128,9 +147,9 @@ export const BLOWS = {
       ];
     },
     taps: {
-      brace(z, x, el) { const n = Number(el.dataset.n); if (!O.takeOwn(z, "gatherer", "pile", n)) return false; x.after += n; x.paid.push(`${plural(n, "die", "dice")} from your pile`); },
-      let(z, x) { const g = z.own.gatherer; const n = g.pile.length; if (!n) return false; g.pile = []; x.after += n; x.hot += n; x.adds.push({ say: "Your pile", n }); x.paid.push(`your pile of ${n}`); },
-      shake(z, x) { if (z.play.once["shake-the-room"]) return false; z.play.once["shake-the-room"] = true; x.after += z.own.gatherer.pile.length; x.hot += z.own.gatherer.pile.length; x.paid.push("Shake the room"); },
+      brace(z, x, el) { const n = Number(el.dataset.n); if (!O.takeOwn(z, "gatherer", "pile", n)) return false; lend(x, n); x.paid.push(`${plural(n, "die", "dice")} from your pile`); },
+      let(z, x) { const g = z.own.gatherer; const n = g.pile.length; if (!n) return false; g.pile = []; lend(x, n); x.adds.push({ say: "Your pile", n }); x.paid.push(`your pile of ${n}`); },
+      shake(z, x) { if (z.play.once["shake-the-room"]) return false; z.play.once["shake-the-room"] = true; x.shook = true; lend(x, z.own.gatherer.pile.length); x.paid.push("Shake the room"); },
     },
   },
   packmate: {
@@ -139,15 +158,15 @@ export const BLOWS = {
     thrown(z, x, on, h) {
       if (!on("pair") || x.die == null) return;
       x.pair = h.two || h.d20();
+      x.step = at(z, "packmate", 9) && Math.abs(x.die - x.pair) <= 2;
     },
     show(z, x, { v, btn, esc, resultFor, defend }) {
       if (!x.pair) return "";
       const name = esc(z.own.packmate.name || "Your beast");
       const b = resultFor(x.pair);
-      const both = at(z, "packmate", 9) && Math.abs(x.die - x.pair) <= 2;
-      const does = both ? "you’re in step, so both jobs work" : b.ok ? `it works${b.steps ? `, with ${plural(b.steps, "step")}` : ""}` : b.theirs ? `it misses, and your GM gets ${plural(b.theirs, "step")} on it` : "it just misses";
+      const does = x.step ? "you’re in step, so both jobs work" : b.ok ? `it works${b.steps ? `, with ${plural(b.steps, "step")}` : ""}` : b.theirs ? `it misses, and your GM gets ${plural(b.theirs, "step")} on it` : "it just misses";
       const how = defend || !b.ok ? "" : x.fights ? ` If it’s hurting them, that’s 1 damage and its steps go on teeth and claws. If it’s doing something else to them, each step takes 1 damage off their next blow.` : "";
-      return `<div class="sh-do"><h3>${name} got a ${x.pair}</h3><p class="sh-hint">${cap(does)}.${how} Only one of you can do damage${at(z, "packmate", 7) ? ", unless it’s to different foes" : ""}.</p>${x.bought.length || x.taken ? "" : `<div class="sh-row">${btn(`Swap them, so you get the ${x.pair}`, "r-own", { p: "packmate", do: "swap" })}</div>`}</div>`;
+      return `<div class="sh-do"><h3>${name} got a ${x.pair}</h3><p class="sh-hint">${cap(does)}.${how} ${x.step ? "You can both do damage, even to the same foe" : `Only one of you can do damage${at(z, "packmate", 7) ? ", unless it’s to different foes" : ""}`}.</p>${x.bought.length || x.taken ? "" : `<div class="sh-row">${btn(`Swap them, so you get the ${x.pair}`, "r-own", { p: "packmate", do: "swap" })}</div>`}</div>`;
     },
     taps: {
       swap(z, x) { if (x.bought.length || x.taken) return false; [x.die, x.pair] = [x.pair, x.die]; },
@@ -159,8 +178,10 @@ export const BLOWS = {
     after(z, x, { btn }) {
       if (x.burnt || x.die == null || !z.own.scarred.scars.length) return [];
       const ways = O.burns(z);
+      if (!ways.length && at(z, "scarred", 9) && z.play.once.burn) return [{ name: "Burn right through", say: "If it’s still the round you burnt in, that burn covers this roll too.", buttons: btn("It covers it", "r-own", { p: "scarred", do: "through" }) }];
       return ways.length ? [{ name: "Burn a piece of your soul", say: `The die becomes a 20 and you get ${N("scarred").steps} more steps, which do 1 damage each if it’s a blow.`, buttons: btn("Burn", "burn-open") }] : [];
     },
+    taps: { through(z, x) { if (x.burnt || !z.play.once.burn) return false; burnt(x); } },
   },
   shade: {
     strip: (z) => { const o = z.own.shade; return o.gone ? `gone, ${plural(o.moments, "moment")}` : o.moments ? plural(o.moments, "moment") : ""; },
@@ -289,10 +310,10 @@ export const BLOWS = {
       // nothing but damage.
       const base = pairs.some(([a, b]) => a === b || [a, b].sort().join() === "fire,wind") ? 1 : 0;
       x.list = listOf("elementalist", { base });
-      x.clash = { all, says: all.length === 1 ? [] : says };
+      x.clash = { all, says: all.length === 1 ? [] : says, was: o.left };
       x.paid.push(`a clash of ${all.join(" and ")}`);
     },
-    settle(z, x, v) { if (x.clash?.says.length) z.own.elementalist.left = v.ok ? R.text(x.clash.says.join(" "), 400) : ""; },
+    settle(z, x, v) { if (x.clash?.says.length) z.own.elementalist.left = v.ok ? R.text(x.clash.says.join(" "), 400) : x.clash.was; },
     show: (z, x, { v, esc }) => (x.clash?.says.length && v.ok ? `<p>${x.clash.says.map(esc).join(" ")} <small>It lasts till the end of next round.</small></p>` : ""),
     after(z, x, { btn, v }) {
       if (!x.clash) return [];

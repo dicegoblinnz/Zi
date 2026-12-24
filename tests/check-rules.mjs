@@ -318,6 +318,18 @@ same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
   // The tool that knows the job.
   same(R.levelIn(with_("speaker", 1, { tool: "A knife", fits: "might" }), "might"), 4, "the skill it fits is 1 higher");
 
+  // One from before 25 Dec, saving over it twice, doesn't get points for picks
+  // that were never lost.
+  {
+    const now_ = with_("blade", 3);
+    const { own: _o, knows: _k, core: _c, ...older } = structuredClone(now_);
+    const send = { ...older, powers: [] };
+    const once_ = R.normal(R.keepPowers(now_, R.keepCore(now_, send)));
+    const twice = R.normal(R.keepPowers(once_, R.keepCore(once_, send)));
+    same([twice.growth, twice.powers[0].picks.length], [0, 3], "no points for nothing");
+  }
+  same(R.ONCE.session.includes("burn-a-bond"), true, "a bond burns once a session");
+
   // An old page that's never heard of a power saves over it, and loses nothing.
   const mine = with_("blade", 2, { techs: [{ t: "Low Door" }] }, { concept: "Now" });
   mine.powers.push({ key: "oracle", picks: ["glimpse"], under: { glimpse: "reason" }, number: 7 });

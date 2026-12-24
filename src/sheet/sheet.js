@@ -30,7 +30,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function makeSheet(d) {
   const { esc, links, icon } = d;
-  const ui = { sure: "", step: 0, did: null, skill: "", power: "", book: "" };
+  const ui = { sure: "", step: 0, did: null, skill: "", power: "", book: "", look: "" };
 
   const tipOf = (key, id = key) => {
     const x = TIPS[key];
@@ -356,14 +356,15 @@ export function makeSheet(d) {
     <div class="sh-row">${b.out ? btn("Send it back", "bound-out", { id: b.id }) : b.stored ? btn("Call it out, free", "bound-out", { id: b.id }) : btn(`Call it up, ${R.boundCost(b.ch)} summons`, "bound-out", { id: b.id }, "", z.play.summons < R.boundCost(b.ch) || b.ch > R.bestLevel(z))}
     ${R.hasPick(z, "summoner", "recall") && b.out && !z.play.bound.some((x) => x.stored) ? btn(`Recall it, ${b.ch} Focus`, "bound-store", { id: b.id }, "", !R.canPay(z, "focus", b.ch)) : ""}${btn("Change", "bind", { id: b.id })}</div></li>`;
 
-  // The ones there are to take: the settled ones, then the ones on trial by the
-  // pool they mostly run on, so it's easy to see what goes with what.
+  // The ones there are to take, by name, with the settled ones first and the
+  // ones on trial by the pool they mostly run on. All of them fit on a phone,
+  // and a tap on one says what it does, right there.
   const RUNS = [["stamina", "Mostly Stamina"], ["focus", "Mostly Focus"], ["resolve", "Mostly Resolve"], ["", "All three pools"]];
-  function choose(list, about = () => "") {
-    const card = (r) => `<li><h3>${r.name}</h3><div><p>${esc(r.line)}</p>${r.trial ? tracks.how(r) : about(r)}</div>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`;
-    const group = (title, of) => (of.length ? `<h3 class="sh-kindof">${title}</h3><ul class="sh-made">${of.map(card).join("")}</ul>` : "");
+  function choose(list) {
     const trial = list.filter((r) => r.trial);
-    return `${group(trial.length && trial.length < list.length ? "Settled" : "", list.filter((r) => !r.trial)).replace('<h3 class="sh-kindof"></h3>', "")}${trial.length ? `<div class="sh-warn sh-ontrial"><p><b>The rest are on trial.</b> You can play them, and their rules could still change.</p></div>${RUNS.map(([k, t]) => group(t, trial.filter((r) => (r.pool ?? "") === k))).join("")}` : ""}`;
+    const card = (r) => `<div class="sh-look" id="sh-look"><h3>${r.name}${r.trial ? ' <small class="sh-trial">On trial</small>' : ""}</h3><p>${esc(r.line)}</p>${r.core ? tracks.how(r) : `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p>`}<p class="sh-hint">You pick from ${r.menu.filter((m) => !m.gone).map((m) => esc(m.name)).join(", ").replace(/, ([^,]+)$/, " and $1")}.</p><div class="sh-row">${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key }, "primary")}</div></div>`;
+    const group = (title, of) => { const on = of.find((r) => r.key === ui.look); return of.length ? `<h3 class="sh-kindof">${title}</h3><div class="sh-chips">${of.map((r) => `<button type="button" ${act("power-look", { p: r.key })} aria-pressed="${r === on}"${r === on ? ' aria-describedby="sh-look"' : ""}>${r.name}</button>`).join("")}</div>${on ? card(on) : ""}` : ""; };
+    return `<p class="sh-hint">Tap one to see what it does.</p>${group("Settled", list.filter((r) => !r.trial))}${trial.length ? `<p class="sh-hint sh-ontrial"><b>These ${trial.length} are on trial.</b> You can play them now, and their rules could still change.</p>${RUNS.map(([k, t]) => group(t, trial.filter((r) => (r.pool ?? "") === k))).join("")}` : ""}`;
   }
 
   // One power at a time when they've got more than one, since mixing's the point.
@@ -437,7 +438,7 @@ export function makeSheet(d) {
     const bodies = [
       () => `${aboutCard(ch, z)}<p class="sh-hint">Nobody hands you a set of powers. Write the idea and build it yourself. It saves as you go.</p>`,
       () => permsCard(z),
-      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${inline(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p>${choose(R.POWERS, (r) => fold(`about-${r.key}`, "What it does", "", `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p><p>Then you pick from ${r.menu.filter((m) => !m.gone).map((m) => esc(m.name)).join(", ")}.</p>`, false))}`}`,
+      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${inline(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p>${choose(R.POWERS)}`}`,
       () => drivesCard(z),
       () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(ch, z)}<section class="sh-card">${bondForm()}</section><div class="sh-h"><h2>What you carry</h2></div>${carry(z)}`,
     ];
@@ -735,6 +736,7 @@ export function makeSheet(d) {
   const lostSay = (got) => [got.fury ? `${got.fury} Fury` : "", ...R.POOL_KEYS.map((k) => (got[k] ? `${got[k]} ${R.POOLS[k].name}` : ""))].filter(Boolean).join(" and ");
   // A hit coming off, and what it cost going in the story: on the end of the
   // roll that let it through, or as a line of its own.
+  const lost0 = (got) => got.fury + got.stamina + got.focus + got.resolve;
   function takeHit({ k, n, then = null, lose = null, armour = "", shield = false }) {
     change("taking a hit", (z) => {
       const gone = lose && z.play.traits.find((t) => t.id === lose);
@@ -744,7 +746,7 @@ export function makeSheet(d) {
       const held = shield && !z.play.once.shield ? z.items[shieldAt(z)] : null;
       if (held) { held.broken = true; z.play.once.shield = true; }
       const got = R.hurt(z, k, n, { then: then ?? spillTo(z, k) });
-      const went = knocked(z, got.fury + got.stamina + got.focus + got.resolve);
+      const went = knocked(z, lost0(got) ? n : 0);
       const lost = [lostSay(got), gone ? bare(gone.t) : ""].filter(Boolean).join(" and ");
       if (!roll.took(z, held ? "a shield" : lost) && (lost || plate || held)) R.tell(z, held ? "My shield takes all of it, and that’s the end of my shield." : plate ? `My ${plate.name.toLowerCase()} ${plate.many ? "take" : "takes"} the worst of it.` : "I take a hit.", { n: `Lost ${lost || "nothing"}` });
       if (got.out) R.tell(z, "That puts me out of the scene.");
@@ -777,6 +779,7 @@ export function makeSheet(d) {
     skill: (el) => { gather("perm"); ui.skill = ui.skill === el.dataset.s && !d.isOpen("perms-edit") ? "" : el.dataset.s; d.draw(); },
     // Change and Done on the skills: the same place, for writing under them.
     flip: (el) => { gather("perm"); d.fold(el.dataset.k); d.draw(); },
+    "power-look": (el) => { ui.look = ui.look === el.dataset.p ? "" : el.dataset.p; d.draw(); if (ui.look) document.getElementById("sh-look")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); },
     "power-tab": (el) => { ui.power = el.dataset.p; d.draw(); },
     panel: (el) => d.panels.flip(el.dataset.k),
     book: (el) => { ui.book = el.dataset.k; d.draw(); },
@@ -856,7 +859,7 @@ export function makeSheet(d) {
         if (g.way === "bond") { z.play.once["burn-a-bond"] = true; const [id, i] = g.line.split("|"); z.bonds.find((b) => b.id === id)?.yours.splice(Number(i), 1); }
         s.open = [...new Set([...s.open, g.place])];
         return true;
-      }, nums("scarred").steps);
+      });
       d.close();
     },
     // Everything on a power that's on trial: a button of its own, or a roll it

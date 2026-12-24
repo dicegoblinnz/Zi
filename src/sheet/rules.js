@@ -160,7 +160,8 @@ export function keepCore(mine, late) {
   const was = (key) => list(mine.powers).find((p) => p?.key === key);
   const lost = list(mine.powers).filter((p) => p.picks.some((k) => UNSEEN.includes(k)) && !list(late.powers).some((x) => x?.key === p.key)).map((p) => ({ ...p, picks: [] }));
   // A phone that hadn't heard about something they'd bought gives its point back.
-  const bought = (z) => SKILL_KEYS.reduce((n, k) => n + list(obj(z.perms)[k]).length, 0) + list(z.powers).reduce((n, p) => n + list(p?.picks).filter((k) => !UNSEEN.includes(k)).length, 0);
+  // One of the powers on trial isn't lost, so it isn't paid back (keepPowers).
+  const bought = (z) => SKILL_KEYS.reduce((n, k) => n + list(obj(z.perms)[k]).length, 0) + list(z.powers).filter((p) => !powerOf(p?.key)?.trial).reduce((n, p) => n + list(p?.picks).filter((k) => !UNSEEN.includes(k)).length, 0);
   return {
     ...late, core: 2, growth: clamp(mine.growth + Math.max(0, bought(mine) - bought(late)), 0, 999), falls: mine.falls, story: mine.story,
     powers: [...list(late.powers), ...lost].map((p) => ({ ...p, under: obj(was(p?.key)?.under), picks: [...new Set([...list(p?.picks), ...list(was(p?.key)?.picks).filter((k) => UNSEEN.includes(k))])] })),
