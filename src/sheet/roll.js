@@ -100,7 +100,7 @@ export function makeRoll(X) {
     const { n, short } = costs(z);
     const spend = spendSay(n);
     const on = adds(z).filter((x) => r.add[x.key]).map((x) => `with ${z.names[x.key] || x.name}`);
-    const say = [bond ? `because of ${bond.who}` : "", ...on, r.open ? "while they’re wide open" : "", spend ? `for ${spend}` : "", r.ch ? `against challenge ${r.ch}` : ""].filter(Boolean);
+    const say = [bond ? `because of ${bond.who}` : "", ...on, r.open ? "while they’re wide open" : "", spend ? `for ${spend}` : ""].filter(Boolean);
     return say.length ? `<p class="sh-tail${short ? " is-short" : ""}">${esc(say.join(", "))}.</p>` : "";
   }
   function ladder(ch, z) {
@@ -111,7 +111,7 @@ export function makeRoll(X) {
     const extra = roll.parts.slice(2).map(([a, x]) => `, ${sign(x)} ${a === "Help" ? "from bonds and help" : esc(a.charAt(0).toLowerCase() + a.slice(1))}`).join("");
     return `<div class="sh-against"><h3 class="sh-ask">How hard is it? ${tipOf("challenge")}</h3>
       <div class="sh-chs" role="group" aria-label="Challenge">${Array.from({ length: R.MAX_CHALLENGE }, (_, i) => { const g = given(z, { ch: i + 1 }); const say = g.sure ? "no roll" : `${Math.max(1, g.need)}+`; return `<button type="button" ${act("r-ch", { n: i + 1 })} aria-pressed="${r.ch === i + 1}" aria-label="Challenge ${i + 1}, ${g.sure ? "no roll needed" : g.need > 20 ? "past what a 20 gets you" : `you need ${Math.max(1, g.need)} or more`}"${g.need > 20 && !g.sure ? ' class="is-far"' : ""}><b>${i + 1}</b><small>${say}</small></button>`; }).join("")}</div>
-      ${foes.length ? `<div class="sh-row sh-foepick" role="group" aria-label="Against">${foes.map((f) => btn(`${esc(f.name)} <small>${f.c}</small>`, "r-ch", { n: f.c })).join("")}</div>` : ""}${r.ch ? `<p class="sh-hint">You’ve got ${sign(R.bonusOf(z, r.skill))}${extra}. A ${r.ch} takes ${roll.target}.</p>` : ""}</div>`;
+      ${foes.length ? `<div class="sh-row sh-foepick" role="group" aria-label="Against">${foes.map((f) => btn(`${esc(f.name)} <small>${f.c}</small>`, "r-ch", { n: f.c })).join("")}</div>` : ""}${r.ch ? `<p class="sh-hint">You’ve got ${sign(R.bonusOf(z, r.skill))}${extra}. Challenge ${r.ch} takes ${roll.target}.</p>` : ""}</div>`;
   }
   // Everything they can put on it. Each one says what it is and what it does
   // to this roll before it's tapped.
@@ -209,7 +209,7 @@ export function makeRoll(X) {
     const v = now();
     const owed = r.mode === "defend" && !v.ok && !r.res.taken;
     const n = R.costOf(v);
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Take it off another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode === "defend" ? "Back to me" : !v.ok && later(z, v) ? "Leave it there" : "Done", "r-done", {}, !v.ok && later(z, v) ? "is-coming" : "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 
@@ -316,7 +316,7 @@ export function makeRoll(X) {
       ownDie = !ownDie;
       try { localStorage.setItem(OWN_DIE, ownDie ? "on" : "off"); } catch {}
       d.draw();
-      if (ownDie) document.querySelector('[data-form="r-real"] input')?.focus();
+      if (ownDie) document.querySelector('[data-form="r-real"] input')?.focus({ preventScroll: true });
     },
     "r-go"() { throwIt(1 + Math.floor(d.random() * 20)); },
     "r-sure"() { throwIt(null); },

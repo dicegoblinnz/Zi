@@ -84,7 +84,8 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sheet :is(.sh-band, .sh-tabs, .sh-dock) :is(button, a, input):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 1px; }
 html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(var(--dock, 11rem) + 10px); }
 @media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.85rem; } }
-@media (max-height: 640px) { .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
+@media (max-height: 700px) { .sheet .sh-concept { font-size: 1.25rem; } .sh-about, .sh-kind { margin-top: 0.2rem !important; } .sh-tabs a { min-height: 44px; } }
+@media (max-height: 640px) { .sh-going > * { min-height: 32px; } .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
 @media (min-width: 720px) { .sh-both { max-width: 30rem; } }
 
 /* What they're after, and what they can't leave alone, pulling two ways. */
@@ -312,6 +313,7 @@ div.sh-drive { cursor: default; }
 .sh-roll { text-align: center; }
 .sh-d20 { width: 96px; height: 96px; margin: 0.2rem 0 0.4rem; display: grid; place-items: center; position: relative; font: 800 2.5rem/1 var(--display); color: var(--ink); }
 .sh-d20 svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--panel); stroke: var(--ember); stroke-width: 1.6; stroke-linejoin: round; }
+.sh-d20 svg path + path { opacity: 0.45; }
 .sh-d20 span { position: relative; }
 .sh-d20.is-nat svg { fill: var(--button); }
 .sh-d20.is-nat { color: var(--on-gold); }
