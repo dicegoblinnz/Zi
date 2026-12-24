@@ -517,10 +517,11 @@ const PLAY = {
     await p.undo(2, rolled, "Foresight and Deeper sight");
     await p.has("Your GM gets 2 steps", "the roll's back as it was");
     if (!(await page.innerText('#app [data-act="r-foresight"]')).includes("1 Focus")) p.say("undo should give Foresight back");
-    // A reroll costs one of each, and 3 steps get a Focus back.
+    // A reroll costs one of each, and 3 steps get a Focus back,
+    // off something that isn't weaker than you.
     const was = pools(z);
-    await p.roll("reason", 2, 2);
-    await p.dice([16, 20]);
+    await p.roll("reason", 3, 2);
+    await p.dice([19, 20]);
     await p.tap("r-again");
     p.same(pools(await p.z()), was.map((n) => n - 1), "1 from each pool");
     await p.has("with 3 steps to spend", "the new die");

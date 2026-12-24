@@ -174,9 +174,9 @@ export function makeRoll(X) {
       : roll.far ? `${roll.fights ? "It’s too far ahead for a 20 to do it." : "Even a 20 won’t get there."} Put more into it, or try something else.`
       : !roll.fights ? `You need ${an(needs(roll))} or more.`
       : !roll.gap ? "You’re level, so it’s your d20 against theirs." : roll.gap > 0 ? `You’re ${roll.gap} up. ${worth(roll.gap)} your d20.` : `They’re ${-roll.gap} up. ${worth(-roll.gap)} their d20.`;
-    const other = btn("My own dice", "r-die", {}, "is-coming");
+    const other = btn("Type a die in", "r-die", {}, "is-coming");
     const go = roll.sure ? btn("I just do it", "r-sure", {}, "primary is-wide", Boolean(short))
-      : ownDie ? `<form class="sh-own" data-form="r-real"><label><span>Your d20</span><input name="n" type="number" inputmode="numeric" min="1" max="20" required aria-label="What your d20 came up"${short ? " disabled" : ""}></label>${roll.fights ? `<label><span>Theirs</span><input name="foe" type="number" inputmode="numeric" min="1" max="20" aria-label="What their d20 came up. Leave it empty and the app rolls it" placeholder="?"${short ? " disabled" : ""}></label>` : ""}<button class="button primary"${short ? " disabled" : ""}>${roll.fights ? "That’s it" : "That’s my roll"}</button></form><div class="sh-both"><button type="button" class="sh-link" ${act("r-die")}>Use the app’s dice${roll.fights ? "" : " it"}</button></div>`
+      : ownDie ? `<form class="sh-own" data-form="r-real"><label><span>Your d20</span><input name="n" type="number" inputmode="numeric" min="1" max="20" aria-label="What your d20 came up. Leave it empty and the app rolls it" placeholder="?"${short ? " disabled" : ""}></label>${roll.fights ? `<label><span>Theirs</span><input name="foe" type="number" inputmode="numeric" min="1" max="20" aria-label="What their d20 came up. Leave it empty and the app rolls it" placeholder="?"${short ? " disabled" : ""}></label>` : ""}<button class="button primary"${short ? " disabled" : ""}>Roll it</button></form><div class="sh-both"><button type="button" class="sh-link" ${act("r-die")}>Use the app’s dice${roll.fights ? "" : " it"}</button></div>`
         : `<div class="sh-both is-roll">${btn(roll.fights ? "Roll both d20s" : "Roll the d20", "r-go", {}, "primary", Boolean(short))}${other}</div>`;
     return `<div class="sh-go"><p${short ? ' class="is-short"' : ""}><b>${say}</b>${spend && !short ? ` It costs ${spend}${roll.sure ? "" : ", hit or miss"}.` : ""}${roll.sure && !short ? " It’s a plain success, so no steps to spare." : ""}</p>${go}</div>`;
   }
@@ -250,12 +250,12 @@ export function makeRoll(X) {
   // using adds to it.
   const listOf = () => weaponOf(r.res.using);
   const times = (k) => r.res.bought.filter((b) => b.k === k).length;
-  // Execute doubles it, bar what was bought with the steps Fury added.
+  // Execute doubles it, bar what was bought with steps from Fury or a friend.
   const harm = () => {
     const own = now().steps - r.res.hot;
     let [spent, hit, hot] = [0, 1, 0];
     for (const b of r.res.bought) { spent += b.n; if (spent <= own) hit += b.dmg; else hot += b.dmg; }
-    return hit * (r.res.exec ? 2 : 1) + hot;
+    return Math.min(listOf()?.most ?? 999, hit * (r.res.exec ? 2 : 1) + hot);
   };
   // What the steps you've won can buy. Each thing's once a roll.
   function spends(z, left) {
@@ -275,9 +275,9 @@ export function makeRoll(X) {
       if (a.steps && x.fights) any.push(row(named(z, a), esc(a.text), a.steps, a.key, {}));
       if (a.payIn === "steps") for (const b of z.play.bound.filter((q) => q.out)) any.push(row(`${named(z, a)}, ${esc(b.name)}`, "It acts again straight away.", b.ch, `${a.key}-${b.id}`, { who: b.name }));
     }
-    if (R.unlocked(z, "oracle", 7)) any.push(row("Steps for Focus", "Get 1 Focus back.", 3, "focus", {}, { off: z.play.pools.focus >= R.poolMax(z, "focus") }));
-    // Only off something that isn't well below you.
-    if (v2(x) && x.level - x.ch < 2) for (const k of R.POOL_KEYS) if (z.play.pools[k] < R.poolMax(z, k)) any.push(row(`1 ${R.POOLS[k].name} back`, "One pool, once a roll.", 1, `back-${k}`, {}, { off: x.bought.some((b) => b.k.startsWith("back-")) }));
+    if (R.unlocked(z, "oracle", 7) && x.level <= x.ch) any.push(row("Steps for Focus", "Get 1 Focus back.", 3, "focus", {}, { off: z.play.pools.focus >= R.poolMax(z, "focus") }));
+    // Never off something weaker than you.
+    if (v2(x) && x.level <= x.ch) for (const k of R.POOL_KEYS) if (z.play.pools[k] < R.poolMax(z, k)) any.push(row(`1 ${R.POOLS[k].name} back`, "One pool, once a roll.", 1, `back-${k}`, {}, { off: x.bought.some((b) => b.k.startsWith("back-")) }));
     if (!buys.length && !any.length) return "";
     return `<div class="sh-do"><h3>Spend your steps ${tipOf("weapons", "weapons-r")}</h3><p class="sh-hint">${left ? `${plural(left, "step")} left. Each thing works once a roll.` : "None left."}${x.fights && !defend ? ` The hit’s at ${harm()} damage.` : ""}</p>${pick}${buys.length ? `<ul class="sh-list">${buys.join("")}</ul>` : ""}${any.length ? (buys.length ? `<details class="sh-more" data-open="r-any"${d.isOpen("r-any") ? " open" : ""}><summary>Whatever you’re using</summary><ul class="sh-list">${any.join("")}</ul></details>` : `<ul class="sh-list">${any.join("")}</ul>`) : ""}</div>`;
   }
@@ -306,7 +306,7 @@ export function makeRoll(X) {
       const aura = die == null ? "" : R.auraDie(z, die);
       const held = Boolean(z.play.aura);
       if (aura) z.play.aura = 1;
-      r.res = { die, summons: 0, after: 0, seen: 0, spent: 0, hot: r.fury * R.furyStep(z0), exec: false, who: bond?.who ?? "", gone, level: roll.level, ch: roll.ch, gap: roll.gap, fights: roll.fights, foe: die == null || !roll.fights ? null : foe ?? d20(), bought: [], using: usingFor(z, r), paid, aura, held, taken: false, spin: die != null };
+      r.res = { die, summons: 0, after: 0, seen: 0, spent: 0, hot: r.fury * R.furyStep(z0) + Math.max(0, r.more) + (r.open ? 1 : 0), exec: false, who: bond?.who ?? "", gone, level: roll.level, ch: roll.ch, gap: roll.gap, fights: roll.fights, foe: die == null || !roll.fights ? null : foe ?? d20(), bought: [], using: usingFor(z, r), paid, aura, held, taken: false, spin: die != null };
       note(z);
     }, { say: false });
     d.live.report(r, now());
@@ -437,8 +437,11 @@ export function makeRoll(X) {
   };
   const FORM = {
     "r-real"(f) {
-      const n = Math.trunc(Number(f.get("n")));
-      const foe = String(f.get("foe") ?? "").trim() ? Math.trunc(Number(f.get("foe"))) : null;
+      // Either one left empty, and the app rolls it. The GM's one die for a
+      // foe does for the whole round, so that's typed in most.
+      const typed = (k) => (String(f.get(k) ?? "").trim() ? Math.trunc(Number(f.get(k))) : null);
+      const n = typed("n") ?? d20();
+      const foe = typed("foe");
       if (n < 1 || n > 20 || (foe != null && (foe < 1 || foe > 20))) return d.toast("A d20 comes up 1 to 20.");
       throwIt(n, foe);
     },

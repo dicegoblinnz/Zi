@@ -60,7 +60,7 @@ export const POWERS = [
     ],
     aura: [{ name: "Rewind", did: "I’ve seen how this ends, so I go back to the start.", text: "Rewind to the start of the scene and play it again. Every pool and position goes back to how it was when the scene started, and so do burns, deaths and bond lines. The players keep everything they know now. Auras and once-a-session uses don’t come back." }],
     menu: [
-      { key: "expose", skill: "perceive", name: "Expose", cost: "2 steps", steps: 2, text: "Put a weakness tag on the target. The next roll that uses it either takes 1 off the creature’s challenge for that roll or adds 2 steps if it succeeds, your choice, and then the tag’s gone." },
+      { key: "expose", skill: "perceive", name: "Expose", cost: "2 steps", steps: 2, text: "Put a weakness tag on the target. The next roll that uses it either takes 3 off what the creature got for that roll or adds 2 steps if it succeeds, your choice, and then the tag’s gone." },
       { key: "glimpse", skill: "perceive", name: "Glimpse", did: "I look for the truth of it, and I see.", cost: "1 Focus", pay: { focus: 1 }, text: "Ask the GM one yes or no question about the scene, and get a true answer." },
       { key: "still-mind", skill: "reason", name: "Still mind", cost: "always on", on: true, text: "Your Focus maximum goes up by 2, on top of the 1 every oracle pick gives you, so it’s 3 all up." },
       { key: "twist-fate", skill: "insight", name: "Twist fate", did: "I turn it towards someone else.", cost: "1 Focus", pay: { focus: 1 }, text: "Change who a telegraph’s aimed at." },
@@ -131,8 +131,8 @@ export const powerOf = (key) => POWERS.find((p) => p.key === key) ?? null;
 
 // What anyone can buy with a step they've won, whatever they're using.
 export const UNIVERSAL = [
-  { key: "shift", name: "Make room", cost: "1 step", steps: 1, text: "Move them or yourself." },
-  { key: "open-up", name: "Open up", cost: "1 step", steps: 1, text: "The next friend to go at them gets 1 step." },
+  { key: "shift", name: "Make room", cost: "1 step", steps: 1, text: "Move them or yourself as part of the action, shoving them back or stepping away." },
+  { key: "open-up", name: "Open up", cost: "1 step", steps: 1, text: "Leave them wide open, and the next friend to go at them gets 1 step." },
 ];
 
 export const AURA_USES = [

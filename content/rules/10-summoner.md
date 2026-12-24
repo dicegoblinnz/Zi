@@ -46,6 +46,10 @@ You can do this from your first summoner pick, and it isn't one of the picks. Yo
 
 **The bound grow through [bonds](#bonds).** Each bound is someone you write bond lines with, like *The gate captain knelt to me after I broke his shield*. Its challenge goes up by its bond level, but never past your best skill.
 
+:::trial
+Your best skill being the limit on both.
+:::
+
 ## Unlocks {#s-sum-unlocks}
 
 {{unlocks summoner}}

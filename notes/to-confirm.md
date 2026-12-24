@@ -14,14 +14,14 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 4. **An area** compares with each foe's own roll, and nobody's hit for free.
 5. **The whole skill counts** on every use, whatever the line says.
 6. **Six permissions and one ability** to start, 2 in one skill at most, and saying how a skill does an ability.
-7. **The threat picks the pool,** and pushing spends the skill's own pool.
+7. **The threat picks the pool,** and pushing spends the skill's own pool, before the roll, as many steps as you like.
 8. **What counts** for a vice and an aspiration, what's at stake, and when a scene ends.
 9. **You lose what you paid** when you miss, and a step can buy 1 pool point back once a roll.
 10. **Weapons:** every list bar the dagger's Cut and the sword's three (`src/sheet/weapons.js`), one list a roll, and Harder being gone.
 11. **Make room and Open up** at 1 step each.
 12. **Mixing powers:** as many abilities as you like on a roll, two powers adding damage at most, and doubling only the hit and the weapon.
 13. **Growing:** the 0 to 3 ladder, how a mountain's built, finishing an aspiration, swapping your latest pick, and Awakening.
-14. **The four powers:** your best skill as a bound's limit and its 2 hits a level, the oracle's limits on rerolls and Focus back, foes rolling fresh after a rewind, Rage checked at the end of the round, Execute once a foe, Free hit's die as a 1, one trait raising a skill (1 over the ceiling at most), and the copy only knowing shifter abilities.
+14. **The four powers:** your best skill as a bound's limit and its 2 hits a level, the oracle's limits on rerolls and Focus back, foes rolling fresh after a rewind, Rage checked at the end of the round, Execute once a foe, Free hit's die as a 1, one trait raising a skill (1 over the ceiling at most), and the copy only knowing shifter abilities, and Expose taking 3 off what they got.
 15. **Help:** the helper rolls against their own challenge.
 16. **Bonds:** the level's the bigger column, and the GM's use of a line is 1 step.
 17. **The GM's side:** the challenge guide, foe hits, boss sizes, when it's a crowd, a swing that goes wrong only costing the steps, and Reads your tricks at 3.
@@ -37,6 +37,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 ## Small calls on the sheet
 
 - **Making a character** guides to 6 permissions and 1 ability. It's a guide and nothing stops anyone.
+- **The GM's steps** can go on the story out of a fight.
 - **Someone already over the ceiling** keeps what they've got.
 - **A 24 Dec sheet that was past Power 1** has a note of it under *From the old sheet*, and its player's told to ask their GM how many growth points it's worth.
 - **An ability already picked** went under the skill that suits it, and its player can move it.

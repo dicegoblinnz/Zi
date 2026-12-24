@@ -31,7 +31,7 @@ export const CREW = [
     id: "dorrie", name: "Dorrie", line: "The face of the crew. Gets you through doors you can’t pick.",
     z: () => made({
       concept: "The voice that talked a duke out of his own house", about: "A hundred names, and one of them’s wanted for murder.",
-      perms: { agility: ["I can forge a letter in any hand"], insight: ["I can read a room in a glance"], presence: ["I can make a lie sound like old news", "I can talk my way past a door", "I can pass as someone I’m not"], reason: ["I know who’s who at every court that matters"] },
+      perms: { agility: ["I can forge a letter in any hand"], insight: ["I can read a room in a glance", "I can make a lie sound like old news"], presence: ["I can talk my way past a door", "I can pass as someone I’m not"], reason: ["I know who’s who at every court that matters"] },
       bonds: [["Vesk", ["We came up on the same streets"]], ["Isolde", ["I’m the only one who knows her real name"]], ["Bram", [], ["He thinks I sold him out on the harbour job"]]],
       aspiration: "Get a seat at the table that ruined my family", vice: "I’ll always play one more hand",
       items: ["Court clothes", "A forger’s kit", "A deck of marked cards", "A signet pin", "A letter of introduction"],

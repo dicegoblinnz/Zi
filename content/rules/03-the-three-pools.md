@@ -43,6 +43,8 @@ Each pool breaks in its own way.
 - **Resolve 0:** your power and channelling actions drop a step, and you can't use [Aura](#aura).
 - **All three at 0:** you're out of the scene. What that looks like depends on where you are: knocked out, captured, or talked into giving up.
 
+Dropping a step makes the skill 1 lower, and a skill never goes under 0.
+
 When steps land on a pool that's already on 0, they spill into your other pools at double, the same as paying with [willpower](#s-willpower). Each step that would hit your empty Stamina takes 2 from Focus or Resolve instead.
 
 ## Getting it back in the moment {#s-in-the-moment}

@@ -34,7 +34,7 @@ Wren's Perceive is 2 and the trail's challenge 3. It can't fight back, so she sp
 :::
 
 :::trial
-Which pool you spend from.
+Which pool you spend from, pushing before the roll, pushing more than 1 step, and pushing till you don't have to roll.
 :::
 
 ## Willpower {#s-willpower}
@@ -88,12 +88,12 @@ Everyone can buy these, whatever they're holding, paid for like any other abilit
 {{universal}}
 
 :::trial
-The two of them at 1 step each.
+The two of them at 1 step each. There was a third, Harder, for 1 more damage, and your weapon's list does that now.
 :::
 
 ## Help {#s-help}
 
-If two of you attack the same thing, that's two attack rolls as normal. Helping with something bigger, like a ritual or a spell, works differently. When you help a friend's fireball, you're putting your own power into it, so you've got your own challenge to beat and failing feeds back badly.
+If two of you attack the same thing, that's two attack rolls as normal. Helping with something bigger, like a ritual or a spell, works differently. A ritual should have layers to it. When you help a friend's fireball, you're putting your own power into it, so you've got your own challenge to beat and failing feeds back badly.
 
 The helper rolls against their own challenge, set by the GM. Every step they win adds a step to the main effect. Every step they lose lands as backlash, on the helper or on the spell itself.
 

@@ -6,7 +6,7 @@ order: 16
 partNumber: "Part III"
 updated: 2026-12-25
 ---
-Everything you'll reach for mid-session. The links go to the whole rule.
+Everything you'll reach for mid-session. The links go to the whole rule, which says so if any of it's on trial.
 
 ## The roll {#s-qr-roll}
 

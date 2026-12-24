@@ -79,7 +79,7 @@ When a player misses by 3 or more, you get a step for every full 3. Each one is 
 When it's a blow they were stopping, they lose 1 for the plain failure as well. When it's their own swing that went wrong, they only lose the steps, so missing by 7 costs them 2.
 
 :::trial
-A swing that goes wrong only costing the steps.
+A swing that goes wrong only costing the steps, and spending them on the story.
 :::
 
 ## Reads your tricks {#s-reads}

@@ -213,6 +213,8 @@ export function makeSync(store, { onChange = () => {}, onSwap = () => {} } = {})
       }
       const theirs = { ...s.data, acct: me.id };
       if (!c) {
+        // It got too big for the account, so this phone's keeping its own.
+        if (all().some((x) => x.id === s.id)) continue;
         all().push(theirs);
         took(theirs, s.v);
         changed = true;

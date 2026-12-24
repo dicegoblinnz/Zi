@@ -1,5 +1,7 @@
 // Is there a copy of every character and world from before each time the rules
 // changed? It asks the live database, and stops the deploy if anything's missing.
+// A migration only runs once, so if a deploy fails after a copy's made and
+// people have been playing since, add a new migration that copies again first.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";

@@ -105,6 +105,8 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   R.pay(g, "stamina", 3);
   same([g.play.fury, g.play.rage], [3, true], "3 Fury's a Rage from the 3rd pick");
   same([R.hurt(g, "stamina", 4).fury, g.play.rage, g.play.after], [3, false, "lose"], "hits drain Fury first, and it ends on 0");
+  R.gainFury(g, 1);
+  same([g.play.rage, g.play.after], [true, ""], "and it's still going if some Fury's back before the round's over");
   const nine = make({ might: 3 }, { powers: [pick("berserker", 9)] });
   same([R.furyStep(nine), R.poolMax(nine, "stamina")], [2, 15], "2 steps a Fury, and 9 more Stamina");
 }
@@ -145,6 +147,12 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   const z = R.normal(R.keepCore(mine, late));
   same([z.perms.might, z.items, z.powers[0].picks.sort(), z.powers.length], [["a", "b"], [{ t: "Thing", note: "new", w: "sword" }], ["charge", "free-hit", "iron-hide"], 1], "what they changed on it, and what it couldn't see");
   same([z.core, z.growth, z.falls, z.story.map((x) => x.t), z.powers[0].under.charge, z.old], [2, 2, 1, ["I hold the line."], "might", []], "and the rest of the sheet's still there");
+}
+{
+  // A phone that hadn't heard about what they bought.
+  const mine = R.normal({ core: 2, v: 1, growth: 1, perms: { might: ["a", "b"] }, powers: [{ key: "summoner", picks: ["old-life", "swap"] }] });
+  const z = R.normal(R.keepCore(mine, { v: 1, power: 1, perms: { might: ["a"] }, powers: [], notes: "x" }));
+  same([z.growth, z.powers[0].picks, z.notes], [3, ["old-life"], "x"], "gives the points back for what's gone, and keeps what it couldn't have known about");
 }
 // What the GM and the table read is what the player's sheet took.
 for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got through, ${R.costOf({ ok: false, theirs })} off their pool`, `under by ${theirs} steps`);

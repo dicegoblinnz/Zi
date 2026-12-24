@@ -21,7 +21,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 
 - [The nine skill names](#s-skills), and the whole skill [counting on every use](#s-permissions).
 - [Six permissions and one ability](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
-- [The threat picking](#s-hit) which pool a hit comes off, and [pushing](#s-push) from the pool of the skill's group.
+- [The threat picking](#s-hit) which pool a hit comes off, and [how pushing works](#s-push).
 - [What counts](#s-counts) for your vice and your aspiration.
 - [Losing what you paid](#s-paying) when you miss, and [buying a point back](#s-left) with a step.
 - [A bond's level](#s-bond-level) being the bigger column, and [the GM's use](#s-bond-call) of a line giving 1 step.
@@ -30,9 +30,9 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 **Weapons and powers**
 
 - [Every weapon's list](#weapons), bar what the dagger's Cut and the sword's first three do.
-- [Make room and Open up](#s-menu), at 1 step each.
+- [Make room and Open up](#s-menu), at 1 step each, and Harder being gone.
 - [Using abilities together](#s-combo).
-- The limit on [a summoner's bound](#s-sum-bound), and small limits on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
+- The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
 
 **Growing**
 

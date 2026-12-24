@@ -141,9 +141,12 @@ function newCore(z, r) {
 const UNSEEN = ["old-life", "a-week-by-morning", "carry-them-all", "free-hit"];
 export function keepCore(mine, late) {
   const was = (key) => list(mine.powers).find((p) => p?.key === key);
+  const lost = list(mine.powers).filter((p) => p.picks.some((k) => UNSEEN.includes(k)) && !list(late.powers).some((x) => x?.key === p.key)).map((p) => ({ ...p, picks: [] }));
+  // A phone that hadn't heard about something they'd bought gives its point back.
+  const bought = (z) => SKILL_KEYS.reduce((n, k) => n + list(obj(z.perms)[k]).length, 0) + list(z.powers).reduce((n, p) => n + list(p?.picks).filter((k) => !UNSEEN.includes(k)).length, 0);
   return {
-    ...late, core: 2, growth: mine.growth, falls: mine.falls, story: mine.story,
-    powers: list(late.powers).map((p) => ({ ...p, under: obj(was(p?.key)?.under), picks: [...new Set([...list(p?.picks), ...list(was(p?.key)?.picks).filter((k) => UNSEEN.includes(k))])] })),
+    ...late, core: 2, growth: clamp(mine.growth + Math.max(0, bought(mine) - bought(late)), 0, 999), falls: mine.falls, story: mine.story,
+    powers: [...list(late.powers), ...lost].map((p) => ({ ...p, under: obj(was(p?.key)?.under), picks: [...new Set([...list(p?.picks), ...list(was(p?.key)?.picks).filter((k) => UNSEEN.includes(k))])] })),
     items: list(late.items).map((x) => ({ ...x, ...(list(mine.items).find((y) => y?.t === x?.t && y.w) ?? {}), note: x?.note })),
   };
 }
@@ -267,6 +270,8 @@ export const waysToPay = (z, pool, n) => POOL_KEYS.filter((k) => canPay(z, pool,
 export function gainFury(z, n) {
   if (!unlocked(z, "berserker", 1)) return;
   z.play.fury = Math.min(poolMax(z, "stamina"), z.play.fury + n);
+  // A Rage only ends if the Fury's still gone when the round is.
+  if (z.play.after && n > 0) Object.assign(z.play, { rage: true, after: "" });
   if (unlocked(z, "berserker", 3) && z.play.fury >= 3) z.play.rage = true;
 }
 export function spendFury(z, n = 1) {

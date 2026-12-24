@@ -4,6 +4,7 @@
 // this file's the only place any of it's written.
 //
 //   buys   [name, steps, damage it adds to the one they hit, times a roll, words]
+//   most   the most anyone takes off one roll with it
 //   found  how one's spotted among what they carry, till they say otherwise
 export const WEAPONS = [
   {
@@ -116,7 +117,7 @@ export const WEAPONS = [
     ],
   },
   {
-    key: "thrown", name: "Things you throw", where: "Close range: axes, plates, a handful of throwing knives.", found: /throwing|darts?\b|sling|javelin/i,
+    key: "thrown", most: 2, name: "Things you throw", where: "Close range: axes, plates, a handful of throwing knives.", found: /throwing|darts?\b|sling|javelin/i,
     buys: [
       ["Another one", 1, 1, 3, "1 damage each, to anyone in close range you beat. Nobody takes more than 2 off one roll, so spread them out."],
       ["Look out", 1, 0, 1, "they have to duck. Pick a friend, and their next blow can’t be at that friend."],

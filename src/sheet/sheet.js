@@ -241,7 +241,7 @@ export function makeSheet(d) {
       <p>Everything you wrote came across. What the new rules have no place for is under <b>You</b>, in From the old sheet. <a href="/learn/">Learn the new rules</a> in ${d.cards} cards.</p>
       <details data-open="todo"${d.isOpen("todo") ? " open" : ""}><summary>${plural(todo.length, "thing")} to check</summary><ul class="sh-todo">${li}</ul></details><div class="sh-row"><button type="button" class="sh-link" ${act("todo", { k: "*" })}>${todo.length > 1 ? "I’ve checked them all" : "I’ve checked it"}</button></div></section>`;
   }
-  const afterRage = (z) => `<div class="sh-warn"><p><b>Your Rage is over.</b> ${z.play.after === "lose" ? "You lose your next action." : "Your next action’s 1 lower."}</p><div class="sh-row">${btn(z.play.after === "lose" ? "I’ve lost it" : "I’ve taken it", "after-off")}</div></div>`;
+  const afterRage = (z) => `<div class="sh-warn"><p><b>Your Rage is over.</b> ${z.play.after === "lose" ? "You lose your next action" : "Your next action’s 1 lower"}, unless you get some Fury back before the round’s over.</p><div class="sh-row">${btn(z.play.after === "lose" ? "I’ve lost it" : "I’ve taken it", "after-off")}</div></div>`;
   function oldCard(z) {
     if (!z.old.length) return "";
     return fold("old", "From the old sheet", "", `<p class="sh-hint">The new rules have no place for this, so none of it does anything now. It’s here so you don’t lose it.</p><dl class="sh-old">${z.old.map((s) => `<dt>${esc(s.head)}</dt>${s.lines.map((l) => `<dd>${esc(l)}</dd>`).join("")}`).join("")}</dl>`);
@@ -467,7 +467,7 @@ export function makeSheet(d) {
       const short = (k) => R.poolMax(z, k) - z.play.pools[k];
       const need = R.POOL_KEYS.filter(short).sort((a, b) => short(b) - short(a));
       const full = R.POOL_KEYS.filter((k) => !short(k));
-      return `${head("Rest", tipOf("rest"))}<div class="dlg-body"><p>You get half of every pool back. Tap a question and answer it out loud, in character, and that pool fills. Write the answer down if you want to keep it.</p>${need.map(ask).join("")}${full.length ? fold("rest-full", need.length ? "Already full" : "They’re all full", full.map((k) => R.POOLS[k].name).join(", "), full.map(ask).join(""), false) : ""}</div>
+      return `${head("Rest", tipOf("rest"))}<div class="dlg-body"><p>You get half of every pool back. Pick one question and answer it out loud, in character, and its pool fills. Write the answer down if you want to keep it.</p>${need.map(ask).join("")}${full.length ? fold("rest-full", need.length ? "Already full" : "They’re all full", full.map((k) => R.POOLS[k].name).join(", "), full.map(ask).join(""), false) : ""}</div>
         ${foot(btn("Rest", "rest-go", {}, "primary"))}`;
     },
     host(g, z) {
@@ -494,7 +494,7 @@ export function makeSheet(d) {
       return `<form class="sh-form" data-form="bind" data-id="${esc(b?.id ?? "")}">${head(b ? esc(b.name) : "Bind a foe", tipOf("bound", "bound-d"))}<div class="dlg-body">${full ? `<div class="sh-warn"><p>Your ${plural(R.pactsOf(z), "pact")} ${R.pactsOf(z) === 1 ? "is" : "are"} full, so this one takes the place of one you’ve got.</p></div><label class="sh-f">Let go of<select name="swap">${z.play.bound.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>` : ""}
         <label class="sh-f">What is it?<input name="name" maxlength="80" autocomplete="off" required value="${esc(b?.name ?? "")}"></label>
         <label class="sh-f">Its challenge <small>your best skill, ${R.bestLevel(z)}, at most</small><input name="ch" type="number" inputmode="numeric" min="1" max="${Math.max(b?.ch ?? 1, R.bestLevel(z), 1)}" required value="${b?.ch ?? 1}"></label>
-        <label class="sh-f">Its hits <small>what it had as a foe</small><input name="max" type="number" inputmode="numeric" min="1" max="999" required value="${b?.max ?? 1}"></label>
+        <label class="sh-f">Its hits <small>2 for each level of its challenge, if you leave it empty</small><input name="max" type="number" inputmode="numeric" min="1" max="999" value="${b?.max ?? ""}"></label>
         <label class="sh-f">What it can do<input name="note" maxlength="300" autocomplete="off" value="${esc(b?.note ?? "")}"></label></div>
         ${foot(`<button class="button primary">${b ? "Save" : "Bind it"}</button>${b ? btn(ui.sure === `unbind-${b.id}` ? "Tap again to let it go" : "Let it go", "unbind", { id: b.id }) : ""}`)}</form>`;
     },
@@ -694,8 +694,8 @@ export function makeSheet(d) {
     "rest-q"(el) {
       const { k } = el.dataset;
       const i = Number(el.dataset.i);
-      if (G().a[k] === i) delete G().a[k];
-      else G().a[k] = i;
+      // One question each at a rest.
+      G().a = G().a[k] === i ? {} : { [k]: i };
       d.draw();
       document.querySelector(`#cc-dialog [data-in="g-say"][data-k="${k}"]`)?.scrollIntoView?.({ block: "nearest" });
     },
@@ -978,7 +978,7 @@ export function makeSheet(d) {
     },
     bind(f, el) {
       const id = el.dataset.id;
-      const max = R.clamp(f.get("max"), 1, 999);
+      const max = R.clamp(f.get("max") || 2 * f.get("ch"), 1, 999);
       change(id ? "changing a bound" : "binding a foe", (z) => {
         const b = z.play.bound.find((x) => x.id === id);
         const o = { name: R.text(f.get("name"), 80), ch: R.clamp(f.get("ch"), 1, 10), max, note: R.text(f.get("note"), 300) };

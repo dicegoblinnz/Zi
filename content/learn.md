@@ -91,7 +91,7 @@ Wren has *I can follow a trail across bare rock* under Perceive. Nobody else in 
 They're what you spend, and they're what gets hit. There's no other health to track.
 
 :::example
-Dorrie's got three permissions under Presence and nothing else in Soul, so her Resolve is 6.
+Dorrie's got two permissions under Presence and nothing else in Soul, so her Resolve is 5.
 :::
 ::::
 

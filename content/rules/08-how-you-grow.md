@@ -28,6 +28,10 @@ No skill can go over 5 till the crew's first mountain falls. Then it's 7, then 9
 
 If you've already got a skill over the ceiling, you keep it. You just can't add to it yet.
 
+:::trial
+Keeping one that's already over.
+:::
+
 ## What a session's worth {#s-worth}
 
 The GM asks one question at the end of a session: what did today cost the mountain?

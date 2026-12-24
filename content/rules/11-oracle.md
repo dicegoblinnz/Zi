@@ -41,3 +41,7 @@ Every ability you take also raises your Focus maximum by 1.
 Some of these need downtime. That's the stretch between adventures, and your GM says when you've got some.
 
 {{menu oracle}}
+
+:::trial
+Expose taking 3 off what they got, and what counts as downtime.
+:::

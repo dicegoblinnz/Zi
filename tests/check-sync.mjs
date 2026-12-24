@@ -95,6 +95,13 @@ for (const open of [false, true]) {
   else await a.pull();
   same([a.ch().z, account.get("own-a").data.z, account.get("own-a").data.restored], [undefined, undefined, 5], open ? "with the page open" : "with a change waiting");
 }
+// One that got too big for the account stays on the phone, once.
+{
+  start();
+  const a = phone([structuredClone({ ...old, acct: undefined })]);
+  await a.pull();
+  same(a.store.data.characters.length, 1, "it isn't there twice");
+}
 // When both have one, the last to save wins, as ever.
 {
   start();
