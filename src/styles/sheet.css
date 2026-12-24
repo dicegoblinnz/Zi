@@ -331,7 +331,7 @@ div.sh-drive { cursor: default; }
 .sh-link { padding: 0 2px; min-height: 44px; background: none; border: 0; color: var(--violet); font: inherit; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; text-align: left; }
 .sh-x { flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--muted); font-size: 1.25rem; line-height: 1; cursor: pointer; }
 .sh-x:hover { color: var(--ink); }
-.sheet :is(button, a, input, select, textarea, summary):focus-visible, .sh-dlg :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.sheet :is(button, a, input, select, textarea, summary):focus-visible, .sh-dlg :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .sheet :is(input, select, textarea), .sh-dlg :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 0.5rem 0.7rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--muted); border-radius: 8px; }
 .sheet textarea, .sh-dlg textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
 .sheet ::placeholder, .sh-dlg ::placeholder { color: var(--muted); opacity: 1; }
@@ -339,12 +339,11 @@ div.sh-drive { cursor: default; }
 .sh-f > :is(input, select, textarea) { margin-top: 0.25rem; font-weight: 400; }
 .sh-f small { font-weight: 400; color: var(--muted); }
 .sh-trial { display: inline-block; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; color: var(--gold-ink); font-size: 0.75rem; font-weight: 700; vertical-align: 0.1em; }
-.sh-dlg details > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; }
-.sheet details > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font: 700 1.02rem/1.25 var(--display); }
-.sheet details > summary small { margin-left: auto; font: 500 0.92rem/1.3 var(--body); color: var(--muted); text-align: right; }
-.sheet summary::-webkit-details-marker { display: none; }
-.sheet summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 0 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: -45deg; transition: rotate 0.15s; }
-.sheet details[open] > summary::before { rotate: 45deg; }
+:is(.sheet, .sh-dlg) details > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font: 700 1.02rem/1.25 var(--display); }
+:is(.sheet, .sh-dlg) details > summary small { margin-left: auto; font: 500 0.92rem/1.3 var(--body); color: var(--muted); text-align: right; }
+:is(.sheet, .sh-dlg) summary::-webkit-details-marker { display: none; }
+:is(.sheet, .sh-dlg) summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 0 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: -45deg; transition: rotate 0.15s; }
+:is(.sheet, .sh-dlg) details[open] > summary::before { rotate: 45deg; }
 .sh-card.is-fold { padding-block: 0.25rem; }
 .sh-card.is-fold > details[open] { padding-bottom: 0.7rem; }
 
