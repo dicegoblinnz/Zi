@@ -123,7 +123,7 @@ export function makeRoll(X) {
     const small = (g) => (g.fights ? stand(g) : g.sure ? "no roll" : `${needs(g)}+`);
     const aloud = (g) => (g.fights ? `you’re ${stand(g)}` : g.sure ? "no roll needed" : g.far ? "past what a 20 gets you" : `you need ${needs(g)} or more`);
     // A telegraph's always somebody doing something, so there's nothing to ask.
-    const kind = r.tele ? "" : `<h3 class="sh-ask">${r.mode === "defend" ? "What’s behind it?" : "What are you up against?"} ${tipOf("fights")}</h3><div class="sh-seg is-kind" role="group" aria-label="Can it fight back?"><button type="button" ${act("r-fights", { v: 1 })} aria-pressed="${r.fights}">Someone or something<small>It rolls too</small></button><button type="button" ${act("r-fights", { v: "" })} aria-pressed="${!r.fights}">${r.mode === "defend" ? "A fall, the cold" : "A lock, a cliff"}<small>It can’t fight back</small></button></div>`;
+    const kind = r.tele ? "" : `<h3 class="sh-ask">${r.mode === "defend" ? "What’s behind it?" : "What are you up against?"} ${tipOf("fights")}</h3><div class="sh-seg is-kind" role="group" aria-label="Can it fight back?"><button type="button" ${act("r-fights", { v: 1 })} aria-pressed="${r.fights}">A person, a beast<small>It rolls too</small></button><button type="button" ${act("r-fights", { v: "" })} aria-pressed="${!r.fights}">${r.mode === "defend" ? "A fall, the cold" : "A lock, a cliff"}<small>It can’t fight back</small></button></div>`;
     return `<div class="sh-against">${kind}<h3 class="sh-ask" tabindex="-1">How hard is it? ${tipOf("challenge")}</h3>
       <div class="sh-chs" role="group" aria-label="Challenge">${Array.from({ length: R.MAX_CHALLENGE }, (_, i) => { const g = given(z, { ch: i + 1 }); return `<button type="button" ${act("r-ch", { n: i + 1 })} aria-pressed="${r.ch === i + 1}" aria-label="Challenge ${i + 1}, ${aloud(g)}"${g.far ? ' class="is-far"' : ""}><b>${i + 1}</b><small>${small(g)}</small></button>`; }).join("")}</div>
       ${foes.length ? `<div class="sh-row sh-foepick" role="group" aria-label="Against">${foes.map((f) => btn(`${esc(f.name)} <small>${f.c}</small>`, "r-ch", { n: f.c, foe: 1 })).join("")}</div>` : ""}${r.ch && extra ? `<p class="sh-hint">${roll.parts[0][0]} ${roll.parts[0][1]}${extra}. That’s ${roll.level}.</p>` : ""}</div>`;
@@ -168,12 +168,12 @@ export function makeRoll(X) {
     if (!r.skill || !r.ch) return `<div class="sh-go">${r.skill ? btn("Pick how hard it is", "r-to-ch", {}, "primary is-wide") : "<p>Pick a line, or a skill.</p>"}</div>`;
     const { n, short, roll } = count(z);
     const spend = spendSay(n);
-    const bonus = Math.abs(roll.gap) * R.STEP;
+    const worth = (n) => `${n > 1 ? "Each one" : "That"} adds ${R.STEP} to`;
     const say = short ? `You haven’t got the ${short === "fury" ? "Fury" : R.POOLS[short].name} for that. Take something off, or pay another way.`
       : roll.sure ? "You’re good enough that you don’t roll."
       : roll.far ? `${roll.fights ? "It’s too far ahead for a 20 to do it." : "Even a 20 won’t get there."} Put more into it, or try something else.`
       : !roll.fights ? `You need ${an(needs(roll))} or more.`
-      : !roll.gap ? "You’re level, so it’s your d20 against theirs." : roll.gap > 0 ? `You’re ${roll.gap} up, so your d20 gets +${bonus}.` : `They’re ${-roll.gap} up, so their d20 gets +${bonus}.`;
+      : !roll.gap ? "You’re level, so it’s your d20 against theirs." : roll.gap > 0 ? `You’re ${roll.gap} up. ${worth(roll.gap)} your d20.` : `They’re ${-roll.gap} up. ${worth(-roll.gap)} their d20.`;
     const other = btn("My own dice", "r-die", {}, "is-coming");
     const go = roll.sure ? btn("I just do it", "r-sure", {}, "primary is-wide", Boolean(short))
       : ownDie ? `<form class="sh-own" data-form="r-real"><label><span>Your d20</span><input name="n" type="number" inputmode="numeric" min="1" max="20" required aria-label="What your d20 came up"${short ? " disabled" : ""}></label>${roll.fights ? `<label><span>Theirs</span><input name="foe" type="number" inputmode="numeric" min="1" max="20" aria-label="What their d20 came up. Leave it empty and the app rolls it" placeholder="?"${short ? " disabled" : ""}></label>` : ""}<button class="button primary"${short ? " disabled" : ""}>${roll.fights ? "That’s it" : "That’s my roll"}</button></form><div class="sh-both"><button type="button" class="sh-link" ${act("r-die")}>Let the app roll${roll.fights ? "" : " it"}</button></div>`

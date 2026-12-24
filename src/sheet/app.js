@@ -220,7 +220,7 @@ const sheet = makeSheet({
   focus: (sel) => app.querySelector(sel)?.focus({ preventScroll: true }),
   tab: (t, at) => toPlace(t, at),
   onRoll: () => view.name === "sheet" && view.tab === "roll",
-  isOpen: (key) => ui.open.has(key), open_: (key) => ui.open.add(key),
+  isOpen: (key) => ui.open.has(key), fold: (key) => { if (!ui.open.delete(key)) ui.open.add(key); }, open_: (key) => ui.open.add(key),
   // The campaign they're playing in, at the foot of the sheet.
   camp(ch) {
     const k = live.campOf(ch);
@@ -538,6 +538,7 @@ const ACT = {
       app.querySelector('[data-in="name"]')?.focus();
       return toast("Give them a name first.");
     }
+    sheet.restart();
     delete ch.making;
     const z = sheetOf(ch);
     R.newSession(z);

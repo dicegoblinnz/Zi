@@ -586,7 +586,7 @@ div.sh-drive { cursor: default; }
   .sh-board { --room: max(30rem, 100dvh - 17.2rem); columns: 18.5rem; column-gap: 1.2rem; }
   .sh-lead { max-height: max(30rem, 100dvh - 17.2rem); overflow: hidden auto !important; }
   .sh-panel { position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
-  .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; }
+  .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel:is(.is-power, .is-people) .sh-in { max-height: calc(var(--room) * 0.56); }
   .sh-panel:is(.is-story, .is-gear) .sh-in { max-height: calc(var(--room) * 0.44 - 1.4rem); }
   .sh-in > .sh-part:first-of-type { padding-top: 0; }

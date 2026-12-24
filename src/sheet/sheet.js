@@ -236,7 +236,7 @@ export function makeSheet(d) {
       const w = TODO[x.k];
       return w ? `<li><div><b>${w.b}</b><span>${typeof w.t === "function" ? w.t(x) : w.t}</span></div><div class="sh-row">${w.go ? btn(w.go[1], "tab", { t: w.go[0], ...(w.go[2] ? { at: w.go[2] } : {}), ...(w.go[3] ? { show: w.go[3] } : {}) }) : ""}${btn("Done", "todo", { k: x.k })}</div></li>` : "";
     }).join("");
-    return `<section class="sh-card sh-moved" aria-labelledby="sh-moved-h"><h2 id="sh-moved-h">${esc(ch.name || "This character")}’s on the new rules</h2>
+    return `<section class="sh-card sh-moved" aria-labelledby="sh-moved-h"><h2 id="sh-moved-h">${esc(ch.name || "This character")} is on the new rules</h2>
       <p>Everything you wrote came across. What the new rules have no place for is under <b>You</b>, in From the old sheet. <a href="/learn/">Learn the new rules</a> in ${d.cards} cards.</p>
       <details data-open="todo"${d.isOpen("todo") ? " open" : ""}><summary>${plural(todo.length, "thing")} to check</summary><ul class="sh-todo">${li}</ul></details><div class="sh-row"><button type="button" class="sh-link" ${act("todo", { k: "*" })}>${todo.length > 1 ? "I’ve checked them all" : "I’ve checked it"}</button></div></section>`;
   }
@@ -526,7 +526,7 @@ export function makeSheet(d) {
       const p = R.powerIn(z, g.p);
       const rule = R.powerOf(g.p);
       const next = R.nextUnlock(z, g.p);
-      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "Pick one to start with, which is what a new character gets."} ${esc(rule.perPick)}${p?.picks.length && next ? ` Your ${NTH[next.at]} unlocks ${esc(next.name)}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}<ul class="sh-list">${rule.menu.filter((x) => !x.gone || p?.picks.includes(x.key)).map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : `Pick it${R.isFull(z, x.skill) ? "" : `, ${R.SKILLS[x.skill].name} goes to ${Math.min(R.MAX_LEVEL, R.levelIn(z, x.skill) + 1)}`}`}</button>${on ? underPick(z, p, x) : ""}</li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
+      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "Pick one to start with, which is what a new character gets."} ${esc(rule.perPick)}${p?.picks.length && next ? ` Your ${NTH[next.at]} unlocks ${esc(next.name)}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}<ul class="sh-list">${rule.menu.filter((x) => !x.gone || p?.picks.includes(x.key)).map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : `Pick it${R.isFull(z, x.skill) ? "" : `, ${R.SKILLS[x.skill].name} goes to ${Math.min(R.MAX_LEVEL, R.levelIn(z, x.skill) + 1)}`}`}</button>${on ? underPick(z, g.p, x) : ""}</li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
     },
     ability(g, z) {
       const rule = R.powerOf(g.p);
@@ -663,7 +663,9 @@ export function makeSheet(d) {
       if (el.dataset.dlg) d.close();
     },
     "did-off": () => { ui.did = null; d.draw(); },
-    skill: (el) => { ui.skill = ui.skill === el.dataset.s && !d.isOpen("perms-edit") ? "" : el.dataset.s; d.draw(); },
+    skill: (el) => { gather("perm"); ui.skill = ui.skill === el.dataset.s && !d.isOpen("perms-edit") ? "" : el.dataset.s; d.draw(); },
+    // Change and Done on the skills: the same place, for writing under them.
+    flip: (el) => { gather("perm"); d.fold(el.dataset.k); d.draw(); },
     "power-tab": (el) => { ui.power = el.dataset.p; d.draw(); },
     panel: (el) => d.panels.flip(el.dataset.k),
     pic: (el) => open({ kind: "pic", k: el.dataset.k, at: 50 }),
@@ -1120,8 +1122,8 @@ export function makeSheet(d) {
   // An ability in the story: what it looked like, with its name underneath.
   const tellUse = (z, x, by = "") => { const name = z.names[x.key] || x.name; R.tell(z, x.did ?? (by ? `I spend my Aura on ${name}.` : `I use ${name}.`), x.did ? { n: by ? `Aura, ${name}` : name } : {}); };
   // Everything typed into the boxes on this screen and not added yet.
-  function gather() {
-    const all = [...document.querySelectorAll('#app form:is([data-form="perm"], [data-form="item"], [data-form="bond-new"], [data-form="tell"])')].filter((f) => f.checkValidity() && String(f.elements.t.value).trim()).map((f) => [f, new FormData(f)]);
+  function gather(only = "") {
+    const all = [...document.querySelectorAll(`#app form:is(${(only ? [only] : ["perm", "item", "bond-new", "tell"]).map((k) => `[data-form="${k}"]`).join()})`)].filter((f) => f.checkValidity() && String(f.elements.t.value).trim()).map((f) => [f, new FormData(f)]);
     for (const [f] of all) f.reset();
     for (const [f, got] of all) FORM[f.dataset.form](got, f);
   }
