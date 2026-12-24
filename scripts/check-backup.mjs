@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // The migration that made each copy, and the day in its tables' names.
-export const COPIES = [["0006", "2026_12_24"], ["0007", "2026_12_25"]];
+export const COPIES = [["0006", "2026_12_24"], ["0008", "2026_12_25"]];
 // What was there when the copy was made (nothing saved it since) and isn't in
 // it, and any copy that can't be read.
 export const missed = ([file, day]) => {
@@ -25,7 +25,16 @@ const copied = ([, day]) => `, (SELECT COUNT(*) FROM character_before_${day}) AS
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const empty = {};
   for (const copy of COPIES) {
-    const out = execFileSync("npx", ["wrangler", "d1", "execute", "DB", process.argv.includes("--local") ? "--local" : "--remote", "--json", "--command", (missed(copy) + copied(copy)).replace(/\s+/g, " ")], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+    const ask = () => execFileSync("npx", ["wrangler", "d1", "execute", "DB", process.argv.includes("--local") ? "--local" : "--remote", "--json", "--command", (missed(copy) + copied(copy)).replace(/\s+/g, " ")], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+    // The database can be slow to answer, so it's asked again before giving up.
+    let out;
+    for (let go = 1; !out; go += 1) {
+      try {
+        out = ask();
+      } catch (err) {
+        if (go === 3) throw err;
+      }
+    }
     const got = JSON.parse(out.slice(out.search(/\[\s*\{/)))[0].results[0];
     console.log(`Missing from ${copy[0]}'s copy:`, got);
     if (got.made !== 1 || ![got.characters, got.broken, got.worlds].every((x) => x === 0)) throw new Error(`The copy ${copy[0]} made is missing something.`);

@@ -311,7 +311,7 @@ try {
   same(await rows("SELECT * FROM character_before_2026_12_24 ORDER BY userId, id"), await rows("SELECT * FROM character WHERE data IS NOT NULL ORDER BY userId, id"), "every character's copied");
   same(await rows("SELECT * FROM world_before_2026_12_24"), await rows("SELECT * FROM world"), "every world's copied");
   same((await rows("SELECT * FROM character_before_2026_12_24")).length, 2, "and that's both of them");
-  await migrate("0007");
+  await migrate("0007", "0008");
   same(await rows("SELECT * FROM character_before_2026_12_25 ORDER BY userId, id"), await rows("SELECT * FROM character WHERE data IS NOT NULL ORDER BY userId, id"), "and again on 25 December");
 
   console.log("3. The new sheet, off the old one");

@@ -41,7 +41,7 @@ same(get(`SELECT data FROM world_before_${day}`), get("SELECT data FROM world"),
 same(get(MISSED), [{ made: 1, characters: 0, broken: 0, worlds: 0 }], "the check the deploy runs says nothing's missing");
 
 // The SQL to put one back, off the top of the migration.
-const words = read(last).split("\n").filter((l) => l.startsWith("--   ")).map((l) => l.slice(5)).join("\n");
+const words = read(files.find((f) => read(f).includes(`FROM character_before_${day} b`))).split("\n").filter((l) => l.startsWith("--   ")).map((l) => l.slice(5)).join("\n");
 const [one, world] = words.split(/\n(?=UPDATE)/);
 const put = (sql, ...a) => { let i = 0; return db.prepare(sql.replace(/'<[^>]+>'/g, () => { i += 1; return "?"; })).run(...a.slice(0, i)).changes; };
 const { ch } = characters[0];
