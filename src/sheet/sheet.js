@@ -51,10 +51,10 @@ export function makeSheet(d) {
   }
   const kindOf = (z) => [`Power ${z.power}`, ...z.powers.map((p) => R.powerOf(p.key).name)].join(", ");
   // The band at the top. small's the one while they're doing something.
-  function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false } = {}) {
+  function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false, brief = false } = {}) {
     const bar = `<div class="sh-bar"><a class="cc-back" href="${esc(back.href)}" data-act="${back.act}"${back.do ? ` data-do="${back.do}"` : ""}${back.t ? ` data-t="${back.t}"` : ""}>${icon.back}${esc(back.label)}</a><div class="cc-tools">${tools}</div></div>`;
     if (small) return `<header class="sh-band is-small">${bar}</header>`;
-    return `<header class="sh-band">${bar}<div class="sh-who">${nameArt(ch, z)}<p class="sh-concept">${esc(z.concept)}</p>${z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}<p class="sh-kind">${esc(kindOf(z))}</p></div></header>`;
+    return `<header class="sh-band">${bar}<div class="sh-who">${nameArt(ch, z)}${brief ? "" : `${z.concept ? `<p class="sh-concept">${esc(z.concept)}</p>` : ""}${z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}<p class="sh-kind">${esc(kindOf(z))}</p>`}</div></header>`;
   }
   // The bar at the bottom: what they've got left, whatever screen it's on.
   function pools(z, { look = false } = {}) {
@@ -78,7 +78,7 @@ export function makeSheet(d) {
     const body = { sheet: page, roll: roll.view, story: storyTab, build: buildTab }[tab](ch, z);
     const b = doing ? { href: `/characters/?c=${encodeURIComponent(ch.id)}`, label: ch.name || "Back", act: "tab", t: "sheet" } : undefined;
     const go = tab === "roll" ? roll.dock(z) : `<div class="sh-go"><div class="sh-both">${btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
-    return `${top(ch, z, { tools: d.tools(ch), small: doing, ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${body}</div>${tab === "build" ? "" : `<div class="sh-dock">${pools(z)}${go}</div>`}`;
+    return `${top(ch, z, { tools: d.tools(ch), small: doing, brief: tab === "build", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${body}</div>${tab === "build" ? "" : `<div class="sh-dock">${pools(z)}${go}</div>`}`;
   }
 
   // ------------------------------------------------------------ the sheet
@@ -168,9 +168,9 @@ export function makeSheet(d) {
 
   function page(ch, z) {
     const p = z.play;
-    const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>${R.POOLS[k].name}’s on 0.</b> ${R.POOLS[k].zero}</p></div>`).join("");
+    const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
     const notes = `${wrong}${p.last ? `<div class="sh-warn"><p>You took stock, so you act last next round.</p><div class="sh-row">${btn("That round’s done", "last-off")}</div></div>` : ""}${p.after ? afterRage(z) : ""}`;
-    const once = ["breath", "stock"].map((k) => { const r = R.RECOVER[k]; const max = R.poolMax(z, r.pool); const back = Math.min(R.half(max), max - p.pools[r.pool]); return `<li><div><b>${r.name}</b><small>${esc(r.text)} It takes your action.</small></div>${btn(p.once[k] ? "Done this scene" : back ? `${back} ${R.POOLS[r.pool].name} back` : `${R.POOLS[r.pool].name}’s full`, "recover", { k }, "", Boolean(p.once[k]) || !back)}</li>`; }).join("");
+    const once = ["breath", "stock"].map((k) => { const r = R.RECOVER[k]; const max = R.poolMax(z, r.pool); const back = Math.min(R.half(max), max - p.pools[r.pool]); return `<li><div><b>${r.name}</b><small>${esc(r.text)} It takes your action.</small></div>${btn(p.once[k] ? "Done this scene" : back ? `${back} ${R.POOLS[r.pool].name} back` : "It’s full", "recover", { k }, "", Boolean(p.once[k]) || !back)}</li>`; }).join("");
     return `${movedCard(ch, z)}${drives(z)}${d.live.pointer(ch, z)}${notes}${soFar(z)}
       ${part("can", "What I can do", can(z) || "", "permissions")}
       ${part("bonds", "Who I’ve got history with", `${people(z)}${z.bonds.length ? "" : '<p class="sh-hint">A line about something that happened between you and someone else, in the crew or out in the world.</p>'}<div class="sh-row">${btn("Someone new", "bond-new-open")}</div>`, "bonds")}

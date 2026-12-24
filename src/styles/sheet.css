@@ -26,7 +26,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 13rem; }
    a third each, and each third empties from the top. */
 .sh-band, .sh-tabs, .sh-dock { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.2); --panel: rgb(255 255 255 / 0.09); --surface: #2f3360; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 .sheet :is(.sh-band, .sh-tabs, .sh-dock) { --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; --violet: #c9ccff; --ember: #ff9d76; --button: #ff8a5c; --on-gold: #1c0c05; --gold-ink: #ffb394; }
-.sh-band { padding: 0.35rem 0 0.4rem; }
+.sh-band { margin-top: -0.25rem; padding: 0.6rem 0 0.4rem; }
 .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sh-bar .cc-back { margin: 0; color: var(--ink); }
 .sh-bar .cc-tools button { color: var(--ink); }
@@ -73,6 +73,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 13rem; }
 .sh-both > * { flex: 1 1 0; }
 .sheet .sh-both .button { padding: 0.35rem 0.6rem; min-height: 52px; }
 .sheet .sh-dock .button { border-color: transparent; }
+.sh-both.is-roll > :first-child { flex: 2 1 0; }
 .sheet .sh-dock .button.is-coming { background: none; border: 1.5px solid var(--g-mind); color: var(--ink); }
 .sh-dock .sh-link { width: 100%; text-align: center; color: var(--ink); }
 .sheet :is(.sh-band, .sh-tabs, .sh-dock) :is(button, a, input):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 1px; }
@@ -93,11 +94,11 @@ div.sh-drive { cursor: default; }
 
 /* The parts of the page, one after another, with no boxes round them. */
 .sh-part { padding: 1.5rem 0 0.2rem; }
-.sheet .sh-part > h2, .sheet .sh-part > .sh-h h2 { padding: 0; background: none; font: 800 1.4rem/1.2 var(--display); }
+.sheet .sh-part > h2, .sheet .sh-part > .sh-h h2 { font: 800 1.4rem/1.2 var(--display); }
 .sheet .sh-part > h2 { margin-bottom: 0.4rem; }
 .sh-part > .sh-h { margin-bottom: 0.3rem; }
 .sh-ask { margin: 1.3rem 0 0.4rem; color: var(--ink); font: 600 1rem/1.35 var(--body); }
-.sheet h3.sh-ask, .sheet h4.sh-ask { font: 700 1.08rem/1.3 var(--display); color: var(--ink); }
+.sheet h3.sh-ask, .sheet h4.sh-ask { margin: 1.5rem 0 0.5rem; font: 700 1.08rem/1.3 var(--display); color: var(--ink); }
 .sheet p.sh-ask { margin: 0.9rem 0 0.4rem; color: var(--muted); font-weight: 500; }
 
 /* What they can do, in their own words */
@@ -183,6 +184,8 @@ div.sh-drive { cursor: default; }
 .sh-chs button.is-far { border-style: dashed; }
 .sh-chs button.is-far b { color: var(--muted); }
 .sh-chs button[aria-pressed="true"] :is(b, small) { color: inherit; }
+.sheet .sh-more { border-top: 1px solid var(--line); }
+.sh-more .sh-abil:first-of-type { border-top: 0; }
 .sh-extras .sh-line { border-top: 1px solid var(--line); }
 .sh-extras .sh-line > div:first-child { flex: 1 1 10rem; }
 .sh-extras .sh-line small { display: block; color: var(--muted); font-weight: 400; font-size: 0.95rem; }
@@ -201,7 +204,8 @@ div.sh-drive { cursor: default; }
 .sh-warn.is-aura { border-color: #ffd089; }
 
 /* Cards and what goes in them */
-.sheet h2, .sh-dlg h2 { margin: 0; font: 700 1.25rem/1.2 var(--display); }
+.sheet h2, .sh-dlg h2 { margin: 0; padding: 0; background: none; font: 700 1.25rem/1.2 var(--display); }
+.sheet h3, .sh-dlg h3, .sheet h4, .sh-dlg h4 { color: var(--ink); }
 .sheet h3, .sh-dlg h3 { margin: 0; font: 700 1.08rem/1.25 var(--display); }
 .sh-card { margin-bottom: 0.9rem; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
 .sh-card > :last-child { margin-bottom: 0; }
@@ -248,6 +252,7 @@ div.sh-drive { cursor: default; }
 
 /* Body, Mind and Soul */
 .sh-group { border-top: 4px solid var(--g); padding-top: 0.6rem; }
+.sheet .sh-group h3 { color: var(--g); }
 .sh-skill b { font-size: 1.08rem; }
 .sh-skill .n { color: var(--g); font-variant-numeric: tabular-nums; }
 .sh-skill small { display: block; }

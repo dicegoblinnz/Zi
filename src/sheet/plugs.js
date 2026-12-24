@@ -43,7 +43,7 @@ export const PLUGS = {
     after(z, x, { btn, body, canPush }) {
       if (!body || !R.unlocked(z, "berserker", 1)) return [];
       return [
-        { name: "Spend Fury", say: `You’ve got ${z.play.fury}.`, gain: R.furyStep(z), off: z.play.fury < 1, buttons: btn("1 Fury", "r-fury", {}, "", z.play.fury < 1) },
+        ...(z.play.fury ? [{ name: "Spend Fury", say: `You’ve got ${z.play.fury}.`, gain: R.furyStep(z), buttons: btn("1 Fury", "r-fury") }] : []),
         { name: "Push it", say: "It comes back as 1 Fury.", gain: 1, off: !canPush, buttons: btn("1 Stamina", "r-stam", {}, "", !canPush || !R.canPay(z, "stamina", 1)) },
       ];
     },
