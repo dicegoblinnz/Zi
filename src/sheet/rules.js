@@ -134,6 +134,20 @@ function newCore(z, r) {
   }
 }
 
+// A page from before 25 Dec that's still open on a phone saves only what it
+// knew about, so it'd drop the rest of a sheet that's moved on. mine is that
+// sheet and late is what the old page sent. What its player changed there is
+// kept, and so is everything it couldn't see (src/worker/index.js).
+const UNSEEN = ["old-life", "a-week-by-morning", "carry-them-all", "free-hit"];
+export function keepCore(mine, late) {
+  const was = (key) => list(mine.powers).find((p) => p?.key === key);
+  return {
+    ...late, core: 2, growth: mine.growth, falls: mine.falls, story: mine.story,
+    powers: list(late.powers).map((p) => ({ ...p, under: obj(was(p?.key)?.under), picks: [...new Set([...list(p?.picks), ...list(was(p?.key)?.picks).filter((k) => UNSEEN.includes(k))])] })),
+    items: list(late.items).map((x) => ({ ...x, ...(list(mine.items).find((y) => y?.t === x?.t && y.w) ?? {}), note: x?.note })),
+  };
+}
+
 export function normalPlay(z, raw) {
   const p = obj(raw);
   const pools = {};
@@ -198,7 +212,7 @@ export const nextUnlock = (z, key) => (powerOf(key)?.unlocks ?? []).find((u) => 
 
 export const permsIn = (z, group) => GROUPS.find((g) => g.key === group).skills.reduce((n, s) => n + z.perms[s].length, 0);
 export const permCount = (z) => SKILL_KEYS.reduce((n, s) => n + z.perms[s].length, 0);
-// Traits under a skill work as permissions, so each one's a step on it. They
+// Traits under a skill work as permissions, and the first raises it by 1. They
 // don't move the pools, which come from the permissions you've written.
 export const traitsOn = (z, skill) => (z.play?.traits ?? []).filter((t) => t.skill === skill);
 // Their abilities under a skill, each with the power it's from.
@@ -208,7 +222,8 @@ export const boughtOn = (z, skill) => z.perms[skill].length + abilitiesOn(z, ski
 // Nothing more goes under one that's at the ceiling. Someone who was already
 // past it keeps what they've got.
 export const isFull = (z, skill) => boughtOn(z, skill) >= ceilingOf(z);
-export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill) + traitsOn(z, skill).length);
+// One trait can take it 1 higher, past what's full, and a second doesn't.
+export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill)) + Math.min(1, traitsOn(z, skill).length);
 export const bestLevel = (z) => Math.max(...SKILL_KEYS.map((s) => levelIn(z, s)));
 
 export function poolMax(z, pool) {

@@ -1,9 +1,33 @@
 ---
 title: "What's Changed"
 id: changes
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
+
+## 25 Dec 2026: No more Power, and foes roll too {#c-2026-12-25}
+
+**The roll.** You compare your skill with the challenge and you both roll a d20. Whoever's higher adds 3 for each level they're ahead. Something that can't fight back is still a set number, and if your skill's as high as its challenge, you just do it. See [your skill against the challenge](#s-target), [when it can't fight back](#s-cant) and [how a round goes](#s-round).
+
+**Power's gone.** Every skill starts at 0 and goes up by 1 for each permission and each ability under it. Your sheet shows 1, 2, 3 and you do the 3s in your head. See [how good you are](#s-levels).
+
+**Mix your powers.** Take abilities from any of them, and put each one under a skill. See [abilities](#s-abilities) and [picks and unlocks](#s-picks).
+
+**Getting it back.** Your action's for Stamina, your vice is for Focus and your aspiration's for Resolve, once a scene each. Take stock is gone. See [getting it back](#s-in-the-moment).
+
+**Weapons.** Every one has [its own list](#weapons) of what your steps can buy. Harder's gone, because your list does that now. [Everyone's menu](#s-menu) is Make room (it was called Shift) and Open up.
+
+**Growing.** Your crew picks a mountain and pulls it apart. You get 0 to 3 [growth points](#s-points) a session for what you did to it, each one's a new permission or ability, and there's [a ceiling](#s-ceiling) on your skills that lifts when a mountain falls.
+
+**The four powers.** The berserker has Carry them all and Free hit in place of Hurl and Blood for blood. The summoner has Old life and A week by morning in place of Call more and Guard me. If you'd already picked one of the old ones, you keep it. Each power has its own [Break the limit](#s-limit) now. There are smaller changes in [the summoner](#s-sum-bound), [the oracle](#s-ora-aura), [the berserker](#s-ber-rage) and [the shifter](#s-shi-traits).
+
+**Bonds.** Turning a line around is called [Flip](#s-bond-change) now.
+
+**For GMs.** You roll for anything that fights back. There's a guide to [challenges](#s-challenge), [hits](#s-foes) and [crowds](#s-crowds).
+
+**Your characters.** Every one's moved to the new sheet by itself, with everything you wrote still on it. Your abilities are each under a skill, and you can move them. If you were past Power 1, the sheet has a note of it, so ask your GM how many growth points it's worth. You can put a picture on your character now, and on anyone you've got a bond with.
+
+Plenty of this is still [on trial](#still-to-come).
 
 ## 24 Dec 2026: The new rules {#c-2026-12-24}
 

@@ -2,9 +2,9 @@
 title: "Aura"
 id: aura
 slug: aura
-order: 5
+order: 6
 partNumber: "Part I"
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 Aura is the big one. Your pools push the roll, and Aura bends the story. You can only ever hold 1.
 
@@ -28,4 +28,4 @@ Spend your Aura on one of these. Powers can add more.
 Wren's player says Wren's been to this village before and the miller owes her a favour. She spends her Aura and now he does.
 :::
 
-At Resolve 0 you can't use Aura at all.
+What Break the limit does for each power is in [Growing a power](#s-limit). At Resolve 0 you can't use Aura at all.

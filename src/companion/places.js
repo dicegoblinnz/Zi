@@ -217,7 +217,7 @@ export function makePlaces(w) {
   function threatBody(id, p, gm, L) {
     const key = ek(p, "ch");
     const chForm = gm && ui().editing === key ? `<form class="cc-form pt-form wb-editing" data-form="w-pg-ch" data-id="${esc(p.id)}"><label class="cc-field">Their Challenge <select name="ch">${chOptions(p.ch)}</select></label>${saveRow()}</form>` : "";
-    const head = chForm || `<div class="wp-ch">${p.ch > 0 ? `<p><b>${chLabel(p.ch)}</b> ${tip(`wp-ch-${p.id}`, "How hard they are to beat. Work out a player’s target from it: Challenge times 3, minus 3 for each point of the player’s Power.", "Their Challenge")}</p>` : '<p class="cc-small">No Challenge yet.</p>'}${gm ? reword(key, p.ch ? "Change it" : "Give them one") : ""}</div>`;
+    const head = chForm || `<div class="wp-ch">${p.ch > 0 ? `<p><b>${chLabel(p.ch)}</b> ${tip(`wp-ch-${p.id}`, "How hard they are to beat. A player compares their skill with it. You both roll a d20, and whoever’s higher adds 3 for each level they’re ahead.", "Their Challenge")}</p>` : '<p class="cc-small">No Challenge yet.</p>'}${gm ? reword(key, p.ch ? "Change it" : "Give them one") : ""}</div>`;
     const groups = TAG_HEADS.map(([k, label]) => {
       const tags = p.tags.filter((t) => t.kind === k);
       if (!tags.length) return "";

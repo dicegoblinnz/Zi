@@ -215,7 +215,7 @@ export function makeRoll(X) {
       : gap > 0 ? `You rolled ${mineIs} and +${add} makes ${v.total}. They rolled ${x.foe}.` : gap ? `You rolled ${mineIs}. They rolled ${x.foe} and +${add} makes ${v.target}.` : `You rolled ${mineIs} and they rolled ${x.foe}.`;
     const hits = v.ok && !defend && x.fights ? `In a fight that’s <span class="sh-dmg">${harm()}</span> damage. ${tipOf("damage", "damage-r")}` : "";
     const says = defend
-      ? v.ok ? `Nothing gets through.${left ? ` You’ve got ${plural(left, "step")} to use on them.` : ""}` : x.taken ? `It cost you ${esc(x.lost || "nothing")}.` : `That’s ${cost} off your ${R.POOLS[r.threat].name}${v.theirs ? `: 1 for being hit, and ${v.theirs} for how far short it was` : ""}.`
+      ? v.ok ? `Nothing gets through.${v.steps && x.fights ? " You do 1 damage back." : ""}${left ? ` You’ve got ${plural(left, "step")} to use on them.` : ""}` : x.taken ? `It cost you ${esc(x.lost || "nothing")}.` : `That’s ${cost} off your ${R.POOLS[r.threat].name}${v.theirs ? `: 1 for being hit, and ${v.theirs} for how far short it was` : ""}.`
       : v.ok ? `It works${left ? `, with ${plural(left, "step")} to spend` : ""}. ${hits}`
         : v.theirs ? `Your GM gets ${plural(v.theirs, "step")} to use against you.` : "Just a miss, and nothing worse.";
     const cost2 = !defend && x.taken && x.lost ? ` It cost you ${esc(x.lost)}.` : "";

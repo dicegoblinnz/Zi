@@ -1,67 +1,59 @@
 ---
 title: "Learn the Rules"
 id: learn
-checked: 2026-12-24
+checked: 2026-12-25
 ---
-::::card[Only you roll]{#l-roll teaches=the-roll}
-Roll one d20 and add your bonus. If your total meets or beats the target, you did it.
-
-The GM never rolls. When something comes at you, you're the one rolling to stop it.
+::::card[Your skill against theirs]{#l-roll teaches=s-target}
+Everything you go up against has a challenge from 1 to 10, and every skill you've got is a number from 0 to 10. You both roll a d20. Whoever's higher adds 3 for each level they're ahead. Match what they got or beat it, and you did it.
 
 :::example
-A guard swings at Isolde. The GM doesn't roll to hit her. She rolls to get out of the way.
+Bram's Might is 4 and the guard's challenge is 3. He's 1 ahead, so he rolls d20 + 3 and the guard rolls a plain d20.
 :::
 ::::
 
-::::card[The target]{#l-target teaches=s-target}
-Everything you go up against has a challenge from 1 to 10. The target's that times 3, so challenge 4 is 12 and challenge 6 is 18.
+::::card[When it can't fight back]{#l-cant teaches=s-cant}
+A door or a cliff doesn't roll. You need 3 on the d20 for each level it's above your skill.
+
+Guards, dukes and wolves do roll, because they can want something. So does somebody hiding from you.
 
 :::example
-Bram kicks in a door that's challenge 5. The target's 15. He's got +12 in Might, so he needs a 3 or more on the die.
+Bram's Might is 4 and the door's challenge 6. It's 2 above him, so he needs a 6 or more.
 :::
 ::::
 
 ::::card[Some things you just do]{#l-no-roll teaches=s-no-roll}
-If your bonus is already at or over the target, don't roll. It's done.
+If it can't fight back and your skill's as high as its challenge, don't roll. It's done. You don't get any steps from it, but you got what you wanted.
 
 :::example
-The duke's cousin heckles Isolde. He's challenge 4, so the target's 12, and she's got +12 in Presence. She cuts him down and nobody touches a die.
+Wren's following a trail that's challenge 2, and her Perceive is 2. She follows it, and nobody touches a die.
 :::
 ::::
 
 ::::card[Steps]{#l-steps teaches=s-steps}
-Every full 3 you land over the target is a **step** for you. Every full 3 you land under is a step for the GM.
+Every full 3 you beat them by is a **step** for you. Every full 3 they beat you by is a step for the GM.
 
-Hit it exactly and it works. Miss by 1 or 2 and it just doesn't.
+Match them exactly and it works. Miss by 1 or 2 and it just doesn't.
 
 :::example
-The target's 15. Bram gets 26, over by 11. That's 3 steps, with 2 left over that don't count.
+The guard gets 9 and Bram gets 16. He's over by 7, so that's 2 steps, with 1 left over that doesn't count.
 :::
 ::::
 
-::::card[Steps are damage]{#l-damage teaches=s-plain}
-In a fight, a hit takes 1 off the foe, and every step takes 1 more.
+::::card[A blow landing]{#l-damage teaches=s-plain}
+In a fight, landing a blow does 1 damage, and your steps can buy more.
 
-It goes the other way too. Fail to defend and you lose 1, and 1 more for every step the GM got.
+It goes the other way too. Fail to stop one and you lose 1, and 1 more for every step the GM got.
 
 :::example
-Isolde needs 18 to dodge and gets 14. She's under by 4, so the GM gets a step. She takes 2.
+Isolde's dodging. The champion gets 16 and she gets 12. She's under by 4, so the GM gets a step, and she loses 2.
 :::
 ::::
 
-::::card[Your turn]{#l-round teaches=s-round}
-Each round you get one action. Defending when something comes at you doesn't use it, so you can swing at the captain and still roll to get out of the brute's way.
+::::card[A round]{#l-round teaches=s-round}
+The GM says what every foe's about to do and rolls for each one. Then you each get one action. Then their blows land, and you roll to stop yours. Defending doesn't use your action.
 
 :::example
-Bram swings at the champion. Then the champion swings at him, and he dodges. That's one action and one free defence.
-:::
-::::
-
-::::card[Your Power]{#l-power teaches=s-power}
-**Power** is how strong you are overall. Every level adds +3 to every roll you make. New characters start at Power 1.
-
-:::example
-A Power 4 and a Power 3 with the same skills can still go at each other. The 4 just has +3 on the 3.
+The champion's going for Bram, and it's rolled a 10. Bram swings at it first, against that 10. Then it swings at him, and he dodges against the same 10.
 :::
 ::::
 
@@ -73,8 +65,18 @@ Someone's lying to Wren. She could use Insight to read their face, Perceive to s
 :::
 ::::
 
+::::card[How good you are]{#l-levels teaches=s-levels}
+Every skill starts at 0. Each permission you write under it and each ability you put there makes it 1 higher, up to 10.
+
+There's no other number for how strong you are. Your sheet shows the skill, and you do the 3s in your head.
+
+:::example
+Bram's got two permissions and one ability under Endure, so his Endure is 3.
+:::
+::::
+
 ::::card[Permissions]{#l-permissions teaches=s-permissions}
-You write your own, one line each, under a skill. A **permission** lets you do what it says, and it adds +3 to that skill every time you use it.
+You write your own, one line each, under a skill. A **permission** lets you do what it says, and it makes that skill 1 higher every time you use it.
 
 Anyone can sneak or lie or lift. Running up a wall takes a permission.
 
@@ -83,21 +85,13 @@ Wren has *I can follow a trail across bare rock* under Perceive. Nobody else in 
 :::
 ::::
 
-::::card[Your bonus]{#l-bonus teaches=s-bonus}
-Power, plus how many permissions are under the skill, times 3. It's written next to every skill on your sheet, so nobody does maths at the table.
-
-:::example
-Isolde's Power 2 with two permissions under Presence. That's 4, so she rolls Presence at +12.
-:::
-::::
-
 ::::card[Three pools]{#l-pools teaches=s-pools}
-**Stamina** comes from your Body permissions, **Focus** from Mind and **Resolve** from Soul. Each one starts at 3 and every permission in its group adds 1.
+**Stamina** goes with Body, **Focus** with Mind and **Resolve** with Soul. Each one starts at 3, and every permission in its group adds 1.
 
 They're what you spend, and they're what gets hit. There's no other health to track.
 
 :::example
-Isolde's only Soul permissions are the two under Presence, so her Resolve is 5.
+Dorrie's got three permissions under Presence and nothing else in Soul, so her Resolve is 6.
 :::
 ::::
 
@@ -120,14 +114,14 @@ Bram's on 0 Stamina and a hit lands for 1. It takes 2 off his Focus or Resolve i
 ::::
 
 ::::card[Getting it back]{#l-back teaches=s-in-the-moment}
-Once a scene each, get half a pool back.
+Once a scene each, get half a pool back, rounded up.
 
-- **Catch your breath:** use your action, for Stamina.
-- **Take stock:** use your action and ask the GM a question they have to answer truthfully, for Focus. You act last next round.
-- **Chase what drives you:** follow your aspiration or give in to your vice, for Resolve.
+- **Stamina:** use your action to catch your breath.
+- **Focus:** lose something for the sake of your vice.
+- **Resolve:** do something to chase your aspiration.
 
 :::example
-Dorrie's Focus is 5 when it's full. She takes stock and gets 3 back, since halves round up.
+Dorrie always plays one more hand. She loses the ring she'd promised to give back, and half her Focus comes back with it.
 :::
 ::::
 
@@ -137,15 +131,23 @@ Abilities cost steps. Pay 1 from a pool for each step, or push yourself and take
 Pay and then miss, and what you paid is gone.
 
 :::example
-Bram wants to hit harder, which costs 1 step. He can spend 1 Stamina and roll at +12, or keep it and roll at +9.
+Isolde wants to leave the champion wide open for Bram, which costs 1 step. She can spend 1 Focus, or keep it and take 3 off her roll.
 :::
 ::::
 
 ::::card[Push your roll up]{#l-push teaches=s-push}
-Spend 1 from the skill's own pool and add +3 to the roll. You can pay from a different pool, but it costs double.
+Spend 1 from the skill's own pool before you roll, and you count as 1 level higher. You can pay from a different pool, but it costs double.
 
 :::example
-Wren's got +9 in Perceive against a target of 12. She spends 1 Focus, which makes it +12, so she doesn't even roll.
+Bram's Might is 2 and the brute's challenge 3. He spends 1 Stamina, so they're level, and it's a plain d20 each.
+:::
+::::
+
+::::card[What your steps buy]{#l-weapons teaches=s-lists}
+Every weapon has a list of its own, and you can buy each thing on it once a roll. Some of it's more damage and some of it isn't.
+
+:::example
+Vesk's knife can only do 1 more damage, but for another step she can lift the guard's keys while she's there. A sword can do 3 more, if you've got the steps.
 :::
 ::::
 
@@ -168,19 +170,25 @@ A bond's a line about something that happened between you and someone else. Line
 ::::
 
 ::::card[Calling on a bond]{#l-bond-call teaches=s-bond-call}
-A bond's level is the bigger of its two columns. That's how many times a session you can call on it, for +1 step on anything that touches that person.
+A bond's level is the bigger of its two columns. That's how many times a session you can call on it, for 1 step on anything that touches that person.
 
 :::example
-Isolde's got two lines with the captain. She's facing him across a table, so she calls on it for +3.
+Isolde's got two lines with the captain. She's facing him across a table, so she calls on one and counts as 1 level higher.
+:::
+::::
+
+::::card[Growing]{#l-growing teaches=s-points}
+Your crew picks something it can't beat yet and pulls it apart. That's your **mountain**. At the end of a session you each get 0 to 3 growth points for what you did to it, and each point buys a permission or an ability.
+
+:::example
+The crew stops the warlord's shipment, so that's 1 point each. Wren writes a new permission under Agility, and it goes up by 1.
 :::
 ::::
 
 ::::card[Powers]{#l-powers teaches=s-powers}
-If your concept wants one, take a power. There's the summoner, the oracle, the berserker and the shifter, and each one plays its own way.
-
-Every time you grow, you pick one more ability off its menu.
+There's the summoner, the oracle, the berserker and the shifter, and each one plays its own way. Take abilities from as many of them as you like. Each one goes under a skill and makes it 1 higher.
 
 :::example
-The oracle fixes a roll after it's landed. The berserker gets Fury for every Stamina spent, and spends that too.
+The oracle fixes a roll after it's landed. The berserker gets Fury for every Stamina spent, and spends that too. You can have a bit of both.
 :::
 ::::

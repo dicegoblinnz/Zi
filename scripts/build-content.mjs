@@ -7,7 +7,9 @@
 //                                the page that holds it
 //   {{menu summoner}}           a power's menu, off src/sheet/powers.js, which
 //                                the character sheet reads too ({{unlocks …}},
-//                                {{powers}}, {{universal}} and {{aura}} as well)
+//                                {{powers}}, {{limits}}, {{universal}} and
+//                                {{aura}} as well), and {{weapon sword}} is
+//                                a weapon's list, off src/sheet/weapons.js
 // It writes src/generated/book.json. For reading on a phone it also cuts each
 // chapter into short sections, builds the Learn deck (content/learn.md) and
 // writes public/openings.json, the opening of every section a link points at,
@@ -26,6 +28,7 @@ import rehypeStringify from "rehype-stringify";
 import { visit, SKIP } from "unist-util-visit";
 import { CARD_WORDS, newestChange, reachOf, readCards, staleCards } from "./learn.mjs";
 import { AURA_USES, POWERS, UNIVERSAL, powerOf } from "../src/sheet/powers.js";
+import { weaponOf } from "../src/sheet/weapons.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RULES = join(ROOT, "content", "rules");
@@ -329,6 +332,8 @@ const DRAW = {
   unlocks: (key) => powerOf(key)?.unlocks.map((u) => `- **${ORD[u.at]} pick, ${u.name}:** ${u.text}`).join("\n"),
   powers: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.line}`).join("\n"),
   universal: () => UNIVERSAL.map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
+  limits: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.limit}`).join("\n"),
+  weapon: (key) => { const w = weaponOf(key); return w && `### ${w.name} {#w-${key}}\n\n${w.where}\n\n${w.buys.map(([name, steps, , most, say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}${most > 1 ? `, up to ${most} times` : ""}): ${say[0].toUpperCase()}${say.slice(1)}`).join("\n")}`; },
   aura: () => AURA_USES.map((a) => `- **${a.name}:** ${a.text}`).join("\n"),
 };
 let warnings = 0;

@@ -2,10 +2,10 @@
 // it opens (to, checked by scripts/build-content.mjs). They're short on
 // purpose: the rule's a tap away.
 export const TIPS = {
-  skills: { t: "Your skills", to: "s-skills", say: ["The number’s how good you are, from 0 to 10. It goes up by 1 for each permission and each ability under it."] },
+  skills: { t: "Your skills", to: "s-levels", say: ["The number’s how good you are, from 0 to 10. It goes up by 1 for each permission and each ability under it."] },
   permissions: { t: "Permissions", to: "s-permissions", say: ["Each one lets you do what it says, and makes its skill 1 higher."] },
-  growth: { t: "Growth points", to: "s-picks", say: ["Your GM gives you 0 to 3 at the end of a session, going by what the crew did. Every new permission or ability costs 1.", "Add one while you’ve got points here, and it takes the point off for you."] },
-  ceiling: { t: "How high a skill goes", to: "s-skills", say: ["No skill goes over 5 till your crew brings down its first mountain. Then it’s 7, then 9, then 10, and it’s the same for all of you.", "Anyone who’s already past it keeps what they’ve got."] },
+  growth: { t: "Growth points", to: "s-points", say: ["Your GM gives you 0 to 3 at the end of a session, going by what the crew did. Every new permission or ability costs 1.", "Add one while you’ve got points here, and it takes the point off for you."] },
+  ceiling: { t: "How high a skill goes", to: "s-ceiling", say: ["No skill goes over 5 till your crew brings down its first mountain. Then it’s 7, then 9, then 10, and it’s the same for all of you.", "Anyone who’s already past it keeps what they’ve got."] },
   concept: { t: "Your concept", to: "s-concept", say: ["One line in your own words about who you are, like “a lightning-blooded runaway from a noble house”."] },
   start: { t: "How many to start with", to: "s-making", say: ["Six permissions, with 2 under any one skill at most, and one ability from a power if you want one."] },
   stamina: { t: "Stamina", to: "s-pools", say: ["What a blade, a fall, cold or a long chase comes off, and what you spend on physical actions.", "On 0, your physical skills are 1 lower and you can’t push them."] },
@@ -30,10 +30,10 @@ export const TIPS = {
   picks: { t: "Growing a power", to: "s-picks", say: ["Each ability costs 1 growth point and goes under a skill, which it makes 1 higher. You can have as many powers as you like.", "Your 1st, 3rd, 5th, 7th and 9th from one power bring an unlock with them."] },
   drives: { t: "What drives you", to: "s-in-the-moment", say: ["Go after your aspiration and you get half your Resolve back. Lose something for the sake of your vice and you get half your Focus back.", "Each of them works once a scene."] },
   help: { t: "Help", to: "s-help", say: ["A helper rolls against their own challenge. Each step they win adds one to yours. Each one they lose comes back at them, or at what you’re doing."] },
-  weapons: { t: "Weapons", to: "s-steps-buy", say: ["Every weapon has its own list of what your steps can buy, and each thing on it works so many times a roll. The sheet picks the list from the name, and you can change it on the item."] },
+  weapons: { t: "Weapons", to: "s-lists", say: ["Every weapon has its own list of what your steps can buy, and each thing on it works so many times a roll. The sheet picks the list from the name, and you can change it on the item."] },
   bound: { t: "The bound", to: "s-sum-bound", say: ["Calling one up costs 5 summons for each point of its challenge. It acts on its own every round, and its challenge works as its skill."] },
   host: { t: "Your host", to: "s-sum-use", say: ["Each summon you spend adds 1 to your d20, up to 20 and never past it. They last till the end of the scene."] },
-  traits: { t: "Traits", to: "s-shi-traits", say: ["A trait works as a permission on its skill, or as an item. It costs 2 from its pool and your action, or 4 and it doesn’t take your action."] },
+  traits: { t: "Traits", to: "s-shi-traits", say: ["A trait works as a permission or as an item, and the first one under a skill makes it 1 higher. It costs 2 from its pool and your action, or 4 and it doesn’t take your action."] },
   fury: { t: "Fury", to: "s-ber-fury", say: ["Every Stamina you spend gives you 1. Spend it on any physical action, 1 step each."] },
   foes: { t: "Foes", to: "s-foes", say: ["A challenge and one pool of hits. It’s out when they’re gone."] },
   telegraph: { t: "Telegraphs", to: "s-telegraphs", say: ["Say who it’s aimed at and what happens if nobody stops it. It shows up on that player’s phone with its challenge on it."] },

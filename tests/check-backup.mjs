@@ -1,19 +1,21 @@
-// The copy of every character and world from before the new rules
-// (migrations/0006): made from the real migrations, checked against what was
-// there, and put back with the SQL written at the top of that file.
+// The copies of every character and world from before each time the rules
+// changed (migrations/0006 and 0007): made from the real migrations, checked
+// against what was there, and put back with the SQL at the top of each file.
 // node tests/check-backup.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { sheetFor } from "../src/sheet/move.js";
-import { MISSED } from "../scripts/check-backup.mjs";
+import { COPIES, missed } from "../scripts/check-backup.mjs";
 
 let n = 0;
 const same = (a, b, say) => { assert.deepEqual(a, b, say); n += 1; };
 const dir = new URL("../migrations/", import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
 const read = (f) => readFileSync(new URL(f, dir), "utf8");
-const last = files.find((f) => f.startsWith("0006"));
+for (const [number, day] of COPIES) {
+const MISSED = missed([number, day]);
+const last = files.find((f) => f.startsWith(number));
 const db = new DatabaseSync(":memory:");
 db.exec("PRAGMA foreign_keys = ON; CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)");
 for (const f of files.filter((x) => x < last)) db.exec(read(f));
@@ -34,9 +36,9 @@ row("world", { campaignId: "c1", data: '{"places":["Harbour"]}', version: 3, upd
 db.exec(read(last));
 db.prepare("INSERT INTO d1_migrations (name) VALUES (?)").run(last);
 const get = (sql, ...a) => db.prepare(sql).all(...a).map((r) => ({ ...r }));
-same(get('SELECT userId, id, data, version FROM character_before_2026_12_24 ORDER BY 1, 2'), get("SELECT userId, id, data, version FROM character WHERE data IS NOT NULL ORDER BY 1, 2"), "every character, word for word");
-same(get("SELECT data FROM world_before_2026_12_24"), get("SELECT data FROM world"), "every world");
-same(get(MISSED), [{ characters: 0, broken: 0, worlds: 0 }], "the check the deploy runs says nothing's missing");
+same(get(`SELECT userId, id, data, version FROM character_before_${day} ORDER BY 1, 2`), get("SELECT userId, id, data, version FROM character WHERE data IS NOT NULL ORDER BY 1, 2"), "every character, word for word");
+same(get(`SELECT data FROM world_before_${day}`), get("SELECT data FROM world"), "every world");
+same(get(MISSED), [{ made: 1, characters: 0, broken: 0, worlds: 0 }], "the check the deploy runs says nothing's missing");
 
 // The SQL to put one back, off the top of the migration.
 const words = read(last).split("\n").filter((l) => l.startsWith("--   ")).map((l) => l.slice(5)).join("\n");
@@ -54,10 +56,11 @@ same(sheetFor(JSON.parse(back.data)).concept, sheetFor(ch).concept, "and it open
 row("character", { userId: "tam", id: "newer", data: "{}", version: 1, updatedAt: Date.now() * 2 });
 same([put(one, "tam", "newer"), put(one, "ana", ch.id), get("SELECT data FROM character WHERE id = 'newer'")[0].data], [0, 0, "{}"], "one that was never copied isn't touched");
 same([put(world, "c1"), get("SELECT data FROM world")[0].data], [1, '{"places":["Harbour"]}'], "and a world");
-same(get(MISSED), [{ characters: 0, broken: 0, worlds: 0 }], "a character made since isn't missing");
-db.exec("DELETE FROM character_before_2026_12_24 WHERE id = (SELECT id FROM character_before_2026_12_24 LIMIT 1)");
+same(get(MISSED), [{ made: 1, characters: 0, broken: 0, worlds: 0 }], "a character made since isn't missing");
+db.exec(`DELETE FROM character_before_${day} WHERE id = (SELECT id FROM character_before_${day} LIMIT 1)`);
 same(get(MISSED)[0].characters, 1, "and it can tell when one is");
 db.exec("DELETE FROM campaign");
 db.exec("DELETE FROM \"user\" WHERE id = 'tam'");
-same([get("SELECT * FROM world_before_2026_12_24").length, get("SELECT * FROM character_before_2026_12_24 WHERE userId = 'tam'").length], [0, 0], "ending a campaign or an account takes its copies too");
+same([get(`SELECT * FROM world_before_${day}`).length, get(`SELECT * FROM character_before_${day} WHERE userId = 'tam'`).length], [0, 0], "ending a campaign or an account takes its copies too");
+}
 console.log(`check-backup: ${n} checks passed`);

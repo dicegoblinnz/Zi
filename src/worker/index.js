@@ -12,6 +12,7 @@
 // ever gets what the crew sees of that campaign's live table (table.js).
 import { authFor, hit, originsOf, providersOf, seen } from "./auth.js";
 import { dropFromParty, showParty } from "./party.js";
+import { keepCore } from "../sheet/rules.js";
 import { changeWorld, showWorld } from "./world.js";
 import { getPicture, mapsEnd, putPicture } from "./maps.js";
 import { screenCode, screenRoute, tableEnd, tableLeft, tableRoute, tableScreenOff } from "./table.js";
@@ -165,6 +166,17 @@ async function putCharacter(request, env, user, id) {
   const v = b?.v;
   const data = b?.data;
   if (!Number.isInteger(v) || v < 0 || !data || typeof data !== "object" || Array.isArray(data) || data.id !== id || typeof data.crew !== "string") return fail(400, "That doesn’t look like a character.");
+  // An old page saving over a sheet that's moved on (keepCore in rules.js). It's
+  // told the version before, so the whole sheet comes back down to it next.
+  let behind = 0;
+  if (v > 0 && data.z && data.z.core !== 2) {
+    const have = await env.DB.prepare("SELECT data FROM character WHERE userId = ?1 AND id = ?2 AND data IS NOT NULL").bind(user.id, id).first();
+    const z = have && JSON.parse(have.data).z;
+    if (z?.core === 2) {
+      data.z = keepCore(z, data.z);
+      behind = 1;
+    }
+  }
   const text = JSON.stringify(data);
   if (text.length > MAX_TEXT) return fail(413, "That character’s too big to keep.");
   const now = Date.now();
@@ -176,7 +188,7 @@ async function putCharacter(request, env, user, id) {
   } else {
     row = await env.DB.prepare("UPDATE character SET data = ?3, version = version + 1, updatedAt = ?4 WHERE userId = ?1 AND id = ?2 AND version = ?5 RETURNING version").bind(user.id, id, text, now, v).first();
   }
-  if (row) return json({ v: row.version });
+  if (row) return json({ v: row.version - behind });
   const now2 = await env.DB.prepare("SELECT id, version, data FROM character WHERE userId = ?1 AND id = ?2").bind(user.id, id).first();
   return json(charJSON(now2 ?? { id, version: 0, data: null }), 409);
 }
@@ -435,16 +447,18 @@ async function download(env, user) {
     if (/no such table/i.test(String(err?.message))) return [{ results: [] }, { results: [] }];
     throw err;
   });
-  // The copy of each character from the day the new rules went up.
-  const before = await q("SELECT data FROM character_before_2026_12_24 WHERE userId = ?1").all().catch((err) => {
+  // The copies of each character from the days the rules changed.
+  const copies = (day) => q(`SELECT data FROM character_before_${day} WHERE userId = ?1`).all().catch((err) => {
     if (/no such table/i.test(String(err?.message))) return { results: [] };
     throw err;
   });
+  const [before, christmas] = [await copies("2026_12_24"), await copies("2026_12_25")];
   const out = {
     account: u.results[0] ?? null,
     signIns: accounts.results.map((a) => a.providerId),
     characters: chars.results.map((c) => JSON.parse(c.data)),
     charactersBeforeTheNewRules: before.results.map((c) => JSON.parse(c.data)),
+    charactersBefore25December: christmas.results.map((c) => JSON.parse(c.data)),
     campaigns: [...running.results.map((c) => ({ name: c.name, role: "GM", started: c.createdAt })), ...playing.results.map((c) => ({ name: c.name, role: "player", joined: c.joinedAt, playing: c.character ?? null }))],
   };
   return new Response(JSON.stringify(out, null, 2), { headers: { ...HEAD, "content-disposition": 'attachment; filename="zidara-account.json"' } });

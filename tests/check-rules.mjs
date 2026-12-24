@@ -112,6 +112,10 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
 {
   const s = make({ might: 2 }, { powers: [pick("shifter", 1)] });
   same([Boolean(R.growTrait(s, { t: "Claws", skill: "might", kind: "body" })), s.play.pools.stamina, R.levelIn(s, "might")], [true, 3, 3], "claws for 2 Stamina make Might 1 higher");
+  s.play.traits.push({ ...s.play.traits[0], id: "b" });
+  same(R.levelIn(s, "might"), 3, "a second trait on a skill doesn't raise it again");
+  s.play.traits.pop();
+  same(R.levelIn({ ...s, perms: { ...s.perms, might: Array(12).fill("x") } }, "might"), 11, "and one can take a full skill 1 past 10");
   same(R.growTrait(s, { t: "Wings", skill: "agility", kind: "body" }), null, "and 1 trait point's only 1 trait");
   R.newScene(s);
   same(s.play.traits, [], "gone at the end of the scene");
@@ -132,6 +136,15 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   same([z.perms.might, z.perms.attune, z.powers[0].picks, z.items[0].note, z.bonds[0].yours, z.vice, z.play.pools.stamina, z.play.once.vice], [["I can lift a cart"], ["I can hear the dead"], ["hurl", "bodyguard"], "Dad's", ["x"], "Cards", 1, true], "all of it's still there");
   same([z.moved.todo.map((x) => x.k), z.old[0].head], [["levels", "under", "points"], "Power"], "and there's a note about what's changed");
   same(R.normal(JSON.parse(JSON.stringify(z))), z, "once");
+}
+// The old page, left open on a phone, saves over a sheet that's moved on.
+{
+  const mine = R.normal({ core: 2, v: 1, growth: 2, falls: 1, story: [{ t: "I hold the line." }], perms: { might: ["a"] }, items: [{ t: "Thing", w: "sword" }], powers: [{ key: "berserker", picks: ["charge", "free-hit"], under: { charge: "might" } }, { key: "oracle", picks: ["glimpse"] }] });
+  const { core, growth, falls, story, ...rest } = mine;
+  const late = { ...rest, power: 1, perms: { ...mine.perms, might: ["a", "b"] }, items: [{ t: "Thing", note: "new" }], powers: [{ key: "berserker", picks: ["charge", "iron-hide"] }] };
+  const z = R.normal(R.keepCore(mine, late));
+  same([z.perms.might, z.items, z.powers[0].picks.sort(), z.powers.length], [["a", "b"], [{ t: "Thing", note: "new", w: "sword" }], ["charge", "free-hit", "iron-hide"], 1], "what they changed on it, and what it couldn't see");
+  same([z.core, z.growth, z.falls, z.story.map((x) => x.t), z.powers[0].under.charge, z.old], [2, 2, 1, ["I hold the line."], "might", []], "and the rest of the sheet's still there");
 }
 // What the GM and the table read is what the player's sheet took.
 for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got through, ${R.costOf({ ok: false, theirs })} off their pool`, `under by ${theirs} steps`);

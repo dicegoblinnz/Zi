@@ -2,9 +2,9 @@
 title: "Berserker"
 id: berserker
 slug: berserker
-order: 10
+order: 12
 partNumber: "Part II"
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 Every Stamina you spend comes back as Fury, and you spend that on hitting people too.
 
@@ -22,6 +22,12 @@ You swing and miss by 2. Push 1 Stamina for 1 step, which gives you 1 Fury, and 
 
 From your 3rd pick, having 3 or more Fury puts you in a **Rage**. Hits drain your Fury before your Stamina, and every Fury that soaks a hit is Fury you can't hit with, so it's a real choice. In Rage you can't retreat or hold back. When your Fury hits 0 the Rage ends, and you lose your next action.
 
+One blow can empty it, so check at the end of the round. If you've got some Fury back by then, you're still raging.
+
+:::trial
+Checking at the end of the round.
+:::
+
 ## Your Aura: Last stand {#s-ber-aura}
 
 Spend your [Aura](#aura) any time to fill your Fury to its maximum. That's all it does.
@@ -36,4 +42,8 @@ You can pay for every berserker ability in Stamina or Fury, one for one, and Sta
 
 {{menu berserker}}
 
-The berserker's getting more to do outside a fight. See [Still to come](#s-coming-powers).
+Execute works once on each foe in a scene. When you use Free hit, your defence die counts as a 1.
+
+:::trial
+Those last two.
+:::

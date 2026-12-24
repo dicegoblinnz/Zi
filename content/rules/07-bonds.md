@@ -2,9 +2,9 @@
 title: "Bonds"
 id: bonds
 slug: bonds
-order: 6
+order: 7
 partNumber: "Part I"
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 A **bond** is a line about something that happened between you and someone else, an NPC or another player's character. It isn't good or bad, it's just something that happened. *Jack saved my life* is a bond. So is *I killed Jack's little brother*.
 
@@ -39,7 +39,7 @@ Jack saved your life, so he'll lend you his horse. You killed his little brother
 
 ## Calling on a bond {#s-bond-call}
 
-It's free. Each session you can call on a bond as many times as its level, and each time you get +1 step on an action that touches that person, whether you're acting for them, with them or against them. A level 3 bond gives you three calls a session, and a level 1 bond gives you one.
+It's free. Each session you can call on a bond as many times as its level, and each time you're 1 step up on an action that touches that person, whether you're acting for them, with them or against them. A level 3 bond gives you three calls a session, and a level 1 bond gives you one.
 
 The GM can use a line in their column against you, to give that person 1 step against you.
 
@@ -51,10 +51,8 @@ The GM's use giving 1 step.
 
 Lines don't stay put. Three things move them.
 
-- **Shift:** the story turns a line around, good to bad or bad to good. It moves to the other column and depth stays the same. A friend you betrayed still knows you well, and that's what makes them dangerous.
-- **Awakening:** you redeem a line in their column. Something wakes in you for good, and you name it after that moment. It's another way your character grows. The line comes off the sheet.
+- **Flip:** the story turns a line around, good to bad or bad to good. It moves to the other column and depth stays the same. A friend you betrayed still knows you well, and that's what makes them dangerous.
+- **Awakening:** you redeem a line in their column. Something wakes in you for good, and you name it after that moment. It's another way your character grows, and [what it gives you](#s-awakening) is with the rest of how you grow. The line comes off the sheet.
 - **Last ask:** you cash in a line in your column for one favour they'd never normally give, like their sword, their secret or their life for yours. They do it, and the line comes off the sheet.
 
 Awakening and last ask both take a line away, so depth drops by one. That's the cost.
-
-What an awakening gives you is [still to come](#s-coming-growth).

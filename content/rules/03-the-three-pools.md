@@ -4,18 +4,18 @@ id: the-three-pools
 slug: stamina-focus-and-resolve
 order: 3
 partNumber: "Part I"
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 These three pools are what you spend to pay for abilities and push yourself, and they're also what gets hit when things go wrong. There's no separate health track.
 
 ## How big they are {#s-pools}
 
-Add up every permission under Body and that's your **Stamina**. Everything under Mind is your **Focus**, and everything under Soul is your **Resolve**.
+Every pool starts at 3 and goes up by 1 for each permission in its group. Body permissions go to your **Stamina**, Mind to your **Focus** and Soul to your **Resolve**. A new character sits around 4 to 6 in each. A hit can land 2 or 3 steps, so anything smaller would be gone in one blow, and this way a weak spot still feels weak.
 
-Every pool starts at 3 before you add your permissions, so a new character sits around 4 to 6 in each. A hit can land 2 or 3 steps, so anything smaller would be gone in one blow, and this way a weak spot still feels weak.
+Abilities raise your skills and leave your pools alone, so permissions are what keep you going and abilities are what you spend it on. A couple of powers add to a pool as well, and they say so.
 
 :::example
-Isolde has Presence 2 and Insight 1, plus Agility 1. With the 3 every pool starts on, her Resolve is 5, her Focus is 4 and her Stamina is 4.
+Isolde has 2 permissions under Presence, 1 under Insight and 1 under Agility. With the 3 every pool starts on, her Resolve is 5, her Focus is 4 and her Stamina is 4.
 :::
 
 ## Taking a hit {#s-hit}
@@ -47,17 +47,35 @@ When steps land on a pool that's already on 0, they spill into your other pools 
 
 ## Getting it back in the moment {#s-in-the-moment}
 
-Each of these works once a scene.
+Each of these works once a scene, and only when something's at stake.
 
-- **Catch your breath (Stamina):** spend your action and get back half your Stamina total.
-- **Take stock (Focus):** spend your action and ask the GM one question they have to answer truthfully. You get back half your Focus total, but you act last next round.
-- **Chase what drives you (Resolve):** act on your aspiration or give in to your vice, and get back half your Resolve total. Chasing your aspiration means taking the bigger risk. Giving in to your vice means the GM adds a complication.
+- **Stamina:** use your action to catch your breath, and get back half your Stamina.
+- **Focus:** lose something for the sake of your vice, and get back half your Focus.
+- **Resolve:** do something to chase your aspiration, and get back half your Resolve.
 
-Halves always round up, so half of 5 is 3.
+They're there every scene, so they should be easy to reach in a fight, at a dinner or on the road. It's half of what the pool holds when it's full, and halves round up, so half of 5 is 3.
+
+:::example
+Vesk can't walk past a locked door. The crew's running for the boat and she stops to pick one, and it costs her the head start they had. She gets half her Focus back.
+:::
+
+## What counts {#s-counts}
+
+**Your vice** counts if you can point at what you lost, and you'd rather have kept it. Small's fine: a coin, your place by the door, somebody's good mood. Points out of a pool, the price of an ability, or anything you can pick straight back up don't count.
+
+**Your aspiration** counts if you can finish the sentence *this gets me closer because* about something you could've skipped. It doesn't have to work, but thinking about it doesn't count. You ask, you go, you take, you tell someone.
+
+It can't be the same thing you did last scene, and nobody votes on it.
+
+Something's at stake when it could go badly for somebody. A scene ends when whatever's going on is settled, or you've left it behind.
+
+:::trial
+All of this section.
+:::
 
 ## Rest {#s-rest}
 
-A proper rest gets you back half of every pool on its own. To fill a pool all the way, answer one of its questions out loud, in character. You can't answer the same question two rests in a row, so the answers keep building your character and the crew.
+A proper rest gets you back half of every pool on its own. To fill a pool all the way, answer one of its questions out loud, in character. Everyone answers one question each at a rest, and you can't answer the same one two rests in a row, so the answers keep building your character and the crew.
 
 **Stamina**
 

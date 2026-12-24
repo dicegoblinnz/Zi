@@ -1,0 +1,60 @@
+---
+title: "On Trial and Still to Come"
+id: still-to-come
+slug: on-trial-and-still-to-come
+order: 17
+partNumber: "Part III"
+updated: 2026-12-25
+---
+These rules are new, and some of them aren't settled. Anything marked **On trial** in a chapter is there so you can play tonight, and it might change. Everything else is decided, apart from the gaps further down.
+
+## On trial {#s-trial}
+
+**The roll**
+
+- [Needing 3 a level](#s-cant) when it can't fight back, and what counts as fighting back.
+- [How a round goes](#s-round), with each foe rolling once, in the open.
+- [A blow doing 1 damage](#s-plain), and 1 back when you stop one with a step to spare.
+- [Comparing with each foe](#s-area) when you hit an area.
+
+**Your character**
+
+- [The nine skill names](#s-skills), and the whole skill [counting on every use](#s-permissions).
+- [Six permissions and one ability](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
+- [The threat picking](#s-hit) which pool a hit comes off, and [pushing](#s-push) from the pool of the skill's group.
+- [What counts](#s-counts) for your vice and your aspiration.
+- [Losing what you paid](#s-paying) when you miss, and [buying a point back](#s-left) with a step.
+- [A bond's level](#s-bond-level) being the bigger column, and [the GM's use](#s-bond-call) of a line giving 1 step.
+- [How helping works](#s-help).
+
+**Weapons and powers**
+
+- [Every weapon's list](#weapons), bar what the dagger's Cut and the sword's first three do.
+- [Make room and Open up](#s-menu), at 1 step each.
+- [Using abilities together](#s-combo).
+- The limit on [a summoner's bound](#s-sum-bound), and small limits on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
+
+**Growing**
+
+- [What a session's worth](#s-worth), [how a mountain's built](#s-mountain), [when the story changes you](#s-story) and [what an awakening gives you](#s-awakening).
+
+**Running it**
+
+- [How hard a challenge is](#s-challenge), [how many hits a foe's got](#s-foes), and [when it's a crowd](#s-crowds).
+- [A swing that goes wrong](#s-gm-steps) only costing you the steps, and [Reads your tricks](#s-reads).
+
+## A foe's natural 20 {#s-coming-20}
+
+You get an Aura when you roll one. What happens when a foe does isn't decided, so for now it's a 20 and nothing else.
+
+## Making a character {#s-coming-making}
+
+How you make one, and what you start with, gets its own session. Till then there's [a guide](#s-making).
+
+## More powers {#s-coming-powers}
+
+The summoner, oracle, berserker and shifter are ready, and more are being built.
+
+## Deep bonds {#s-coming-bonds}
+
+What makes a deep [bond](#bonds) with someone in the world worth chasing isn't written yet.

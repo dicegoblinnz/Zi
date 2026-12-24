@@ -2,9 +2,9 @@
 title: "Oracle"
 id: oracle
 slug: oracle
-order: 9
+order: 11
 partNumber: "Part II"
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 You've already seen how this goes, so you fix the roll after it's landed. Most of it runs on Focus, and every pick gives you more.
 
@@ -20,11 +20,19 @@ You swing and miss by 2. You spend 1 Focus after the roll, your 2 steps put you 
 
 ## Your Aura: rewind {#s-ora-aura}
 
-Spend your [Aura](#aura) to rewind to the start of the scene and play it again. Every pool and position goes back to how it was when the scene started, but the players keep everything they know now, so the second time round you know where the ambush is.
+Spend your [Aura](#aura) to rewind to the start of the scene and play it again. Every pool and position goes back to how it was when the scene started, and so do burns, deaths and bond lines. Auras and once-a-session uses don't come back. The players keep everything they know now, so the second time round you know where the ambush is. The foes roll fresh.
+
+:::trial
+The foes rolling fresh.
+:::
 
 ## Unlocks {#s-ora-unlocks}
 
 {{unlocks oracle}}
+
+:::trial
+Rerolling a foe's die only once a scene, and getting a Focus back once a roll and never off something weaker than you.
+:::
 
 ## The menu {#s-ora-menu}
 

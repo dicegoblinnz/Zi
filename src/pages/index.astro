@@ -24,7 +24,7 @@ const updated = book.updated
   ? new Date(book.updated).toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
   : null;
 ---
-<Base title="Zi’Dara" current="home" description="A tabletop roleplaying game where only the players roll. Make a character on your phone, or pick a ready-made one and play tonight.">
+<Base title="Zi’Dara" current="home" description="A tabletop roleplaying game about taking on something you can’t beat yet. Make a character on your phone, or pick a ready-made one and play tonight.">
   <script is:inline slot="head">
     // Someone who's been here before (a character on this phone, or signed in)
     // gets their characters and games first. Decided before anything paints.
@@ -84,17 +84,17 @@ const updated = book.updated
     <section class="hm-round frame" aria-labelledby="round-title">
       <div class="hm-round-copy">
         <h2 id="round-title">How a roll goes</h2>
-        <p>Only the players roll. It’s one d20 plus your bonus, against 3 times the challenge.</p>
-        <p>Every full 3 you’re over is a step for you, and a step is damage, or it pays for something your character can do. Every full 3 you’re under is a step for the GM.</p>
+        <p>You compare your skill with whatever you’re up against, and you both roll a d20. Whoever’s higher adds 3 for each level they’re ahead.</p>
+        <p>Every full 3 you’re over is a step for you, and steps do more damage, or pay for something your character can do. Every full 3 you’re under is a step for the GM.</p>
         <div class="hm-round-go">
           <a class="button" href="/learn/">Learn the rules</a>
           <a class="hm-more" href="/rules/three-scenes-played-through/">See three scenes played through</a>
         </div>
       </div>
       <figure class="card hm-roll" aria-labelledby="hm-roll-cap">
-        <p class="hm-roll-line"><span><b>14</b><small>on the die</small></span><i aria-hidden="true">+</i><span><b>9</b><small>his Might</small></span><i aria-hidden="true">=</i><span class="is-total"><b>23</b><small>his total</small></span></p>
-        <p class="hm-roll-line is-against"><span><b>15</b><small>the target, challenge 5</small></span></p>
-        <figcaption id="hm-roll-cap">Bram kicks in a locked door. He’s over by 8, so it’s open and he’s got 2 steps.</figcaption>
+        <p class="hm-roll-line"><span><b>13</b><small>Bram’s die</small></span><i aria-hidden="true">+</i><span><b>3</b><small>1 level ahead</small></span><i aria-hidden="true">=</i><span class="is-total"><b>16</b><small>his total</small></span></p>
+        <p class="hm-roll-line is-against"><span><b>9</b><small>the guard’s die</small></span></p>
+        <figcaption id="hm-roll-cap">Bram’s Might is 4 and the guard’s challenge is 3. He’s over by 7, so he lands it and he’s got 2 steps.</figcaption>
       </figure>
     </section>
 
