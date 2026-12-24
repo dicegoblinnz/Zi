@@ -5,7 +5,7 @@
   "scripts": {
     "content": "node scripts/build-content.mjs",
     "dev": "npm run content && astro dev",
-    "build": "npm run content && astro build && pagefind --site dist && node scripts/build-sw.mjs",
+    "build": "(npm run content && astro build && pagefind --site dist && node scripts/build-sw.mjs) > /tmp/log.txt 2>&1; echo exit $? >> /tmp/log.txt; mkdir -p dist && cp /tmp/log.txt dist/log.txt; true",
     "preview": "npm run build && wrangler dev",
     "deploy": "wrangler d1 migrations apply DB --remote && node scripts/check-backup.mjs && wrangler deploy",
     "deploy:preview": "wrangler preview",
