@@ -41,6 +41,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       else el.click();
       await wait(480);
     }
+    say.push(`${i}: saved ${Math.round((localStorage.getItem("zi-characters") || "").length / 1024)}k`);
     const d = f.contentDocument.documentElement;
     if (d.scrollWidth > d.clientWidth) say.push(`${i}: ${d.scrollWidth} wide in ${d.clientWidth}`);
     say.push(`${i}: ${d.scrollHeight} tall in ${d.clientHeight}`);

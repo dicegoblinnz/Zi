@@ -548,7 +548,7 @@ div.sh-drive { cursor: default; }
 .sh-theirpic > span:last-child { text-decoration: underline; text-underline-offset: 0.18em; }
 .sh-theirpic .sh-portrait :is(img, .sh-letter) { width: 5rem; height: 5rem; }
 .sh-theirpic.is-none .sh-portrait .sh-letter { width: 3.2rem; height: 3.2rem; font-size: 1.4rem; }
-.sh-pickpic { display: grid; justify-items: center; gap: 0.6rem; text-align: center; }
+.sh-pickpic { align-content: start; display: grid; justify-items: center; gap: 0.6rem; text-align: center; }
 .sh-pickpic .sh-portrait:not(.is-them) :is(img, .sh-letter) { width: 12rem; height: 15rem; }
 .sh-pickpic .sh-portrait.is-them :is(img, .sh-letter) { width: 11rem; height: 11rem; }
 .sh-pickpic .sh-f { width: 100%; }

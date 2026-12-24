@@ -161,7 +161,7 @@ function setPic(key, pic) {
     return false;
   }
   draw();
-  toast(pic ? "That’s their picture." : "The picture’s off.");
+  toast(pic ? "Picture saved." : "The picture’s off.");
   return true;
 }
 function toast(message, act = "") {
