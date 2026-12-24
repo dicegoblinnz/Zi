@@ -25,7 +25,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 **For GMs.** You roll for anything that fights back. There's a guide to [challenges](#s-challenge), [hits](#s-foes) and [crowds](#s-crowds).
 
-**Your characters.** Every one's moved to the new sheet by itself, with everything you wrote still on it. Your abilities are each under a skill, and you can move them. If you were past Power 1, the sheet has a note of it, so ask your GM how many growth points it's worth. You can put a picture on your character now, and on anyone you've got a bond with.
+**Your characters.** Every one's moved to the new sheet by itself, with everything you wrote still on it. Your abilities are each under a skill, and you can move them. If you were past Power 1, each level past the first is worth 1 growth point. The sheet has a note of how many you get, and you add them yourself under Skills. You can put a picture on your character now, and on anyone you've got a bond with.
 
 Plenty of this is still [on trial](#still-to-come).
 

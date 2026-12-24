@@ -137,6 +137,10 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   const z = R.normal(was);
   same([z.perms.might, z.perms.attune, z.powers[0].picks, z.items[0].note, z.bonds[0].yours, z.vice, z.play.pools.stamina, z.play.once.vice], [["I can lift a cart"], ["I can hear the dead"], ["hurl", "bodyguard"], "Dad's", ["x"], "Cards", 1, true], "all of it's still there");
   same([z.moved.todo.map((x) => x.k), z.old[0].head], [["levels", "under", "points"], "Power"], "and there's a note about what's changed");
+  const says = (was, points) => `You were at Power ${was}. There’s no Power number any more. Each level past the first is worth 1 growth point, so that’s ${points}. Add ${points === "1 point" ? "it" : "them"} yourself under Skills.`;
+  same(z.old[0].lines, [says(3, "2 points")], "and it's 1 growth point for each level past the first");
+  same([2, 3, 20].map((n) => R.oldLine(`You were at Power ${n}. There’s no Power number any more, so ask your GM how many growth points that’s worth.`)), [says(2, "1 point"), says(3, "2 points"), says(20, "19 points")], "a note saved before that was settled says it too");
+  same(R.oldLine("Dad’s axe"), "Dad’s axe", "and nothing else they've kept is touched");
   same(R.normal(JSON.parse(JSON.stringify(z))), z, "once");
 }
 // The old page, left open on a phone, saves over a sheet that's moved on.

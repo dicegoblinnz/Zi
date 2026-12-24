@@ -120,6 +120,18 @@ export function normal(raw = {}) {
   if (r.v && r.core !== 2) newCore(z, r);
   return z;
 }
+// What an old Power's worth: 1 growth point for each level past the first. The
+// player adds them. A note saved on 25 Dec before that was settled still says
+// to ask the GM, so it's put right as it's read and what's saved is left alone.
+const powerWas = (was) => {
+  const points = was - 1;
+  return `You were at Power ${was}. There’s no Power number any more. Each level past the first is worth 1 growth point, so that’s ${points === 1 ? "1 point. Add it" : `${points} points. Add them`} yourself under Skills.`;
+};
+export const oldLine = (line) => {
+  const was = Number(/^You were at Power (\d+)\. .*ask your GM/.exec(line)?.[1]);
+  return was > 1 ? powerWas(was) : line;
+};
+
 // A sheet saved on the rules of 24 Dec, before levels. Everything on it stays,
 // and its player's told what's different.
 function newCore(z, r) {
@@ -129,7 +141,7 @@ function newCore(z, r) {
   if (z.powers.some((p) => p.picks.length)) add("under");
   const was = clamp(r.power ?? 1, 1, 20);
   if (was > 1 && !z.old.some((x) => x.head === "Power")) {
-    z.old.push({ head: "Power", lines: [`You were at Power ${was}. There’s no Power number any more, so ask your GM how many growth points that’s worth.`] });
+    z.old.push({ head: "Power", lines: [powerWas(was)] });
     add("points");
   }
 }

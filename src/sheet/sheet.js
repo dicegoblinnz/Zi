@@ -221,7 +221,7 @@ export function makeSheet(d) {
   const TODO = {
     levels: { b: "Skills are levels now", t: "Each one starts at 0 and goes up by 1 for everything written under it, to 10 at most. There’s no Power number, and foes roll too.", go: ["can", "Have a look"] },
     under: { b: "Your abilities sit under skills", t: "Each one raises its skill by 1. We’ve put yours where they seem to fit, so move any you’d sooner have somewhere else.", go: ["power", "Check them"] },
-    points: { b: "Your old Power", t: "It’s written down under You, in From the old sheet. Ask your GM how many growth points it’s worth.", go: ["me", "See it", "old", "old"] },
+    points: { b: "Your old Power", t: "Each level past the first is worth 1 growth point. How many you get is under You, in From the old sheet, and you add them yourself under Skills.", go: ["me", "See it", "old", "old"] },
     skills: { b: "Where your permissions went", t: "We’ve put each one under the skill it seems to fit. Move any that landed wrong.", go: ["can", "Check them", "", "perms-edit"] },
     many: { b: "You’ve got more permissions than most", t: `New characters start with ${R.START_PERMS}. You’ve kept every one you had, so ask your GM if that’s fine.` },
     power: { b: "Pick a power", t: (x) => `The old archetypes are gone${x.say ? ` (you had ${esc(x.say)})` : ""}. There are four powers so far, and you can go without one.`, go: ["power", "See them", "", "more-powers"] },
@@ -244,7 +244,7 @@ export function makeSheet(d) {
   const afterRage = (z) => `<div class="sh-warn"><p><b>Your Rage is over.</b> ${z.play.after === "lose" ? "You lose your next action" : "Your next action’s 1 lower"}, unless you get some Fury back before the round’s over.</p><div class="sh-row">${btn(z.play.after === "lose" ? "I’ve lost it" : "I’ve taken it", "after-off")}</div></div>`;
   function oldCard(z) {
     if (!z.old.length) return "";
-    return fold("old", "From the old sheet", "", `<p class="sh-hint">The new rules have no place for this, so none of it does anything now. It’s here so you don’t lose it.</p><dl class="sh-old">${z.old.map((s) => `<dt>${esc(s.head)}</dt>${s.lines.map((l) => `<dd>${esc(l)}</dd>`).join("")}`).join("")}</dl>`);
+    return fold("old", "From the old sheet", "", `<p class="sh-hint">The new rules have no place for this, so none of it does anything now. It’s here so you don’t lose it.</p><dl class="sh-old">${z.old.map((s) => `<dt>${esc(s.head)}</dt>${s.lines.map((l) => `<dd>${esc(R.oldLine(l))}</dd>`).join("")}`).join("")}</dl>`);
   }
 
   const part = (id, title, body, tipKey = "", more = "") => `<section class="sh-part" id="sh-${id}"><div class="sh-h"><div><h2>${title}</h2>${tipKey ? tipOf(tipKey, `p-${id}`) : ""}</div>${more}</div>${body}</section>`;

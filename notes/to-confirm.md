@@ -39,7 +39,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 - **Making a character** guides to 6 permissions and 1 ability. It's a guide and nothing stops anyone.
 - **The GM's steps** can go on the story out of a fight.
 - **Someone already over the ceiling** keeps what they've got.
-- **A 24 Dec sheet that was past Power 1** has a note of it under *From the old sheet*, and its player's told to ask their GM how many growth points it's worth.
+- **A 24 Dec sheet that was past Power 1** has a note of it under *From the old sheet*. Mo settled on 25 Dec that it's 1 growth point for each level past the first, and the player adds them.
 - **An ability already picked** went under the skill that suits it, and its player can move it.
 - **Hurl, Blood for blood, Call more and Guard me** stay with anyone who'd picked them, and nobody else is offered them.
 - **Pushing** happens before you roll, for everyone but a berserker, and it can be more than 1 step.
