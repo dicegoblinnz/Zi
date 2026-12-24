@@ -54,11 +54,16 @@ const current = () => (view.name === "sheet" ? chars().find((c) => c.id === view
 const sheetOf = (ch) => (ch ? sheetFor(ch) : null);
 const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t && t !== "sheet" ? `&t=${t}` : ""}` : "/characters/");
 // One of the sheet's own places (its power, what they carry) from anywhere.
+// Leaving a roll goes back to the sheet it was opened from, so Back never has
+// a pile of the same page to get through.
 function toPlace(t, at = PLACES.includes(t) ? t : "") {
-  const url = href(view.id, at === t ? "" : t);
+  const url = href(view.id, PLACES.includes(t) ? "" : t);
+  const roll = view.tab === "roll";
   if (dialog.open) leaveDialog(url);
-  // A roll that's done isn't somewhere Back should land.
-  else goTo(url, { replace: view.tab === "roll" });
+  else if (roll && history.state?.roll && url === href(view.id)) {
+    ui.place = at;
+    return history.back();
+  } else goTo(url, { replace: roll, state: t === "roll" ? { roll: true } : null });
   if (at) showPlace(at);
 }
 const showPlace = (at) => app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "start" });
@@ -161,6 +166,7 @@ const sheet = makeSheet({
   open: (g) => openDialog(g), close: () => closeDialog(), dlg: () => dlg,
   toast: (m) => toast(m),
   tab: (t, at) => toPlace(t, at),
+  onRoll: () => view.name === "sheet" && view.tab === "roll",
   isOpen: (key) => ui.open.has(key), open_: (key) => ui.open.add(key),
   // The campaign they're playing in, at the foot of the sheet.
   camp(ch) {
@@ -312,6 +318,8 @@ function render() {
   const was = view.name === "sheet" ? levels() : null;
   paint(app, html());
   if (view.name === "sheet") settle(was);
+  // How tall the bar at the bottom is, so nothing hides behind it.
+  document.documentElement.style.setProperty("--dock", `${app.querySelector(".sh-dock")?.offsetHeight ?? 0}px`);
   camps.after(app);
   if (view.name === "world") world.after(app);
   live.watch(view.name === "sheet" ? live.campOf(current())?.id ?? null : ["camp", "look", "world"].includes(view.name) ? view.id : null);
@@ -406,9 +414,9 @@ function tidy(id) {
   chars().splice(chars().indexOf(ch), 1);
   store.save();
 }
-function goTo(url, { replace = false, from = null } = {}) {
+function goTo(url, { replace = false, from = null, state = null } = {}) {
   const same = new URL(url, location.href);
-  history[replace ? "replaceState" : "pushState"](from ? { from } : null, "", same.pathname + same.search);
+  history[replace ? "replaceState" : "pushState"](from ? { from } : state, "", same.pathname + same.search);
   route();
   scrollTo(0, 0);
 }
@@ -453,7 +461,7 @@ const ACT = {
   theme() { flipTheme(); render(); },
   close: () => closeDialog(),
   nav(el, e) { e.preventDefault(); goTo(el.getAttribute("href")); },
-  tab(el, e) { e.preventDefault(); toPlace(el.dataset.t); },
+  tab(el, e) { e.preventDefault(); if (el.dataset.show) ui.open.add(el.dataset.show); toPlace(el.dataset.t, el.dataset.at); },
   new: () => startNew(),
   play: (el) => playCrew(el.dataset.c),
   made() {
@@ -569,7 +577,12 @@ dialog.addEventListener("cancel", (e) => {
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) closeDialog();
 });
-addEventListener("popstate", () => (dialog.open ? closeDialog(true) : route()));
+addEventListener("popstate", () => {
+  if (dialog.open) return closeDialog(true);
+  route();
+  if (ui.place) showPlace(ui.place);
+  ui.place = "";
+});
 addEventListener("pagehide", () => {
   if (!ui.saveTimer) return;
   clearTimeout(ui.saveTimer);

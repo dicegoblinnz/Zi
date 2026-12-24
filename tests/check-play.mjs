@@ -95,6 +95,12 @@ async function player(who, o) {
     async roll(skill, ch, n, { mode = "act", own = false, before = null } = {}) {
       if (await page.$('#app [data-act="r-done"]')) await p.tap("r-done");
       else await p.tab("sheet");
+      // A roll they left half way is still there till it's finished with.
+      if (await page.$('#app [data-act="r-back"]')) {
+        await p.tap("r-back");
+        if (await page.$('#app [data-act="r-done"]')) await p.tap("r-done");
+        else await p.tab("sheet");
+      }
       await p.tap(mode === "defend" ? "defend" : "do-it");
       await p.tap("r-skill", { s: skill });
       await p.tap("r-ch", { n: ch });

@@ -16,7 +16,7 @@
 /* One column a person can read, with the bar that says what they've got left
    stuck to the bottom of the screen. */
 html.cc-full .companion:has(.sh-dock) { padding-bottom: 0; }
-html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 13rem; }
+html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock, 12rem) + 1rem); }
 .sheet:has(> .sh-dock) { display: flex; flex-direction: column; min-height: calc(100dvh - 0.25rem); padding-bottom: 0; }
 .sheet:has(> .sh-dock) > .sh-view { flex: 1; }
 .sh-view { padding: 1rem 0 2rem; }
@@ -73,11 +73,16 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 13rem; }
 .sh-both > * { flex: 1 1 0; }
 .sheet .sh-both .button { padding: 0.35rem 0.6rem; min-height: 52px; }
 .sheet .sh-dock .button { border-color: transparent; }
+/* companion.css sets every plain button's font, so these say theirs again. */
+:is(.sheet.sheet, .sh-dlg.sh-dlg) :is(.sh-seg, .sh-mk) button { font-weight: 700; }
+:is(.sheet.sheet, .sh-dlg.sh-dlg) .sh-step button { font-size: 1.5rem; line-height: 1; }
+.sheet.sheet :is(.sh-going > *, .sh-just > *, .sh-threat button) { font-weight: 600; font-size: 1rem; line-height: 1.25; }
+.sheet.sheet .sh-mk button { font-size: clamp(0.76rem, 3.4vw, 0.95rem); }
 .sh-both.is-roll > :first-child { flex: 2 1 0; }
 .sheet .sh-dock .button.is-coming { background: none; border: 1.5px solid var(--g-mind); color: var(--ink); }
 .sh-dock .sh-link { width: 100%; text-align: center; color: var(--ink); }
 .sheet :is(.sh-band, .sh-tabs, .sh-dock) :is(button, a, input):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 1px; }
-html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(9.8rem + env(safe-area-inset-bottom, 0px)); z-index: 11; }
+html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(var(--dock, 11rem) + 10px); }
 @media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.85rem; } }
 @media (max-height: 640px) { .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
 @media (min-width: 720px) { .sh-both { max-width: 30rem; } }

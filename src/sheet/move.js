@@ -175,7 +175,7 @@ export function moved(ch, put = place) {
   // The first Title's the concept, and any others are kept.
   const titles = o.titles.map((t) => t.text).filter(Boolean);
   z.concept = titles[0] || o.about || "";
-  z.about = o.about && !same(o.about, z.concept) ? o.about : "";
+  z.about = [o.pronoun, o.about && !same(o.about, z.concept) ? o.about : ""].filter(Boolean).join(". ");
   if (titles.length > 1) keep("Other Titles", titles.slice(1));
 
   const counts = {};
@@ -312,9 +312,16 @@ function placedAgain(ch, z) {
   for (const k of full) z.play.pools[k] = poolMax(z, k);
   return normal(z);
 }
+// The first characters moved across lost their pronouns, so one that's nowhere
+// on the sheet goes with the rest of what's kept from the old one.
+function withPronouns(ch, z) {
+  const p = z.moved ? said(obj(ch.build).pronoun, 20) : "";
+  if (p && !z.about.includes(p) && !z.old.some((x) => x.head === "Pronouns")) z.old.push({ head: "Pronouns", lines: [p] });
+  return z;
+}
 export function sheetFor(ch) {
   if (!ch || typeof ch !== "object") return null;
-  if (ch.z && typeof ch.z === "object") return placedAgain(ch, normal(ch.z));
+  if (ch.z && typeof ch.z === "object") return withPronouns(ch, placedAgain(ch, normal(ch.z)));
   const sig = sigFor(ch);
   const hit = seen.get(ch);
   if (hit?.sig === sig) return normal(hit.z);

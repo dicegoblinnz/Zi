@@ -30,7 +30,7 @@ export const SKILL_KEYS = Object.keys(SKILLS);
 export const POOLS = {
   stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Physical actions drop a step, and you can’t push them." },
   focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Mental actions drop a step, and you act before the telegraphs." },
-  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Power and channelling actions drop a step, and no Aura." },
+  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Power and channelling actions drop a step, and you can’t use Aura." },
 };
 export const POOL_KEYS = Object.keys(POOLS);
 export const groupOf = (skill) => GROUPS.find((g) => g.skills.includes(skill));
@@ -144,7 +144,7 @@ export const fresh = (o = {}) => normal({ power: 1, ...o });
 // after a session.
 export function tell(z, t, { n = "", k = "" } = {}) {
   const last = z.story.at(-1);
-  if (k && last?.k) {
+  if (k && last?.k && !last.own) {
     if (k === "session") Object.assign(last, { k, t: text(t, 400) });
     return last;
   }

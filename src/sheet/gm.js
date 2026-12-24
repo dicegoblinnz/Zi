@@ -22,7 +22,7 @@ export function makeLook({ esc, sheet }) {
       p.summons ? plural(p.summons, "summon") : "",
       ...p.bound.filter((b) => b.out).map((b) => `${b.name}, ${b.hits}/${b.max} hits`),
       p.fury ? `Fury ${p.fury}` : "", p.rage ? "in a Rage" : "",
-      ...p.traits.map((t) => t.t), p.copy ? "a copy of them’s out" : "",
+      ...p.traits.map((t) => t.t), p.copy ? "their copy’s out" : "",
     ].filter(Boolean);
   }
   // Each pool, their Aura and anything they've got going, in a line.

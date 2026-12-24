@@ -24,15 +24,15 @@ export const PLUGS = {
       if (!z.play.summons || room <= 0) return [];
       const next = v.over < 0 ? -v.over : R.STEP - (v.over % R.STEP);
       const can = Math.min(room, z.play.summons);
-      return [{ name: "Spend your summons", say: `You’ve got ${z.play.summons}. Each one’s 1 on the die, up to 20.${next > 1 && next <= can ? ` ${next} gets you ${v.over < 0 ? "there" : "another step"}.` : ""}`, buttons: `${next > 1 && next <= can ? btn(`Spend ${next}`, "r-summon", { n: next }) : ""}${btn("Spend 1", "r-summon", { n: 1 })}` }];
+      return [{ name: "Spend your summons", say: `You’ve got ${z.play.summons}. Each one adds 1 to your die, up to 20.${next > 1 && next <= can ? ` ${next} gets you ${v.over < 0 ? "there" : "another step"}.` : ""}`, buttons: `${next > 1 && next <= can ? btn(`Spend ${next}`, "r-summon", { n: next }) : ""}${btn("Spend 1", "r-summon", { n: 1 })}` }];
     },
   },
   oracle: {
     after(z, x, { btn }) {
       const out = [];
       // Foresight's once a roll, and Deeper sight's a second Focus on top of it.
-      if (R.unlocked(z, "oracle", 1) && !x.seen) out.push({ name: "Foresight", say: "You’ve already seen this.", gain: 2, buttons: btn("1 Focus", "r-foresight", {}, "", !R.canPay(z, "focus", 1)) });
-      if (x.seen === 1 && R.hasPick(z, "oracle", "deeper-sight")) out.push({ name: "Deeper sight", say: "Look again.", gain: 1, buttons: btn("1 Focus", "r-foresight", {}, "", !R.canPay(z, "focus", 1)) });
+      if (R.unlocked(z, "oracle", 1) && !x.seen) out.push({ name: "Foresight", say: "You’ve already seen this, so you fix the roll.", gain: 2, buttons: btn("1 Focus", "r-foresight", {}, "", !R.canPay(z, "focus", 1)) });
+      if (x.seen === 1 && R.hasPick(z, "oracle", "deeper-sight")) out.push({ name: "Deeper sight", say: "Spend a second Focus on it.", gain: 1, buttons: btn("1 Focus", "r-foresight", {}, "", !R.canPay(z, "focus", 1)) });
       if (R.unlocked(z, "oracle", 5)) out.push({ name: "Roll it again", say: "1 from each pool.", buttons: btn("Reroll", "r-again", {}, "", !R.POOL_KEYS.every((k) => R.canPay(z, k, 1))) });
       return out;
     },

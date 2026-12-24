@@ -102,7 +102,7 @@ export function makeRoll(X) {
     if (!r.skill) return "";
     const foes = d.live.foes(ch);
     return `<div class="sh-against"><h3 class="sh-ask">How hard is it? ${tipOf("challenge")}</h3>
-      <div class="sh-chs" role="group" aria-label="Challenge">${Array.from({ length: R.MAX_CHALLENGE }, (_, i) => { const g = given(z, { ch: i + 1 }); const say = g.sure ? "no roll" : g.need > 20 ? "past 20" : `${Math.max(1, g.need)}+`; return `<button type="button" ${act("r-ch", { n: i + 1 })} aria-pressed="${r.ch === i + 1}" aria-label="Challenge ${i + 1}, ${g.sure ? "no roll needed" : g.need > 20 ? "past what a 20 gets you" : `you need ${Math.max(1, g.need)} or more`}"${g.need > 20 && !g.sure ? ' class="is-far"' : ""}><b>${i + 1}</b><small>${say}</small></button>`; }).join("")}</div>
+      <div class="sh-chs" role="group" aria-label="Challenge">${Array.from({ length: R.MAX_CHALLENGE }, (_, i) => { const g = given(z, { ch: i + 1 }); const say = g.sure ? "no roll" : g.need > 20 ? "too hard" : `${Math.max(1, g.need)}+`; return `<button type="button" ${act("r-ch", { n: i + 1 })} aria-pressed="${r.ch === i + 1}" aria-label="Challenge ${i + 1}, ${g.sure ? "no roll needed" : g.need > 20 ? "past what a 20 gets you" : `you need ${Math.max(1, g.need)} or more`}"${g.need > 20 && !g.sure ? ' class="is-far"' : ""}><b>${i + 1}</b><small>${say}</small></button>`; }).join("")}</div>
       ${foes.length ? `<div class="sh-row sh-foepick" role="group" aria-label="Against">${foes.map((f) => btn(`${esc(f.name)} <small>${f.c}</small>`, "r-ch", { n: f.c })).join("")}</div>` : ""}</div>`;
   }
   // Everything they can put on it. Each one says what it is and what it does
@@ -119,13 +119,13 @@ export function makeRoll(X) {
     const on = r.open || r.more || rest.some((x) => r.add[x.key]);
     return `<div class="sh-extras"><h3 class="sh-ask">Put more into it</h3>
       <div class="sh-line"><div><span>Push it ${tipOf("push")}<small>${can ? r.ch ? `1 ${R.POOLS[pool].name}. ${does(given(z, { push: r.push + 1 }))}` : `1 ${R.POOLS[pool].name} each, for +3` : "Your Stamina’s on 0, so you can’t push this"}</small></span></div>${step(r.push, "r-push", {}, { hi: can ? 20 : 0, name: "Steps pushed" })}</div>
-      ${calls.map((b) => { const on = r.bond === b.id; const t = b.yours.at(-1) ?? b.theirs.at(-1) ?? ""; return `<button type="button" class="sh-because" ${act("r-bond", { id: b.id })} aria-pressed="${on}"><span><b>Because of ${esc(b.who)}</b> ${esc(bare(t))}.</span><small>${on ? "+3, on it" : r.ch ? does(given(z, { bond: b.id })) : "+3 on it"}. ${plural(R.callsLeft(b), "call")} left</small></button>`; }).join("")}
-      ${calls.length ? `<p class="sh-hint">For something that touches that person. ${tipOf("level", "level-r")}</p>` : ""}
+      ${calls.map((b) => { const on = r.bond === b.id; const t = b.yours.at(-1) ?? b.theirs.at(-1) ?? ""; return `<button type="button" class="sh-because" ${act("r-bond", { id: b.id })} aria-pressed="${on}"><span><b>Because of ${esc(b.who)}</b> ${esc(bare(t))}.</span><small>${on ? "+3 added" : r.ch ? does(given(z, { bond: b.id })) : "+3 on it"}. ${plural(R.callsLeft(b), "call")} left</small></button>`; }).join("")}
+      ${calls.length ? `<p class="sh-hint">Only when what you’re doing involves them. ${tipOf("level", "level-r")}</p>` : ""}
       ${list.filter((x) => x.power).map(row).join("")}
       ${n.base ? `<h4 class="sh-ask">Which pool pays? ${tipOf("will")}</h4><div class="sh-seg" role="group" aria-label="Which pool pays">${R.POOL_KEYS.map((k) => `<button type="button" ${act("r-from", { k })} aria-pressed="${from === k}">${n.base * (k === pool ? 1 : 2)} ${R.POOLS[k].name}</button>`).join("")}</div>` : ""}
       <details class="sh-more" data-open="r-extra"${d.isOpen("r-extra") || on ? " open" : ""}><summary>More you can do<small>${rest.map((x) => esc(z.names[x.key] || x.name)).join(", ")}, help</small></summary>
       ${rest.map(row).join("")}
-      <button type="button" class="sh-because" ${act("r-open")} aria-pressed="${r.open}"><span><b>A friend opened them up</b></span><small>${r.open ? "+3, on it" : r.ch ? does(given(z, { open: true })) : "+3 on it"}</small></button>
+      <button type="button" class="sh-because" ${act("r-open")} aria-pressed="${r.open}"><span><b>A friend opened them up</b></span><small>${r.open ? "+3 added" : r.ch ? does(given(z, { open: true })) : "+3 on it"}</small></button>
       <div class="sh-line"><div><span>Anything else ${tipOf("help")}<small>Steps from a friend helping, or against you</small></span></div>${step(r.more, "r-more", {}, { lo: -9, hi: 20, name: "Steps from anywhere else" })}</div></details></div>`;
   }
 
@@ -146,14 +146,14 @@ export function makeRoll(X) {
     if (!r.skill || !r.ch) return `<div class="sh-go"><p>${r.skill ? "Your GM says how hard it is. Tap the number." : "Pick a line, or a skill."}</p></div>`;
     const { n, short, roll } = count(z);
     const spend = [n.fury ? `${n.fury} Fury` : "", ...R.POOL_KEYS.map((k) => (n[k] ? `${n[k]} ${R.POOLS[k].name}` : ""))].filter(Boolean).join(" and ");
-    const why = roll.parts.map(([a, x]) => `${esc(a)} ${sign(x)}`).join(", ");
+    const why = roll.parts.map(([a, x]) => `${sign(x)} from ${esc(a === "Help" ? "bonds and help" : /^(Power|\w+) \d+$/.test(a) ? a.replace(/ \d+$/, "") : a.charAt(0).toLowerCase() + a.slice(1))}`).join(", ");
     const say = short ? `You haven’t got the ${short === "fury" ? "Fury" : R.POOLS[short].name} for that. Take something off, or pay another way.`
       : roll.sure ? "You’re good enough that you don’t roll." : roll.need > 20 ? "Even a 20 won’t get there. Put more into it, or try something else." : `You need ${an(Math.max(1, roll.need))} or more.`;
     const other = btn(ownDie ? "Roll it here" : "My own dice", "r-die", {}, "is-coming");
     const go = roll.sure ? btn("I just do it", "r-sure", {}, "primary is-wide", Boolean(short))
       : ownDie ? `<form class="sh-add" data-form="r-real"><input name="n" type="number" inputmode="numeric" min="1" max="20" required aria-label="What your d20 came up" placeholder="Your d20"${short ? " disabled" : ""}><button class="button primary"${short ? " disabled" : ""}>That’s my roll</button>${other}</form>`
         : `<div class="sh-both is-roll">${btn("Roll the d20", "r-go", {}, "primary", Boolean(short))}${other}</div>`;
-    return `<div class="sh-go"><p${short ? ' class="is-short"' : ""}><b>${say}</b>${spend && !short ? ` It costs ${spend}, hit or miss.` : ""} <small>${why}, against ${roll.target}.</small></p>${go}</div>`;
+    return `<div class="sh-go"><p${short ? ' class="is-short"' : ""}><b>${say}</b>${spend && !short ? ` It costs ${spend}, hit or miss.` : ""} <small>You’ve got ${why}, against ${roll.target}.</small></p>${go}</div>`;
   }
 
   // ------------------------------------------------------------ how it landed
@@ -190,15 +190,15 @@ export function makeRoll(X) {
     const paid = x.paid.length ? `${v.ok ? "Paid for: " : "Paid and gone: "}${x.paid.map(esc).join(", ")}.` : "";
     return `<section class="sh-out${v.ok ? "" : " is-bad"}${defend ? " is-defend" : ""}"><h2 class="sr-only">How it went</h2>${face}<p class="sh-told" role="status">${esc(mine?.t ?? lineNow())}</p>
       ${marks ? `<p class="sh-marks${v.ok ? "" : " is-gm"}" aria-hidden="true">${"<i></i>".repeat(Math.min(12, marks))}</p>` : ""}
-      ${says ? `<p class="sh-says">${says}</p>` : ""}<p class="sh-hint">${sum} ${paid} <button type="button" class="sh-link" ${act("told", { id: x.sid })}>Change the words</button></p>${aura}
-      ${!defend && !v.ok && v.theirs && !x.taken ? `<div class="sh-row">${btn("They’re taking it off a pool", "hit", { n: v.theirs, k: R.poolFor(r.skill) })}</div>` : ""}
+      ${says ? `<p class="sh-says">${says}</p>` : ""}<p class="sh-hint">${sum} ${paid} ${mine ? `<button type="button" class="sh-link" ${act("told", { id: x.sid })}>Change the words</button>` : ""}</p>${aura}
+      ${!defend && !v.ok && v.theirs && !x.taken ? `<div class="sh-row">${btn("My GM takes it off a pool", "hit", { n: v.theirs, k: R.poolFor(r.skill) })}</div>` : ""}
       ${later(z, v)}${v.ok ? spends(z, left) : ""}</section>`;
   }
   function resultDock(z) {
     const v = now();
     const owed = r.mode === "defend" && !v.ok && !r.res.taken;
     const n = R.costOf(v);
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>It hits something else</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Take it off another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode === "defend" ? "Back to me" : "Done", "r-done", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 
@@ -211,6 +211,7 @@ export function makeRoll(X) {
     if (!out.length) return "";
     return `<div class="sh-do"><h3>${v.ok ? "You can still add to it" : "It’s not over yet"}</h3><ul class="sh-list">${out.map((o) => `<li><div><b>${o.name}</b><small>${o.say}${o.gain && !o.off ? ` ${plural(o.gain, "step")}, ${ends(o.gain)}.` : ""}</small></div><div class="sh-row">${o.buttons}</div></li>`).join("")}</ul></div>`;
   }
+  const canSpend = (z, left) => spends(z, left).split("<button").slice(1).some((x) => !x.slice(0, x.indexOf(">")).includes(" disabled"));
   // What the steps you've won can buy besides damage.
   function spends(z, left) {
     const out = [];
@@ -259,10 +260,11 @@ export function makeRoll(X) {
     if (r.res.logged) z.play.log[0] = { t, n: "" };
     else z.play.log = [{ t, n: "" }, ...z.play.log].slice(0, R.MOST.log);
     r.res.logged = true;
-    const facts = `${n}${r.res.paid.length ? `. ${cap(r.res.paid.join(", "))}` : ""}`;
+    const facts = `${n}${r.res.lost ? `. Lost ${r.res.lost}` : ""}${r.res.paid.length ? `. ${cap(r.res.paid.join(", "))}` : ""}`;
     const was = z.story.find((s) => s.id === r.res.sid);
-    if (!was) r.res.sid = R.tell(z, lineNow(), { n: facts }).id;
-    else Object.assign(was, { n: facts }, was.own ? {} : { t: lineNow() });
+    // One they've taken out stays out.
+    if (!r.res.sid) r.res.sid = R.tell(z, lineNow(), { n: facts }).id;
+    else if (was) Object.assign(was, { n: facts }, was.own ? {} : { t: lineNow() });
   };
   // Something bought after the die landed.
   const after = (label, fn) => {
@@ -281,6 +283,7 @@ export function makeRoll(X) {
     // Off the sheet: a line of theirs, a skill, or neither yet.
     "do-line"(el) { own(); r = blank({ skill: el.dataset.s, line: el.dataset.t }); d.tab("roll"); },
     "roll-skill"(el) { own(); r = blank({ skill: el.dataset.s }); d.tab("roll"); },
+    "r-back"() { d.tab("roll"); },
     "do-it"() { own(); r = blank(); d.tab("roll"); },
     defend() { own(); r = blank({ mode: "defend" }); d.tab("roll"); },
 
@@ -355,19 +358,26 @@ export function makeRoll(X) {
     answer(t) { own(); r = blank({ mode: "defend", ch: t.c, tele: t, threat: t.pool ?? "stamina" }); d.tab("roll"); },
     // Words typed on the roll, which nothing's redrawn for.
     words(v) { r.words = String(v).replace(/\s+/g, " ").slice(0, 160); },
-    going: () => r.res || r.skill || r.words,
+    // Something they left half way through, or landed and haven't finished with.
+    going(z) {
+      own();
+      if (r.res) return Boolean((r.mode === "defend" && !now().ok && !r.res.taken) || later(z, now()) || (now().ok && canSpend(z, now().steps - r.res.spent)));
+      return Boolean(r.words || r.push || r.bond || r.open || r.more || Object.keys(r.add).length);
+    },
     // It's come off a pool, so the line says so. False when it wasn't this
     // roll's.
     took(z, lost) {
-      if (!r.res || r.res.taken || now().ok) return false;
+      own();
+      if (!d.onRoll() || !r.res || r.res.taken || now().ok || (r.mode !== "defend" && !now().theirs)) return false;
       Object.assign(r.res, { taken: true, lost });
       note(z);
       return true;
     },
     // What Undo puts back, since a roll's on the screen and not on the sheet.
-    keep: () => structuredClone(r),
+    keep: () => { own(); return structuredClone(r); },
     now: () => now(),
-    put(was) { r = was ?? blank(); },
+    // Words typed since aren't something Undo takes back.
+    put(was) { own(); const { words } = r; const typing = !r.res && !was?.res; r = was ?? blank(); if (typing) r.words = words; },
     clear() { r = blank(); },
   };
 }
