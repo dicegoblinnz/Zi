@@ -28,8 +28,8 @@ export const SKILLS = {
 };
 export const SKILL_KEYS = Object.keys(SKILLS);
 export const POOLS = {
-  stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Physical actions drop a step, and you can’t push them." },
-  focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Mental actions drop a step, and you act before the telegraphs." },
+  stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Your physical skills are 1 lower, and you can’t push them." },
+  focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Your mental skills are 1 lower, and you act before the telegraphs." },
   resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Channel and anything you do with your power is 1 lower, and you can’t use Aura." },
 };
 export const POOL_KEYS = Object.keys(POOLS);
