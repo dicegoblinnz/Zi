@@ -15,7 +15,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 **Getting it back.** Your action's for Stamina, your vice is for Focus and your aspiration's for Resolve, once a scene each. Take stock is gone. See [getting it back](#s-in-the-moment).
 
-**Weapons.** Every one has [its own list](#weapons) of what your steps can buy. Harder's gone, because your list does that now. [Everyone's menu](#s-menu) is Make room (it was called Shift) and Open up.
+**Weapons.** Every one has [its own list](#s-lists) of what your steps can buy. Harder's gone, because your list does that now. [Everyone's menu](#s-menu) is Make room (it was called Shift) and Open up.
 
 **Growing.** Your crew picks a mountain and pulls it apart. You get 0 to 3 [growth points](#s-points) a session for what you did to it, each one's a new permission or ability, and there's [a ceiling](#s-ceiling) on your skills that lifts when a mountain falls.
 

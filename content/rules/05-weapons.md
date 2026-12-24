@@ -19,7 +19,7 @@ Vesk gets her knife in and she's over by 7, so she's got 2 steps. Cut's 1 step f
 :::
 
 :::trial
-The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2 steps, are decided. So is every weapon having its own list. The rest of this chapter's on trial.
+The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2 steps, are decided. So is every weapon having its own list. The rest is on trial.
 :::
 
 ## In your hands {#s-melee}
@@ -44,6 +44,10 @@ The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2
 
 {{weapon claws}}
 
+:::trial
+Everything here but the dagger's Cut and the sword's Cut, Cut again and Run them through.
+:::
+
 ## From further away {#s-ranged}
 
 {{weapon bow}}
@@ -54,6 +58,10 @@ The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2
 
 {{weapon element}}
 
+:::trial
+All four lists.
+:::
+
 ## Without a weapon {#s-unarmed}
 
 {{weapon reach}}
@@ -63,3 +71,7 @@ The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2
 {{weapon digging}}
 
 If your skill's as high as a case's challenge you don't roll, so you've got no steps to spend. Each new place you look takes 3 hits off it instead.
+
+:::trial
+All of this section.
+:::
