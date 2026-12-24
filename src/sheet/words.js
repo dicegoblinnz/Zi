@@ -35,7 +35,8 @@ export function told(words) {
 // What they typed, as a sentence that starts with I.
 export const said = (words) => {
   const t = bare(words);
-  return !t || /^(I\b|I['’])/.test(t) ? t : /^[A-Z]/.test(t) && !told(t) ? t : `I ${low(t)}`;
+  // A capital on a word that isn't something you do could be a name.
+  return !t || /^(I\b|I['’])/.test(t) ? t : /^[A-Z]/.test(t) && !past(t.match(/^\w+/)[0].toLowerCase()) ? t : `I ${low(t)}`;
 };
 
 // How each skill stops something that's coming at you: to do, done.

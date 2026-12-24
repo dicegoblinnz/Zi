@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gotSaid } from "../src/table/round.js";
+import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
+import { lineFor, told } from "../src/sheet/words.js";
 
 let n = 0;
 const same = (a, b, say) => { assert.deepEqual(a, b, say); n += 1; };
@@ -128,10 +130,31 @@ for (const theirs of [0, 1, 2]) same(gotSaid({ ok: false, theirs }), `It got thr
 for (const bad of [null, 1, "x", [], { perms: 3, powers: "x", bonds: [null, {}], items: [1, null], play: { pools: 9, traits: [{}], bound: "x" } }]) R.normal(bad);
 same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ concept: "x" }), "tidying twice changes nothing");
 
+// Their story: what they did in their own words, and never more than that.
+{
+  const at = (o, die, skill = "attune") => lineFor({ skill, v: R.resultOf({ die, bonus: 9, target: 15 }), ...o });
+  same(at({ words: "I ask the dead librarian who lit it" }, 12), "I asked the dead librarian who lit it. 2 steps to spare.", "their words, done");
+  same(at({ words: "grab the rope" }, 2), "I tried to grab the rope. 1 step short.", "their words, not done");
+  same(at({ words: "Jump down and pull him back" }, 6), "I jump down and pull him back. It worked. Exactly enough.", "two things at once stay as they were typed");
+  same(told("I florble the wotsit"), null, "a word it doesn't know is left alone");
+  same(at({ line: "I can speak with the recently dead" }, 5), "I can speak with the recently dead, but not this time. Just short.", "no words, so it's their permission");
+  same(at({ mode: "defend", who: "The champion", lost: "2 Stamina" }, 2, "agility"), "The champion came at me. I tried to dodge it. 1 step short. It cost me 2 Stamina.", "something that got through");
+  const z = R.fresh({ story: [{ t: "One" }, 3, {}, { t: "Two", n: "Might", own: 1, k: "nope" }, { k: "scene" }] });
+  same(z.story.map((x) => [x.t, x.n ?? "", x.k ?? "", x.own ?? false]), [["One", "", "", false], ["Two", "Might", "", true], ["", "", "scene", false]], "a story's tidied, not lost");
+  R.tell(z, "", { k: "scene" });
+  R.tell(z, "Christmas", { k: "session" });
+  R.tell(z, "Three");
+  same([z.story.length, R.thisScene(z).map((x) => x.t)], [4, ["Three"]], "two breaks in a row are one");
+  for (let i = 0; i < 300; i += 1) R.tell(z, `Line ${i}`);
+  same([z.story.length, z.story.at(-1).t], [R.MOST.story, "Line 299"], "the newest are kept");
+}
+// A power with nothing of its own on the sheet yet still works.
+same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
+
 // Every power's got ten on its menu and an unlock at each of 1, 3, 5, 7 and 9.
 for (const p of R.POWERS) same([p.menu.length, p.unlocks.map((u) => u.at), new Set(p.menu.map((m) => m.key)).size], [10, [1, 3, 5, 7, 9], 10], p.name);
 // And no em dashes, semicolons or exclamation marks in the words people read.
-for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js"]) {
+for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js", "src/sheet/words.js", "src/sheet/plugs.js"]) {
   const t = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   same(/—/.test(t), false, `${f} has an em dash`);
 }

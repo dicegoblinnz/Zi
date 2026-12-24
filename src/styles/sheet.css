@@ -112,7 +112,7 @@ div.sh-drive { cursor: default; }
 .sh-can i { font: 500 0.93rem/1 var(--body); color: var(--muted); }
 .sh-can b { font-weight: 700; }
 .sh-can button:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.sh-can button[aria-pressed="true"] { padding-left: 0.8rem; box-shadow: inset 5px 0 0 var(--ink); background: var(--panel); }
+.sh-can button[aria-pressed="true"] { padding-inline: 0.8rem 0.6rem; box-shadow: inset 5px 0 0 var(--ink); background: var(--panel); }
 .sh-can.is-stop span b + * { font-weight: 400; }
 .sh-tag { flex: none; color: var(--g); font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sh-just { display: flex; flex-wrap: wrap; gap: 6px; }

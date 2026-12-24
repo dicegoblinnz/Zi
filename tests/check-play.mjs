@@ -56,13 +56,20 @@ async function player(who, o) {
       const sel = `[data-act="${act}"]${Object.entries(more).map(([k, v]) => `[data-${k}="${v}"]`).join("")}`;
       const box = (await page.$(dlg)) && !["undo"].includes(act) ? dlg : "#app";
       try {
-        await page.locator(`${box} ${sel}`).first().click();
+        const el = page.locator(`${box} ${sel}`).first();
+        // Inside something folded away, they'd tap that open first.
+        await el.evaluate((x) => { for (let f = x.closest("details:not([open])"); f; f = f.parentElement.closest("details:not([open])")) f.open = true; });
+        await el.click();
       } catch (err) {
         throw new Error(`${who} couldn't tap ${sel} in ${box}: ${process.env.DBG ? err.message : err.message.split("\n")[0]}`);
       }
       await page.waitForTimeout(30);
     },
-    tab: (t) => p.tap("tab", { t }),
+    // Power, bonds and gear are places on the one page now, so they're all it.
+    async tab(t) {
+      if (await page.$('#app .cc-back[data-act="tab"]')) await p.tap("tab", { t: "sheet" });
+      await p.tap("tab", { t: ["power", "bonds", "gear"].includes(t) ? "sheet" : t });
+    },
     async type(sel, v) { await page.fill(`${(await page.$(dlg)) ? dlg : "#app"} ${sel}`, String(v)); },
     async send(form, words = {}) {
       const box = (await page.$(dlg)) ? dlg : "#app";
@@ -86,12 +93,14 @@ async function player(who, o) {
     },
     // Roll a skill at a challenge with the d20 on n, or your own die typed in.
     async roll(skill, ch, n, { mode = "act", own = false, before = null } = {}) {
-      await p.tab("roll");
       if (await page.$('#app [data-act="r-done"]')) await p.tap("r-done");
-      await p.tap("r-mode", { m: mode });
+      else await p.tab("sheet");
+      await p.tap(mode === "defend" ? "defend" : "do-it");
       await p.tap("r-skill", { s: skill });
       await p.tap("r-ch", { n: ch });
       if (before) await before();
+      // Whichever way this phone was rolling last time, it stays that way.
+      if (Boolean(await page.$('#app form[data-form="r-real"]')) !== own) await p.tap("r-die");
       if (own) return p.send("r-real", { n });
       await p.dice([n, 20]);
       await p.tap("r-go");
@@ -122,7 +131,7 @@ const make = async (p, name, power, picks) => {
   await p.page.waitForSelector(".sh-tabs");
   if (power) {
     await p.tab("power");
-    p.same(await p.page.getAttribute(".sh-hint a", "href"), `/rules/${power}/`, "Read the rules goes to the power's own chapter");
+    p.same(await p.page.getAttribute("#sh-power .sh-hint a", "href"), `/rules/${power}/`, "Read the rules goes to the power's own chapter");
     await p.tab("sheet");
   }
 };
@@ -173,10 +182,10 @@ const PLAY = {
     await p.look("the sheet");
     // A roll with everything on it: pushed twice, Harder off the roll, on a bond.
     await p.roll("agility", 6, 9, { before: async () => {
-      await page.click("#app details[data-open='r-add'] > summary");
+      await page.click("#app details[data-open='r-extra'] > summary");
       await p.tap("r-push", { by: 1 }); await p.tap("r-push", { by: 1 });
       await p.tap("r-add", { k: "harder", w: "off" });
-      await page.selectOption("#r-bond", { index: 1 });
+      await p.tap("r-bond");
       await p.look("a roll with extras");
     } });
     // Power 1 (3), Agility 2 permissions (6), +6 pushed, -3 Harder, +3 bond = +15, and 9 is 24 on 18: 2 steps.
@@ -187,12 +196,17 @@ const PLAY = {
     p.same(pools(z), [4, 4, 5], "pushing costs 2 Stamina");
     p.same(z.bonds[0].used, 1, "the bond's call is used");
     await p.look("a good roll");
+    // It's in her story, in her words, and she can change them.
+    p.same(z.story.map((x) => x.t), ["I used Agility. It worked. 2 steps to spare."], "the roll's a line in her story");
+    await p.tap("told");
+    await p.send("told", { t: "I came over the rooftops for him" });
+    await p.closed("changing a line");
+    p.same((await p.z()).story.map((x) => [x.t, x.own]), [["I came over the rooftops for him", true]], "her own words");
     // The other five skills' pools, a hit that spills, and out of the scene.
     await p.roll("reason", 5, 2, { own: true });
     // +3 and 2 is 5 against 15: 10 under, 3 steps.
-    await p.has("the GM gets 3 steps", "a bad miss");
+    await p.has("your GM gets 3 steps", "a bad miss");
     await p.tap("r-done");
-    await p.tab("sheet");
     const was = await p.z();
     await p.tap("hit");
     for (let i = 0; i < 5; i++) await p.tap("hit-n", { by: 1 });
@@ -201,7 +215,7 @@ const PLAY = {
     await p.closed("the hit");
     // 6 off 4 Stamina leaves 2, which take 4 from another pool, the fullest: Resolve 5.
     p.same(pools(await p.z()), [0, 4, 1], "what's over an empty pool costs double");
-    await p.has("Stamina’s on 0", "it says what 0 means");
+    await p.has("You’re out of Stamina", "it says what 0 means");
     await p.undo(1, was, "a hit");
     // The once-a-scene moves, rest and its questions, a scene and a session.
     await p.tap("pool", { k: "stamina" });
@@ -230,31 +244,37 @@ const PLAY = {
     await p.tap("aura-give");
     p.same((await p.z()).play.aura, 0, "given away");
     // Bonds: both columns, shift, awakening, taking one off.
-    await p.tab("bonds");
-    await page.click(".sh-bond details > summary");
+    await p.tap("person");
     await page.fill('form[data-form="bond-line"] [name="t"]', "I left him behind in Marrow");
     await page.click('form[data-form="bond-line"] [value="theirs"]');
-    await p.look("bonds");
+    await p.look("someone she knows");
     await p.tap("bond-line", { side: "yours", i: 0 });
     await p.look("a line");
     await p.tap("line-shift");
     await p.closed("shifting a line");
     p.same([(await p.z()).bonds[0].yours.length, (await p.z()).bonds[0].theirs.length], [0, 2], "a line shifts across");
+    await p.tap("person");
     await p.tap("bond-line", { side: "theirs", i: 0 });
     await p.tap("line-off", { why: "Awakening" });
     p.same((await p.z()).bonds[0].theirs, ["Jack saved my life"], "an awakening takes the line off");
+    await p.closed("an awakening");
+    await p.tap("person");
     await p.tap("bond-edit");
     await p.look("changing a bond");
     await p.send("bond", { who: "Old Jack" });
     p.same((await p.z()).bonds[0].who, "Old Jack", "a new name");
     // Gear, notes, permissions and Power.
-    await p.tab("gear");
+    await p.closed("a new name");
     await p.send("item", { t: "A sabre" });
     await p.tap("item", { i: 0 });
     await p.look("something carried");
     await p.send("item-edit", { note: "3 steps to hit everyone close" });
-    await page.fill("#sh-notes", "Line one\nLine two");
-    await p.look("gear");
+    await p.closed("something carried");
+    await p.tab("story");
+    await p.send("tell", { t: "We buried Jack at dawn" });
+    p.same((await p.z()).story.at(-1).t, "We buried Jack at dawn", "a line of her own");
+    await page.fill("#sh-notes-in", "Line one\nLine two");
+    await p.look("the story");
     await page.waitForTimeout(400);
     p.same([(await p.z()).items, (await p.z()).notes], [[{ t: "A sabre", note: "3 steps to hit everyone close" }], "Line one\nLine two"], "gear and notes");
     await p.tab("build");
@@ -425,7 +445,7 @@ const PLAY = {
     if (await page.$('#app [data-act="r-foresight"]')) p.say("a 3rd Focus on a roll");
     await p.undo(2, rolled, "Foresight and Deeper sight");
     await p.has("9, against 15", "the roll's back as it was");
-    if (!(await page.innerText('#app [data-act="r-foresight"]')).includes("+6")) p.say("undo should give Foresight back");
+    if (!(await page.innerText('#app [data-act="r-foresight"]')).includes("1 Focus")) p.say("undo should give Foresight back");
     // A reroll costs one of each, and 3 steps get a Focus back.
     const was = pools(z);
     await p.roll("reason", 4, 2);
@@ -446,7 +466,6 @@ const PLAY = {
     // Might 1: 3 + 1, a pick each 5, Iron hide 2.
     p.same(pools(await p.z()), [11, 4, 4], "1 Stamina a pick, and 2 for Iron hide");
     await p.roll("might", 6, 8, { before: async () => {
-      await page.click("#app details[data-open='r-add'] > summary");
       await p.tap("r-push", { by: 1 });
       await p.tap("r-add", { k: "ground-slam", w: "stamina" });
       await p.look("a slam");
@@ -462,7 +481,6 @@ const PLAY = {
     // Paying for a slam with the last of it ends the Rage, and that costs them.
     const was = await p.z();
     await p.roll("might", 6, 8, { before: async () => {
-      if (!(await page.$("#app details[data-open='r-add'][open]"))) await page.click("#app details[data-open='r-add'] > summary");
       await p.tap("r-add", { k: "ground-slam", w: "fury" });
     } });
     z = await p.z();
@@ -527,7 +545,7 @@ const PLAY = {
     p.same([pools(z), z.play.traits.map((t) => [t.t, t.skill, t.pts])], [[2, 4, 4], [["Claws", "might", 1]]], "claws for 2 Stamina");
     await p.tab("sheet");
     await p.has("+9", "Might's up a step");
-    await p.has("(a trait)", "and it's on the sheet");
+    await p.has("Claws a trait", "and it's with what they can do");
     await p.tab("power");
     // Without the action it's double, off another kind's pool.
     await p.tap("grow", { a: "" });
@@ -597,13 +615,13 @@ const PLAY = {
       const want = c.z();
       const has = want.powers[0];
       p.same(pools(await p.z()), pools(want), `${c.name}: pools`);
-      for (const t of ["power", "bonds", "gear", "build", "sheet"]) {
+      for (const t of ["story", "build", "sheet"]) {
         await p.tab(t);
-        await checkScreen(page, `${c.name} ${t}`, note, { axe: t === "power" });
-        if (t === "bonds") for (const b of want.bonds) await p.has(b.who, `${c.name}'s bond`);
+        await checkScreen(page, `${c.name} ${t}`, note, { axe: t === "sheet" });
+        if (t === "sheet") for (const b of want.bonds) await p.has(b.who, `${c.name}'s bond`);
       }
       await p.tab("power");
-      await p.has(has ? "1 pick" : "Pick a power", `${c.name}'s power`);
+      await p.has(has ? "Change your picks" : "You haven’t got one", `${c.name}'s power`);
       const skill = Object.keys(want.perms).sort((a, b) => want.perms[b].length - want.perms[a].length)[0];
       const total = 11 + 3 * (1 + want.perms[skill].length);
       await p.roll(skill, 6, 11);
@@ -627,7 +645,7 @@ const PLAY = {
     const p = await player("Returning", { saved: { "zi-characters": { v: 1, characters: chars } } });
     const { page } = p;
     const all = () => page.evaluate(() => JSON.parse(localStorage.getItem("zi-characters")).characters);
-    for (const ch of chars) for (const t of ["sheet", "roll", "power", "bonds", "gear", "build"]) {
+    for (const ch of chars) for (const t of ["sheet", "roll", "story", "build", "power", "bonds", "gear"]) {
       await page.goto(`${site.base}/characters/?c=${encodeURIComponent(ch.id)}&t=${t}`);
       await page.waitForSelector(".sh-view");
       await checkScreen(page, `${ch.id} ${t}`, note, { axe: t === "sheet" });

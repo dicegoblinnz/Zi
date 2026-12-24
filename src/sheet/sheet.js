@@ -64,7 +64,7 @@ export function makeSheet(d) {
       const max = R.poolMax(z, k);
       const inner = `<span class="k"><b>${now}</b> ${g.name}</span><span class="sh-pips" aria-hidden="true">${max > 12 ? `<i class="is-bar"><b style="width:${Math.round((now / max) * 100)}%"></b></i>` : Array.from({ length: max }, (_, i) => `<i${i < now ? ' class="on"' : ""}></i>`).join("")}</span>`;
       const cls = `sh-pool is-${g.group}${now ? "" : " is-out"}`;
-      return look ? `<div class="${cls}"><span class="sr-only">of ${max}</span>${inner}</div>` : `<button type="button" class="${cls}" ${act("pool", { k })} aria-label="${g.name}, ${now} of ${max}">${inner}</button>`;
+      return look ? `<div class="${cls}">${inner}<span class="sr-only">of ${max}</span></div>` : `<button type="button" class="${cls}" ${act("pool", { k })} aria-label="${g.name}, ${now} of ${max}">${inner}</button>`;
     };
     const gem = `<span class="k">Aura</span><span class="sh-gem" aria-hidden="true"></span>`;
     const aura = look ? `<div class="sh-pool is-aura${z.play.aura ? " is-held" : ""}">${gem}<span class="sr-only">${z.play.aura ? "held" : "none"}</span></div>` : `<button type="button" class="sh-pool is-aura" ${act("aura")} aria-pressed="${Boolean(z.play.aura)}" aria-label="Aura, ${z.play.aura ? "you’ve got it" : "you haven’t got it"}">${gem}</button>`;
@@ -127,7 +127,8 @@ export function makeSheet(d) {
   // Every line of one bond, in its two columns.
   function bondLines(z, b, look = false) {
     const lines = (side) => (b[side].length ? `<ul class="sh-lines">${b[side].map((t, i) => (look ? `<li>${esc(t)}</li>` : `<li><button type="button" class="t" ${act("bond-line", { id: b.id, side, i })}>${esc(t)}</button></li>`)).join("")}</ul>` : '<p class="sh-hint">Nothing yet.</p>');
-    return `<div class="sh-two"><div class="is-yours"><h4>${look ? "Theirs to call on" : "Yours to call on"}</h4>${lines("yours")}</div><div class="is-theirs"><h4>${look ? "Can be used against them" : "Theirs to use against you"}</h4>${lines("theirs")}</div></div>`;
+    if (look) return `<div class="sh-two">${b.yours.length ? `<div class="is-yours"><h4>Theirs to call on</h4>${lines("yours")}</div>` : ""}${b.theirs.length ? `<div class="is-theirs"><h4>Can be used against them</h4>${lines("theirs")}</div>` : ""}</div>`;
+    return `<div class="sh-two"><div class="is-yours"><h4>Yours to call on</h4>${lines("yours")}</div><div class="is-theirs"><h4>Theirs to use against you</h4>${lines("theirs")}</div></div>`;
   }
 
   // The last thing or two they did, where they pick what's next.
@@ -274,7 +275,7 @@ export function makeSheet(d) {
     return `${part("told", "The story so far", `${n ? "" : `<p class="sh-hint">Nothing’s written yet. Every roll writes a line here in ${esc(ch.name || "your character")}’s own words, and you can change any of them.</p>`}
         <form class="sh-add" data-form="tell"><input name="t" maxlength="400" autocomplete="off" required aria-label="Add a line of your own" placeholder="Add a line of your own"><button class="button">Add</button></form>
         ${storyList(z)}${n ? `<div class="sh-row">${btn("Copy it all", "story-copy")}</div>` : ""}${z.story.length >= R.MOST.story ? `<p class="sh-hint">This keeps the last ${R.MOST.story} lines, so copy the old ones out if you want them.</p>` : ""}`)}
-      ${part("notes", '<label for="sh-notes">Notes</label>', `<textarea id="sh-notes" data-in="notes" maxlength="${R.MOST.notes}" rows="10">${esc(z.notes)}</textarea>`)}`;
+      ${part("notes", '<label for="sh-notes-in">Notes</label>', `<textarea id="sh-notes-in" data-in="notes" maxlength="${R.MOST.notes}" rows="10">${esc(z.notes)}</textarea>`)}`;
   }
 
   // ------------------------------------------------------------ changing them
