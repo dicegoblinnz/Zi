@@ -151,6 +151,9 @@ export function tell(z, t, { n = "", k = "" } = {}) {
   const x = { id: newId(), t: text(t, 400), ...(n ? { n: text(n, 240) } : {}), ...(k ? { k } : {}) };
   z.story.push(x);
   if (z.story.length > MOST.story) z.story.splice(0, z.story.length - MOST.story);
+  // The numbers behind a roll only matter for a while, and the words are what
+  // they keep, so an old line's numbers go and the character stays small.
+  for (const old of z.story.slice(0, -40)) delete old.n;
   return x;
 }
 // The lines since the last break, for the top of the sheet.
