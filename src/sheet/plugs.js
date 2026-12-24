@@ -6,6 +6,9 @@
 //                    on the screen: what it's got going (Fury, a pile of dice)
 //   onRoll           the keys on its menu that go on a roll before it's thrown
 //                    (paid in Stamina or Fury, the way the berserker's are)
+//   onStop           the same, for when something's coming at them
+//   push(z)          its own thing to spend on a roll before it's thrown, as
+//                    { name, have, worth } with worth the steps in each one
 //   after(z, x, h)   what it can do once a die's landed. x is the roll's
 //                    result, and each one's { name, say, gain, buttons }, with
 //                    gain the steps it's worth, so the sheet can say what
@@ -39,6 +42,8 @@ export const PLUGS = {
   },
   berserker: {
     onRoll: ["ground-slam", "hurl", "charge", "execute"],
+    onStop: ["bodyguard"],
+    push: (z) => (R.unlocked(z, "berserker", 1) ? { name: "Fury", have: z.play.fury, worth: R.furyStep(z) } : null),
     strip: (z) => (R.unlocked(z, "berserker", 1) ? `Fury ${z.play.fury}${z.play.rage ? ", in a Rage" : ""}` : ""),
     after(z, x, { btn, body, canPush }) {
       if (!body || !R.unlocked(z, "berserker", 1)) return [];

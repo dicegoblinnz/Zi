@@ -63,7 +63,8 @@ async function player(who, o) {
       } catch (err) {
         throw new Error(`${who} couldn't tap ${sel} in ${box}: ${process.env.DBG ? err.message : err.message.split("\n")[0]}`);
       }
-      await page.waitForTimeout(30);
+      // A second tap in the same place right away is taken for a double tap.
+      await page.waitForTimeout(["r-go", "r-sure", "hit-now"].includes(act) ? 460 : 30);
     },
     // Power, bonds and gear are places on the one page now, so they're all it.
     async tab(t) {
@@ -504,6 +505,11 @@ const PLAY = {
     p.same([z.play.fury, z.play.rage, z.play.after], [0, false, "lose"], "the last Fury on a slam ends the Rage");
     await p.undo(1, was, "that slam");
     await p.tap("r-add", { k: "ground-slam", w: "fury" }); // and off again
+    // Fury goes on before the die as well, a step for each.
+    await p.roll("might", 6, 8, { before: () => p.tap("r-rage", { by: 1 }) });
+    await p.has("17, against 18", "a Fury before the roll's a step");
+    p.same((await p.z()).play.fury, 1, "and it's spent when it's thrown");
+    await p.undo(1, was, "Fury before the roll");
     await p.tab("power");
     await p.look("in a Rage");
     await p.tap("rage-round");

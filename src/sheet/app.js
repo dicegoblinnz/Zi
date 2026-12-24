@@ -57,6 +57,8 @@ const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t 
 // Leaving a roll goes back to the sheet it was opened from, so Back never has
 // a pile of the same page to get through.
 function toPlace(t, at = PLACES.includes(t) ? t : "") {
+  // What the last screen said stays on it.
+  if (Date.now() - ui.toastAt > 300) toastBox.classList.remove("show");
   const url = href(view.id, PLACES.includes(t) ? "" : t);
   const roll = view.tab === "roll";
   if (dialog.open) leaveDialog(url);
@@ -121,6 +123,7 @@ function undoLast() {
 function toast(message, act = "") {
   toastBox.innerHTML = `<p>${esc(message)}</p>${act ? `<button type="button" class="button" data-act="${act}">Undo</button>` : ""}`;
   toastBox.classList.add("show");
+  ui.toastAt = Date.now();
   clearTimeout(ui.toastTimer);
   ui.toastTimer = setTimeout(() => toastBox.classList.remove("show"), 6000);
 }
@@ -516,10 +519,16 @@ const ACT = {
   },
 };
 
+let tapped = { at: -9999 };
 document.addEventListener("click", (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const el = e.target.closest?.("[data-act]");
   if (!el || el.disabled || !el.closest("#app, #cc-dialog, #cc-toast") || !Object.hasOwn(ACT, el.dataset.act)) return;
+  // A second tap in the same place, on a button that's only just turned up
+  // there, was meant for the last one.
+  const was = tapped;
+  tapped = { x: e.clientX, y: e.clientY, at: e.timeStamp, act: el.dataset.act };
+  if (e.clientX + e.clientY && was.act !== tapped.act && e.timeStamp - was.at < 450 && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 24) return;
   // Leaving a screen with something typed and not added yet adds it.
   if (view.name === "sheet" && el.closest("#app") && ["step", "made", "tab", "nav"].includes(el.dataset.act)) sheet.gather();
   ACT[el.dataset.act](el, e);

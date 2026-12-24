@@ -205,6 +205,16 @@ div.sh-drive { cursor: default; }
 /* How it landed */
 .sh-out { padding: 0.4rem 0 1rem; }
 .sheet .sh-told { margin: 0.3rem 0 0.7rem; font: 700 clamp(1.45rem, 6.6vw, 2rem)/1.24 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+.sh-land { display: flex; align-items: flex-start; gap: 0.9rem; }
+.sh-land > div:last-child { flex: 1; min-width: 0; }
+.sh-land .sh-d20 { flex: none; }
+.sh-land .sh-link { margin: -0.4rem 0 0.4rem; }
+@media (max-width: 420px) { .sh-land .sh-d20 { width: 76px; height: 76px; font-size: 2rem; } .sheet .sh-land .sh-told { font-size: 1.42rem; } }
+.sh-own { display: flex; gap: 8px; align-items: stretch; }
+.sh-own label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; line-height: 1.1; }
+.sheet .sh-own input { width: 4.6rem; min-height: 52px; padding: 0 0.3rem; text-align: center; font: 800 1.5rem/1 var(--display); color: var(--ink); background: var(--bg); appearance: textfield; -moz-appearance: textfield; }
+.sh-own input::-webkit-inner-spin-button { display: none; }
+.sh-own .button { flex: 1; }
 .sh-marks { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 0.7rem; }
 .sh-marks i { width: 15px; height: 15px; rotate: 45deg; margin: 3px; background: var(--g-soul); }
 .sh-marks.is-gm i { background: none; border: 2.5px solid var(--ember); }

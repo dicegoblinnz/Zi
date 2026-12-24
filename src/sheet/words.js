@@ -10,9 +10,9 @@ export const end = (s) => (/([.!?…]["”'’]?|[^\p{L}\p{N})"”'’])$/u.test
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s) => (/^(I\b|[A-Z][a-z]+ [A-Z])/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
-const PAST = Object.fromEntries("hold held,take took,make made,fight fought,throw threw,speak spoke,find found,feel felt,go went,hit hit,run ran,swing swung,shoot shot,cut cut,put put,set set,shut shut,get got,give gave,come came,see saw,say said,tell told,stand stood,sit sat,break broke,catch caught,bring brought,buy bought,build built,draw drew,drive drove,eat ate,fall fell,fly flew,hide hid,keep kept,lead led,leave left,let let,light lit,lose lost,meet met,pay paid,ride rode,ring rang,rise rose,send sent,shake shook,sing sang,slide slid,spin spun,steal stole,stick stuck,strike struck,swear swore,sweep swept,swim swam,teach taught,tear tore,wake woke,win won,write wrote,bend bent,bind bound,bite bit,blow blew,creep crept,dig dug,fling flung,hang hung,hurt hurt,kneel knelt,weave wove,wind wound,do did,begin began,choose chose,freeze froze,grow grew,lay laid,sell sold,spend spent,split split,spread spread,beg begged,step stepped,wrap wrapped,read read,leap leapt,signal signalled,lie lied,try tried".split(",").map((x) => x.split(" ")));
+const PAST = Object.fromEntries("hold held,take took,make made,fight fought,throw threw,speak spoke,find found,feel felt,go went,hit hit,run ran,swing swung,shoot shot,cut cut,put put,set set,shut shut,get got,give gave,come came,see saw,say said,tell told,stand stood,sit sat,break broke,catch caught,bring brought,buy bought,build built,draw drew,drive drove,eat ate,fall fell,fly flew,hide hid,keep kept,lead led,leave left,let let,light lit,lose lost,meet met,pay paid,ride rode,ring rang,rise rose,send sent,shake shook,sing sang,slide slid,spin spun,steal stole,stick stuck,strike struck,swear swore,sweep swept,swim swam,teach taught,tear tore,wake woke,win won,write wrote,bend bent,bind bound,bite bit,blow blew,creep crept,dig dug,fling flung,hang hung,hurt hurt,kneel knelt,weave wove,wind wound,do did,begin began,choose chose,freeze froze,grow grew,lay laid,sell sold,spend spent,split split,spread spread,beg begged,step stepped,wrap wrapped,read read,leap leapt,signal signalled,lie lied,hear heard,try tried".split(",").map((x) => x.split(" ")));
 // Ones that only need an ending. A word that's on neither list isn't changed.
-const PLAIN = new Set("ask answer aim attack bargain bash bark block bluff call carry charge chase check climb close cover crack crawl cross dash dive dodge drag drop duck enter escape examine follow force forge grab hack haul heal help hurl hush hold jump kick knock lash lift listen lock look lower lunge lure move nudge offer open pass pick play point pour pray press pull punch push question race raise ram reach roar roll rush scan scare scout scream search shape shield shout shove slam slash slice slip smash sneak snatch sprint squeeze stab stalk stare start steady stop study summon tackle talk taunt tempt threaten tip toss touch track trap trick trip tug turn unlock use vault visit wait walk warn watch wave whisper whistle work yell yank".split(" "));
+const PLAIN = new Set("ask answer aim attack bargain bash bark block bluff call carry charge chase check climb close cover crack crawl cross dash dive dodge drag drop duck enter escape examine follow force forge grab hack haul heal help hurl hush hold jump kick knock lash lift listen lock look lower lunge lure move nudge offer open pass pick play point pour pray press pull punch push question race raise ram reach roar roll rush scan scare scout scream search shape shield shout shove slam slash slice slip smash sneak snatch spot sprint squeeze stab stalk stare start steady stop study summon tackle talk taunt tempt threaten tip toss touch track trap trick trip tug turn unlock use vault visit wait walk warn watch wave whisper whistle work yell yank".split(" "));
 function past(v) {
   if (PAST[v]) return PAST[v];
   if (!PLAIN.has(v)) return "";
@@ -34,7 +34,8 @@ export function told(words) {
   const did = past(v);
   // A second thing they do ("and pull him back") would need changing too, and
   // so would anything after a full stop.
-  if (!did || /[,;:.!?“”"] ?| (and|then|but|so|while|until|because|when|as) /.test(rest)) return null;
+  // "With a hammer and shield" is two things and not two goes at it.
+  if (!did || /[,;:.!?“”"] ?| (and|then|but|so|while|until|because|when|as) /.test(rest.replace(/ with (an?|my|two) \w+ and (an? |my )?(\w+)$/, (all, a, b, y) => (!b && y !== "shield" && past(y) ? all : "")))) return null;
   if (next === "not" || (v === "lie" && !["to", "about"].includes(next)) || (v === "see" && ["if", "whether"].includes(next))) return null;
   // Someone called Chase, and a shield bash.
   if (!/^I\b/.test(t) && (/[^s]s$/.test(next) && !["his", "its", "this"].includes(next) && /^[A-Z]/.test(t) || past(next))) return null;
@@ -74,6 +75,9 @@ export function lineFor({ mode = "act", skill, line = "", words = "", who = "", 
   if (t) return `${v.ok ? t.did : t.tried}.`;
   const what = typed || mine(line, skill);
   const can = !typed && /^I can (?!not\b)/.test(what);
+  // What they can do, done. "Any lock" is one they can and not one they did.
+  const done = can && v.ok && !/\b(any\w*|every\w*|all|most|almost|ever|never|twice|or|better|faster|further|longer|if|without)\b/i.test(what) ? told(what) : null;
+  if (done) return `${done.did}.`;
   return can ? `${what.replace(/[!?]+$/, "")}${v.ok ? ", and I did." : ", but not this time."}` : `${end(what)} ${v.ok ? "It worked." : "It didn’t work."}`;
 }
 // A permission that isn't written as a sentence ("Sailor") goes with its skill.
