@@ -5,8 +5,8 @@
 // saving, Undo and what every tap and form goes to.
 //
 //   /characters/                 the list
-//   /characters/?c=<id>&t=<tab>  a character, on one of the sheet's screens
-//                                (TABS), or at one of its places (PLACES)
+//   /characters/?c=<id>&t=<tab>  a character, on one of the sheet's tabs. A
+//                                computer has them all up at once (panels.js)
 //   /characters/?camps, ?camp=, ?join   campaigns (campaigns.js)
 //
 // A character's sheet is ch.z. One saved before the new rules has none, and
@@ -23,7 +23,9 @@ import { powerLine, sheetFor, takeFresh } from "./move.js";
 import { makeLook } from "./gm.js";
 import { printSheet } from "./print.js";
 import * as R from "./rules.js";
-import { PLACES, TABS, makeSheet } from "./sheet.js";
+import { makePanels } from "./panels.js";
+import { picFits, picOf, tidyPics } from "./pics.js";
+import { PANELS, TABS, WAS, makeSheet } from "./sheet.js";
 
 const DATA = JSON.parse(document.getElementById("zi-companion").textContent);
 const store = openStore();
@@ -54,22 +56,35 @@ const current = () => (view.name === "sheet" ? chars().find((c) => c.id === view
 // The sheet to draw or roll from, always whole however it was saved.
 const sheetOf = (ch) => (ch ? sheetFor(ch) : null);
 const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t && t !== "sheet" ? `&t=${t}` : ""}` : "/characters/");
-// One of the sheet's own places (its power, what they carry) from anywhere.
-// Leaving a roll goes back to the sheet it was opened from, so Back never has
-// a pile of the same page to get through.
-function toPlace(t, at = PLACES.includes(t) ? t : "") {
+// One of the sheet's tabs, or somewhere on one. Going from tab to tab takes
+// the place of the one they were on, so Back's always their sheet and then the
+// list, and never every tab they've had a look at. On a computer the panel's
+// already there, so it's brought into view.
+function toPlace(tab, at = "") {
+  const t = WAS[tab] ?? tab;
   // What the last screen said stays on it.
   if (Date.now() - ui.toastAt > 300) toastBox.classList.remove("show");
-  const url = href(view.id, PLACES.includes(t) ? "" : t);
-  const roll = view.tab === "roll";
+  if (wide() && PANELS.includes(t)) {
+    if (dialog.open) closeDialog();
+    if (view.tab === "roll") { ui.place = at || `panel-${t}`; panels.show(t); return void history.back(); }
+    panels.show(t);
+    render();
+    const box = app.querySelector(`#sh-${at || `panel-${t}`}`);
+    box?.scrollIntoView({ block: at ? "center" : "nearest", behavior: calm() ? "auto" : "smooth" });
+    return;
+  }
+  const url = href(view.id, t);
+  const sub = Boolean(history.state?.sub);
   if (dialog.open) leaveDialog(url);
-  else if (roll && history.state?.roll && url === href(view.id)) {
+  else if (sub && t === "sheet") {
     ui.place = at;
     return history.back();
-  } else goTo(url, { replace: roll, state: t === "roll" ? { roll: true } : null });
+  } else goTo(url, { replace: view.tab !== "sheet", state: t === "sheet" ? null : { sub: sub || view.tab === "sheet" } });
   if (at) showPlace(at);
 }
-const showPlace = (at) => (at === "top" ? scrollTo(0, 0) : null) ?? app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "start" });
+const showPlace = (at) => app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "center" });
+const big = matchMedia("(min-width: 1000px)");
+const wide = () => big.matches;
 
 // ---------------------------------------------------------------- saving
 
@@ -121,6 +136,34 @@ function undoLast() {
   draw();
   toast(`Undone: ${u.label}.`);
 }
+// A picture goes on the character beside their sheet, so Undo leaves it be.
+function setPic(key, pic) {
+  const ch = current();
+  if (!ch) return false;
+  const no = pic && picFits(ch, key, pic);
+  if (no) return toast(no), false;
+  const was = ch.pics ? { ...ch.pics } : null;
+  ch.pics = { ...was };
+  if (pic) ch.pics[key] = pic;
+  else delete ch.pics[key];
+  if (!Object.keys(ch.pics).length) delete ch.pics;
+  // Nothing new's been drawn on this sheet, so a moved one is saved as it is.
+  ch.z = R.normal(sheetOf(ch));
+  const could = store.ok;
+  keep(ch);
+  if (could && !store.ok) {
+    // The phone's out of room, so it goes back to how it was, which fits.
+    store.ok = true;
+    if (was) ch.pics = was;
+    else delete ch.pics;
+    keep(ch);
+    toast("This phone hasn’t got room for another picture.");
+    return false;
+  }
+  draw();
+  toast(pic ? "That’s their picture." : "The picture’s off.");
+  return true;
+}
 function toast(message, act = "") {
   // In the card if one's open, since nothing outside it can be tapped.
   const home = dialog.open ? dialog : toastHome;
@@ -164,6 +207,7 @@ const live = makeLive({
   signedOut: () => signedOut(), gone: (id) => camps.gone(id),
 });
 
+const panels = makePanels(app, { keys: PANELS, draw: () => render(), say: (t) => toast(t) });
 const sheet = makeSheet({
   esc, links: DATA.links, icon: ICON, cards: DATA.cards, live, tools,
   random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
@@ -171,6 +215,7 @@ const sheet = makeSheet({
   sheet: () => sheetOf(current()),
   change, draw: () => draw(),
   open: (g) => openDialog(g), close: () => closeDialog(), dlg: () => dlg,
+  wide, panels, setPic, redraw: () => drawDialog(),
   toast: (m) => toast(m),
   focus: (sel) => app.querySelector(sel)?.focus({ preventScroll: true }),
   tab: (t, at) => toPlace(t, at),
@@ -233,11 +278,11 @@ function savedCard(ch) {
   let line = "";
   try {
     const z = sheetOf(ch);
-    line = `<small>${[z.concept ? esc(z.concept) : "", powerLine(z)].filter(Boolean).join(" · ") || `Power ${z.power}`}</small><small>${ch.making ? "Still being made" : `${R.POOL_KEYS.map((k) => `${R.POOLS[k].name} ${z.play.pools[k]}/${R.poolMax(z, k)}`).join(" · ")}${z.moved?.todo.length ? ` · ${plural(z.moved.todo.length, "thing")} to check` : ""}`}</small>`;
+    line = `<small>${[z.concept ? esc(z.concept) : "", powerLine(z)].filter(Boolean).join(" · ") || "Skills only"}</small><small>${ch.making ? "Still being made" : `${R.POOL_KEYS.map((k) => `${R.POOLS[k].name} ${z.play.pools[k]}/${R.poolMax(z, k)}`).join(" · ")}${z.moved?.todo.length ? ` · ${plural(z.moved.todo.length, "thing")} to check` : ""}`}</small>`;
   } catch {
     line = "<small>This sheet couldn’t be read here</small>";
   }
-  return `<li><a class="card cc-saved" href="${esc(href(ch.id))}" data-act="nav"><span class="die" aria-hidden="true">${initial(ch.name)}</span><span class="cc-saved-text"><b>${esc(ch.name || "No name yet")}</b>${line}</span></a></li>`;
+  return `<li><a class="card cc-saved" href="${esc(href(ch.id))}" data-act="nav">${picOf(ch) ? `<img class="cc-face" src="${picOf(ch)}" alt="">` : `<span class="die" aria-hidden="true">${initial(ch.name)}</span>`}<span class="cc-saved-text"><b>${esc(ch.name || "No name yet")}</b>${line}</span></a></li>`;
 }
 const crewCard = (c) => `<li><h3>${esc(c.name)} <small>${powerLine(c.z()) || "Skills only"}</small></h3><p>${esc(c.line)}</p><button type="button" class="button" data-act="play" data-c="${esc(c.id)}">Play ${esc(c.name)}</button></li>`;
 function listView() {
@@ -393,13 +438,14 @@ function leaveDialog(url) {
 
 // ---------------------------------------------------------------- getting about
 
+const tabOf = (t) => (TABS.some(([k]) => k === (WAS[t] ?? t)) ? WAS[t] ?? t : "sheet");
 function route() {
   const q = new URLSearchParams(location.search);
   const id = q.get("c");
   const camp = id ? null : q.get("camp");
   if (view.name === "sheet" && current()) sheet.gather();
   const was = view;
-  view = id ? { name: "sheet", id, tab: TABS.some(([k]) => k === q.get("t")) ? q.get("t") : "sheet" }
+  view = id ? { name: "sheet", id, tab: tabOf(q.get("t")) }
     : camp ? (q.get("look") ? { name: "look", id: camp, who: q.get("look") } : q.has("world") ? { name: "world", id: camp, f: q.get("f") || "", p: q.get("p") || "", m: q.get("m") || "", pin: q.get("pin") || "" } : { name: "camp", id: camp })
     : q.has("join") ? { name: "join" } : q.has("camps") ? { name: "camps" } : { name: "list" };
   if (was.name === "sheet" && was.id !== view.id) {
@@ -424,6 +470,7 @@ function route() {
 // A character someone started making and wrote nothing on isn't kept.
 function tidy(id) {
   const ch = chars().find((c) => c.id === id);
+  if (ch?.pics && tidyPics(ch, sheetOf(ch))) keep(ch);
   if (!ch?.making || ch.name) return;
   const z = sheetOf(ch);
   if (z.concept || z.about || z.aspiration || z.vice || z.powers.length || z.bonds.length || z.items.length || R.permCount(z)) return;
@@ -569,6 +616,7 @@ document.addEventListener("input", (e) => {
   const ch = current();
   // What they're doing right now isn't on the sheet till they've done it.
   if (key === "r-words") return sheet.roll.words(e.target.value);
+  if (key === "g-frame") return sheet.frame(e.target.value, dialog);
   if (key === "g-say" && dlg?.say) return void (dlg.say[e.target.dataset.k] = e.target.value);
   if (!key || !ch || e.target.tagName === "SELECT") return;
   if (key === "name") ch.name = e.target.value.slice(0, 80);
@@ -593,8 +641,10 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (el.dataset?.file === "pic") return void sheet.setFile(el.files?.[0]);
+  if (el.dataset?.in === "r-using") return sheet.roll.using(el.value);
   if (el.tagName !== "SELECT" || !el.dataset.in) return;
-  if (Object.hasOwn(sheet.FIELD, el.dataset.in)) change("that", (z) => sheet.FIELD[el.dataset.in](z, el.value, el), { say: false });
+  if (Object.hasOwn(sheet.FIELD, el.dataset.in)) change(el.dataset.in === "under" ? "moving an ability" : "that", (z) => sheet.FIELD[el.dataset.in](z, el.value, el), { say: false });
 });
 document.addEventListener("toggle", (e) => {
   const key = e.target.dataset?.open;
@@ -626,6 +676,8 @@ addEventListener("pagehide", () => {
   ui.saveTimer = 0;
   store.save();
 });
+// Turning a tablet round, or a window made bigger, changes which way it's laid out.
+big.addEventListener?.("change", () => { if (view.name === "sheet") quietRender(); });
 // Another tab changed something: this one reads it again.
 addEventListener("storage", (e) => {
   if (e.key !== "zi-characters") return;
@@ -663,9 +715,8 @@ const fresh = asked.has("new") || asked.has("way") || (asked.has("build") && !ch
 if (asked.has("learn")) location.replace("/learn/");
 else {
   if (play || fresh) history.replaceState(null, "", "/characters/");
-  else if (asked.has("build")) history.replaceState(null, "", href(build, "build"));
+  else if (asked.has("build")) history.replaceState(null, "", href(build, "me"));
   route();
-  if (PLACES.includes(asked.get("t"))) showPlace(asked.get("t"));
   if (CREW.some((c) => c.id === play)) playCrew(play);
   else if (fresh) startNew();
 }

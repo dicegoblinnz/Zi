@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Phone frame</title>
+<style>body{margin:0;background:#777;font:14px system-ui;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}iframe{border:0;background:#fff;flex:none}</style></head><body>
+<script>
+// Pages of this site at phone size, side by side: ?u=/characters/&w=390&h=844 (u can repeat). For testing only.
+const q = new URLSearchParams(location.search);
+const w = Math.min(1200, Number(q.get("w")) || 390), h = Math.min(4000, Number(q.get("h")) || 844);
+for (const raw of q.getAll("u")) {
+  const u = new URL(raw, location.origin);
+  if (u.origin !== location.origin) continue;
+  const f = document.createElement("iframe");
+  f.src = u.pathname + u.search + u.hash; f.width = w; f.height = h; f.title = u.pathname;
+  document.body.append(f);
+}
+</script></body></html>

@@ -1,28 +1,32 @@
-// The character's sheet: one page that reads as a person (who they are, what
-// drives them, what they can do in their own words, their people, their power,
-// what they carry), the Story it writes as they play, and Change, where all of
-// it's edited. Doing something's roll.js, a line in the story's words.js, and
-// where a power plugs in is plugs.js. Everything it knows about the rules is in
-// rules.js, and every change goes through d.change(), which saves it and gives
-// it an Undo.
+// The character's sheet, a tab for each thing you'd go looking for: Play (what
+// drives them, once a scene, and what's just happened), Skills, Powers, People,
+// Gear and Story, and You, which their picture opens. A phone shows one at a
+// time. A computer has them all on the screen, as panels (panels.js). Doing
+// something's roll.js, a line in the story's words.js, what a step buys is
+// weapons.js, pictures are pics.js and where a power plugs in is plugs.js.
+// Everything it knows about the rules is in rules.js, and every change goes
+// through d.change(), which saves it and gives it an Undo.
 import * as R from "./rules.js";
 import { TIPS } from "./tips.js";
 import { tip } from "../companion/tip.js";
 import { plugsIn } from "./plugs.js";
 import { makeRoll } from "./roll.js";
+import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
+import { WEAPONS, kindOf as weaponKind, weaponOf } from "./weapons.js";
 import { asPerm, bare, end, said } from "./words.js";
 
-export const TABS = [["sheet", "Play"], ["roll", ""], ["story", "Story"], ["build", "Change"]];
-// Places on the page that links and buttons go straight to. The first three
-// were tabs of their own before.
-export const PLACES = ["power", "bonds", "gear", "can", "so-far"];
+export const TABS = [["sheet", "Play"], ["can", "Skills"], ["power", "Powers"], ["people", "People"], ["gear", "Gear"], ["story", "Story"], ["me", "You"], ["roll", ""]];
+// What they were called in links from before.
+export const WAS = { bonds: "people", build: "me", "so-far": "story" };
+// The panels a computer shows beside Play, in the order they start in.
+export const PANELS = TABS.map(([k]) => k).filter((k) => !["sheet", "roll"].includes(k));
 const KIND = { body: ["Body", "Stamina"], mind: ["Mind", "Focus"], soul: ["Elemental", "Resolve"] };
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function makeSheet(d) {
   const { esc, links, icon } = d;
-  const ui = { sure: "", edit: "", ability: {}, step: 0 };
+  const ui = { sure: "", step: 0, did: null, skill: "", power: "" };
 
   const tipOf = (key, id = key) => {
     const x = TIPS[key];
@@ -51,12 +55,16 @@ export function makeSheet(d) {
     const full = R.POOL_KEYS.map((k) => `--f-${R.POOLS[k].group}:${Math.round((z.play.pools[k] / R.poolMax(z, k)) * 100)}`).join(";");
     return `<h1 class="sh-name" style="--long:${long};${full}">${esc(name)}</h1>`;
   }
-  const kindOf = (z) => (z.powers.length ? `${z.powers.map((p) => R.powerOf(p.key).name).join(" and ")}, at Power ${z.power}` : `Power ${z.power}`);
+  const kindOf = (z) => z.powers.map((p) => R.powerOf(p.key).name).join(" and ");
+  // A picture, or the first letter of their name till there's one.
+  const face = (ch, key, name) => { const pic = picOf(ch, key); return pic ? `<img src="${pic}" alt="">` : `<span class="sh-letter" aria-hidden="true">${esc(Array.from(String(name || "?").trim())[0]?.toUpperCase() ?? "?")}</span>`; };
   // The band at the top. small's the one while they're doing something.
-  function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false, brief = false } = {}) {
+  function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false, brief = false, look = false } = {}) {
     const bar = `<div class="sh-bar"><a class="cc-back" href="${esc(back.href)}" data-act="${back.act}"${back.do ? ` data-do="${back.do}"` : ""}${back.t ? ` data-t="${back.t}"` : ""}>${icon.back}${esc(back.label)}</a><div class="cc-tools">${tools}</div></div>`;
     if (small) return `<header class="sh-band is-small">${bar}<h1 class="sr-only">${esc(ch.name || "Your character")}</h1></header>`;
-    return `<header class="sh-band${brief ? " is-brief" : ""}">${bar}<div class="sh-who">${nameArt(ch, z)}${brief ? "" : `${z.concept ? `<p class="sh-concept${z.concept.length > 48 ? " is-long" : ""}">${esc(z.concept)}</p>` : ""}${z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}<p class="sh-kind">${esc(kindOf(z))}</p>`}</div></header>`;
+    const me = look ? (picOf(ch) ? `<div class="sh-face">${face(ch, "me", ch.name)}</div>` : "")
+      : `<a class="sh-face" href="/characters/?c=${encodeURIComponent(ch.id)}&amp;t=me" ${act("tab", { t: "me" })} aria-label="Change who they are">${face(ch, "me", ch.name)}<small aria-hidden="true">Edit</small></a>`;
+    return `<header class="sh-band${brief ? " is-brief" : ""}">${bar}<div class="sh-id"><div class="sh-who">${nameArt(ch, z)}${brief ? "" : `${z.concept ? `<p class="sh-concept${z.concept.length > 48 ? " is-long" : ""}">${esc(z.concept)}</p>` : ""}${look && z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}${look && kindOf(z) ? `<p class="sh-kind">${esc(kindOf(z))}</p>` : ""}`}</div>${me}</div></header>`;
   }
   // The bar at the bottom: what they've got left, whatever screen it's on.
   function pools(z, { look = false } = {}) {
@@ -73,60 +81,124 @@ export function makeSheet(d) {
     const going = plugsIn(z).flatMap(([p, plug]) => { const t = plug.strip?.(z); return t ? [look ? `<span>${esc(t)}</span>` : `<button type="button" ${act("tab", { t: "power" })}>${esc(t)}</button>`] : []; });
     return `${going.length ? `<div class="sh-going">${going.join("")}</div>` : ""}<div class="sh-vit">${R.POOL_KEYS.map(box).join("")}${aura}</div>`;
   }
-  const nav = (ch, tab) => `<nav class="sh-tabs" aria-label="${esc(ch.name || "Your character")}">${TABS.filter(([, name]) => name).map(([k, name]) => `<a href="/characters/?c=${encodeURIComponent(ch.id)}${k === "sheet" ? "" : `&amp;t=${k}`}" ${act("tab", { t: k })}${k === tab ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</nav>`;
+  const TAB_ICON = {
+    sheet: '<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 7.4 16.6 15H7.4z"/>',
+    can: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    power: '<path d="M13 2.8 5.5 13.4H12l-1 7.8L18.5 10.6H12z"/>',
+    people: '<circle cx="9" cy="8.4" r="3.3"/><path d="M3 19.6c.6-3.4 3-5.4 6-5.4s5.400 2 6 5.400"/><path d="M15.4 5.600a3 3 0 0 1 0 5.800M17.400 14.800c1.900.7 3.200 2.300 3.600 4.800"/>',
+    gear: '<path d="M6 9.500a6 6 0 0 1 12 0V19a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19z"/><path d="M9.500 4V2.800h5V4M9 13.500h6V17H9z"/>',
+    story: '<path d="M12 6.200C10 4.600 7.200 4 3.500 4v14.500c3.700 0 6.500.6 8.500 2.200 2-1.600 4.800-2.200 8.500-2.200V4C16.800 4 14 4.600 12 6.200zM12 6.200v14.500"/>',
+  };
+  const nav = (ch, tab) => `<nav class="sh-tabs" aria-label="${esc(ch.name || "Your character")}">${TABS.filter(([k]) => TAB_ICON[k]).map(([k, name]) => `<a href="/characters/?c=${encodeURIComponent(ch.id)}${k === "sheet" ? "" : `&amp;t=${k}`}" ${act("tab", { t: k })}${k === tab ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${name}</span></a>`).join("")}</nav>`;
+
+  const BODY = { sheet: (ch, z) => page(ch, z), can: (ch, z) => skillsTab(ch, z), power: (ch, z) => powerPart(z), people: (ch, z) => peopleTab(ch, z), gear: (ch, z) => gearTab(z), story: (ch, z) => storyTab(ch, z), me: (ch, z) => meTab(ch, z), roll: (ch, z) => roll.view(ch, z) };
+  const goBar = (z) => `<div class="sh-go"><div class="sh-both">${roll.going(z) ? btn("Back to that roll", "r-back", {}, "primary") : btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
 
   function view(ch, z, tab) {
+    if (d.wide()) return desk(ch, z, tab);
     const doing = tab === "roll";
-    const body = { sheet: page, roll: roll.view, story: storyTab, build: buildTab }[tab](ch, z);
     const b = doing ? { href: `/characters/?c=${encodeURIComponent(ch.id)}`, label: ch.name || "Back", act: "tab", t: "sheet" } : undefined;
-    const go = tab === "roll" ? roll.dock(z) : `<div class="sh-go"><div class="sh-both">${roll.going(z) ? btn("Back to that roll", "r-back", {}, "primary") : btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
-    return `${top(ch, z, { tools: d.tools(ch), small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${body}</div>${tab === "build" ? "" : `<div class="sh-dock">${pools(z)}${tab === "story" ? "" : go}</div>`}`;
+    return `${top(ch, z, { tools: d.tools(ch), small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${doing ? "" : d.live.pointer(ch, z)}${BODY[tab](ch, z)}</div>${tab === "me" ? "" : `<div class="sh-dock">${pools(z)}${doing ? roll.dock(z) : tab === "story" ? "" : goBar(z)}</div>`}`;
+  }
+  // A computer: what they're doing on the left, and everything else beside it
+  // in panels you can move about or switch off.
+  function desk(ch, z, tab) {
+    const doing = tab === "roll";
+    const name = Object.fromEntries(TABS);
+    const on = d.panels.order().filter(d.panels.isOn);
+    return `${top(ch, z, { tools: d.tools(ch) })}
+      <div class="sh-switch" role="group" aria-label="Panels"><span>Showing</span>${d.panels.order().map((k) => `<button type="button" ${act("panel", { k })} aria-pressed="${d.panels.isOn(k)}">${name[k]}</button>`).join("")}</div>
+      <div class="sh-view sh-desk"><div class="sh-lead is-${doing ? "roll" : "sheet"}">${doing ? `<button type="button" class="cc-back sh-leave" ${act("tab", { t: "sheet" })}>${icon.back}Leave it</button>` : d.live.pointer(ch, z)}${BODY[doing ? "roll" : "sheet"](ch, z)}</div>
+      <div class="sh-board">${on.map((k) => `<section class="sh-panel is-${k}" data-panel="${k}" id="sh-panel-${k}" aria-label="${name[k]}"><button type="button" class="sh-grip" data-grip="${k}" aria-label="Move ${name[k]}. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>${BODY[k](ch, z)}</section>`).join("")}</div></div>
+      <div class="sh-dock">${pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
   }
 
   // ------------------------------------------------------------ the sheet
 
-  // What they're after and what they can't leave alone, pulling two ways. Act
-  // on either, once a scene, and it gets Resolve back.
+  // The three ways to get something back, once a scene each. What they're
+  // after and what they can't leave alone are always in view and one press
+  // each, since they're meant to come up every scene. It's written down after.
+  const backFor = (z, k) => { const { pool } = R.RECOVER[k]; const max = R.poolMax(z, pool); return z.play.once[k] ? 0 : Math.min(R.half(max), max - z.play.pools[pool]); };
   function drives(z, { look = false } = {}) {
-    const back = R.half(R.poolMax(z, "resolve"));
-    const full = z.play.pools.resolve >= R.poolMax(z, "resolve");
-    const end = (verb) => (z.play.once.chase ? `${verb}, for the story` : full ? verb : `${verb}, get ${Math.min(back, R.poolMax(z, "resolve") - z.play.pools.resolve)} Resolve back`);
-    const slab = (k, label, words, verb) => {
-      const inner = `<span class="k">${label}</span><span class="t${words.length > 44 ? " is-long" : ""}">${words ? esc(words) : `Write ${k === "vice" ? "what you can’t leave alone" : "what you’re after"}`}</span>${look || !words ? "" : `<span class="s">${end(verb)}</span>`}`;
-      return look ? `<div class="sh-drive is-${k}">${inner}</div>` : `<button type="button" class="sh-drive is-${k}" ${words ? act("drive", { k }) : act("tab", { t: "build" })}>${inner}</button>`;
+    const slab = (once, key, label, verb) => {
+      const { pool } = R.RECOVER[once];
+      const t = z[key];
+      const n = backFor(z, once);
+      const s = z.play.once[once] ? "Done this scene" : n ? `${verb}: ${n} ${R.POOLS[pool].name} back` : `Your ${R.POOLS[pool].name}’s full`;
+      const inner = `<span class="k">${label}</span><span class="t${t.length > 44 ? " is-long" : ""}">${t ? esc(t) : `Write ${key === "vice" ? "what you can’t leave alone" : "what you’re after"}`}</span>${look || !t ? "" : `<span class="s">${s}</span>`}`;
+      const cls = `sh-drive is-${key}${t && !n ? " is-spent" : ""}`;
+      return look ? `<div class="${cls}">${inner}</div>` : `<button type="button" class="${cls}" ${!t ? act("tab", { t: "me", at: "drives-edit" }) : n ? act("recover", { k: once }) : act("drive", { k: key })}>${inner}</button>`;
     };
     if (look && !z.aspiration && !z.vice) return "";
-    return `<div class="sh-drives">${slab("aspiration", "Aspiration", z.aspiration, "Chase it")}${slab("vice", "Vice", z.vice, "Give in")}</div>`;
+    return `<div class="sh-drives">${slab("chase", "aspiration", "Aspiration", "Go after it")}${slab("vice", "vice", "Vice", "Lose something to it")}</div>`;
+  }
+  function scene(z) {
+    const n = backFor(z, "breath");
+    const did = ui.did && z.story.find((x) => x.id === ui.did.id);
+    const ask = did ? `<form class="sh-did" data-form="did"><label class="sh-f">${ui.did.k === "vice" ? "What did you lose for it?" : ui.did.k === "chase" ? "What did you do?" : "What does that look like?"}<input name="t" maxlength="300" autocomplete="off" placeholder="${{ vice: "I hand over the ring to see one more card", chase: "I go down there on my own", breath: "I lean on the wall and spit blood" }[ui.did.k]}"></label><div class="sh-row"><button class="button">Write it in</button>${btn("Skip it", "did-off")}</div></form>` : "";
+    return `<section class="sh-scene" aria-label="Once a scene">${drives(z)}
+      <button type="button" class="sh-breath" ${act("recover", { k: "breath" })}${n ? "" : " disabled"}><span><b>Catch your breath</b> for your action</span><small>${z.play.once.breath ? "Done this scene" : n ? `${n} Stamina back` : "Your Stamina’s full"}</small></button>${ask}</section>`;
   }
 
   // What they can do, in their own words. The number's there for the roll and
   // the words are what you look for.
-  // What it is right now, with a pool on 0 taken off.
-  const plus = (z, s) => { const n = R.rollOf(z, { skill: s }).bonus; return n < 0 ? `−${-n}` : `+${n}`; };
+  // Each skill's level, and everything under it that makes it that high. It's
+  // what it is right now, with a pool on 0 taken off.
   function can(z, { look = false, heading = "h2" } = {}) {
-    const row = (s, t, trait = false) => {
-      const inner = `<span>${esc(t)}${trait ? " <i>a trait</i>" : ""}</span><small class="sh-tag is-${R.groupOf(s).key}">${R.SKILLS[s].name} ${plus(z, s)}</small>`;
-      return `<li>${look ? `<div>${inner}</div>` : `<button type="button" ${act("do-line", { s, t })}>${inner}</button>`}</li>`;
+    const h = heading === "h2" ? "h3" : "h4";
+    const has = (s) => R.levelIn(z, s) > 0;
+    const skill = (s) => {
+      const n = R.levelNow(z, s);
+      const name = `<b class="n">${n}</b><span class="sh-sk">${R.SKILLS[s].name}${n < R.levelIn(z, s) ? ` <small>${R.levelIn(z, s) - n} off for an empty pool</small>` : ""}</span>`;
+      const line = (t, a, more = "") => `<li>${look ? `<div><span>${esc(t)}</span>${more}</div>` : `<button type="button" ${a}><span>${esc(t)}</span>${more}</button>`}</li>`;
+      return `<li class="sh-lv is-${R.groupOf(s).key}">${look ? `<div class="sh-lvh">${name}</div>` : `<button type="button" class="sh-lvh" ${act("roll-skill", { s })} aria-label="${R.SKILLS[s].name}, level ${n}">${name}</button>`}<ul class="sh-can">${z.perms[s].map((t) => line(t, act("do-line", { s, t }))).join("")}${R.traitsOn(z, s).map((t) => line(t.t, act("do-line", { s, t: t.t }), "<i>a trait</i>")).join("")}${R.abilitiesOn(z, s).map(({ p, x }) => line(z.names[x.key] || x.name, act("tab", { t: "power", at: `ab-${p}-${x.key}`, show: `ab-${p}-${x.key}` }), `<i>${R.powerOf(p).name}</i>`)).join("")}</ul></li>`;
     };
-    const none = R.SKILL_KEYS.filter((s) => !R.ratingOf(z, s));
-    const groups = R.GROUPS.filter((g) => g.skills.some((s) => R.ratingOf(z, s))).map((g) => `<section class="sh-group is-${g.key}"><${heading === "h2" ? "h3" : "h4"}>${g.name}</${heading === "h2" ? "h3" : "h4"}><ul class="sh-can">${g.skills.map((s) => z.perms[s].map((t) => row(s, t)).join("") + R.traitsOn(z, s).map((t) => row(s, t.t, true)).join("")).join("")}</ul></section>`).join("");
-    const rest = none.length ? `<p class="sh-ask">Nothing written under these${look ? "" : ", and you can still try"}</p><div class="sh-just">${none.map((s) => (look ? `<span class="is-${R.groupOf(s).key}">${R.SKILLS[s].name} <small>${plus(z, s)}</small></span>` : `<button type="button" class="is-${R.groupOf(s).key}" ${act("roll-skill", { s })}>${R.SKILLS[s].name} <small>${plus(z, s)}</small></button>`)).join("")}</div>` : "";
-    return `${groups}${rest}`;
+    const none = R.SKILL_KEYS.filter((s) => !has(s));
+    const groups = R.GROUPS.filter((g) => g.skills.some(has)).map((g) => `<section class="is-${g.key}"><${h} class="sh-gname">${g.name}</${h}><ul class="sh-lvs">${g.skills.filter(has).map(skill).join("")}</ul></section>`).join("");
+    const rest = none.length ? `<p class="sh-ask">Nothing under these yet${look ? "" : ", and you can still try them"}</p><div class="sh-just">${none.map((s) => (look ? `<span class="is-${R.groupOf(s).key}">${R.SKILLS[s].name} <small>0</small></span>` : `<button type="button" class="is-${R.groupOf(s).key}" ${act("roll-skill", { s })}>${R.SKILLS[s].name} <small>0</small></button>`)).join("")}</div>` : "";
+    return `<div class="sh-can3">${groups}</div>${rest}`;
+  }
+  // All nine at a glance. Someone who's played a year has fifty things under
+  // them, so a tap on one shows what's under it and nothing else.
+  const FEW = 9;
+  const linesUnder = (z, s) => R.boughtOn(z, s) + R.traitsOn(z, s).length;
+  const allLines = (z) => R.SKILL_KEYS.reduce((n, s) => n + linesUnder(z, s), 0);
+  const grid = (z, sel, a, level = (s) => R.levelNow(z, s)) => `<div class="sh-nine" role="group" aria-label="Your nine skills">${R.GROUPS.map((g) => `<div class="is-${g.key}"><h3 class="sh-gname">${g.name}</h3>${g.skills.map((s) => `<button type="button" ${act(a, { s })} aria-pressed="${sel === s}" aria-label="${R.SKILLS[s].name}, level ${level(s)}"><b>${level(s)}</b><span>${R.SKILLS[s].name}</span></button>`).join("")}</div>`).join("")}</div>`;
+  X.grid = grid;
+  X.few = (z) => allLines(z) <= FEW;
+  // What's under one skill, to use.
+  function under(z, s) {
+    const line = (t, a, more = "") => `<li><button type="button" ${a}><span>${esc(t)}</span>${more}</button></li>`;
+    return `${z.perms[s].map((t) => line(t, act("do-line", { s, t }))).join("")}${R.traitsOn(z, s).map((t) => line(t.t, act("do-line", { s, t: t.t }), "<i>a trait</i>")).join("")}${R.abilitiesOn(z, s).map(({ p, x }) => line(z.names[x.key] || x.name, act("tab", { t: "power", at: `ab-${p}-${x.key}`, show: `ab-${p}-${x.key}` }), `<i>${R.powerOf(p).name}</i>`)).join("")}`;
+  }
+  // The skill they've tapped, or their best when there's too much to show at once.
+  const picked = (z) => ui.skill || (allLines(z) > FEW ? R.SKILL_KEYS.reduce((a, b) => (R.levelIn(z, b) > R.levelIn(z, a) ? b : a)) : "");
+  function skillsTab(ch, z) {
+    const open = d.isOpen("perms-edit");
+    const s = open ? ui.skill || picked(z) || "might" : picked(z);
+    const off = (k) => R.levelIn(z, k) - R.levelNow(z, k);
+    const one = (k) => `<div class="sh-one is-${R.groupOf(k).key}"><div class="sh-h"><h3>${R.SKILLS[k].name}${off(k) ? ` <small>${off(k)} off for an empty pool</small>` : ""}</h3>${btn(`Use ${R.SKILLS[k].name}`, "roll-skill", { s: k })}</div><p class="sh-hint">${esc(R.SKILLS[k].for)}</p>${linesUnder(z, k) ? `<ul class="sh-can">${under(z, k)}</ul>` : '<p class="sh-hint">Nothing’s under it yet, and you can still try it.</p>'}</div>`;
+    const all = () => R.SKILL_KEYS.filter((k) => linesUnder(z, k)).map((k) => `<section class="sh-few is-${R.groupOf(k).key}"><h3>${R.SKILLS[k].name}</h3><ul class="sh-can">${under(z, k)}</ul></section>`).join("");
+    const points = `<div class="sh-line sh-points"><div>Growth points ${tipOf("growth")}</div>${step(z.growth, "growth", {}, { hi: 999, name: "Growth points" })}</div>`;
+    return `<section class="sh-part" id="sh-can"><div class="sh-h"><div><h2>What I can do</h2>${tipOf("skills", "p-can")}</div>${btn(open ? "Done" : "Change", "flip", { k: "perms-edit" }, open ? "primary" : "")}</div>${grid(z, s, "skill")}${open ? permsEdit(z, s) : s ? one(s) : `${all()}<p class="sh-hint">Tap a line to use it, or a skill to see just what’s under it.</p>`}${points}</section>`;
   }
 
   // Who they've got history with. The ones they can lean on are on the left,
   // and the ones who've got something on them are on the right.
-  function people(z, { look = false } = {}) {
+  function people(ch, z, { look = false } = {}) {
     if (!z.bonds.length) return "";
     return `<ul class="sh-people">${z.bonds.map((b) => {
       const theirs = b.theirs.length > b.yours.length;
       const list = theirs ? b.theirs : b.yours;
       const left = R.callsLeft(b);
       const n = b.yours.length + b.theirs.length - 1;
-      const inner = `<b>${esc(b.who || "Someone")}</b><small>${look ? (left ? `${plural(left, "call")} left` : "no calls left") : left ? `You can call on them ${left === 1 ? "once" : left === 2 ? "twice" : `${left} times`}` : R.levelOf(b) ? "Called on this session" : "No lines yet"}${look ? `, level ${R.levelOf(b)}` : ""}</small>${list.length ? `<span>${esc(theirs || n > 0 ? end(list.at(-1)) : list.at(-1))}${theirs ? " <i>They can use that against you.</i>" : ""}${n > 0 ? ` <i>And ${n} more.</i>` : ""}</span>` : ""}`;
+      const pic = `<span class="sh-pic">${face(ch, b.id, b.who)}</span>`;
+      const inner = `${pic}<span class="w"><b>${esc(b.who || "Someone")}</b><small>${look ? (left ? `${plural(left, "call")} left` : "no calls left") : left ? `You can call on them ${left === 1 ? "once" : left === 2 ? "twice" : `${left} times`}` : R.levelOf(b) ? "Called on this session" : "No lines yet"}${look ? `, level ${R.levelOf(b)}` : ""}</small>${list.length ? `<span>${esc(theirs || n > 0 ? end(list.at(-1)) : list.at(-1))}${theirs ? " <i>They can use that against you.</i>" : ""}${n > 0 ? ` <i>And ${n} more.</i>` : ""}</span>` : ""}</span>`;
       return `<li class="${theirs ? "is-theirs" : "is-yours"}${left ? "" : " is-spent"}">${look ? `<div>${inner}</div>` : `<button type="button" ${act("person", { id: b.id })}>${inner}</button>`}</li>`;
     }).join("")}</ul>`;
   }
+
+  const peopleTab = (ch, z) => part("bonds", "Who I’ve got history with", `${people(ch, z)}${z.bonds.length ? "" : '<p class="sh-hint">A line about something that happened between you and someone else, in the crew or out in the world.</p>'}<div class="sh-row">${btn("Someone new", "bond-new-open")}</div>`, "bonds");
 
   // Every line of one bond, in its two columns.
   function bondLines(z, b, look = false) {
@@ -144,13 +216,16 @@ export function makeSheet(d) {
 
   // What moving to the new rules left for this player to look at.
   const TODO = {
-    skills: { b: "Where your permissions went", t: "We’ve put each one under the skill it seems to fit. Move any that landed wrong.", go: ["build", "Check them", "perms-edit"] },
-    many: { b: "You’ve got more permissions than most", t: `New characters start with about ${R.START_PERMS}. You’ve kept every one you had, so ask your GM if that’s fine.` },
-    power: { b: "Pick a power", t: (x) => `The old archetypes are gone${x.say ? ` (you had ${esc(x.say)})` : ""}. There are four powers so far, and you can go without one.`, go: ["power", "See them", "power", "more-powers"] },
+    levels: { b: "Skills are levels now", t: "Each one starts at 0 and goes up by 1 for everything written under it, to 10 at most. There’s no Power number, and foes roll too.", go: ["can", "Have a look"] },
+    under: { b: "Your abilities sit under skills", t: "Each one raises its skill by 1. We’ve put yours where they seem to fit, so move any you’d sooner have somewhere else.", go: ["power", "Check them"] },
+    points: { b: "Your old Power", t: "It’s written down under You, in From the old sheet. Ask your GM how many growth points it’s worth.", go: ["me", "See it", "old", "old"] },
+    skills: { b: "Where your permissions went", t: "We’ve put each one under the skill it seems to fit. Move any that landed wrong.", go: ["can", "Check them", "", "perms-edit"] },
+    many: { b: "You’ve got more permissions than most", t: `New characters start with ${R.START_PERMS}. You’ve kept every one you had, so ask your GM if that’s fine.` },
+    power: { b: "Pick a power", t: (x) => `The old archetypes are gone${x.say ? ` (you had ${esc(x.say)})` : ""}. There are four powers so far, and you can go without one.`, go: ["power", "See them", "", "more-powers"] },
     picks: { b: "Pick your first ability", t: "Your power came with you, and it plays a new way. Its abilities are yours to pick.", go: ["power", "Pick it"] },
-    vice: { b: "Write a vice", t: "What you can’t leave alone. Giving in to it gets you Resolve back.", go: ["build", "Write it", "drives-edit"] },
-    drives: { b: "Write an aspiration and a vice", t: "What you’re after, and what you can’t leave alone. Both get you Resolve back.", go: ["build", "Write them", "drives-edit"] },
-    bonds: { b: "Your threads are bonds now", t: "Good ones are in your column and hostile ones are in theirs.", go: ["bonds", "Have a look"] },
+    vice: { b: "Write a vice", t: "What you can’t leave alone. Lose something for it and you get Focus back.", go: ["me", "Write it", "drives-edit"] },
+    drives: { b: "Write an aspiration and a vice", t: "What you’re after, and what you can’t leave alone. One gets you Resolve back and the other gets you Focus.", go: ["me", "Write them", "drives-edit"] },
+    bonds: { b: "Your threads are bonds now", t: "Good ones are in your column and hostile ones are in theirs.", go: ["people", "Have a look"] },
   };
   function movedCard(ch, z) {
     const todo = z.moved?.todo ?? [];
@@ -160,10 +235,10 @@ export function makeSheet(d) {
       return w ? `<li><div><b>${w.b}</b><span>${typeof w.t === "function" ? w.t(x) : w.t}</span></div><div class="sh-row">${w.go ? btn(w.go[1], "tab", { t: w.go[0], ...(w.go[2] ? { at: w.go[2] } : {}), ...(w.go[3] ? { show: w.go[3] } : {}) }) : ""}${btn("Done", "todo", { k: x.k })}</div></li>` : "";
     }).join("");
     return `<section class="sh-card sh-moved" aria-labelledby="sh-moved-h"><h2 id="sh-moved-h">${esc(ch.name || "This character")}’s on the new rules</h2>
-      <p>Everything you wrote came across. What the new rules have no place for is under <b>From the old sheet</b>, further down. <a href="/learn/">Learn the new rules</a> in ${d.cards} cards.</p>
+      <p>Everything you wrote came across. What the new rules have no place for is under <b>You</b>, in From the old sheet. <a href="/learn/">Learn the new rules</a> in ${d.cards} cards.</p>
       <details data-open="todo"${d.isOpen("todo") ? " open" : ""}><summary>${plural(todo.length, "thing")} to check</summary><ul class="sh-todo">${li}</ul></details><div class="sh-row"><button type="button" class="sh-link" ${act("todo", { k: "*" })}>${todo.length > 1 ? "I’ve checked them all" : "I’ve checked it"}</button></div></section>`;
   }
-  const afterRage = (z) => `<div class="sh-warn"><p><b>Your Rage is over.</b> ${z.play.after === "lose" ? "You lose your next action." : "Your next action’s at -1 step."}</p><div class="sh-row">${btn("That action’s gone", "after-off")}</div></div>`;
+  const afterRage = (z) => `<div class="sh-warn"><p><b>Your Rage is over.</b> ${z.play.after === "lose" ? "You lose your next action." : "Your next action’s 1 lower."}</p><div class="sh-row">${btn("That action’s gone", "after-off")}</div></div>`;
   function oldCard(z) {
     if (!z.old.length) return "";
     return fold("old", "From the old sheet", "", `<p class="sh-hint">The new rules have no place for this, so none of it does anything now. It’s here so you don’t lose it.</p><dl class="sh-old">${z.old.map((s) => `<dt>${esc(s.head)}</dt>${s.lines.map((l) => `<dd>${esc(l)}</dd>`).join("")}`).join("")}</dl>`);
@@ -171,19 +246,27 @@ export function makeSheet(d) {
 
   const part = (id, title, body, tipKey = "", more = "") => `<section class="sh-part" id="sh-${id}"><div class="sh-h"><div><h2>${title}</h2>${tipKey ? tipOf(tipKey, `p-${id}`) : ""}</div>${more}</div>${body}</section>`;
 
-  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
+  // What a weapon's for, so it's plain which list its steps go on.
+  const asWeapon = (x) => { const w = weaponOf(weaponKind(x)); return w ? `<i>${esc(w.name)}</i>` : ""; };
+  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}${asWeapon(x)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
+  const gearTab = (z) => part("gear", "What I carry", carry(z), "weapons");
   function page(ch, z) {
     const p = z.play;
     const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
-    const notes = `${wrong}${p.last ? `<div class="sh-warn"><p>You took stock, so you act last next round.</p><div class="sh-row">${btn("That round’s done", "last-off")}</div></div>` : ""}${p.after ? afterRage(z) : ""}`;
-    const once = ["breath", "stock"].map((k) => { const r = R.RECOVER[k]; const max = R.poolMax(z, r.pool); const back = Math.min(R.half(max), max - p.pools[r.pool]); return `<li><div><b>${r.name}</b><small>${esc(r.text)} It takes your action.</small></div>${btn(p.once[k] ? "Done this scene" : back ? `${back} ${R.POOLS[r.pool].name} back` : "It’s full", "recover", { k }, "", Boolean(p.once[k]) || !back)}</li>`; }).join("");
-    return `${movedCard(ch, z)}${drives(z)}${d.live.pointer(ch, z)}${notes}${soFar(z)}
-      ${part("can", "What I can do", can(z) || "", "permissions")}
-      ${part("bonds", "Who I’ve got history with", `${people(z)}${z.bonds.length ? "" : '<p class="sh-hint">A line about something that happened between you and someone else, in the crew or out in the world.</p>'}<div class="sh-row">${btn("Someone new", "bond-new-open")}</div>`, "bonds")}
-      ${powerPart(z)}
-      ${part("gear", "What I carry", `${carry(z)}`, "weapons")}
-      ${part("quiet", "When there’s a moment", `<ul class="sh-list">${once}</ul><div class="sh-row is-even">${btn("Take a hit", "hit")}${btn("Rest", "rest")}${btn("New scene", "scene")}${btn("New session", "session")}</div><p class="sh-hint">A new scene gets your once-a-scene moves back. A new session gets you your Aura and your calls on people back.</p>`, "moment")}
-      ${oldCard(z)}${d.camp(ch)}`;
+    return `${movedCard(ch, z)}${scene(z)}${wrong}${p.after ? afterRage(z) : ""}${soFar(z)}
+      <div class="sh-row is-even sh-acts">${btn("Take a hit", "hit")}${btn("Rest", "rest")}${btn("New scene", "scene")}${btn("New session", "session")}</div>`;
+  }
+  // Who they are, and everything about this sheet that isn't for playing.
+  function meTab(ch, z) {
+    const pic = picOf(ch);
+    return `<section class="sh-part" id="sh-me"><div class="sh-h"><div><h2>Who you are</h2>${tipOf("concept", "p-me")}</div></div>
+      <div class="sh-mine"><div class="sh-portrait${pic ? "" : " is-none"}">${face(ch, "me", ch.name)}</div><div>${btn(pic ? "Change the picture" : "Add a picture", "pic", { k: "me" }, pic ? "" : "primary")}<p class="sh-hint">Your GM can see it, and nobody else can.</p></div></div>
+      ${words("name", "Name", ch.name ?? "", "", 80)}${words("concept", "Concept", z.concept, "One line about who you are", 200)}${words("about", "Anything else", z.about, "Pronouns, looks, where you’re from")}</section>
+      ${drivesCard(z)}
+      ${fold("names", "Call them your own way", R.UNIVERSAL.map((x) => x.name).join(" and "), `<p class="sh-hint">Call them something that fits your concept.</p>${R.UNIVERSAL.map((x) => `<label class="sh-f">${x.name} <small>${esc(x.text)}</small><input data-in="own" data-k="${x.key}" maxlength="60" autocomplete="off" value="${esc(z.names[x.key] ?? "")}"></label>`).join("")}`)}
+      <div id="sh-old">${oldCard(z)}</div>${d.camp(ch)}
+      <section class="sh-card"><h2>This character</h2><div class="sh-row">${btn("Print the sheet", "print")}${btn("Make a copy", "copy-char")}${btn(ui.sure === "delete" ? `Tap again to delete ${esc(ch.name || "them")}` : "Delete them", "delete", {}, "danger")}</div>
+        ${ch.build || ch.state ? '<p class="sh-hint">The sheet they had on the old rules is still saved underneath, untouched.</p>' : ""}</section>`;
   }
 
   // ------------------------------------------------------------ their power
@@ -198,11 +281,13 @@ export function makeSheet(d) {
     if (x.aura) return `<div class="sh-row">${btn("Spend your Aura", "aura-use", { k: x.key }, "", !z.play.aura || !z.play.pools.resolve)}</div>`;
     if (["enlarge-and-shrink", "planted-eye", "many-faces", "graft", "mimic", "adapt"].includes(x.key)) return `<div class="sh-row">${btn("Grow it", "grow", { ...pre }, "", x.key === "adapt" && Boolean(z.play.once.adapt))}</div>`;
     if (x.key === "reabsorb") return `<p class="sh-hint">${z.play.once.reabsorb ? "Used this scene." : "It’s on each trait you hold."}</p>`;
+    if (x.host) return `<div class="sh-row">${btn(`Use it, ${x.host} summons`, "ability-host", pre, "", z.play.summons < x.host)}</div>`;
+    if (x.once && z.play.once[x.once]) return '<p class="sh-hint">Used this scene.</p>';
     if (x.pay || x.per) return `<div class="sh-row">${btn("Use it", "ability", pre)}</div>`;
     return "";
   }
   // Their abilities, a name and a price each till one's tapped.
-  const abilities = (z, p, rule, look = false) => p.picks.length ? `<div class="sh-abils">${p.picks.map((k) => rule.menu.find((m) => m.key === k)).map((x) => { const key = `ab-${p.key}-${x.key}`; return `<details data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${named(z, x)}</b><small>${esc(costSay(z, x))}</small></summary><p>${esc(x.text)}</p>${look ? "" : useRow(z, p, x)}</details>`; }).join("")}</div>` : '<p class="sh-hint">Nothing picked yet.</p>';
+  const abilities = (z, p, rule, look = false) => p.picks.length ? `<div class="sh-abils">${p.picks.map((k) => rule.menu.find((m) => m.key === k)).map((x) => { const key = `ab-${p.key}-${x.key}`; return `<details id="sh-${key}" data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${named(z, x)}</b><small>${esc(costSay(z, x))}</small></summary><p>${esc(x.text)}</p>${look ? "" : `${useRow(z, p, x)}${underPick(z, p.key, x)}`}</details>`; }).join("")}</div>` : '<p class="sh-hint">Nothing picked yet.</p>';
   const NTH = { 1: "1st", 3: "3rd", 5: "5th", 7: "7th", 9: "9th" };
   const unlockList = (z, p, rule) => `<ol class="sh-un">${rule.unlocks.map((u) => `<li data-at="${u.at}"${p.picks.length >= u.at ? "" : ' class="is-shut"'}><b>${esc(u.name)}</b>${p.picks.length >= u.at ? "" : ` <small>(with your ${NTH[u.at]} pick)</small>`}<br>${esc(u.text)}</li>`).join("")}</ol>`;
 
@@ -215,7 +300,7 @@ export function makeSheet(d) {
       const die = R.summonDie(z);
       return `<div class="sh-track"><div><span class="big">${p.summons}</span> ${p.summons === 1 ? "summon" : "summons"} ${tipOf("host")}${z.names.host && p.summons ? `<small class="sh-host">${esc(z.names.host)}</small>` : ""}</div>${btn(`Call your host (d${die}s)`, "host", {}, "primary")}</div>
         <div class="sh-line"><div>Move it by hand</div>${step(p.summons, "summons", {}, { hi: 9999, name: "Summons" })}</div>
-        ${fold("bound", "The bound", `${plural(p.bound.length, "pact")} of ${R.pactsOf(z)}${out.length ? `, ${out.length} out` : ""}`, `${p.bound.length ? `<ul class="sh-list">${p.bound.map((b) => boundRow(z, b)).join("")}</ul>` : '<p class="sh-hint">A foe at or below your Power that drops can be bound for free.</p>'}<div class="sh-row">${btn("Bind a foe", "bind")}${tipOf("bound")}</div>`, false)}
+        ${fold("bound", "The bound", `${plural(p.bound.length, "pact")} of ${R.pactsOf(z)}${out.length ? `, ${out.length} out` : ""}`, `${p.bound.length ? `<ul class="sh-list">${p.bound.map((b) => boundRow(z, b)).join("")}</ul>` : '<p class="sh-hint">A foe that drops can be bound for free, if its challenge isn’t over your best skill.</p>'}<div class="sh-row">${btn("Bind a foe", "bind")}${tipOf("bound")}</div>`, false)}
         ${R.hasPick(z, "summoner", "true-name") ? `<label class="sh-f">True name <small>For the bound you’ve given one to</small><input data-in="trueName" maxlength="80" autocomplete="off" value="${esc(pw.trueName)}"></label><label class="sh-f">Its signature move<textarea class="is-line" data-in="signature" maxlength="300" rows="${pw.signature.length > 34 ? 2 : 1}">${esc(pw.signature)}</textarea></label>` : ""}`;
     },
     oracle(z, pw) {
@@ -238,29 +323,29 @@ export function makeSheet(d) {
       const used = R.pointsUsed(z);
       return `<div class="sh-track"><div><span class="big">${pts - used}<small>/${pts}</small></span> trait ${pts === 1 ? "point" : "points"} free ${tipOf("traits")}</div>${btn("Grow a trait", "grow", { p: "shifter", a: "" }, "primary", used >= pts)}</div>
         ${p.traits.length ? `<ul class="sh-list">${p.traits.map((t) => `<li><div><b>${esc(t.t)}</b><small>${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}${t.pts > 1 ? `, ${t.pts} points` : ""}${t.lasting ? ", stays between scenes" : ""}</small></div>${btn("Change", "trait", { id: t.id })}</li>`).join("")}</ul>` : '<p class="sh-hint sh-row">No traits grown.</p>'}
-        ${p.copy ? `<div class="sh-warn"><p><b>Your copy’s out.</b> It acts on its own with your skills and Power.</p>${R.POOL_KEYS.map((k) => `<div class="sh-line"><div>${R.POOLS[k].name}</div>${step(p.copy[k], "copy", { k }, { name: `Your copy’s ${R.POOLS[k].name}` })}</div>`).join("")}<div class="sh-row">${btn("It’s gone", "copy-off")}</div></div>` : ""}`;
+        ${p.copy ? `<div class="sh-warn"><p><b>Your copy’s out.</b> It acts on its own with your skills.</p>${R.POOL_KEYS.map((k) => `<div class="sh-line"><div>${R.POOLS[k].name}</div>${step(p.copy[k], "copy", { k }, { name: `Your copy’s ${R.POOLS[k].name}` })}</div>`).join("")}<div class="sh-row">${btn("It’s gone", "copy-off")}</div></div>` : ""}`;
     },
   };
-  const boundRow = (z, b) => `<li class="sh-abil"><h3>${esc(b.name)}</h3><span class="sh-cost">challenge ${b.ch}, +${R.boundBonus(b.ch)}</span>${b.note ? `<p>${esc(b.note)}</p>` : ""}
+  const boundRow = (z, b) => `<li class="sh-abil"><h3>${esc(b.name)}</h3><span class="sh-cost">challenge ${b.ch}</span>${b.note ? `<p>${esc(b.note)}</p>` : ""}
     <div class="sh-line"><div>${b.hits} of ${b.max} hits</div>${step(b.hits, "bound-hits", { id: b.id }, { hi: b.max, name: `${b.name}’s hits` })}</div>
-    <div class="sh-row">${b.out ? btn("Send it back", "bound-out", { id: b.id }) : b.stored ? btn("Call it out, free", "bound-out", { id: b.id }) : btn(`Call it up, ${R.boundCost(b.ch)} summons`, "bound-out", { id: b.id }, "", z.play.summons < R.boundCost(b.ch) || b.ch > z.power)}
+    <div class="sh-row">${b.out ? btn("Send it back", "bound-out", { id: b.id }) : b.stored ? btn("Call it out, free", "bound-out", { id: b.id }) : btn(`Call it up, ${R.boundCost(b.ch)} summons`, "bound-out", { id: b.id }, "", z.play.summons < R.boundCost(b.ch) || b.ch > R.bestLevel(z))}
     ${R.hasPick(z, "summoner", "recall") && b.out && !z.play.bound.some((x) => x.stored) ? btn(`Recall it, ${b.ch} Focus`, "bound-store", { id: b.id }, "", !R.canPay(z, "focus", b.ch)) : ""}${btn("Change", "bind", { id: b.id })}</div></li>`;
 
+  // One power at a time when they've got more than one, since mixing's the point.
   function powerPart(z) {
-    const have = z.powers.map((p, i) => {
-      const rule = R.powerOf(p.key);
-      const next = R.nextUnlock(z, p.key);
-      const auras = p.picks.length ? rule.aura.map((a) => { const key = `ab-${p.key}-aura`; return `<details data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${esc(a.name)}</b><small>your Aura</small></summary><p>${esc(a.text)}</p><div class="sh-row">${btn("Spend your Aura", "aura-use", { k: p.key }, "", !z.play.aura || !z.play.pools.resolve)}</div></details>`; }).join("") : "";
-      return `<section class="sh-part"${i ? "" : ' id="sh-power"'}><div class="sh-h"><div><h2>${rule.name}</h2>${tipOf("picks", `picks-${p.key}`)}</div>${btn(p.picks.length ? "Change your picks" : "Pick your first", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div>
-        <p class="sh-hint">${esc(rule.line)} <a href="/rules/${rule.slug}/">Read the rules</a></p>
-        ${p.picks.length ? TRACK[p.key]?.(z, p) ?? "" : `<div class="sh-warn"><p>Pick your first ability and it unlocks <b>${esc(rule.unlocks[0].name.replace(/, on d4s$/, ""))}</b>.</p></div>`}
+    const p = z.powers.find((x) => x.key === ui.power) ?? z.powers[0];
+    const rest = R.POWERS.filter((r) => !z.powers.some((x) => x.key === r.key));
+    const pick = `<ul class="sh-made">${rest.map((r) => `<li><h3>${r.name}</h3><p>${esc(r.line)}</p>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key }, p ? "" : "primary")}</li>`).join("")}</ul>`;
+    if (!p) return part("power", "Powers", `<p class="sh-hint">You can go without one. If you take one, it comes with its own way to play.</p>${fold("more-powers", "See the powers", "", pick, false)}`, "picks");
+    const rule = R.powerOf(p.key);
+    const next = R.nextUnlock(z, p.key);
+    const tabs = z.powers.length > 1 ? `<div class="sh-seg sh-pws" role="group" aria-label="Your powers">${z.powers.map((x) => `<button type="button" ${act("power-tab", { p: x.key })} aria-pressed="${x === p}">${R.powerOf(x.key).name}<small>${x.picks.length || "new"}</small></button>`).join("")}</div>` : "";
+    const auras = p.picks.length ? rule.aura.map((a) => { const key = `ab-${p.key}-aura`; return `<details data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${esc(a.name)}</b><small>your Aura</small></summary><p>${esc(a.text)}</p><div class="sh-row">${btn("Spend your Aura", "aura-use", { k: p.key }, "", !z.play.aura || !z.play.pools.resolve)}</div></details>`; }).join("") : "";
+    return `${tabs}<section class="sh-part" id="sh-power"><div class="sh-h"><div><h2>${rule.name}</h2>${tipOf("picks", `picks-${p.key}`)}</div>${btn(p.picks.length ? "Change your picks" : "Pick your first", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div>
+        ${p.picks.length ? TRACK[p.key]?.(z, p) ?? "" : `<p>${esc(rule.line)}</p><div class="sh-warn"><p>Pick your first ability and it unlocks <b>${esc(rule.unlocks[0].name.replace(/, on d4s$/, ""))}</b>.</p></div>`}
         ${abilities(z, p, rule).replace(/<\/div>$/, `${auras}</div>`)}
-        ${fold(`un-${p.key}`, "Unlocks", next ? `next with your ${NTH[next.at]} pick` : "all of them", unlockList(z, p, rule), false)}</section>`;
-    }).join("");
-    const rest = R.POWERS.filter((r) => !z.powers.some((p) => p.key === r.key));
-    const pick = `<ul class="sh-made">${rest.map((r) => `<li><h3>${r.name}</h3><p>${esc(r.line)}</p>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key }, have ? "" : "primary")}</li>`).join("")}</ul>`;
-    if (!have) return part("power", "Powers", `<p class="sh-hint">You can go without one. If you take one, it comes with its own way to play.</p>${fold("more-powers", "See the powers", "", pick, false)}`, "picks");
-    return `${have}${rest.length ? fold("more-powers", "Take another power", "", pick, false) : ""}`;
+        ${fold(`un-${p.key}`, "Unlocks", next ? `next with your ${NTH[next.at]} pick` : "all of them", unlockList(z, p, rule), false)}</section>
+        ${fold("more-powers", "Another power", "", `${rest.length ? pick : '<p class="sh-hint">You’ve got one of each.</p>'}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? `Tap again to take the ${rule.name.toLowerCase()} off` : `Take the ${rule.name.toLowerCase()} off`}</button></div>`, false)}`;
   }
 
   // ------------------------------------------------------------ the story
@@ -285,26 +370,24 @@ export function makeSheet(d) {
 
   // ------------------------------------------------------------ changing them
 
-  function permsEdit(z, g) {
-    return `<section class="sh-card sh-group is-${g.key}"><div class="sh-h"><h3>${g.name}</h3><small class="sh-hint">${R.POOLS[g.pool].name} ${R.poolMax(z, g.pool)}</small></div><ul class="sh-skills">${g.skills.map((s) => `<li><div class="sh-skill"><b>${R.SKILLS[s].name} <span class="n">+${R.bonusOf(z, s)}</span></b><small class="sh-hint">${esc(R.SKILLS[s].for)}</small></div>
-      ${z.perms[s].length ? `<ul class="sh-lines">${z.perms[s].map((t, i) => `<li><button type="button" class="t" ${act("perm", { s, i })}>${esc(t)}</button></li>`).join("")}</ul>` : ""}
-      <form class="sh-add" data-form="perm" data-s="${s}"><input name="t" maxlength="200" autocomplete="off" aria-label="A new permission under ${R.SKILLS[s].name}" placeholder="I can…"><button class="button">Add</button></form></li>`).join("")}</ul></section>`;
+  // Writing under one skill: what's there to change, somewhere to add to it,
+  // and any ability of theirs that sits there.
+  function permsEdit(z, s) {
+    const full = R.isFull(z, s);
+    const abil = R.abilitiesOn(z, s);
+    return `<section class="sh-one is-${R.groupOf(s).key}" id="sh-perms-edit"><div class="sh-h"><h3>${R.SKILLS[s].name}</h3><small class="sh-hint">${R.boughtOn(z, s)} of ${R.MAX_LEVEL}</small></div><p class="sh-hint">${esc(R.SKILLS[s].for)}</p>
+      ${z.perms[s].length ? `<ul class="sh-can">${z.perms[s].map((t, i) => `<li><button type="button" ${act("perm", { s, i })}><span>${esc(t)}</span><i>Change</i></button></li>`).join("")}</ul>` : ""}
+      ${full ? `<p class="sh-hint">That’s ${R.MAX_LEVEL}, which is as high as a skill goes. Put the next thing under another one.</p>` : `<form class="sh-add" data-form="perm" data-s="${s}"><input name="t" maxlength="200" autocomplete="off" aria-label="A new permission under ${R.SKILLS[s].name}" placeholder="I can…"><button class="button">Add</button></form>`}
+      ${abil.map(({ p, x }) => underPick(z, p, x)).join("")}</section>`;
   }
+  // Which skill one of their abilities sits under.
+  const underPick = (z, p, x) => `<label class="sh-f sh-under">${named(z, x)} is under<select data-in="under" data-p="${p}" data-k="${x.key}">${R.SKILL_KEYS.map((s) => { const here = R.powerIn(z, p).under[x.key] === s; return `<option value="${s}"${here ? " selected" : ""}${!here && R.isFull(z, s) ? " disabled" : ""}>${R.SKILLS[s].name} ${R.levelIn(z, s)}</option>`; }).join("")}</select></label>`;
   const words = (key, label, value, hint = "", max = 300) => `<label class="sh-f">${label}${hint ? ` <small>${hint}</small>` : ""}${key === "name" ? `<input data-in="${key}" maxlength="${max}" autocomplete="off" value="${esc(value)}">` : `<textarea class="is-line" data-in="${key}" maxlength="${max}" rows="${value.length > 34 ? 2 : 1}">${esc(value)}</textarea>`}</label>`;
   const aboutCard = (ch, z) => `<section class="sh-card"><div class="sh-h"><div><h2>Who you are</h2>${tipOf("concept")}</div></div>
-      ${words("name", "Name", ch.name ?? "", "", 80)}${words("concept", "Concept", z.concept, "One line about who you are", 200)}${words("about", "Anything else", z.about, "Pronouns, looks, where you’re from")}</section>`;
-  const drivesCard = (z) => `<section class="sh-card" id="sh-drives-edit"><div class="sh-h"><div><h2>What drives you</h2>${tipOf("drives", "drives-b")}</div></div>${words("aspiration", "Aspiration", z.aspiration, "What you’re after")}${words("vice", "Vice", z.vice, "What you can’t leave alone")}</section>`;
-  const permsCard = (z) => `<div class="sh-h" id="sh-perms-edit"><div><h2>What you can do</h2>${tipOf("permissions")}</div><small class="sh-hint">${R.permCount(z)} written, start with about ${R.START_PERMS} ${tipOf("start")}</small></div><p class="sh-hint">Things you can do because of who you are, one line each. ${R.permCount(z) ? "Tap one to change it or move it to another skill." : "Each one makes its skill 3 better."}</p><div class="sh-cols is-3">${R.GROUPS.map((g) => permsEdit(z, g)).join("")}</div>`;
-
-  function buildTab(ch, z) {
-    return `<div class="sh-cols">${aboutCard(ch, z)}<div>${drivesCard(z)}<section class="sh-card"><div class="sh-line"><div>Power ${tipOf("power")}</div>${step(z.power, "power", {}, { lo: 1, hi: R.MAX_POWER, name: "Power" })}</div></section></div></div>
-      ${permsCard(z)}
-      <section class="sh-card"><div class="sh-h"><div><h2>${z.powers.length ? z.powers.map((p) => R.powerOf(p.key).name).join(" and ") : "A power"}</h2></div>${btn(z.powers.length ? "Go to it" : "Pick a power", "tab", { t: "power", at: "power", ...(z.powers.length ? {} : { show: "more-powers" }) })}</div><p class="sh-hint">${z.powers.length ? z.powers.map((p) => plural(p.picks.length, "pick")).join(" and ") : "None yet."}</p>
-        ${z.powers.map((p) => `<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? `Tap again to take the ${R.powerOf(p.key).name.toLowerCase()} off` : `Take the ${R.powerOf(p.key).name.toLowerCase()} off`}</button></div>`).join("")}</section>
-      ${fold("names", "Call them your own way", "Harder, Shift and Open up", `<p class="sh-hint">Call them something that fits your concept.</p>${R.UNIVERSAL.map((x) => `<label class="sh-f">${x.name} <small>${esc(x.text)}</small><input data-in="own" data-k="${x.key}" maxlength="60" autocomplete="off" value="${esc(z.names[x.key] ?? "")}"></label>`).join("")}`)}
-      <section class="sh-card"><h2>This character</h2><div class="sh-row">${btn("Print the sheet", "print")}${btn("Make a copy", "copy-char")}${btn(ui.sure === "delete" ? `Tap again to delete ${esc(ch.name || "them")}` : "Delete them", "delete", {}, "danger")}</div>
-        ${ch.build || ch.state ? '<p class="sh-hint">The sheet they had on the old rules is still saved underneath, untouched.</p>' : ""}</section>`;
-  }
+      ${words("name", "Name", ch.name ?? "", "", 80)}${words("concept", "Concept", z.concept, "One line about who you are", 200)}${words("about", "Anything else", z.about, "Pronouns, looks, where you’re from")}
+      <div class="sh-mine"><div class="sh-portrait${picOf(ch) ? "" : " is-none"}">${face(ch, "me", ch.name)}</div><div>${btn(picOf(ch) ? "Change the picture" : "Add a picture", "pic", { k: "me" })}</div></div></section>`;
+  const drivesCard = (z) => `<section class="sh-part" id="sh-drives-edit"><div class="sh-h"><div><h2>What drives you</h2>${tipOf("drives", "drives-b")}</div></div><p class="sh-hint">They come up every scene, so write ones you could act on almost anywhere.</p>${words("aspiration", "Aspiration", z.aspiration, "What you’re after")}${words("vice", "Vice", z.vice, "What you can’t leave alone")}</section>`;
+  const permsCard = (z) => { const s = ui.skill || "might"; return `<div class="sh-h"><div><h2>What you can do</h2>${tipOf("permissions")}</div><small class="sh-hint">${R.permCount(z)} of ${R.START_PERMS} written ${tipOf("start")}</small></div><p class="sh-hint">Things you can do because of who you are, one line each. Tap a skill and write under it. Each line makes it 1 higher.</p>${grid(z, s, "skill")}${permsEdit(z, s)}${R.permCount(z) ? `<div class="sh-card">${R.SKILL_KEYS.filter((k) => z.perms[k].length).map((k) => `<p class="sh-sofar1 is-${R.groupOf(k).key}"><b>${R.SKILLS[k].name} ${R.levelIn(z, k)}</b> ${z.perms[k].map((t) => esc(end(bare(t)))).join(" ")}</p>`).join("")}</div>` : ""}`; };
 
   // ------------------------------------------------------------ making one
 
@@ -318,7 +401,7 @@ export function makeSheet(d) {
       () => permsCard(z),
       () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${esc(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p><ul class="sh-made">${R.POWERS.map((r) => `<li><h3>${r.name}</h3><div><p>${esc(r.line)}</p>${fold(`about-${r.key}`, "What it does", "", `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p><p>Then you pick from ${r.menu.map((m) => esc(m.name)).join(", ")}.</p>`, false)}</div>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`).join("")}</ul>`}`,
       () => drivesCard(z),
-      () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(z)}<section class="sh-card">${bondForm()}</section><div class="sh-h"><h2>What you carry</h2></div>${carry(z)}`,
+      () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(ch, z)}<section class="sh-card">${bondForm()}</section><div class="sh-h"><h2>What you carry</h2></div>${carry(z)}`,
     ];
     const done = [Boolean(ch.name && z.concept), R.permCount(z) > 0, z.powers.some((p) => p.picks.length), Boolean(z.aspiration && z.vice), z.bonds.length > 0];
     return `<header class="sh-band"><div class="sh-bar"><a class="cc-back" href="/characters/" data-act="nav">${icon.back}Characters</a><div class="cc-tools">${d.tools(ch)}</div></div>${soFarLine(ch, z)}</header>
@@ -342,8 +425,8 @@ export function makeSheet(d) {
       const more = Object.entries(R.RECOVER).find(([, r]) => r.pool === k);
       return `${head(p.name, tipOf(k, `dlg-${k}`))}<div class="dlg-body"><div class="sh-line"><div>What you’ve got, of ${max}</div>${step(z.play.pools[k], "pool-by", { k }, { hi: max, name: p.name })}</div>
         <p class="sh-hint">${R.poolParts(z, k).map(([a, n]) => `${a}: ${n}`).join(" · ")}</p>
-        <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))} With all three on 0, you’re out of the scene.</p><p class="sh-hint">It’s the ${{ stamina: "first", focus: "middle", resolve: "last" }[k]} third of your name at the top, which empties as this does.</p>
-        <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", Boolean(z.play.once[more[0]]) || z.play.pools[k] >= max)}${btn("Rest", "rest")}</div></div>`;
+        <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))} With all three on 0, you’re out of the scene.</p><p class="sh-hint">${esc(more[1].text)}</p>
+        <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", !backFor(z, more[0]) || (more[0] === "vice" && !z.vice) || (more[0] === "chase" && !z.aspiration))}${btn("Rest", "rest")}</div></div>`;
     },
     // A hit, from a roll or not, with what this character can do about it.
     hit(g, z) {
@@ -366,7 +449,7 @@ export function makeSheet(d) {
       const shut = !z.play.pools.resolve;
       const mine = z.powers.filter((p) => p.picks.length).flatMap((p) => { const r = R.powerOf(p.key); return [...r.aura.map((a) => ({ ...a, key: p.key })), ...r.menu.filter((m) => m.aura && p.picks.includes(m.key))]; });
       return `${head("Aura", tipOf("aura"))}<div class="dlg-body">${shut ? '<div class="sh-warn"><p>Your Resolve’s on 0, so you can’t use Aura.</p></div>' : ""}
-        ${has ? `<ul class="sh-list">${[...R.AURA_USES, ...mine].map((a) => `<li><div><b>${esc(a.name)}</b><small>${esc(a.text)}</small></div>${btn("Spend it", "aura-use", { k: a.key }, "", shut)}</li>`).join("")}</ul>` : "<p>You haven’t got one right now. You get it at the start of every session, on a natural 20, or when the GM gives you one.</p>"}</div>
+        ${has ? `<ul class="sh-list">${[...R.AURA_USES, ...mine].map((a) => `<li><div><b>${esc(a.name)}</b><small>${esc(a.text)}</small></div>${btn("Spend it", "aura-use", { k: a.key }, "", shut)}</li>`).join("")}</ul>` : "<p>You haven’t got one right now. You get it at the start of every session, on a natural 20, or when the GM gives you one.</p>"}${z.powers.some((p) => p.picks.length) ? `<h3 class="sh-row">Break the limit, with your power</h3><ul class="sh-list">${z.powers.filter((p) => p.picks.length).map((p) => `<li><div><b>${R.powerOf(p.key).name}</b><small>${esc(R.powerOf(p.key).limit)}</small></div></li>`).join("")}</ul>` : ""}</div>
         ${foot(has ? btn("Give it to a friend", "aura-give") : btn("I’ve got one", "aura-get", {}, "primary"))}`;
     },
     rest(g, z) {
@@ -401,7 +484,7 @@ export function makeSheet(d) {
       const full = !b && z.play.bound.length >= R.pactsOf(z);
       return `<form class="sh-form" data-form="bind" data-id="${esc(b?.id ?? "")}">${head(b ? esc(b.name) : "Bind a foe", tipOf("bound", "bound-d"))}<div class="dlg-body">${full ? `<div class="sh-warn"><p>Your ${plural(R.pactsOf(z), "pact")} ${R.pactsOf(z) === 1 ? "is" : "are"} full, so this one takes the place of one you’ve got.</p></div><label class="sh-f">Let go of<select name="swap">${z.play.bound.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>` : ""}
         <label class="sh-f">What is it?<input name="name" maxlength="80" autocomplete="off" required value="${esc(b?.name ?? "")}"></label>
-        <label class="sh-f">Its challenge <small>your Power, ${z.power}, at most</small><input name="ch" type="number" inputmode="numeric" min="1" max="${Math.max(b?.ch ?? 1, Math.min(10, z.power))}" required value="${b?.ch ?? 1}"></label>
+        <label class="sh-f">Its challenge <small>your best skill, ${R.bestLevel(z)}, at most</small><input name="ch" type="number" inputmode="numeric" min="1" max="${Math.max(b?.ch ?? 1, R.bestLevel(z), 1)}" required value="${b?.ch ?? 1}"></label>
         <label class="sh-f">Its hits <small>what it had as a foe</small><input name="max" type="number" inputmode="numeric" min="1" max="999" required value="${b?.max ?? 1}"></label>
         <label class="sh-f">What it can do<input name="note" maxlength="300" autocomplete="off" value="${esc(b?.note ?? "")}"></label></div>
         ${foot(`<button class="button primary">${b ? "Save" : "Bind it"}</button>${b ? btn(ui.sure === `unbind-${b.id}` ? "Tap again to let it go" : "Let it go", "unbind", { id: b.id }) : ""}`)}</form>`;
@@ -431,7 +514,7 @@ export function makeSheet(d) {
     trait(g, z) {
       const t = z.play.traits.find((x) => x.id === g.id);
       if (!t) return head("That trait’s gone");
-      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. It’s ${R.STEP} more on every ${R.SKILLS[t.skill].name} roll while you hold it.</p>
+      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. ${R.SKILLS[t.skill].name} is 1 higher while you hold it.</p>
         ${R.hasPick(z, "shifter", "lasting-trait") ? `<div class="sh-row"><button type="button" class="button is-wide" ${act("trait-last", { id: t.id })} aria-pressed="${Boolean(t.lasting)}">${t.lasting ? "It stays between scenes" : "Keep it between scenes"}</button></div>` : ""}
         ${R.hasPick(z, "shifter", "reabsorb") ? `<div class="sh-row">${btn(z.play.once.reabsorb ? "Reabsorb (done this scene)" : `Reabsorb it, ${t.cost} ${KIND[t.kind][1]} back`, "trait-back", { id: t.id }, "is-wide", Boolean(z.play.once.reabsorb))}</div>` : ""}
         <div class="sh-row">${btn("Drop it", "trait-drop", { id: t.id }, "is-wide")}</div></div>`;
@@ -440,7 +523,7 @@ export function makeSheet(d) {
       const p = R.powerIn(z, g.p);
       const rule = R.powerOf(g.p);
       const next = R.nextUnlock(z, g.p);
-      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "Pick one to start with, which is what a new character gets."} ${esc(rule.perPick)}${p?.picks.length && next ? ` Your ${NTH[next.at]} unlocks ${esc(next.name)}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}<ul class="sh-list">${rule.menu.map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : "Pick it"}</button></li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
+      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "Pick one to start with, which is what a new character gets."} ${esc(rule.perPick)}${p?.picks.length && next ? ` Your ${NTH[next.at]} unlocks ${esc(next.name)}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}<ul class="sh-list">${rule.menu.filter((x) => !x.gone || p?.picks.includes(x.key)).map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : `Pick it${R.isFull(z, x.skill) ? "" : `, ${R.SKILLS[x.skill].name} goes to ${Math.min(R.MAX_LEVEL, R.levelIn(z, x.skill) + 1)}`}`}</button>${on ? underPick(z, p, x) : ""}</li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
     },
     ability(g, z) {
       const rule = R.powerOf(g.p);
@@ -456,26 +539,38 @@ export function makeSheet(d) {
       const b = z.bonds.find((x) => x.id === g.id);
       const t = b?.[g.side]?.[g.i];
       if (!t) return head("That line’s gone");
-      return `<form class="sh-form" data-form="line">${head(`You and ${esc(b.who)}`, tipOf("change", "change-d"))}<div class="dlg-body"><label class="sh-f">The line<textarea name="t" maxlength="300" rows="3" required>${esc(t)}</textarea></label>
-        <div class="sh-row">${btn(g.side === "yours" ? "Shift it to their side" : "Shift it to your side", "line-shift", {}, "is-wide")}</div>
+      return `<form class="sh-form" data-form="line">${head(`You and ${esc(b.who)}`, tipOf("flip", "flip-d"))}<div class="dlg-body"><label class="sh-f">The line<textarea name="t" maxlength="300" rows="3" required>${esc(t)}</textarea></label>
+        <div class="sh-row">${btn(g.side === "yours" ? "Flip it to their side" : "Flip it to your side", "line-shift", {}, "is-wide")}</div>
         <div class="sh-row">${g.side === "theirs" ? btn("Awakening: you’ve redeemed it", "line-off", { why: "Awakening" }, "is-wide") : btn("Last ask: cash it in", "line-off", { why: "Last ask" }, "is-wide")}</div>
         <div class="sh-row">${btn("Take it off", "line-off", { why: "" }, "is-wide")}</div></div>${foot('<button class="button primary">Save the words</button>')}</form>`;
     },
-    // Acting on what drives them. It says what it costs before what it gets.
+    // Acting on what drives them when there's nothing to get back from it.
     drive(g, z) {
       const vice = g.k === "vice";
-      const max = R.poolMax(z, "resolve");
-      const back = z.play.once.chase ? 0 : Math.min(R.half(max), max - z.play.pools.resolve);
-      return `<form class="sh-form" data-form="drive">${head(vice ? "Giving in" : "Going after it", tipOf("drives", "drives-d"))}<div class="dlg-body"><p class="sh-quote">${esc(z[g.k])}</p>
-        <p>${vice ? "Give in to it, and your GM adds a complication." : "Act on it, which means taking the bigger risk."} ${back ? `You get ${back} Resolve back.` : z.play.once.chase ? "You’ve had your Resolve back for this scene, so this only goes in your story." : "Your Resolve’s full, so this only goes in your story."}</p>
-        <label class="sh-f">What do you do?<textarea name="t" maxlength="300" rows="3" placeholder="${vice ? "I pocket the ring while nobody’s looking" : "I go down there on my own"}"></textarea></label></div>${foot(`<button class="button primary">${back ? `${vice ? "Give in" : "Go after it"}, ${back} Resolve back` : "Write it down"}</button>`)}</form>`;
+      return `<form class="sh-form" data-form="drive">${head(vice ? "Your vice" : "Your aspiration", tipOf("drives", "drives-d"))}<div class="dlg-body"><p class="sh-quote">${esc(z[g.k])}</p>
+        <p>${z.play.once[vice ? "vice" : "chase"] ? "You’ve had this one back for the scene, so this only goes in your story." : `Your ${vice ? "Focus" : "Resolve"}’s full, so this only goes in your story and you can still do it later in the scene.`}</p>
+        <label class="sh-f">${vice ? "What did you lose for it?" : "What did you do?"}<textarea name="t" maxlength="300" rows="3" placeholder="${vice ? "I hand over the ring to see one more card" : "I go down there on my own"}"></textarea></label></div>${foot('<button class="button primary">Write it down</button>')}</form>`;
+    },
+    // A picture of them, or of someone they've got a bond with.
+    pic(g, z, ch) {
+      const b = z.bonds.find((x) => x.id === g.k);
+      if (g.k !== "me" && !b) return head("That bond’s gone");
+      const has = picOf(ch, g.k);
+      const who = b ? b.who || "them" : ch.name || "you";
+      const spare = g.src ? spareOf(g.src, g.k) : "";
+      const choose = (label, main) => `<label class="button${main ? " primary" : ""} sh-file">${label}<input type="file" accept="image/*" data-file="pic"></label>`;
+      return `${head(b ? `A picture of ${esc(who)}` : "Your picture")}<div class="dlg-body sh-pickpic"><div class="sh-portrait${b ? " is-them" : ""}${g.pic || has ? "" : " is-none"}" data-preview>${g.pic ? `<img src="${g.pic}" alt="">` : face(ch, g.k, who)}</div>
+        ${g.busy ? '<p class="sh-hint">Opening it…</p>' : g.why ? `<p class="sh-hint is-warn" role="alert">${esc(g.why)}</p>` : ""}
+        ${spare && g.pic ? `<label class="sh-f">Slide to frame it<input type="range" min="0" max="100" step="1" value="${g.at}" data-in="g-frame"></label>` : ""}
+        ${g.pic ? "" : `<p class="sh-hint">It’s made small and kept with this character. You and your GM can see it, and nobody else can.</p>`}</div>
+        ${foot(g.pic ? `${btn("Use it", "pic-keep", {}, "primary")}${choose("Pick another")}` : `${choose(has ? "Pick another" : "Pick a picture", true)}${has ? btn(ui.sure === "pic" ? "Tap again to take it off" : "Take it off", "pic-off") : ""}`)}`;
     },
     // Someone they've got history with, and every line of it.
-    person(g, z) {
+    person(g, z, ch) {
       const b = z.bonds.find((x) => x.id === g.id);
       if (!b) return head("That bond’s gone");
       const left = R.callsLeft(b);
-      return `${head(esc(b.who || "Someone"), tipOf("level", "level-d"))}<div class="dlg-body"><p class="sh-hint">Level ${R.levelOf(b)}, ${left ? `and you can call on them ${left === 1 ? "once more" : `${left} more times`} this session` : "and you’ve called on them all you can this session"}. Tap a line to change it.</p>${bondLines(z, b)}
+      return `${head(esc(b.who || "Someone"), tipOf("level", "level-d"))}<div class="dlg-body"><button type="button" class="sh-theirpic${picOf(ch, b.id) ? "" : " is-none"}" ${act("pic", { k: b.id })}><span class="sh-portrait is-them">${face(ch, b.id, b.who)}</span><span>${picOf(ch, b.id) ? "Change the picture" : "Add a picture"}</span></button><p class="sh-hint">Level ${R.levelOf(b)}, ${left ? `and you can call on them ${left === 1 ? "once more" : `${left} more times`} this session` : "and you’ve called on them all you can this session"}. Tap a line to change it.</p>${bondLines(z, b)}
         <details data-open="bond-line"${d.isOpen("bond-line") ? " open" : ""}><summary>Add a line</summary><form class="sh-newline" data-form="bond-line" data-id="${esc(b.id)}"><label class="sh-f">What happened between you?<input name="t" maxlength="300" autocomplete="off" required></label><div class="sh-row is-even"><button class="button" name="side" value="yours">It’s mine to call on</button><button class="button" name="side" value="theirs">It’s theirs to use</button></div></form></details></div>
         ${foot(`${btn(left ? "Do something because of them" : "Called on already this session", "bond-call", { id: b.id }, "primary", !left)}${btn("Change it", "bond-edit", { id: b.id })}`)}`;
     },
@@ -497,12 +592,12 @@ export function makeSheet(d) {
     perm(g, z) {
       const t = z.perms[g.s]?.[g.i];
       if (!t) return head("That permission’s gone");
-      return `<form class="sh-form" data-form="perm-edit">${head("A permission", tipOf("permissions", "perm-d"))}<div class="dlg-body"><label class="sh-f">Its words<textarea name="t" maxlength="200" rows="3" required>${esc(t)}</textarea></label><label class="sh-f">Which skill it’s under<select name="s">${R.GROUPS.map((q) => `<optgroup label="${q.name}">${q.skills.map((s) => `<option value="${s}"${s === g.s ? " selected" : ""}>${R.SKILLS[s].name}</option>`).join("")}</optgroup>`).join("")}</select></label></div>${foot(`<button class="button primary">Save</button>${btn("Take it off", "perm-off")}`)}</form>`;
+      return `<form class="sh-form" data-form="perm-edit">${head("A permission", tipOf("permissions", "perm-d"))}<div class="dlg-body"><label class="sh-f">Its words<textarea name="t" maxlength="200" rows="3" required>${esc(t)}</textarea></label><label class="sh-f">Which skill it’s under<select name="s">${R.GROUPS.map((q) => `<optgroup label="${q.name}">${q.skills.map((s) => `<option value="${s}"${s === g.s ? " selected" : ""}${s !== g.s && R.isFull(z, s) ? " disabled" : ""}>${R.SKILLS[s].name}</option>`).join("")}</optgroup>`).join("")}</select></label></div>${foot(`<button class="button primary">Save</button>${btn("Take it off", "perm-off")}`)}</form>`;
     },
     item(g, z) {
       const x = z.items[g.i];
       if (!x) return head("That’s gone");
-      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body"><label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">What it does <small>like 3 steps to hit everyone in close range</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${btn("Take it off", "item-off")}`)}</form>`;
+      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body"><label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">As a weapon <small>it decides what your steps can buy in a fight</small><select name="w"><option value="">${weaponOf(weaponKind({ t: x.t })) ? `Going by its name, ${esc(weaponOf(weaponKind({ t: x.t })).name.toLowerCase())}` : "It isn’t one"}</option><option value="none"${x.w === "none" ? " selected" : ""}>It isn’t one</option>${WEAPONS.map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label><label class="sh-f">What it does <small>like 3 steps to hit everyone in close range</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${btn("Take it off", "item-off")}`)}</form>`;
     },
   };
   const spillTo = (z, k) => R.POOL_KEYS.filter((x) => x !== k).sort((a, b) => z.play.pools[b] - z.play.pools[a])[0];
@@ -549,14 +644,33 @@ export function makeSheet(d) {
     todo: (el) => change("ticking that off", (z) => done(z, el.dataset.k), { say: false }),
     pool: (el) => open({ kind: "pool", k: el.dataset.k }),
     "pool-by": (el) => change(`changing your ${R.POOLS[el.dataset.k].name}`, (z) => { z.play.pools[el.dataset.k] += by(el); }, { say: false }),
+    // One press gives it back. What it looked like can be written in after.
     recover(el) {
-      const r = R.RECOVER[el.dataset.k];
-      if (el.dataset.k === "chase" && !d.sheet().aspiration && !d.sheet().vice) { d.tab("build", "drives-edit"); return d.toast("Write what you’re after first."); }
-      if (el.dataset.k === "chase") return open({ kind: "drive", k: d.sheet().aspiration ? "aspiration" : "vice" });
-      change(r.name.toLowerCase(), (z) => { const n = R.recover(z, el.dataset.k); R.tell(z, el.dataset.k === "breath" ? "I catch my breath." : "I stop and take stock."); return `${n} ${R.POOLS[r.pool].name} back.${el.dataset.k === "stock" ? " Ask your GM one question they have to answer truthfully." : ""}`; });
+      const { k } = el.dataset;
+      const r = R.RECOVER[k];
+      const z0 = d.sheet();
+      if (!backFor(z0, k)) return;
+      let id = "";
+      change(r.name.toLowerCase(), (z) => {
+        const n = R.recover(z, k);
+        id = R.tell(z, { breath: "I catch my breath.", vice: "I lose something to it.", chase: "I go after what I want." }[k], { n: `${k === "breath" ? "" : `${k === "vice" ? "Vice" : "Aspiration"}: ${bare(z[k === "vice" ? "vice" : "aspiration"])}. `}${n} ${R.POOLS[r.pool].name} back` }).id;
+        ui.did = { id, k };
+        return `${n} ${R.POOLS[r.pool].name} back.`;
+      });
       if (el.dataset.dlg) d.close();
     },
-    "last-off": () => change("acting last", (z) => { z.play.last = false; }, { say: false }),
+    "did-off": () => { ui.did = null; d.draw(); },
+    skill: (el) => { ui.skill = ui.skill === el.dataset.s && !d.isOpen("perms-edit") ? "" : el.dataset.s; d.draw(); },
+    "power-tab": (el) => { ui.power = el.dataset.p; d.draw(); },
+    panel: (el) => d.panels.flip(el.dataset.k),
+    pic: (el) => open({ kind: "pic", k: el.dataset.k, at: 50 }),
+    "pic-keep"() { const g = G(); if (d.setPic(g.k, g.pic)) d.close(); },
+    "pic-off"() { const g = G(); if (!twice("pic")) return; d.setPic(g.k, ""); d.close(); },
+    growth: (el) => change("changing your growth points", (z) => { z.growth = Math.max(0, z.growth + by(el)); done(z, "points"); }, { say: false }),
+    "ability-host"(el) {
+      const x = R.powerOf(el.dataset.p).menu.find((m) => m.key === el.dataset.a);
+      change(`using ${x.name}`, (z) => { if (z.play.summons < x.host) return ""; z.play.summons -= x.host; tellUse(z, x); return `You’ve used ${z.names[x.key] || x.name}, for ${x.host} summons.`; });
+    },
     "after-off": () => change("your Rage ending", (z) => { z.play.after = ""; }, { say: false }),
     scene: () => change("starting a new scene", (z) => { const went = z.play.summons; R.newScene(z); R.tell(z, "", { k: "scene" }); return `A new scene. Your once-a-scene moves are back${went ? `, and your ${plural(went, "summon")} ${went === 1 ? "has" : "have"} gone` : ""}.`; }),
     session: () => change("starting a new session", (z) => { R.newSession(z); R.tell(z, new Date().toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "long" }), { k: "session" }); return `A new session. You’ve got your Aura${z.bonds.length ? ", and every bond’s calls are back" : ""}.`; }),
@@ -683,7 +797,7 @@ export function makeSheet(d) {
         b.out = true;
         b.stored = false;
         R.tell(z, `I call up ${low1(b.name)}.`);
-        return `${b.name}’s out${free ? "" : `, for ${R.boundCost(b.ch)} summons`}. It rolls at +${R.boundBonus(b.ch)}.`;
+        return `${b.name}’s out${free ? "" : `, for ${R.boundCost(b.ch)} summons`}. It works like a skill of ${b.ch}.`;
       });
     },
     "bound-store": (el) => change("recalling a bound", (z) => { const b = z.play.bound.find((x) => x.id === el.dataset.id); if (!b || !R.pay(z, "focus", b.ch)) return ""; b.out = false; b.stored = true; return `${b.name}’s stored inside you, with ${b.hits} hits left.`; }),
@@ -712,7 +826,7 @@ export function makeSheet(d) {
 
     "power-add"(el) {
       const r = R.powerOf(el.dataset.p);
-      change(`taking the ${r.name.toLowerCase()}`, (z) => { if (z.powers.some((p) => p.key === r.key)) return ""; z.powers.push({ key: r.key, picks: [] }); done(z, "power"); return ""; }, { say: false });
+      change(`taking the ${r.name.toLowerCase()}`, (z) => { if (z.powers.some((p) => p.key === r.key)) return ""; z.powers.push({ key: r.key, picks: [], under: {} }); done(z, "power"); ui.power = r.key; return ""; }, { say: false });
       open({ kind: "picks", p: r.key });
     },
     "power-drop"(el) {
@@ -726,11 +840,18 @@ export function makeSheet(d) {
         if (!p) return "";
         const was = maxes(z);
         const on = p.picks.includes(el.dataset.a);
-        p.picks = on ? p.picks.filter((k) => k !== el.dataset.a) : [...p.picks, el.dataset.a];
+        const x = R.powerOf(p.key).menu.find((m) => m.key === el.dataset.a);
+        const s = R.isFull(z, x.skill) ? R.SKILL_KEYS.find((k) => !R.isFull(z, k)) : x.skill;
+        if (!on && !s) return "Every skill’s full.";
+        const paid = on ? "" : spend(z);
+        p.picks = on ? p.picks.filter((k) => k !== x.key) : [...p.picks, x.key];
+        p.under = { ...p.under };
+        if (on) delete p.under[x.key];
+        else p.under[x.key] = s;
         refit(z, was);
         if (p.picks.length) done(z, "picks");
         const u = R.powerOf(p.key).unlocks.find((x) => x.at === p.picks.length);
-        return !on && u ? `Unlocked: ${u.name}.` : null;
+        return on ? null : [u ? `Unlocked: ${u.name}.` : "", paid].filter(Boolean).join(" ") || null;
       }, { say: "own" });
     },
     ability: (el) => open({ kind: "ability", p: el.dataset.p, a: el.dataset.a, n: 1 }),
@@ -743,6 +864,7 @@ export function makeSheet(d) {
       change(`using ${x.name}`, (z) => {
         const w = el.dataset.w;
         if (w === "fury" ? !R.spendFury(z, n) : !R.pay(z, pool === "either" ? "stamina" : pool, n, w)) return "";
+        if (x.once) z.play.once[x.once] = true;
         if (x.key === "war-cry") { tellUse(z, x); return "Everyone in close range, you too, gets 1 back in the pool they choose."; }
         tellUse(z, x);
         return `You’ve used ${z.names[x.key] || x.name}.`;
@@ -759,7 +881,7 @@ export function makeSheet(d) {
     "bond-line": (el) => open({ kind: "line", id: el.dataset.id, side: el.dataset.side, i: Number(el.dataset.i) }),
     "line-shift"() {
       const g = G();
-      change("shifting a line", (z) => { const b = z.bonds.find((x) => x.id === g.id); const [t] = b?.[g.side].splice(g.i, 1) ?? []; if (!t) return ""; const to = g.side === "yours" ? "theirs" : "yours"; b[to].push(t); return `It’s ${to === "yours" ? "yours to call on" : "theirs to use"} now.`; });
+      change("flipping a line", (z) => { const b = z.bonds.find((x) => x.id === g.id); const [t] = b?.[g.side].splice(g.i, 1) ?? []; if (!t) return ""; const to = g.side === "yours" ? "theirs" : "yours"; b[to].push(t); return `It’s ${to === "yours" ? "yours to call on" : "theirs to use"} now.`; });
       d.close();
     },
     "line-off"(el) {
@@ -780,7 +902,6 @@ export function makeSheet(d) {
     "item-off"() { const { i } = G(); change("taking something off", (z) => { const [x] = z.items.splice(i, 1); return x ? `${x.t}, off your sheet.` : ""; }); d.close(); },
     perm: (el) => open({ kind: "perm", s: el.dataset.s, i: Number(el.dataset.i) }),
     "perm-off"() { const g = G(); change("taking a permission off", (z) => { const was = maxes(z); z.perms[g.s].splice(g.i, 1); refit(z, was); return "It’s off your sheet."; }); d.close(); },
-    power: (el) => change("changing your Power", (z) => { z.power = R.clamp(z.power + by(el), 1, R.MAX_POWER); }, { say: false }),
     step(el) { ui.step = Number(el.dataset.k); ui.sure = ""; d.draw(); scrollTo(0, 0); },
   };
   // Words typed into the grow card live through a redraw of it.
@@ -788,6 +909,13 @@ export function makeSheet(d) {
     const f = document.querySelector('[data-form="grow"]');
     if (f) Object.assign(G(), { t: f.elements.t.value, skill: f.elements.skill.value });
   };
+  // Everything new costs 1 growth point. Someone with none written down can
+  // still add it, since plenty of tables will keep count out loud.
+  function spend(z) {
+    if (!z.growth) return "";
+    z.growth -= 1;
+    return `1 growth point spent, ${z.growth} left.`;
+  }
   const maxes = (z) => Object.fromEntries(R.POOL_KEYS.map((k) => [k, R.poolMax(z, k)]));
   // A pool that's got bigger is that much fuller, and one that's got smaller
   // can't hold more than its new most.
@@ -892,14 +1020,16 @@ export function makeSheet(d) {
     },
     drive(f) {
       const { k } = G();
-      const vice = k === "vice";
       const did = R.text(f.get("t"), 300);
-      change(vice ? "giving in" : "going after it", (z) => {
-        const n = z.play.once.chase || z.play.pools.resolve >= R.poolMax(z, "resolve") ? 0 : R.recover(z, "chase");
-        R.tell(z, said(did) ? end(said(did)) : vice ? "I give in to it." : "I go after what I want.", { n: `${vice ? "Vice" : "Aspiration"}: ${bare(z[k])}${n ? `. ${n} Resolve back` : ""}` });
-        return n ? `${n} Resolve back.${vice ? " Your GM adds a complication." : ""}` : null;
-      });
+      change("writing that down", (z) => { R.tell(z, said(did) ? end(said(did)) : k === "vice" ? "I lose something to it." : "I go after what I want.", { n: `${k === "vice" ? "Vice" : "Aspiration"}: ${bare(z[k])}` }); }, { say: false });
       d.close();
+    },
+    did(f) {
+      const t = R.text(f.get("t"), 300);
+      const id = ui.did?.id;
+      ui.did = null;
+      if (t) change("writing that in", (z) => { const x = z.story.find((q) => q.id === id); if (x) Object.assign(x, { t: end(said(t)) || x.t, own: true }); }, { say: false });
+      else d.draw();
     },
     fact(f) {
       const t = R.text(f.get("t"), 300);
@@ -952,12 +1082,12 @@ export function makeSheet(d) {
     "item-edit"(f) {
       const { i } = G();
       const t = R.text(f.get("t"), 120);
-      if (t) change("changing something you carry", (z) => { if (z.items[i]) z.items[i] = { t, note: R.text(f.get("note"), 600) }; }, { say: false });
+      if (t) change("changing something you carry", (z) => { if (z.items[i]) z.items[i] = { t, note: R.text(f.get("note"), 600), ...(f.get("w") ? { w: String(f.get("w")) } : {}) }; }, { say: false });
       d.close();
     },
     perm(f, el) {
       const t = asPerm(R.text(f.get("t"), 190));
-      if (t && !full(d.sheet().perms[el.dataset.s].length, R.MOST.perms)) change("a new permission", (z) => { const was = maxes(z); z.perms[el.dataset.s].push(t); refit(z, was); }, { say: false });
+      if (t && !full(d.sheet().perms[el.dataset.s].length, R.MOST.perms)) change("a new permission", (z) => { if (R.isFull(z, el.dataset.s)) return ""; const was = maxes(z); const paid = spend(z); z.perms[el.dataset.s].push(t); refit(z, was); return paid; }, { say: "own" });
     },
     "perm-edit"(f) {
       const g = G();
@@ -972,6 +1102,7 @@ export function makeSheet(d) {
     concept: (z, v) => { z.concept = R.text(v); },
     about: (z, v) => { z.about = R.text(v, 300); },
     aspiration: (z, v) => { z.aspiration = R.text(v, 300); if (z.aspiration && z.vice) done(z, "drives"); },
+    under: (z, v, el) => { const p = R.powerIn(z, el.dataset.p); if (!p?.picks.includes(el.dataset.k) || !R.SKILLS[v] || R.isFull(z, v)) return; const was = maxes(z); p.under[el.dataset.k] = v; done(z, "under"); refit(z, was); },
     vice: (z, v) => { z.vice = R.text(v, 300); if (z.vice) { done(z, "vice"); if (z.aspiration) done(z, "drives"); } },
     notes: (z, v) => { z.notes = String(v).slice(0, R.MOST.notes); },
     own: (z, v, el) => { const t = R.text(v, 60); if (t) z.names[el.dataset.k] = t; else delete z.names[el.dataset.k]; },
@@ -990,7 +1121,29 @@ export function makeSheet(d) {
     for (const [f] of all) f.reset();
     for (const [f, got] of all) FORM[f.dataset.form](got, f);
   }
+  // A picture they've picked, opened and cut to shape on this phone.
+  async function setFile(file) {
+    const g = G();
+    if (g?.kind !== "pic" || !file) return;
+    Object.assign(g, { busy: true, why: "" });
+    d.redraw();
+    const src = await openPic(file);
+    if (G() !== g) return;
+    g.busy = false;
+    if (src.why) g.why = src.why;
+    else { g.src = src; g.at = startAt(src, g.k); g.pic = makePic(src, g.k, g.at); }
+    d.redraw();
+  }
+  // Sliding it about only changes the picture, so the slider keeps its finger.
+  function frame(v, box) {
+    const g = G();
+    if (!g?.src) return;
+    g.at = R.clamp(v, 0, 100);
+    g.pic = makePic(g.src, g.k, g.at);
+    const img = box.querySelector("[data-preview] img");
+    if (img) img.src = g.pic;
+  }
   Object.assign(ACT, roll.ACT);
   Object.assign(FORM, roll.FORM);
-  return { view, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, gather, reset() { ui.sure = ""; }, sure: twice, restart() { ui.step = 0; }, step: () => ui.step };
+  return { view, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, gather, reset() { ui.sure = ""; }, setFile, frame, sure: twice, restart() { Object.assign(ui, { step: 0, did: null, skill: "", power: "" }); }, step: () => ui.step };
 }

@@ -13,6 +13,7 @@
 .ps ul { list-style: none; }
 .ps-top { display: flex; gap: 6mm; align-items: flex-end; }
 .ps-who { flex: 1; }
+.ps-face { width: 24mm; height: 30mm; object-fit: cover; border: 1pt solid #111; }
 .ps-line { display: flex; gap: 2mm; align-items: baseline; margin-top: 1.5mm; }
 .ps-line b { font-size: 8.5pt; }
 .ps-line span { flex: 1; border-bottom: .5pt solid #777; min-height: 5.5mm; }

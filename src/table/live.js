@@ -308,7 +308,7 @@ export function makeLive(d) {
   function section(id) {
     const doc = local(id);
     const crew = rosterOf(id);
-    const foe = (f) => `<li class="sh-foe${f.hits ? "" : " is-out"}"><div class="sh-line"><div><b>${esc(f.name)}</b><small>Challenge ${f.c}, target ${f.c * 3}${f.hits ? "" : " · out"}${f.shown ? "" : " · hidden from the crew"}</small></div><span class="sh-step" role="group" aria-label="${esc(f.name)}’s hits"><button type="button" ${act("hits", { id: f.id, by: -1 })} aria-label="One less"${f.hits ? "" : " disabled"}>−</button><output>${f.hits}</output><button type="button" ${act("hits", { id: f.id, by: 1 })} aria-label="One more"${f.hits < f.max ? "" : " disabled"}>+</button></span></div>
+    const foe = (f) => `<li class="sh-foe${f.hits ? "" : " is-out"}"><div class="sh-line"><div><b>${esc(f.name)}</b><small>Challenge ${f.c}${f.hits ? "" : " · out"}${f.shown ? "" : " · hidden from the crew"}</small></div><span class="sh-step" role="group" aria-label="${esc(f.name)}’s hits"><button type="button" ${act("hits", { id: f.id, by: -1 })} aria-label="One less"${f.hits ? "" : " disabled"}>−</button><output>${f.hits}</output><button type="button" ${act("hits", { id: f.id, by: 1 })} aria-label="One more"${f.hits < f.max ? "" : " disabled"}>+</button></span></div>
       <div class="sh-row">${crew.length ? btn("Send a telegraph", "new-tele", { foe: f.id }) : ""}${btn("Change", "new-foe", { id: f.id })}</div></li>`;
     const tele = (t) => `<li class="sh-tele"><div><p>${t.who ? `<b>${esc(t.who)}.</b> ` : ""}${esc(t.what)}</p><p class="sh-hint">Challenge ${t.c}, hits ${R_POOLS[t.pool].name}</p>
       <ul>${t.to.map((m) => { const g = t.got[keyOf(m)]; return `<li class="${g ? (g.ok ? "is-ok" : "is-hit") : ""}"><b>${esc(m.name)}</b> ${g ? esc(gotSaid(g)) : "Waiting on them"}</li>`; }).join("")}</ul></div><button type="button" class="sh-link" ${act("tele-off", { id: t.id })}>Clear</button></li>`;
@@ -351,7 +351,7 @@ export function makeLive(d) {
   function dialog(g) {
     if (g.what === "foe") {
       const f = g.f;
-      return `<form class="sh-form" data-form="tg-foe">${head(g.id ? "Change a foe" : "Add a foe", tip("tg-foe", ["Its challenge sets every roll against it: the target’s 3 times the challenge.", "Damage comes off its hits, and it’s out when they’re gone."], "A foe’s numbers"))}<div class="dlg-body">
+      return `<form class="sh-form" data-form="tg-foe">${head(g.id ? "Change a foe" : "Add a foe", tip("tg-foe", ["They compare their skill with its challenge. You both roll a d20, and whoever’s higher adds 3 for each level they’re ahead.", "Damage comes off its hits, and it’s out when they’re gone."], "A foe’s numbers"))}<div class="dlg-body">
         <label class="sh-f">What is it?<input name="name" maxlength="60" required autocomplete="off" value="${esc(f.name)}"></label>${pickCh(f.c)}
         <label class="sh-f">Hits<input name="max" type="number" inputmode="numeric" min="1" max="999" required value="${f.max}"></label>
         <label class="sh-check"><input type="checkbox" name="shown"${f.shown === false ? "" : " checked"}> The crew can see its name and challenge</label></div>
@@ -434,7 +434,7 @@ export function makeLive(d) {
     // or null when it's been taken back.
     report(r, v) {
       if (!r?.tele?.id) return;
-      push(r.tele.camp, { o: "answer", id: r.tele.id, r: v ? { die: r.res.die == null ? null : Math.min(20, r.res.die + r.res.summons), total: v.total, target: r.res.target, ok: v.ok, steps: v.steps, theirs: v.theirs, skill: r.skill } : null });
+      push(r.tele.camp, { o: "answer", id: r.tele.id, r: v ? { die: r.res.die == null ? null : Math.min(20, r.res.die + r.res.summons), total: v.total, target: v.target, ok: v.ok, steps: v.steps, theirs: v.theirs, skill: r.skill } : null });
     },
     keepOnly(ids) {
       load();

@@ -31,7 +31,7 @@ for (const { ch, expect: e } of F.characters) {
   same(JSON.stringify(ch), before, `${ch.id}: the character it came from isn't touched`);
   same(M.moved(JSON.parse(before)), z, `${ch.id}: the same every time`);
   same(R.normal(JSON.parse(JSON.stringify(z))), z, `${ch.id}: saved and read back, it's the same`);
-  same([z.power, z.play.aura], [1, 1], `${ch.id}: Power 1 with an Aura`);
+  same([z.core, z.growth, z.play.aura], [2, 0, 1], `${ch.id}: on the new core with an Aura`);
   for (const k of R.POOL_KEYS) same(z.play.pools[k], R.poolMax(z, k), `${ch.id}: ${k} full`);
   const all = flat(JSON.stringify(z).replace(/\\n/g, " ").replace(/\\"/g, '"'));
   const has = (t, what) => ok(!flat(t) || all.includes(flat(t)), `${ch.id}: lost its ${what}: ${t}`);
