@@ -325,7 +325,7 @@ function textOf(node) {
 // The powers' own words, from src/sheet/powers.js, drawn as lists.
 const ORD = { 1: "1st", 3: "3rd", 5: "5th", 7: "7th", 9: "9th" };
 const DRAW = {
-  menu: (key) => powerOf(key)?.menu.map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
+  menu: (key) => powerOf(key)?.menu.filter((a) => !a.gone).map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
   unlocks: (key) => powerOf(key)?.unlocks.map((u) => `- **${ORD[u.at]} pick, ${u.name}:** ${u.text}`).join("\n"),
   powers: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.line}`).join("\n"),
   universal: () => UNIVERSAL.map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),

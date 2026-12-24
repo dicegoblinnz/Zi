@@ -17,7 +17,7 @@ const crew = CREW.map((c) => {
   return { id: c.id, name: c.name, line: c.line, z, power: z.powers.map((p) => powerOf(p.key).name).join(" and ") };
 });
 const bram = crew.find((c) => c.id === "bram") ?? crew[0];
-const best = Object.keys(R.SKILLS).map((s) => ({ name: R.SKILLS[s].name, n: R.bonusOf(bram.z, s), perms: bram.z.perms[s] })).filter((s) => s.perms.length).sort((a, b) => b.n - a.n).slice(0, 2);
+const best = Object.keys(R.SKILLS).map((s) => ({ name: R.SKILLS[s].name, n: R.levelIn(bram.z, s), perms: bram.z.perms[s] })).filter((s) => s.perms.length).sort((a, b) => b.n - a.n).slice(0, 2);
 const cards = book.learn.cards.length;
 const latest = book.changes.headings[0];
 const updated = book.updated
@@ -53,14 +53,14 @@ const updated = book.updated
         <p class="hm-signin-line">Played before? <a href="/account/">Sign in</a> and your characters come with you.</p>
       </div>
       <figure class="hm-sheet card" aria-labelledby="hm-sheet-cap">
-        <div class="hm-sheet-who"><b>{bram.name}</b><span class="hm-sheet-title">{bram.z.concept}</span><span class="hm-sheet-archs">Power {bram.z.power} · {bram.power}</span></div>
+        <div class="hm-sheet-who"><b>{bram.name}</b><span class="hm-sheet-title">{bram.z.concept}</span><span class="hm-sheet-archs">{bram.power}</span></div>
         <dl class="hm-tiles">
           {R.POOL_KEYS.map((k) => <div class="hm-tile"><dt>{R.POOLS[k].name}</dt><dd>{R.poolMax(bram.z, k)}</dd></div>)}
         </dl>
         <ul class="hm-skills">
-          {best.map((s) => <li><p><b>{s.name}</b><span>+{s.n}</span></p>{s.perms.map((t) => <p class="hm-perm">{t}</p>)}</li>)}
+          {best.map((s) => <li><p><b>{s.name}</b><span>{s.n}</span></p>{s.perms.map((t) => <p class="hm-perm">{t}</p>)}</li>)}
         </ul>
-        <figcaption id="hm-sheet-cap">Some of {bram.name}’s sheet. Every line you write under a skill adds 3 to it, and all of it’s in your own words.</figcaption>
+        <figcaption id="hm-sheet-cap">Some of {bram.name}’s sheet. Every line you write under a skill makes it 1 higher, and all of it’s in your own words.</figcaption>
       </figure>
     </section>
 

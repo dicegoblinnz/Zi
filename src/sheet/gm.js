@@ -3,6 +3,7 @@
 // the same pieces as the player's own sheet, from what their phone last sent
 // to their account.
 import { powerLine } from "./move.js";
+import { picOf } from "./pics.js";
 import * as R from "./rules.js";
 
 const whenOf = (at) => {
@@ -43,14 +44,14 @@ export function makeLook({ esc, sheet }) {
       return part(rule.name, `<p class="sh-hint">${plural(p.picks.length, "pick")}${p.key === "oracle" && p.number ? `, and their number’s ${p.number}` : ""}.</p>${sheet.abilities(z, p, rule, true)}`);
     }).join("");
     const last = z.story.some((x) => !x.k) ? sheet.storyList({ ...z, story: z.story.slice(-8) }, true) : z.play.log.length ? `<ul class="sh-list">${z.play.log.slice(0, 5).map((x) => `<li><div>${esc(x.t)}</div></li>`).join("")}</ul>` : "";
-    return `<div class="sheet">${sheet.top(ch, z, { tools, back })}<div class="sh-view is-look">
+    return `<div class="sheet">${sheet.top(ch, z, { tools, back, look: true })}<div class="sh-view is-look">
       <p class="sh-hint">${esc(player)}’s character, so you’re only looking. ${when ? `Last changed ${when}.` : ""}</p>
       <div class="sh-dock is-look">${sheet.pools(z, { look: true })}</div>
       ${sheet.drives(z, { look: true })}
       ${more.length ? part("Right now", `<p>${esc(more.join(" · "))}</p>`) : ""}
       ${part("What’s happened lately", last)}
       ${part("What they can do", sheet.can(z, { look: true }))}
-      ${z.bonds.length ? part("Who they’ve got history with", z.bonds.map((b) => `<div class="sh-bond"><h3>${esc(b.who || "Someone")} <small>Level ${R.levelOf(b)}, ${R.callsLeft(b) ? `${plural(R.callsLeft(b), "call")} left` : "no calls left"}</small></h3>${sheet.bondLines(z, b, true)}</div>`).join("")) : ""}
+      ${z.bonds.length ? part("Who they’ve got history with", z.bonds.map((b) => `<div class="sh-bond">${picOf(ch, b.id) ? `<img class="sh-gmpic" src="${picOf(ch, b.id)}" alt="">` : ""}<h3>${esc(b.who || "Someone")} <small>Level ${R.levelOf(b)}, ${R.callsLeft(b) ? `${plural(R.callsLeft(b), "call")} left` : "no calls left"}</small></h3>${sheet.bondLines(z, b, true)}</div>`).join("")) : ""}
       ${powers}
       ${part("What they carry", z.items.length ? `<ul class="sh-list">${z.items.map((x) => `<li><div><b>${esc(x.t)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ul>` : "")}
       ${part("Their notes", z.notes ? `<p class="sh-notes">${esc(z.notes)}</p>` : "")}

@@ -165,7 +165,7 @@ export const sigFor = (ch) => sigOf([ch.crew, ch.build ?? null, obj(ch.state).gr
 // The new sheet for a character from the old rules.
 export function moved(ch, put = place) {
   const o = readOld(ch);
-  const z = { v: 1, power: 1, perms: Object.fromEntries(SKILL_KEYS.map((k) => [k, []])), powers: [], bonds: [], items: [], old: [], play: {} };
+  const z = { v: 1, core: 2, perms: Object.fromEntries(SKILL_KEYS.map((k) => [k, []])), powers: [], bonds: [], items: [], old: [], play: {} };
   const old = new Map();
   const keep = (head, ...ls) => {
     const got = ls.flat().map((x) => text(x, 1000)).filter(Boolean);
@@ -263,7 +263,7 @@ export function movedFresh(f) {
   for (const [head, k] of [["Secrets", "secrets"], ["Debts", "debts"], ["Rumours", "rumours"], ["Traps", "traps"], ["Studies", "studies"]]) keep(head, list(p[k]).map((x) => (typeof x === "string" ? x : ["who", "name", "t", "text", "what", "about"].map((y) => said(x?.[y], 300)).filter(Boolean).join(": "))));
   const todo = [{ k: "skills" }, ...(key ? [{ k: "picks" }] : arch ? [{ k: "power", say: old[0].lines[0] }] : []), { k: "drives" }];
   return normal({
-    concept: said(c.concept, 200), about: said(c.player, 60) ? `Played by ${said(c.player, 60)}` : "", power: 1, perms,
+    concept: said(c.concept, 200), about: said(c.player, 60) ? `Played by ${said(c.player, 60)}` : "", core: 2, perms,
     powers: key ? [{ key, picks: [] }] : [],
     items: list(c.items).map((x) => ({ t: said(x, 120), note: "" })),
     notes: typeof p.notes === "string" ? p.notes : "",
