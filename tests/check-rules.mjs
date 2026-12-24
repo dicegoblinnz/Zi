@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { gotSaid } from "../src/table/round.js";
 import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
-import { WEAPONS, kindIn, kindOf, weaponOf } from "../src/sheet/weapons.js";
+import { WEAPONS, kindIn, kindOf, usingFor, weaponOf } from "../src/sheet/weapons.js";
 import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, armourOn, carried, fillsBlank, gearNamed, gearOf } from "../src/sheet/gear.js";
 import { CREW } from "../src/sheet/crew.js";
 import { asPerm, lineFor } from "../src/sheet/words.js";
@@ -203,6 +203,9 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   const is = (t, w) => gearOf({ t, ...(w ? { w } : {}) })?.key ?? "";
   same([is("A set of picks"), is("Worn leathers"), is("Plate armour"), is("A torn map"), is("An old letter"), is("Court clothes"), is("A length of rope", "none"), is("Dock clothes", "clothes")], ["picks", "leathers", "plate", "map", "", "clothes", "", "clothes"], "known by its name, unless they say otherwise");
   same([kindOf({ t: "A crowbar" }), kindOf({ t: "Prise", w: "crowbar" }), kindOf({ t: "A rope", w: "rope" }), kindOf({ t: "A blank", w: BLANK })], ["hammer", "hammer", "", ""], "a crowbar's a hammer as well, and a rope isn't a weapon");
+  const both = (t) => [kindOf({ t }), is(t)];
+  same([both("Chain mail"), both("A chain shirt"), both("A lock pick"), both("A throwing net"), both("A horse bow"), both("A boat hook"), both("A pack horse"), both("A bundle of twigs"), both("A length of chain")], [["", "mail"], ["", "mail"], ["", "picks"], ["", "net"], ["bow", ""], ["spear", ""], ["", "mule"], ["", ""], ["whip", ""]], "one or the other, and never both");
+  same(usingFor(R.fresh({ items: [{ t: "A knife", broken: true }, { t: "A sword" }] }), { skill: "might" }), "sword", "a broken weapon's not what they reach for");
   const z = R.fresh({ items: [{ t: "Plate armour" }, { t: "Leathers" }, { t: "A sword", broken: true, note: "Dad's" }, { t: "My mum's ring" }, { t: "A blank", w: BLANK }] });
   same([armourOn(z).key, carried(z).length, z.items[2]], ["plate", 4, { t: "A sword", note: "Dad's", broken: true }], "the better armour counts, a ring doesn't take up room, and a broken thing stays broken");
   z.items[0].broken = true;

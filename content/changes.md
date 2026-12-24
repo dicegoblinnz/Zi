@@ -13,7 +13,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 **Armour** takes some of one blow for you, once a scene. See [armour](#s-armour).
 
-**Stuck and on the floor** mean the same thing whatever did it. See [stuck, or on the floor](#s-stuck).
+**Stuck and on the floor** have a rule now. See [stuck, or on the floor](#s-stuck).
 
 **Weapons aren't on trial any more.** Every weapon's [list](#s-lists) is decided. Gear's all [on trial](#still-to-come).
 

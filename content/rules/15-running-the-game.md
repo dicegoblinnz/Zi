@@ -74,12 +74,12 @@ When a bunch of foes turns into a crowd, and them sharing a die.
 
 ## Your steps {#s-gm-steps}
 
-When a player misses by 3 or more, you get a step for every full 3. Each one is 1 damage off the [pool that fits](#s-hit), in a fight or out of one. Out of a fight you can spend it on the story instead: someone's seen them, the guards get called, the price goes up.
+When a player misses by 3 or more, you get a step for every full 3. Each one is 1 damage off the [pool that fits](#s-hit), in a fight or out of one. Out of a fight you can spend it on the story instead: someone's seen them, the guards get called, the price goes up. In a fight or out of one, you can spend 1 on [what they were using](#s-losing), so the rope frays or the lamp goes out.
 
 When it's a blow they were stopping, they lose 1 for the plain failure as well. When it's their own swing that went wrong, they only lose the steps, so missing by 7 costs them 2.
 
 :::trial
-A swing that goes wrong only costing the steps, and spending them on the story.
+A swing that goes wrong only costing the steps, and spending them on the story or on what they're carrying.
 :::
 
 ## Reads your tricks {#s-reads}

@@ -236,7 +236,7 @@ export function makeRoll(X) {
     // Armour's only good against something hitting them, once a scene.
     const plate = owed && r.threat === "stamina" && r.res.fights && !z.play.once.armour ? armourOn(z) : null;
     const left = plate ? Math.max(0, n - plate.armour) : 0;
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} takes ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} ${plate.key === "leathers" ? "take" : "takes"} ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode !== "defend" && !v.ok && later(z, v) ? "Leave it there" : "Done", "r-done", {}, !v.ok && later(z, v) ? "is-coming" : "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 
@@ -249,7 +249,7 @@ export function makeRoll(X) {
     if (!out.length) return "";
     return `<div class="sh-do"><h3>${v.ok ? "You can still add to it" : "It’s not over yet"}</h3><ul class="sh-list">${out.map((o) => `<li><div><b>${o.name}</b><small>${o.say}${o.gain && !o.off ? ` It’s ${plural(o.gain, "step")}, and then ${ends(o.gain)}.` : ""}</small></div><div class="sh-row">${o.buttons}</div></li>`).join("")}</ul></div>`;
   }
-  const canSpend = (z, left) => spends(z, left).split("<button").slice(1).some((x) => !x.slice(0, x.indexOf(">")).includes(" disabled"));
+  const canSpend = (z, left) => spends(z, left).split("<button").slice(1).some((x) => !/ disabled| popovertarget/i.test(x.slice(0, x.indexOf(">"))));
   // A hit's 1 damage, and what they've bought off the list for what they're
   // using adds to it.
   const listOf = () => weaponOf(r.res.using);
@@ -277,7 +277,7 @@ export function makeRoll(X) {
     }));
     if (x.die == null) return gear.length && (free || used) ? `<div class="sh-do"><h3>What you’re carrying ${tipOf("gear", "gear-r")}</h3><p class="sh-hint">You didn’t have to roll, so there aren’t any steps. If you used one of these, take one thing anyway, once a scene.</p><ul class="sh-list">${gear.join("")}</ul></div>` : "";
     if (!left && !x.bought.length) return "";
-    const mine = [...new Set(z.items.map(kindOf).filter(Boolean))];
+    const mine = [...new Set(z.items.filter((q) => !q.broken).map(kindOf).filter(Boolean))];
     const kinds = [...mine.map(weaponOf), ...WEAPONS.filter((w) => !mine.includes(w.key))].filter(Boolean);
     const pick = list ? `<label class="sh-f sh-using">What you’re using<select data-in="r-using">${kinds.map((w) => `<option value="${w.key}"${w === list ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label>` : "";
     const buys = list ? list.buys.map(([name, n, dmg, most, say]) => row(esc(name), esc(say), n, `w-${list.key}-${name}`, { dmg, who: name }, { most })) : [];

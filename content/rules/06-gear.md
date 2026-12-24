@@ -50,7 +50,7 @@ If you're making a character and don't want to think about it, take a weapon, wh
 
 ## Stuck, or on the floor {#s-stuck}
 
-Plenty of weapons and gear leave someone **stuck** or **on the floor**. They can spend their next action getting loose or getting up. If they don't, they can't leave the spot, and they do 1 less damage with every blow till they do. It's 1 less in all, however many ways you've got them. The GM picks which.
+Plenty of weapons and gear leave someone **stuck** or **on the floor**. They can spend their next action getting loose or getting up. If they don't, they can't leave the spot, and they do 1 less damage with every blow till they do. It's 1 less in all, however many ways you've got them. The GM picks which. If what you hit them with says something different, like a bow's [Stuck to the door](#w-bow), go with that.
 
 ## Armour {#s-armour}
 

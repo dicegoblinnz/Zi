@@ -159,7 +159,7 @@ export function keepCore(mine, late) {
   return {
     ...late, core: 2, growth: clamp(mine.growth + Math.max(0, bought(mine) - bought(late)), 0, 999), falls: mine.falls, story: mine.story,
     powers: [...list(late.powers), ...lost].map((p) => ({ ...p, under: obj(was(p?.key)?.under), picks: [...new Set([...list(p?.picks), ...list(was(p?.key)?.picks).filter((k) => UNSEEN.includes(k))])] })),
-    items: list(late.items).map((x) => ({ ...x, ...(list(mine.items).find((y) => y?.t === x?.t && y.w) ?? {}), note: x?.note })),
+    items: list(late.items).map((x) => ({ ...x, ...(list(mine.items).find((y) => y?.t === x?.t && (y.w || y.broken)) ?? {}), note: x?.note })),
   };
 }
 

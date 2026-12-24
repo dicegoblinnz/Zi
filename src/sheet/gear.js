@@ -12,7 +12,7 @@
 //   big     you couldn't have had it on you all along, so it can't fill a blank
 //   as      the weapon it is as well (weapons.js)
 //   found   how it's spotted among what they carry, till they say otherwise
-import { kindOf, weaponOf } from "./weapons.js";
+import { kindIn, kindOf, weaponOf } from "./weapons.js";
 
 export const GEAR_GROUPS = [
   { key: "climbing", name: "Climbing and getting in" },
@@ -39,7 +39,7 @@ export const GEAR = [
   { key: "crowbar", in: "climbing", name: "Crowbar", as: "hammer", found: /crow ?bar|pry ?bar/i,
     does: "Anything nailed down, boarded up or rusted shut comes open, and everyone nearby hears it. A locked door still needs a roll. It’s a hammer in a fight.",
     buys: [["Wedge it", 1, "that door stays shut for the rest of the scene."]] },
-  { key: "picks", in: "climbing", name: "Lockpicks", found: /lock ?picks?|set of picks|picklocks?|skeleton keys?|thieves.? tools/i,
+  { key: "picks", in: "climbing", name: "Lockpicks", found: /lock ?picks?\b|set of picks|picklocks?|skeleton keys?|thieves.? tools/i,
     does: "You can have a go at any lock without breaking it.",
     buys: [["Never touched", 1, "nobody can tell it’s been opened."], ["Same maker", 1, "you can open every other lock like it in the building without rolling."]] },
   // ------------------------------------------------------------------- light
@@ -75,7 +75,7 @@ export const GEAR = [
   { key: "clothes", in: "people", name: "The right clothes", big: true, found: /(court|fine|servant.?s|temple|priest.?s) (clothes|robes|dress)|uniform|livery/i,
     does: "When you get them, say where they’re from: a court, a shipyard, a kitchen. In there, nobody asks what you’re doing till you give them a reason to.",
     buys: [["Don’t I know you", 1, "you say where they know you from, and they go along with it till somebody checks."]] },
-  { key: "disguise", in: "people", name: "Disguise kit", found: /disguise|wigs?\b|make.?up kit/i,
+  { key: "disguise", in: "people", name: "Disguise kit", found: /disguise|\bwigs?\b|make.?up kit/i,
     does: "From across a room, you’re somebody else about your size.",
     buys: [["Up close", 1, "it works on someone who’s met them."], ["Quick change", 1, "you go round a corner, and somebody else comes out."]] },
   { key: "forger", in: "people", name: "Forger’s kit", found: /forger|forgery/i,
@@ -89,7 +89,7 @@ export const GEAR = [
   { key: "cards", in: "people", name: "Cards and dice", found: /marked cards|playing cards|cards and dice|loaded dice|(pack|deck) of cards/i,
     does: "Sit down anywhere and somebody’ll play you, and people talk while they play.",
     buys: [["Let them win", 1, "they like you, and they’ll do you one small favour tonight."], ["Clean them out", 1, "you’ve got something of theirs, and they want it back."]] },
-  { key: "music", in: "people", name: "Something to play", found: /fiddle|\blute\b|\bflute\b|\bdrums?\b|\bharp\b|guitar|concertina|mandolin|instrument/i,
+  { key: "music", in: "people", name: "Something to play", found: /fiddle|\blute\b|\bflute\b|\bdrums?\b|\bharp\b|guitar|concertina|mandolin|musical instrument/i,
     does: "Anywhere people get together, you’ve got a meal, a bed and a corner of the room.",
     buys: [["Everyone’s looking at me", 1, "the next thing a friend does, nobody notices, as long as nobody’s fighting."]] },
   // -------------------------------------------------------------------- care
@@ -97,7 +97,7 @@ export const GEAR = [
     does: "Use your action on a friend beside you, and they catch their breath without using theirs. It’s still their one for the scene, and it won’t bring back somebody who’s out.", buys: [] },
   { key: "pot", in: "care", name: "Cooking pot", found: /cooking (pot|kit)|cook ?pot|cauldron|\bstew ?pot\b/i,
     does: "When you all eat together at a rest, one of you can answer a second question for a friend, about that friend. If they say that’s right, their pool for that question’s full as well. It works once a rest.", buys: [] },
-  { key: "tent", in: "care", name: "Tent and blankets", big: true, found: /\btents?\b|bed ?roll|blankets?/i,
+  { key: "tent", in: "care", name: "Tent and blankets", big: true, found: /\btents?\b|bed ?roll|\bblankets\b/i,
     does: "You can get a proper rest anywhere, even in the snow or on a ledge halfway up a cliff, and nobody spots your camp from the road.", buys: [] },
   { key: "drink", in: "care", name: "Something strong", once: true, found: /something strong|\b(rum|whisky|whiskey|brandy|spirits|hip flask|moonshine)\b/i,
     does: "Drink it, and one pool on 0 stops holding you back for the rest of the scene. All three on 0 still puts you out. That pool gets nothing back from your next rest unless you answer its question.", buys: [] },
@@ -109,7 +109,7 @@ export const GEAR = [
   // ------------------------------------------------------------------ armour
   { key: "leathers", in: "armour", name: "Leathers", armour: 1, big: true, found: /leathers|leather (armou?r|coat|jerkin)|padded|gambeson/i,
     does: "Takes 1 off one blow a scene. You can climb, swim, run and sleep in it.", buys: [] },
-  { key: "mail", in: "armour", name: "Mail", armour: 2, big: true, found: /chain ?mail|\bmail (shirt|coat|armou?r)\b|^(a |my )?mail$|scale armou?r|brigandine/i,
+  { key: "mail", in: "armour", name: "Mail", armour: 2, big: true, found: /chain ?(mail|shirt)|\bmail (shirt|coat|armou?r)\b|^(a |my )?mail$|scale armou?r|brigandine/i,
     does: "Takes 2 off one blow a scene. It clinks, so you can’t sneak up on anyone who’s awake, and you can’t swim in it.", buys: [] },
   { key: "plate", in: "armour", name: "Plate armour", armour: 3, big: true, found: /plate (armou?r|mail)|full plate|^(a )?suit of armou?r/i,
     does: "Takes 3 off one blow a scene. You can’t sneak, swim, climb or run in it, or get it on without help.", buys: [] },
@@ -136,7 +136,7 @@ export const GEAR = [
     does: "Say which trade. At a rest, you can mend one broken thing or make something plain.",
     buys: [["While I was in there", 1, "you left a way back in, or a weak spot only you know about."]] },
   // ------------------------------------------------------------------ travel
-  { key: "horse", in: "travel", name: "Horse", big: true, found: /\b(horse|pony|mare|stallion|gelding)\b/i,
+  { key: "horse", in: "travel", name: "Horse", big: true, found: /^(?!.*\bpack\b).*\b(horse|pony|mare|stallion|gelding)\b/i,
     does: "You cover two days’ road in one, and nobody on foot can keep up. In a fight out in the open, you can move two bands and not one. Foes can go for the horse, and you roll to save it.",
     buys: [["Ride them down", 1, "they’re on the floor."], ["Up you get", 1, "a friend you’re passing is on behind you."]] },
   { key: "mule", in: "travel", name: "Mule", big: true, found: /\bmule\b|donkey|pack (horse|pony)/i,
@@ -168,11 +168,18 @@ export const GEAR = [
 ];
 export const gearNamed = (key) => GEAR.find((g) => g.key === key) ?? null;
 // What one of the things they carry is: what they've said, or its name. Somebody
-// who's said it's a weapon, or nothing special, is taken at their word.
-export const gearOf = (item) => (item.w ? gearNamed(item.w) : GEAR.find((g) => g.found.test(item.t)) ?? null);
+// who's said it's a weapon, or nothing special, is taken at their word, and one
+// that sounds like a weapon as well (a horse bow) is the weapon.
+export const gearOf = (item) => {
+  if (item.w) return gearNamed(item.w);
+  const g = GEAR.find((x) => x.found.test(item.t)) ?? null;
+  return g && !g.as && kindIn(item.t) ? null : g;
+};
 
 // You carry six, and up to two of them can be left blank till you need them.
 export const CARRY = 6;
+// A mule takes six more, for the whole crew.
+export const canCarry = (z) => CARRY * (z.items.some((x) => gearOf(x)?.key === "mule") ? 2 : 1);
 export const BLANKS = 2;
 export const BLANK = "blank";
 export const isBlank = (item) => item.w === BLANK;
