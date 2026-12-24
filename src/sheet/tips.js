@@ -3,7 +3,7 @@
 // purpose: the rule's a tap away.
 export const TIPS = {
   skills: { t: "Your skills", to: "s-skills", say: ["The number’s your bonus: your Power plus how many permissions are under the skill, times 3. Tap a skill to roll it."] },
-  permissions: { t: "Permissions", to: "s-permissions", say: ["Each one lets you do what it says, and adds 3 to its skill every time you use it."] },
+  permissions: { t: "Permissions", to: "s-permissions", say: ["Each one lets you do what it says, and its skill’s 3 higher for having it."] },
   bonus: { t: "Your bonus", to: "s-bonus", say: ["Your Power plus the skill’s permissions, times 3."] },
   power: { t: "Your Power", to: "s-power", say: ["Every level adds 3 to every roll you make. How it goes up is still being worked out, so change it when your GM says."] },
   concept: { t: "Your concept", to: "s-concept", say: ["One line in your own words about who you are, like “a lightning-blooded runaway from a noble house”."] },

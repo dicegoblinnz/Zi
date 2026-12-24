@@ -10,7 +10,7 @@ import { TIPS } from "./tips.js";
 import { tip } from "../companion/tip.js";
 import { plugsIn } from "./plugs.js";
 import { makeRoll } from "./roll.js";
-import { bare, end, said } from "./words.js";
+import { asPerm, bare, end, said } from "./words.js";
 
 export const TABS = [["sheet", "Play"], ["roll", ""], ["story", "Story"], ["build", "Change"]];
 // Places on the page that links and buttons go straight to. The first three
@@ -49,7 +49,7 @@ export function makeSheet(d) {
     const full = R.POOL_KEYS.map((k) => `--f-${R.POOLS[k].group}:${Math.round((z.play.pools[k] / R.poolMax(z, k)) * 100)}`).join(";");
     return `<h1 class="sh-name" style="--long:${long};${full}">${esc(name)}</h1>`;
   }
-  const kindOf = (z) => [`Power ${z.power}`, ...z.powers.map((p) => R.powerOf(p.key).name)].join(", ");
+  const kindOf = (z) => (z.powers.length ? `${z.powers.map((p) => R.powerOf(p.key).name).join(" and ")}, at Power ${z.power}` : `Power ${z.power}`);
   // The band at the top. small's the one while they're doing something.
   function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false, brief = false } = {}) {
     const bar = `<div class="sh-bar"><a class="cc-back" href="${esc(back.href)}" data-act="${back.act}"${back.do ? ` data-do="${back.do}"` : ""}${back.t ? ` data-t="${back.t}"` : ""}>${icon.back}${esc(back.label)}</a><div class="cc-tools">${tools}</div></div>`;
@@ -167,6 +167,7 @@ export function makeSheet(d) {
 
   const part = (id, title, body, tipKey = "", more = "") => `<section class="sh-part" id="sh-${id}"><div class="sh-h"><div><h2>${title}</h2>${tipKey ? tipOf(tipKey, `p-${id}`) : ""}</div>${more}</div>${body}</section>`;
 
+  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="Something else you carry"><button class="button">Add</button></form>`;
   function page(ch, z) {
     const p = z.play;
     const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
@@ -176,7 +177,7 @@ export function makeSheet(d) {
       ${part("can", "What I can do", can(z) || "", "permissions")}
       ${part("bonds", "Who I’ve got history with", `${people(z)}${z.bonds.length ? "" : '<p class="sh-hint">A line about something that happened between you and someone else, in the crew or out in the world.</p>'}<div class="sh-row">${btn("Someone new", "bond-new-open")}</div>`, "bonds")}
       ${powerPart(z)}
-      ${part("gear", "What I carry", `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="Something else you carry"><button class="button">Add</button></form>`, "weapons")}
+      ${part("gear", "What I carry", `${carry(z)}`, "weapons")}
       ${part("quiet", "When there’s a moment", `<ul class="sh-list">${once}</ul><div class="sh-row is-even">${btn("Take a hit", "hit")}${btn("Rest", "rest")}${btn("New scene", "scene")}${btn("New session", "session")}</div><p class="sh-hint">A new scene gets your once-a-scene moves back. A new session gets you your Aura and your calls on people back.</p>`, "moment")}
       ${oldCard(z)}${d.camp(ch)}`;
   }
@@ -289,7 +290,7 @@ export function makeSheet(d) {
   const aboutCard = (ch, z) => `<section class="sh-card"><div class="sh-h"><div><h2>Who you are</h2>${tipOf("concept")}</div></div>
       ${words("name", "Name", ch.name ?? "", "", 80)}${words("concept", "Concept", z.concept, "One line about who you are", 200)}${words("about", "Anything else", z.about, "Pronouns, looks, where you’re from")}</section>`;
   const drivesCard = (z) => `<section class="sh-card" id="sh-drives-edit"><div class="sh-h"><div><h2>What drives you</h2>${tipOf("drives", "drives-b")}</div></div>${words("aspiration", "Aspiration", z.aspiration, "What you’re after")}${words("vice", "Vice", z.vice, "What you can’t leave alone")}</section>`;
-  const permsCard = (z) => `<div class="sh-h" id="sh-perms-edit"><div><h2>What you can do</h2>${tipOf("permissions")}</div><small class="sh-hint">${R.permCount(z)} written, start with about ${R.START_PERMS} ${tipOf("start")}</small></div><p class="sh-hint">These are your permissions. Tap one to change it or move it to another skill.</p><div class="sh-cols is-3">${R.GROUPS.map((g) => permsEdit(z, g)).join("")}</div>`;
+  const permsCard = (z) => `<div class="sh-h" id="sh-perms-edit"><div><h2>What you can do</h2>${tipOf("permissions")}</div><small class="sh-hint">${R.permCount(z)} written, start with about ${R.START_PERMS} ${tipOf("start")}</small></div><p class="sh-hint">Things you can do because of who you are, one line each. ${R.permCount(z) ? "Tap one to change it or move it to another skill." : "Each one makes its skill 3 better."}</p><div class="sh-cols is-3">${R.GROUPS.map((g) => permsEdit(z, g)).join("")}</div>`;
 
   function buildTab(ch, z) {
     return `<div class="sh-cols">${aboutCard(ch, z)}<div>${drivesCard(z)}<section class="sh-card"><div class="sh-line"><div>Power ${tipOf("power")}</div>${step(z.power, "power", {}, { lo: 1, hi: R.MAX_POWER, name: "Power" })}</div></section></div></div>
@@ -311,9 +312,9 @@ export function makeSheet(d) {
     const bodies = [
       () => `${aboutCard(ch, z)}<p class="sh-hint">Nobody hands you a set of powers. Write the idea and build it yourself. It saves as you go.</p>`,
       () => permsCard(z),
-      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way, and you can go without. Skip this if none of them fits your concept.</p><ul class="sh-made">${R.POWERS.map((r) => `<li><h3>${r.name}</h3><p>${esc(r.line)}</p>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`).join("")}</ul>`}`,
+      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${esc(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p><ul class="sh-made">${R.POWERS.map((r) => `<li><h3>${r.name}</h3><div><p>${esc(r.line)}</p>${fold(`about-${r.key}`, "What it does", "", `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p><p>Then you pick from ${r.menu.map((m) => esc(m.name)).join(", ")}.</p>`, false)}</div>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`).join("")}</ul>`}`,
       () => drivesCard(z),
-      () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(z)}<section class="sh-card">${bondForm()}</section>`,
+      () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(z)}<section class="sh-card">${bondForm()}</section><div class="sh-h"><h2>What you carry</h2></div>${carry(z)}`,
     ];
     const done = [Boolean(ch.name && z.concept), R.permCount(z) > 0, z.powers.some((p) => p.picks.length), Boolean(z.aspiration && z.vice), z.bonds.length > 0];
     return `<header class="sh-band"><div class="sh-bar"><a class="cc-back" href="/characters/" data-act="nav">${icon.back}Characters</a><div class="cc-tools">${d.tools(ch)}</div></div>${soFarLine(ch, z)}</header>
@@ -337,8 +338,8 @@ export function makeSheet(d) {
       const more = Object.entries(R.RECOVER).find(([, r]) => r.pool === k);
       return `${head(p.name, tipOf(k, `dlg-${k}`))}<div class="dlg-body"><div class="sh-line"><div>Now, of ${max}</div>${step(z.play.pools[k], "pool-by", { k }, { hi: max, name: p.name })}</div>
         <p class="sh-hint">${R.poolParts(z, k).map(([a, n]) => `${a}: ${n}`).join(" · ")}</p>
-        <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))}</p>
-        <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", Boolean(z.play.once[more[0]]) || z.play.pools[k] >= max)}</div></div>`;
+        <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))} With all three on 0, you’re out of the scene.</p><p class="sh-hint">It’s the ${{ stamina: "first", focus: "middle", resolve: "last" }[k]} third of your name at the top, which empties as this does.</p>
+        <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", Boolean(z.play.once[more[0]]) || z.play.pools[k] >= max)}${btn("Rest", "rest")}</div></div>`;
     },
     // A hit, from a roll or not, with what this character can do about it.
     hit(g, z) {
@@ -365,7 +366,7 @@ export function makeSheet(d) {
         ${foot(has ? btn("Give it to a friend", "aura-give") : btn("I’ve got one", "aura-get", {}, "primary"))}`;
     },
     rest(g, z) {
-      return `${head("Rest", tipOf("rest"))}<div class="dlg-body"><p>You get half of every pool back. Answer a pool’s question out loud, in character, and tap it to fill that pool.</p>${R.POOL_KEYS.map((k) => `<fieldset class="sh-q is-${R.POOLS[k].group}"><legend>${R.POOLS[k].name} <small>${z.play.pools[k]} of ${R.poolMax(z, k)}</small></legend>${R.QUESTIONS[k].map((q, i) => { const last = z.play.asked[k] === i; return `<button type="button" ${act("rest-q", { k, i })} aria-pressed="${g.a[k] === i}"${last ? " disabled" : ""}>${esc(q)}${last ? " <small>You answered this last time</small>" : ""}</button>`; }).join("")}</fieldset>`).join("")}</div>
+      return `${head("Rest", tipOf("rest"))}<div class="dlg-body"><p>You get half of every pool back. Tap a question and answer it out loud, in character, and that pool fills. Write the answer down if you want to keep it.</p>${R.POOL_KEYS.map((k) => `<fieldset class="sh-q is-${R.POOLS[k].group}"><legend>${R.POOLS[k].name} <small>${z.play.pools[k]} of ${R.poolMax(z, k)}</small></legend>${R.QUESTIONS[k].map((q, i) => { const last = z.play.asked[k] === i; return `<button type="button" ${act("rest-q", { k, i })} aria-pressed="${g.a[k] === i}"${last ? " disabled" : ""}>${esc(q)}${last ? " <small>You answered this last time</small>" : ""}</button>`; }).join("")}${g.a[k] == null ? "" : `<label class="sh-f">What do you say?<textarea data-in="g-say" data-k="${k}" maxlength="300" rows="2">${esc(g.say[k] ?? "")}</textarea></label>`}</fieldset>`).join("")}</div>
         ${foot(btn("Rest", "rest-go", {}, "primary"))}`;
     },
     host(g, z) {
@@ -429,7 +430,7 @@ export function makeSheet(d) {
       const p = R.powerIn(z, g.p);
       const rule = R.powerOf(g.p);
       const next = R.nextUnlock(z, g.p);
-      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${plural(p?.picks.length ?? 0, "pick")}. ${esc(rule.perPick)} ${next ? `Your next unlock’s at ${next.at}.` : ""}</p><ul class="sh-list">${rule.menu.map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button${on ? "" : " primary"}" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : "Pick it"}</button></li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
+      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${plural(p?.picks.length ?? 0, "pick")}. ${esc(rule.perPick)} ${next ? `Your next unlock’s at ${next.at}.` : ""} A new character starts with one.</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}<ul class="sh-list">${rule.menu.map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button${on ? "" : " primary"}" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : "Pick it"}</button></li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
     },
     ability(g, z) {
       const rule = R.powerOf(g.p);
@@ -465,7 +466,7 @@ export function makeSheet(d) {
       if (!b) return head("That bond’s gone");
       const left = R.callsLeft(b);
       return `${head(esc(b.who || "Someone"), tipOf("level", "level-d"))}<div class="dlg-body"><p class="sh-hint">Level ${R.levelOf(b)}, ${left ? `${plural(left, "call")} left this session` : "no calls left this session"}. Tap a line to change it.</p>${bondLines(z, b)}
-        <form class="sh-newline" data-form="bond-line" data-id="${esc(b.id)}"><label class="sh-f">What happened between you?<input name="t" maxlength="300" autocomplete="off" required></label><div class="sh-row is-even"><button class="button" name="side" value="yours">It’s mine to call on</button><button class="button" name="side" value="theirs">It’s theirs to use</button></div></form></div>
+        <details data-open="bond-line"${d.isOpen("bond-line") ? " open" : ""}><summary>Add a line</summary><form class="sh-newline" data-form="bond-line" data-id="${esc(b.id)}"><label class="sh-f">What happened between you?<input name="t" maxlength="300" autocomplete="off" required></label><div class="sh-row is-even"><button class="button" name="side" value="yours">It’s mine to call on</button><button class="button" name="side" value="theirs">It’s theirs to use</button></div></form></details></div>
         ${foot(`${btn(left ? "Do something because of them" : "No calls left this session", "bond-call", { id: b.id }, "primary", !left)}${btn("Change it", "bond-edit", { id: b.id })}`)}`;
     },
     "bond-new": () => `<div class="sh-form">${head("Someone new", tipOf("bonds", "bonds-d"))}<div class="dlg-body">${bondForm()}</div></div>`,
@@ -524,7 +525,7 @@ export function makeSheet(d) {
       if (gone) z.play.traits = z.play.traits.filter((t) => t !== gone);
       const got = R.hurt(z, k, n, { then: then ?? spillTo(z, k) });
       const lost = [lostSay(got), gone ? bare(gone.t) : ""].filter(Boolean).join(" and ");
-      if (!roll.took(z, lost) && lost) R.tell(z, `I took a hit. It cost me ${lost}.`);
+      if (!roll.took(z, lost) && lost) R.tell(z, "I took a hit.", { n: `Lost ${lost}` });
       if (got.out) R.tell(z, "That put me out of the scene.");
       return `${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
     });
@@ -547,7 +548,7 @@ export function makeSheet(d) {
     "after-off": () => change("your Rage ending", (z) => { z.play.after = ""; }, { say: false }),
     scene: () => change("starting a new scene", (z) => { R.newScene(z); R.tell(z, "", { k: "scene" }); return "A new scene. Your once-a-scene moves are back."; }),
     session: () => change("starting a new session", (z) => { R.newSession(z); R.tell(z, new Date().toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "long" }), { k: "session" }); return `A new session. You’ve got your Aura${z.bonds.length ? ", and every bond’s calls are back" : ""}.`; }),
-    rest: () => open({ kind: "rest", a: {} }),
+    rest: () => open({ kind: "rest", a: {}, say: {} }),
     "rest-q"(el) {
       const { k } = el.dataset;
       const i = Number(el.dataset.i);
@@ -556,8 +557,10 @@ export function makeSheet(d) {
       d.draw();
     },
     "rest-go"() {
-      const { a } = G();
-      change("resting", (z) => { const got = R.rest(z, a); R.tell(z, "I rested."); return `Rested. ${R.POOL_KEYS.map((k) => `${got[k]} ${R.POOLS[k].name}`).join(", ")} back.`; });
+      const { a, say } = G();
+      change("resting", (z) => { const got = R.rest(z, a); R.tell(z, "I rested.");
+        for (const k of R.POOL_KEYS) if (a[k] != null && R.text(say[k])) Object.assign(R.tell(z, end(R.text(say[k], 300)), { n: R.QUESTIONS[k][a[k]] }), { own: true });
+        return `Rested. ${R.POOL_KEYS.map((k) => `${got[k]} ${R.POOLS[k].name}`).join(", ")} back.`; });
       d.close();
     },
 
@@ -600,7 +603,7 @@ export function makeSheet(d) {
     "hit-shrug"(el) {
       const g = G();
       const n = Math.max(0, g.n - (g.soak ?? 0));
-      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, `I shrugged it off, for ${lost}.`); return `Shrugged off for ${lost}.`; });
+      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I took a hit and shrugged it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
       d.close();
     },
     "hit-go"() {
@@ -904,7 +907,7 @@ export function makeSheet(d) {
       d.close();
     },
     perm(f, el) {
-      const t = R.text(f.get("t"));
+      const t = asPerm(R.text(f.get("t"), 190));
       if (t && !full(d.sheet().perms[el.dataset.s].length, R.MOST.perms)) change("a new permission", (z) => { const was = maxes(z); z.perms[el.dataset.s].push(t); refit(z, was); }, { say: false });
     },
     "perm-edit"(f) {
@@ -929,7 +932,16 @@ export function makeSheet(d) {
     linked: (z, v, el) => { const l = [0, 1, 2].map((i) => z.play.linked[i] ?? ""); l[Number(el.dataset.i)] = R.text(v, 60); z.play.linked = l; },
   };
 
+  // Everything typed into the boxes on this screen and not added yet.
+  function gather() {
+    for (const f of document.querySelectorAll('#app form:is([data-form="perm"], [data-form="item"], [data-form="bond-new"], [data-form="tell"])')) {
+      if (!f.checkValidity() || !String(f.elements.t.value).trim()) continue;
+      const got = new FormData(f);
+      f.reset();
+      FORM[f.dataset.form](got, f);
+    }
+  }
   Object.assign(ACT, roll.ACT);
   Object.assign(FORM, roll.FORM);
-  return { view, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, reset() { ui.sure = ""; }, sure: twice, restart() { ui.step = 0; }, step: () => ui.step };
+  return { view, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, gather, reset() { ui.sure = ""; }, sure: twice, restart() { ui.step = 0; }, step: () => ui.step };
 }

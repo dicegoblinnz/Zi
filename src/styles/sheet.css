@@ -24,7 +24,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 
 /* The band: back, and who they are. Their name's cut from their three pools,
    a third each, and each third empties from the top. */
-.sh-band, .sh-tabs, .sh-dock { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.2); --panel: rgb(255 255 255 / 0.09); --surface: #2f3360; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.sh-band, .sh-tabs, .sh-dock { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.2); --panel: rgb(255 255 255 / 0.09); --surface: #2f3360; --bg: #171935; --zd-token: transparent; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 .sheet :is(.sh-band, .sh-tabs, .sh-dock) { --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; --violet: #c9ccff; --ember: #ff9d76; --button: #ff8a5c; --on-gold: #1c0c05; --gold-ink: #ffb394; }
 .sh-band { margin-top: -0.25rem; padding: 0.6rem 0 0.4rem; }
 .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -33,7 +33,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sh-who { padding: 0.1rem 0 0.35rem; container-type: inline-size; }
 .sheet .sh-who h1 { width: fit-content; max-width: 100%; margin: 0 0 0.35rem; padding: 0 0 0.1em; font: 800 clamp(2rem, calc(100cqw / (var(--long, 8) * 0.62)), 4.5rem)/0.98 var(--display); letter-spacing: -0.02em; }
 .sh-name:not(.is-plain) {
-  --gone: #8286b0; color: transparent; background-clip: text; -webkit-background-clip: text; background-repeat: no-repeat; background-size: 33.4% 100%; background-position: 0 0, 50% 0, 100% 0;
+  --gone: rgb(150 154 200 / 0.2); -webkit-text-stroke: 1.5px #9195c2; paint-order: stroke fill; color: transparent; background-clip: text; -webkit-background-clip: text; background-repeat: no-repeat; background-size: 33.4% 100%; background-position: 0 0, 50% 0, 100% 0;
   background-image: linear-gradient(to top, var(--g-body) calc(var(--f-body) * 1%), var(--gone) 0), linear-gradient(to top, var(--g-mind) calc(var(--f-mind) * 1%), var(--gone) 0), linear-gradient(to top, var(--g-soul) calc(var(--f-soul) * 1%), var(--gone) 0);
 }
 .sh-who p { margin: 0; }
@@ -168,15 +168,18 @@ div.sh-drive { cursor: default; }
 /* Saying what they do. Defending happens on the band's own colours, so you
    know which one you're in at a glance. */
 .sh-doing { padding: 0.9rem 0 1.4rem; }
-.sheet .sh-say { display: block; width: 100%; min-height: 0; margin: 0; padding: 0 0 0.2rem; field-sizing: content; resize: none; background: none; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; color: var(--ink); font: 700 clamp(1.5rem, 7vw, 2.1rem)/1.2 var(--display); letter-spacing: -0.01em; }
-.sheet h2.sh-say { border: 0; }
-.sheet .sh-say::placeholder { color: var(--ink); opacity: 1; }
-.sheet .sh-say:focus-visible { outline: 0; border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); }
-.sheet .sh-say:focus::placeholder { color: var(--muted); }
+.sheet .sh-say { display: block; width: 100%; min-height: 0; margin: 0; padding: 0.6rem 0.8rem 0.7rem; field-sizing: content; resize: none; background: var(--surface); border: 1.5px solid var(--muted); border-radius: 10px; color: var(--ink); font: 700 clamp(1.4rem, 6.4vw, 1.95rem)/1.22 var(--display); letter-spacing: -0.01em; }
+.sheet h2.sh-say { padding: 0; background: none; border: 0; }
+.sheet .sh-say.is-small { margin-top: 0.8rem; font-size: 1.2rem; }
+.sheet .sh-say::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+.sheet .sh-say.is-said::placeholder { color: var(--ink); font-weight: 700; }
+.sheet .sh-say.is-said:focus::placeholder { color: var(--muted); }
+.sheet .sh-say:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+.sheet h2.sh-ask { margin: 0 0 0.5rem; font: 700 1.08rem/1.3 var(--display); }
 .sh-tail { margin: 0.35rem 0 0; font: 400 1.14rem/1.4 var(--display); }
 .sh-tail.is-short { color: var(--gold-ink); }
 .sh-how { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: 0.2rem; }
-.is-defend.sh-doing { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.22); --panel: rgb(255 255 255 / 0.1); --surface: #2f3360; --bg: #171935; --violet: #c9ccff; --gold-ink: #ffb394; --ember: #ff9d76; --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; flex: 1; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.is-defend.sh-doing { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.22); --panel: rgb(255 255 255 / 0.1); --surface: #2f3360; --bg: #171935; --zd-token: transparent; --violet: #c9ccff; --gold-ink: #ffb394; --ember: #ff9d76; --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; flex: 1; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 .sh-view:has(> .is-defend) { display: flex; flex-direction: column; padding-bottom: 0; }
 .sh-threat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sh-threat button { display: flex; flex-direction: column; justify-content: space-between; gap: 0.2rem; min-height: 64px; padding: 0.4rem 0 0.45rem; background: none; border: 0; border-bottom: 4px solid var(--line); color: var(--ink); font: 600 1rem/1.25 var(--body); text-align: left; cursor: pointer; }
@@ -334,6 +337,8 @@ div.sh-drive { cursor: default; }
 .sh-two .is-theirs { --g: var(--ember); }
 .sh-two > div { padding-left: 0.7rem; border-left: 3px solid var(--g); }
 .sh-lines { list-style: none; margin: 0; padding: 0; }
+.sh-group .sh-lines button.t { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.sh-group .sh-lines button.t::after { content: "Change"; flex: none; color: var(--violet); font-size: 0.93rem; text-decoration: underline; text-underline-offset: 0.18em; }
 .sh-lines li { display: flex; align-items: center; gap: 0.2rem; }
 .sh-lines button.t { flex: 1; min-height: 44px; padding: 0.3rem 0; background: none; border: 0; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
 .sh-bond details { margin-top: 0.4rem; }

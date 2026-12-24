@@ -66,7 +66,7 @@ function toPlace(t, at = PLACES.includes(t) ? t : "") {
   } else goTo(url, { replace: roll, state: t === "roll" ? { roll: true } : null });
   if (at) showPlace(at);
 }
-const showPlace = (at) => app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "start" });
+const showPlace = (at) => (at === "top" ? scrollTo(0, 0) : null) ?? app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "start" });
 
 // ---------------------------------------------------------------- saving
 
@@ -287,7 +287,10 @@ function paint(box, content) {
   const key = focusKey(had);
   const range = had?.selectionStart != null && had.type !== "number" ? [had.selectionStart, had.selectionEnd] : null;
   const scroll = box.querySelector(".dlg-body")?.scrollTop ?? 0;
+  // Words in a box that hasn't been sent yet stay in it.
+  const typed = view.name === "sheet" ? [...box.querySelectorAll("form[data-form] :is(input:not([type=radio]), textarea)[name]")].filter((x) => x.value !== x.defaultValue).map((x) => [focusKey(x), x.value]) : [];
   box.innerHTML = content;
+  for (const [k, v] of typed) { const x = k && box.querySelector(k); if (x && !x.value) x.value = v; }
   const body = box.querySelector(".dlg-body");
   if (body) body.scrollTop = scroll;
   if (!key) return;
@@ -355,7 +358,7 @@ function openDialog(g) {
   }
   drawDialog();
   dialog.scrollTop = 0;
-  (dialog.querySelector(".dlg-body input:not([type=checkbox]):not([type=radio]):not([value])") ?? dialog.querySelector(".dlg-foot .primary") ?? dialog.querySelector("button"))?.focus({ preventScroll: true });
+  (dialog.querySelector(".dlg-body input:not([type=checkbox], [type=radio], [value], details *)") ?? dialog.querySelector(".dlg-foot .primary") ?? dialog.querySelector("button"))?.focus({ preventScroll: true });
 }
 function closeDialog(fromHistory = false) {
   if (!dialog.open) return;
@@ -517,6 +520,8 @@ document.addEventListener("click", (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const el = e.target.closest?.("[data-act]");
   if (!el || el.disabled || !el.closest("#app, #cc-dialog, #cc-toast") || !Object.hasOwn(ACT, el.dataset.act)) return;
+  // Leaving a screen with something typed and not added yet adds it.
+  if (view.name === "sheet" && el.closest("#app") && ["step", "made", "tab", "nav"].includes(el.dataset.act)) sheet.gather();
   ACT[el.dataset.act](el, e);
 });
 document.addEventListener("submit", (e) => {
@@ -530,7 +535,12 @@ document.addEventListener("submit", (e) => {
   if (kind.startsWith("k-")) return camps.submit(kind, form, f);
   if (kind.startsWith("w-")) return world.submit(kind, form, f);
   if (kind.startsWith("tg-")) return live.submit(kind);
-  if (Object.hasOwn(sheet.FORM, kind)) sheet.FORM[kind](f, form);
+  if (!Object.hasOwn(sheet.FORM, kind)) return;
+  // What's been sent is cleared, and it's put back if it wasn't taken.
+  const was = [...form.elements].map((x) => x.value);
+  form.reset();
+  sheet.FORM[kind](f, form);
+  if (form.isConnected) [...form.elements].forEach((x, i) => { if (x.matches("input:not([type=radio]), textarea, select")) x.value = was[i]; });
 });
 // Words save as they're written, with nothing drawn over them.
 document.addEventListener("input", (e) => {
@@ -538,6 +548,7 @@ document.addEventListener("input", (e) => {
   const ch = current();
   // What they're doing right now isn't on the sheet till they've done it.
   if (key === "r-words") return sheet.roll.words(e.target.value);
+  if (key === "g-say" && dlg?.say) return void (dlg.say[e.target.dataset.k] = e.target.value);
   if (!key || !ch || e.target.tagName === "SELECT") return;
   if (key === "name") ch.name = e.target.value.slice(0, 80);
   else if (Object.hasOwn(sheet.FIELD, key)) {
@@ -580,8 +591,13 @@ dialog.addEventListener("click", (e) => {
 addEventListener("popstate", () => {
   if (dialog.open) return closeDialog(true);
   route();
-  if (ui.place) showPlace(ui.place);
+  const at = ui.place;
   ui.place = "";
+  if (!at) return;
+  showPlace(at);
+  // The browser puts the scroll back where it was as well, a moment later.
+  requestAnimationFrame(() => showPlace(at));
+  setTimeout(() => showPlace(at), 60);
 });
 addEventListener("pagehide", () => {
   if (!ui.saveTimer) return;

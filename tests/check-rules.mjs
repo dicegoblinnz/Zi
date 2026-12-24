@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { gotSaid } from "../src/table/round.js";
 import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
-import { lineFor, told } from "../src/sheet/words.js";
+import { asPerm, lineFor, told } from "../src/sheet/words.js";
 
 let n = 0;
 const same = (a, b, say) => { assert.deepEqual(a, b, say); n += 1; };
@@ -133,12 +133,14 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
 // Their story: what they did in their own words, and never more than that.
 {
   const at = (o, die, skill = "attune") => lineFor({ skill, v: R.resultOf({ die, bonus: 9, target: 15 }), ...o });
-  same(at({ words: "I ask the dead librarian who lit it" }, 12), "I asked the dead librarian who lit it. 2 steps to spare.", "their words, done");
-  same(at({ words: "grab the rope" }, 2), "I tried to grab the rope. 1 step short.", "their words, not done");
-  same(at({ words: "Jump down and pull him back" }, 6), "I jump down and pull him back. It worked. Exactly enough.", "two things at once stay as they were typed");
+  same(at({ words: "I ask the dead librarian who lit it" }, 12), "I asked the dead librarian who lit it.", "their words, done");
+  same(at({ words: "grab the rope" }, 2), "I tried to grab the rope.", "their words, not done");
+  same(at({ words: "Jump down and pull him back" }, 6), "I jump down and pull him back. It worked.", "two things at once stay as they were typed");
   same(told("I florble the wotsit"), null, "a word it doesn't know is left alone");
-  same(at({ line: "I can speak with the recently dead" }, 5), "I can speak with the recently dead, but not this time. Just short.", "no words, so it's their permission");
-  same(at({ mode: "defend", who: "The champion", lost: "2 Stamina" }, 2, "agility"), "The champion came at me. I tried to dodge it. 1 step short. It cost me 2 Stamina.", "something that got through");
+  same(at({ line: "I can speak with the recently dead" }, 5), "I can speak with the recently dead, but not this time.", "no words, so it's their permission");
+  same(at({ mode: "defend", who: "The champion" }, 2, "agility"), "The champion came at me. I tried to dodge it.", "something that got through");
+  same(at({ mode: "defend", words: "dive behind the cart" }, 2, "agility"), "I tried to dive behind the cart.", "their own way of stopping it");
+  same(["climb a wall", "Climb a wall", "i can swim", "Captain of the guard"].map(asPerm), ["I can climb a wall", "I can climb a wall", "I can swim", "Captain of the guard"], "a permission as they'd say it");
   const z = R.fresh({ story: [{ t: "One" }, 3, {}, { t: "Two", n: "Might", own: 1, k: "nope" }, { k: "scene" }] });
   same(z.story.map((x) => [x.t, x.n ?? "", x.k ?? "", x.own ?? false]), [["One", "", "", false], ["Two", "Might", "", true], ["", "", "scene", false]], "a story's tidied, not lost");
   R.tell(z, "", { k: "scene" });

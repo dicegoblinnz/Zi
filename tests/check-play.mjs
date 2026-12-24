@@ -169,6 +169,16 @@ const PLAY = {
     for (const [s, t] of [["agility", "I can dance along a rooftop"], ["agility", "I can duel"], ["endure", "I can walk all night"], ["perceive", "I can hear a lie"], ["presence", "I can hold a room"], ["presence", "I can stare down a guard"]]) await p.send(`perm"][data-s="${s}`, { t });
     await p.look("step 2");
     await p.has("6 written", "it counts them");
+    // Typed and not added, then on to the next step: it's kept, and so is
+    // what's in another box when one's added.
+    await page.fill('form[data-form="perm"][data-s="reason"] [name="t"]', "read a map");
+    await p.send(`perm"][data-s="channel`, { t: "call the wind" });
+    p.same(await page.inputValue('form[data-form="perm"][data-s="reason"] [name="t"]'), "read a map", "the other box keeps its words");
+    await p.tap("step", { k: 2 });
+    await p.tap("step", { k: 1 });
+    const typed = (await p.z()).perms;
+    p.same([typed.reason, typed.channel], [["I can read a map"], ["I can call the wind"]], "Next keeps what's typed, as they'd say it");
+    for (const s of ["reason", "channel"]) { await p.tap("perm", { s }); await p.tap("perm-off"); await p.closed("a permission"); }
     await p.tap("step", { k: 2 });
     await p.look("step 3");
     await p.tap("step", { k: 3 });
@@ -203,7 +213,7 @@ const PLAY = {
     p.same(z.bonds[0].used, 1, "the bond's call is used");
     await p.look("a good roll");
     // It's in her story, in her words, and she can change them.
-    p.same(z.story.map((x) => x.t), ["I used Agility. It worked. 2 steps to spare."], "the roll's a line in her story");
+    p.same(z.story.map((x) => x.t), ["I used Agility. It worked."], "the roll's a line in her story");
     await p.tap("told");
     await p.send("told", { t: "I came over the rooftops for him" });
     await p.closed("changing a line");
@@ -251,6 +261,7 @@ const PLAY = {
     p.same((await p.z()).play.aura, 0, "given away");
     // Bonds: both columns, shift, awakening, taking one off.
     await p.tap("person");
+    await page.click("#cc-dialog details[data-open='bond-line'] > summary");
     await page.fill('form[data-form="bond-line"] [name="t"]', "I left him behind in Marrow");
     await page.click('form[data-form="bond-line"] [value="theirs"]');
     await p.look("someone she knows");

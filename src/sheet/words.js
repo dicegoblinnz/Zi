@@ -9,7 +9,6 @@ export const bare = (s) => String(s ?? "").trim().replace(/[.…\s]+$/, "");
 export const end = (s) => (/([.!?…]["”'’]?|[^\p{L}\p{N})"”'’])$/u.test(s) ? s : `${s}.`);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s) => (/^(I\b|[A-Z][a-z]+ [A-Z])/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
-const steps = (n) => `${n} step${n === 1 ? "" : "s"}`;
 
 const PAST = Object.fromEntries("hold held,take took,make made,fight fought,throw threw,speak spoke,find found,feel felt,go went,hit hit,run ran,swing swung,shoot shot,cut cut,put put,set set,shut shut,get got,give gave,come came,see saw,say said,tell told,stand stood,sit sat,break broke,catch caught,bring brought,buy bought,build built,draw drew,drive drove,eat ate,fall fell,fly flew,hide hid,keep kept,lead led,leave left,let let,light lit,lose lost,meet met,pay paid,ride rode,ring rang,rise rose,send sent,shake shook,sing sang,slide slid,spin spun,steal stole,stick stuck,strike struck,swear swore,sweep swept,swim swam,teach taught,tear tore,wake woke,win won,write wrote,bend bent,bind bound,bite bit,blow blew,creep crept,dig dug,fling flung,hang hung,hurt hurt,kneel knelt,weave wove,wind wound,do did,begin began,choose chose,freeze froze,grow grew,lay laid,sell sold,spend spent,split split,spread spread,beg begged,step stepped,wrap wrapped,read read,leap leapt,signal signalled,lie lied,try tried".split(",").map((x) => x.split(" ")));
 // Ones that only need an ending. A word that's on neither list isn't changed.
@@ -61,24 +60,30 @@ export const STOP = {
 };
 
 // The line for a roll. line's the permission they went with, words what they
-// typed, who what came at them, v how it landed (rules.resultOf) and lost what
-// it took off them, as words.
-export function lineFor({ mode = "act", skill, line = "", words = "", who = "", v, lost = "" }) {
-  const by = v.steps ? ` ${cap(steps(v.steps))} to spare.` : v.theirs ? ` ${cap(steps(v.theirs))} short.` : v.sure ? "" : v.over === 0 ? " Exactly enough." : v.ok ? "" : " Just short.";
-  const cost = lost ? ` It cost me ${lost}.` : "";
+// typed, who what came at them, and v how it landed (rules.resultOf).
+// The steps and what it cost go under it in small, since they're not something
+// the character would say.
+export function lineFor({ mode = "act", skill, line = "", words = "", who = "", v }) {
   if (mode === "defend") {
     const came = who ? `${cap(bare(who))} came at me. ` : "";
-    return `${came}${v.ok ? `I ${STOP[skill][1]}.` : `I tried to ${STOP[skill][0]}.`}${by}${cost}`;
+    if (!said(words)) return `${came}${v.ok ? `I ${STOP[skill][1]}.` : `I tried to ${STOP[skill][0]}.`}`;
+    return came + lineFor({ skill, words, v });
   }
   const typed = said(words);
   const t = typed && !/[!?]$/.test(typed) ? told(words) : null;
-  if (t) return `${v.ok ? t.did : t.tried}.${by}${cost}`;
+  if (t) return `${v.ok ? t.did : t.tried}.`;
   const what = typed || mine(line, skill);
   const can = !typed && /^I can (?!not\b)/.test(what);
-  return can ? `${what.replace(/[!?]+$/, "")}${v.ok ? ", and I did." : ", but not this time."}${by}${cost}` : `${end(what)} ${v.ok ? "It worked." : "It didn’t work."}${by}${cost}`;
+  return can ? `${what.replace(/[!?]+$/, "")}${v.ok ? ", and I did." : ", but not this time."}` : `${end(what)} ${v.ok ? "It worked." : "It didn’t work."}`;
 }
 // A permission that isn't written as a sentence ("Sailor") goes with its skill.
 function mine(line, skill) {
   const t = bare(line);
   return !t ? `I used ${SKILLS[skill].name}` : /^I\b/.test(t) ? t : `I used ${SKILLS[skill].name} (${t})`;
+}
+// A permission as they'd say it: "climb a wall" is "I can climb a wall".
+export function asPerm(words) {
+  const t = bare(words);
+  if (!t || /^I\b/i.test(t)) return t.replace(/^i\b/, "I");
+  return /^[a-z]/.test(t) || past(t.match(/^\w*/)[0].toLowerCase()) ? `I can ${low(t)}` : t;
 }

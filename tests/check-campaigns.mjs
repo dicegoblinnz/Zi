@@ -390,7 +390,7 @@ try {
   await both(kai.page, "taking a hit");
   await kai.page.click("#cc-dialog .primary");
   await kai.page.waitForSelector("#cc-dialog", { state: "hidden" });
-  has(await app(kai.page), "It cost me", "the hit's off her pools");
+  has(await app(kai.page), "It cost you", "the hit's off her pools");
   await kai.page.click('.sh-bar [data-act="undo"]');
   await kai.page.click('.sh-bar [data-act="undo"]');
   await inTime(mo.page.waitForFunction(() => !document.querySelector(".sh-tele li.is-hit"), null, { timeout: 8000 }), "Kai's Undo never reached Mo");
