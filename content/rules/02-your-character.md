@@ -83,7 +83,8 @@ You can make one on your phone in [Characters](/characters/?build). You'll want:
 3. **One ability** from a power, if your concept wants one, under the skill you do it with. See [Growing a power](#growing-a-power).
 4. **An aspiration and a vice.** What you're after, and what you can't leave alone. They get your [Resolve and your Focus back](#s-in-the-moment), so write ones that can come up anywhere. *I can't let an insult go* works in a fight, at a dinner and on the road. *I gamble at the Red Door* only works at the Red Door.
 5. **A bond,** with someone in the crew or someone in the world. See [Bonds](#bonds).
+6. **What you carry.** Six things at most, and you can leave two of them blank till you need them. See [Carrying six things](#s-carry).
 
 :::trial
-Six permissions and one ability to start. That's a guide till making a character gets its own rules.
+Six permissions, one ability and six things to start. That's a guide till making a character gets its own rules.
 :::

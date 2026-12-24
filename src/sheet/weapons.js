@@ -1,11 +1,13 @@
 // What a step buys, by what they're using (25 Dec 2026). Every one has its own
-// short list, and each thing on it can be bought once a roll. The dagger and
-// the sword are Mo's, and the rest are on trial till he's been through them, so
-// this file's the only place any of it's written.
+// short list, and each thing on it can be bought once a roll. Mo's been through
+// them, and this file's the only place any of it's written. Everything else
+// they carry is gear.js.
 //
 //   buys   [name, steps, damage it adds to the one they hit, times a roll, words]
 //   most   the most anyone takes off one roll with it
 //   found  how one's spotted among what they carry, till they say otherwise
+import { gearNamed } from "./gear.js";
+
 export const WEAPONS = [
   {
     key: "dagger", name: "Dagger", where: "Melee, or thrown at close range.", found: /knife|knives|dagger|stiletto|dirk|scalpel|razor/i,
@@ -36,7 +38,7 @@ export const WEAPONS = [
     ],
   },
   {
-    key: "hammer", name: "Hammer or mace", where: "Melee.", found: /hammer|mace|maul|club|cudgel|pick\b/i,
+    key: "hammer", name: "Hammer or mace", where: "Melee.", found: /crow ?bar|hammer|mace|maul|club|cudgel|pick\b/i,
     buys: [
       ["Crack", 1, 1, 1, "1 more damage."],
       ["Crack again", 2, 1, 1, "1 more damage."],
@@ -164,8 +166,9 @@ export const weaponOf = (key) => WEAPONS.find((w) => w.key === key) ?? null;
 // The longest names are looked for first, so a crossbow isn't a bow.
 const LOOK = ["crossbow", "big", "thrown", "hammer", "spear", "bow", "whip", "shield", "staff", "dagger", "sword", "claws"].map(weaponOf);
 export const kindIn = (words) => LOOK.find((w) => w.found.test(words))?.key ?? "";
-// What one of the things they carry is, by what they've said or its name.
-export const kindOf = (item) => item.w ?? kindIn(item.t);
+// What one of the things they carry is as a weapon, by what they've said or its
+// name. One they've said is gear isn't one, bar a crowbar.
+export const kindOf = (item) => { const g = item.w && gearNamed(item.w); return g ? g.as ?? "" : item.w === "blank" ? "" : item.w ?? kindIn(item.t); };
 
 // What they're most likely using for a roll: what they said, then the line
 // they went with, then what suits the skill and what's in their hands.

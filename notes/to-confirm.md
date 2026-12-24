@@ -17,7 +17,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 7. **The threat picks the pool,** and pushing spends the skill's own pool, before the roll, as many steps as you like.
 8. **What counts** for a vice and an aspiration, what's at stake, and when a scene ends.
 9. **You lose what you paid** when you miss, and a step can buy 1 pool point back once a roll.
-10. **Weapons:** every list bar the dagger's Cut and the sword's three (`src/sheet/weapons.js`), one list a roll, and Harder being gone.
+10. **Cases:** no roll when your skill's as high, and 3 hits off for each new place you look. (The weapon lists were settled on 25 Dec: Mo said they were good.)
 11. **Make room and Open up** at 1 step each.
 12. **Mixing powers:** as many abilities as you like on a roll, two powers adding damage at most, and doubling only the hit and the weapon.
 13. **Growing:** the 0 to 3 ladder, how a mountain's built, finishing an aspiration, swapping your latest pick, and Awakening.
@@ -26,6 +26,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 16. **Bonds:** the level's the bigger column, and the GM's use of a line is 1 step.
 17. **The GM's side:** the challenge guide, foe hits, boss sizes, when it's a crowd, a swing that goes wrong only costing the steps, and Reads your tricks at 3.
 18. **The nine skill names.**
+19. **Gear, all of it** (`src/sheet/gear.js` and the Gear chapter): 50 things, one job each with no roll, one piece of gear a roll beside a list, one free 1 step thing a scene when you didn't roll, six things with two blanks, the GM spending a step to break one, no coins, armour once a scene at 1, 2 and 3, and what stuck and on the floor mean. The things under Only in Abnu lean on his canon, and what they do is new.
 
 ## Asked, no answer yet
 
@@ -36,6 +37,8 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 
 ## Small calls on the sheet
 
+- **The ready-made crew** each have a blank or two beside what they already carried.
+- **What a thing is** comes from its name, and its player can change it. Someone with more than six keeps them all, and the sheet only says so.
 - **Making a character** guides to 6 permissions and 1 ability. It's a guide and nothing stops anyone.
 - **The GM's steps** can go on the story out of a fight.
 - **Someone already over the ceiling** keeps what they've got.

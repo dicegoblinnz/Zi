@@ -6,6 +6,7 @@
 import * as R from "./rules.js";
 import { STOP, bare, doing, lineFor } from "./words.js";
 import { plugOf, plugsIn } from "./plugs.js";
+import { armourOn, gearNamed, gearOf } from "./gear.js";
 import { WEAPONS, kindOf, usingFor, weaponOf } from "./weapons.js";
 
 const D20 = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2.5 43 13.2v21.6L24 45.5 5 34.8V13.2z"/><path d="M24 11.5 35.5 31h-23z" fill="none"/><path d="M24 2.5v9M43 13.2 35.5 31M5 13.2 12.5 31M24 45.5 12.5 31h23zM5 34.8 12.5 31M43 34.8 35.5 31M24 11.5 5 13.2M24 11.5l19 1.7" fill="none" stroke-width="1"/></svg>';
@@ -232,7 +233,10 @@ export function makeRoll(X) {
     const v = now();
     const owed = r.mode === "defend" && !v.ok && !r.res.taken;
     const n = R.costOf(v);
-    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
+    // Armour's only good against something hitting them, once a scene.
+    const plate = owed && r.threat === "stamina" && r.res.fights && !z.play.once.armour ? armourOn(z) : null;
+    const left = plate ? Math.max(0, n - plate.armour) : 0;
+    return owed ? `<div class="sh-go">${btn(`Lose ${n} ${R.POOLS[r.threat].name}`, "hit-now", { n, k: r.threat }, "primary is-wide")}${plate ? btn(`${plate.name} takes ${Math.min(n, plate.armour)}, ${left ? `lose ${left}` : "lose nothing"}`, "hit-now", { n: left, all: n, k: r.threat, armour: 1 }, "is-coming is-wide") : ""}<div class="sh-both"><button type="button" class="sh-link" ${act("hit", { n, k: r.threat })}>Another pool</button><button type="button" class="sh-link" ${act("r-done")}>It didn’t hit me</button></div></div>`
       : `<div class="sh-go"><div class="sh-both">${btn(r.mode !== "defend" && !v.ok && later(z, v) ? "Leave it there" : "Done", "r-done", {}, !v.ok && later(z, v) ? "is-coming" : "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
   }
 
@@ -263,6 +267,15 @@ export function makeRoll(X) {
     const defend = r.mode === "defend";
     const row = (name, say, n, k, more, { most = 1, off = false } = {}) => { const got = times(k); return `<li><div><b>${name}</b><small>${say}</small></div>${btn(got >= most ? "Bought" : plural(n, "step"), "r-spend", { k, n, say: name.replace(/<[^>]*>/g, ""), ...more }, "", off || got >= most || left < n)}</li>`; };
     const list = defend || !(x.fights || x.using === "digging") ? null : listOf();
+    // What they're carrying, one thing a roll. With no roll there aren't any
+    // steps, so once a scene it's one of the cheap ones for nothing.
+    const used = gearNamed(x.bought.find((b) => b.k.startsWith("g-"))?.k.split("-")[1]);
+    const free = x.die == null && !z.play.once.gear && !used;
+    const gear = [...new Set(z.items.filter((q) => !q.broken).map(gearOf).filter(Boolean))].flatMap((g) => g.buys.filter(([, n]) => x.die != null || n === 1).map(([name, n, say]) => {
+      const k = `g-${g.key}-${name}`;
+      return x.die == null ? `<li><div><b>${esc(g.name)}: ${esc(name)}</b><small>${esc(cap(say))}</small></div>${btn(times(k) ? "Taken" : "Take it", "r-spend", { k, n: 0, say: name }, "", !free)}</li>` : row(`${esc(g.name)}: ${esc(name)}`, esc(cap(say)), n, k, {}, { off: Boolean(used) && used !== g });
+    }));
+    if (x.die == null) return gear.length && (free || used) ? `<div class="sh-do"><h3>What you’re carrying ${tipOf("gear", "gear-r")}</h3><p class="sh-hint">You didn’t have to roll, so there aren’t any steps. If you used one of these, take one thing anyway, once a scene.</p><ul class="sh-list">${gear.join("")}</ul></div>` : "";
     if (!left && !x.bought.length) return "";
     const mine = [...new Set(z.items.map(kindOf).filter(Boolean))];
     const kinds = [...mine.map(weaponOf), ...WEAPONS.filter((w) => !mine.includes(w.key))].filter(Boolean);
@@ -278,8 +291,9 @@ export function makeRoll(X) {
     if (R.unlocked(z, "oracle", 7) && x.level <= x.ch) any.push(row("Steps for Focus", "Get 1 Focus back.", 3, "focus", {}, { off: z.play.pools.focus >= R.poolMax(z, "focus") }));
     // Never off something weaker than you.
     if (v2(x) && x.level <= x.ch) for (const k of R.POOL_KEYS) if (z.play.pools[k] < R.poolMax(z, k)) any.push(row(`1 ${R.POOLS[k].name} back`, "One pool, once a roll.", 1, `back-${k}`, {}, { off: x.bought.some((b) => b.k.startsWith("back-")) }));
-    if (!buys.length && !any.length) return "";
-    return `<div class="sh-do"><h3>Spend your steps ${tipOf("weapons", "weapons-r")}</h3><p class="sh-hint">${left ? `${plural(left, "step")} left. Each thing works once a roll.` : "None left."}${x.fights && !defend ? ` The hit’s at ${harm()} damage.` : ""}</p>${pick}${buys.length ? `<ul class="sh-list">${buys.join("")}</ul>` : ""}${any.length ? (buys.length ? `<details class="sh-more" data-open="r-any"${d.isOpen("r-any") ? " open" : ""}><summary>Whatever you’re using</summary><ul class="sh-list">${any.join("")}</ul></details>` : `<ul class="sh-list">${any.join("")}</ul>`) : ""}</div>`;
+    if (!buys.length && !any.length && !gear.length) return "";
+    const part = (key, title, rows) => (rows.length ? (buys.length ? `<details class="sh-more" data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary>${title}</summary><ul class="sh-list">${rows.join("")}</ul></details>` : `<h4 class="sh-ask">${title}</h4><ul class="sh-list">${rows.join("")}</ul>`) : "");
+    return `<div class="sh-do"><h3>Spend your steps ${tipOf("weapons", "weapons-r")}</h3><p class="sh-hint">${left ? `${plural(left, "step")} left. Each thing works once a roll.` : "None left."}${x.fights && !defend ? ` The hit’s at ${harm()} damage.` : ""}</p>${pick}${buys.length ? `<ul class="sh-list">${buys.join("")}</ul>` : ""}${part("r-gear", "With something you’re carrying", gear)}${part("r-any", "Whatever you’re using", any)}</div>`;
   }
   const v2 = (x) => x.die != null;
 
@@ -424,6 +438,7 @@ export function makeRoll(X) {
         r.res.bought.push({ k, n, dmg: Number(el.dataset.dmg) || 0, say: el.dataset.say });
         if (k === "focus") R.heal(z, "focus", 1);
         else if (k.startsWith("back-")) R.heal(z, k.slice(5), 1);
+        else if (k.startsWith("g-") && r.res.die == null) { z.play.once.gear = true; r.res.paid.push(el.dataset.say); }
         else r.res.paid.push(el.dataset.who && !el.dataset.dmg ? `${el.dataset.who} acts again` : el.dataset.say);
         if (k === "call-more") {
           const got = 1 + Math.floor(d.random() * R.summonDie(z));

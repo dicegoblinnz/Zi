@@ -6,6 +6,8 @@ import { gotSaid } from "../src/table/round.js";
 import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
 import { WEAPONS, kindIn, kindOf, weaponOf } from "../src/sheet/weapons.js";
+import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, armourOn, carried, fillsBlank, gearNamed, gearOf } from "../src/sheet/gear.js";
+import { CREW } from "../src/sheet/crew.js";
 import { asPerm, lineFor } from "../src/sheet/words.js";
 
 let n = 0;
@@ -192,13 +194,34 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
   R.pay(z, "focus", 2);
   same([R.rewind(R.normal(z)), R.normal(z).play.start.focus], [true, R.poolMax(z, "focus")], "the first scene's start is known");
 }
+// Gear: every thing's in a group and known by its own name or what it's been
+// called, and nothing on it adds damage or costs more than 2 steps.
+{
+  same([new Set(GEAR.map((g) => g.key)).size, GEAR.filter((g) => !GEAR_GROUPS.some((q) => q.key === g.in)), GEAR.filter((g) => WEAPONS.some((w) => w.key === g.key) || g.key === "none")], [GEAR.length, [], []], "one key each, and none that's a weapon's");
+  same(GEAR.filter((g) => ![g, undefined].includes(GEAR.find((q) => q.found.test(g.name)))).map((g) => g.key), [], "nothing answers to another thing's name");
+  same(GEAR.flatMap((g) => g.buys).filter(([name, n, say]) => !name || ![1, 2].includes(n) || !say.endsWith(".") || /more damage/.test(say)), [], "what steps buy");
+  const is = (t, w) => gearOf({ t, ...(w ? { w } : {}) })?.key ?? "";
+  same([is("A set of picks"), is("Worn leathers"), is("Plate armour"), is("A torn map"), is("An old letter"), is("Court clothes"), is("A length of rope", "none"), is("Dock clothes", "clothes")], ["picks", "leathers", "plate", "map", "", "clothes", "", "clothes"], "known by its name, unless they say otherwise");
+  same([kindOf({ t: "A crowbar" }), kindOf({ t: "Prise", w: "crowbar" }), kindOf({ t: "A rope", w: "rope" }), kindOf({ t: "A blank", w: BLANK })], ["hammer", "hammer", "", ""], "a crowbar's a hammer as well, and a rope isn't a weapon");
+  const z = R.fresh({ items: [{ t: "Plate armour" }, { t: "Leathers" }, { t: "A sword", broken: true, note: "Dad's" }, { t: "My mum's ring" }, { t: "A blank", w: BLANK }] });
+  same([armourOn(z).key, carried(z).length, z.items[2]], ["plate", 4, { t: "A sword", note: "Dad's", broken: true }], "the better armour counts, a ring doesn't take up room, and a broken thing stays broken");
+  z.items[0].broken = true;
+  same(armourOn(z).key, "leathers", "and broken armour's no use");
+  z.play.once.armour = true;
+  z.play.once.gear = true;
+  same(R.normal(z).play.once, { armour: true, gear: true }, "both are kept");
+  R.newScene(z);
+  same(z.play.once, {}, "and back with a new scene");
+  same(["rope", "crowbar", "horse", "plate", "purse", "pebble"].map((k) => fillsBlank(gearNamed(k))), [true, true, false, false, false, false], "what a blank can turn out to be");
+  same(CREW.map((c) => c.z()).filter((q) => carried(q).length > CARRY || q.items.filter((x) => x.w === BLANK).length > BLANKS), [], "the ready-made crew carry six at most");
+}
 // A power with nothing of its own on the sheet yet still works.
 same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
 
 // Every power's got ten on its menu and an unlock at each of 1, 3, 5, 7 and 9.
 for (const p of R.POWERS) same([p.menu.filter((m) => !m.gone).length, p.unlocks.map((u) => u.at), p.menu.length - new Set(p.menu.map((m) => m.key)).size, p.menu.filter((m) => !R.SKILLS[m.skill]).length], [10, [1, 3, 5, 7, 9], 0, 0], p.name);
 // And no em dashes, semicolons or exclamation marks in the words people read.
-for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js", "src/sheet/words.js", "src/sheet/plugs.js", "src/sheet/weapons.js", "src/sheet/pics.js", "src/sheet/panels.js"]) {
+for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js", "src/sheet/words.js", "src/sheet/plugs.js", "src/sheet/weapons.js", "src/sheet/gear.js", "src/sheet/pics.js", "src/sheet/panels.js"]) {
   const t = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   same(/—/.test(t), false, `${f} has an em dash`);
 }

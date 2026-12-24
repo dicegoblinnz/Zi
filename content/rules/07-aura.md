@@ -2,7 +2,7 @@
 title: "Aura"
 id: aura
 slug: aura
-order: 6
+order: 7
 partNumber: "Part I"
 updated: 2026-12-25
 ---

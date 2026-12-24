@@ -12,6 +12,7 @@ import { tip } from "../companion/tip.js";
 import { plugOf, plugsIn } from "./plugs.js";
 import { makeRoll } from "./roll.js";
 import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
+import { BLANKS, CARRY, GEAR, GEAR_GROUPS, armourOn, blankItem, carried, fillsBlank, gearNamed, gearOf, isBlank } from "./gear.js";
 import { WEAPONS, kindOf as weaponKind, weaponOf } from "./weapons.js";
 import { asPerm, bare, end, said } from "./words.js";
 
@@ -249,10 +250,17 @@ export function makeSheet(d) {
 
   const part = (id, title, body, tipKey = "", more = "") => `<section class="sh-part" id="sh-${id}"><div class="sh-h"><div><h2>${title}</h2>${tipKey ? tipOf(tipKey, `p-${id}`) : ""}</div>${more}</div>${body}</section>`;
 
-  // What a weapon's for, so it's plain which list its steps go on.
-  const asWeapon = (x) => { const w = weaponOf(weaponKind(x)); return w ? `<i>${esc(w.name)}</i>` : ""; };
-  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li><button type="button" ${act("item", { i })}><span>${esc(x.t)}${asWeapon(x)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}</button></li>`).join("")}</ul>` : ""}<form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
-  const gearTab = (z) => part("gear", "What I carry", carry(z), "weapons");
+  // What a thing is, so it's plain which list its steps go on, and the first
+  // line of what it does.
+  const asWeapon = (x) => { const w = weaponOf(weaponKind(x)); const g = gearOf(x); const say = [w && !g ? w.name : "", x.broken ? "Broken" : "", g?.once ? "One use" : ""].filter(Boolean).join(", "); return say ? `<i>${esc(say)}</i>` : ""; };
+  const inShort = (x) => { const g = gearOf(x); return x.note || (g ? g.does.match(/^.+?[.](?=\s|$)/)[0] : ""); };
+  const gearBuys = (g) => (g.buys.length ? `<ul class="sh-list">${g.buys.map(([n, steps, say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say))}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul>` : "");
+  const gearTags = (g) => [g.once ? "One use" : "", g.hard ? "Hard to find" : ""].filter(Boolean).join(". ");
+  const carry = (z) => `${z.items.length ? `<ul class="sh-carry">${z.items.map((x, i) => `<li${isBlank(x) ? ' class="is-blank"' : x.broken ? ' class="is-broken"' : ""}><button type="button" ${act("item", { i })}>${isBlank(x) ? "<span>Blank</span><small>Say what it is when you need it.</small>" : `<span>${esc(x.t)}${asWeapon(x)}</span>${inShort(x) ? `<small>${esc(inShort(x))}</small>` : ""}`}</button></li>`).join("")}</ul>` : ""}${room(z)}<div class="sh-row">${btn("Pick some gear", "gear-pick")}${btn("Leave one blank", "gear-blank", {}, "", z.items.filter(isBlank).length >= BLANKS || carried(z).length >= CARRY)}</div><form class="sh-add" data-form="item"><input name="t" maxlength="120" autocomplete="off" aria-label="Something new to carry" placeholder="${z.items.length ? "Something else you carry" : "Something you carry"}"><button class="button">Add</button></form>`;
+  // Six is what you can carry. Nobody's stopped, and nothing's taken off
+  // someone who had more than that before there was a rule about it.
+  const room = (z) => { const n = carried(z).length; return `<p class="sh-hint">${n > CARRY ? `That’s ${n} things, and you can carry ${CARRY}. Say which ones you’ve left behind.` : `${n} of the ${CARRY} things you can carry.`} ${tipOf("carry")}</p>`; };
+  const gearTab = (z) => part("gear", "What I carry", carry(z), "gear");
   function page(ch, z) {
     const p = z.play;
     const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
@@ -426,6 +434,10 @@ export function makeSheet(d) {
 
   const head = (title, more = "") => `<div class="dlg-head"><h2 id="dlg-title">${title}</h2>${more}<button type="button" class="sh-x" data-act="close" aria-label="Close">✕</button></div>`;
   const foot = (html) => `<div class="dlg-foot">${html}</div>`;
+  // What they've got on that could take some of this hit, and what's left of it
+  // once a trait or their armour's done its bit.
+  const plateFor = (z, g) => (g.k === "stamina" && !z.play.once.armour && g.n > 0 ? armourOn(z) : null);
+  const hitLeft = (z, g) => Math.max(0, g.n - (g.soak ?? 0) - (g.armour ? plateFor(z, g)?.armour ?? 0 : 0));
   const DLG = {
     pool(g, z) {
       const k = g.k;
@@ -439,8 +451,9 @@ export function makeSheet(d) {
     },
     // A hit, from a roll or not, with what this character can do about it.
     hit(g, z) {
-      const n = Math.max(0, g.n - (g.soak ?? 0));
       const k = g.k;
+      const plate = plateFor(z, g);
+      const n = hitLeft(z, g);
       const over = Math.max(0, n - z.play.pools[k] - (k === "stamina" && z.play.rage ? z.play.fury : 0));
       const spill = over ? `<div class="sh-warn"><p>Your ${R.POOLS[k].name} only has ${z.play.pools[k]}, so ${over} ${over === 1 ? "spills" : "spill"} over at double. That’s ${over * 2} off another pool.</p><div class="sh-seg" role="group" aria-label="Which pool it spills into">${R.POOL_KEYS.filter((x) => x !== k).map((x) => `<button type="button" ${act("hit-then", { k: x })} aria-pressed="${(g.then ?? spillTo(z, k)) === x}">${R.POOLS[x].name} ${z.play.pools[x]}</button>`).join("")}</div></div>` : "";
       const traits = z.play.traits.filter(() => R.picksIn(z, "shifter"));
@@ -450,6 +463,7 @@ export function makeSheet(d) {
         <p class="sh-hint sh-row">${cap(R.POOLS[k].hits)}. The threat picks the pool, so ask your GM if you’re not sure.</p>
         ${k === "stamina" && z.play.rage ? '<p class="sh-hint">You’re in a Rage, so it comes off your Fury first.</p>' : ""}${spill}
         ${traits.length ? `<div class="sh-do"><h3>Lose a trait instead</h3><ul class="sh-list">${traits.map((t) => `<li><div>${esc(t.t)}<small>Ignores ${R.soakOf(z, t)}</small></div><button type="button" class="button" ${act("hit-soak", { id: t.id })} aria-pressed="${g.lose === t.id}">${g.lose === t.id ? "Losing it" : "Lose it"}</button></li>`).join("")}</ul></div>` : ""}
+        ${plate ? `<div class="sh-do"><h3>Let your armour take it ${tipOf("armour")}</h3><ul class="sh-list"><li><div>${plate.name}<small>Takes ${plate.armour} off, once a scene. It has to be something hitting you.</small></div><button type="button" class="button" ${act("hit-armour")} aria-pressed="${Boolean(g.armour)}">${g.armour ? "It’s taking it" : "Use it"}</button></li></ul></div>` : ""}
         ${shrug ? `<div class="sh-do"><h3>Shrug it off</h3><p class="sh-hint">If it came from failing a physical roll, pay ${n} and take nothing. Stamina you pay comes back as Fury, and Stamina you lose doesn’t.</p><div class="sh-row">${btn(`${n} Fury`, "hit-shrug", { w: "fury" }, "", z.play.fury < n)}${btn(`${n} Stamina`, "hit-shrug", { w: "stamina" }, "", z.play.pools.stamina < n)}</div></div>` : ""}</div>
         ${foot(btn(n ? `Take ${n}` : "Take nothing", "hit-go", {}, "primary"))}`;
     },
@@ -603,12 +617,22 @@ export function makeSheet(d) {
       if (!t) return head("That permission’s gone");
       return `<form class="sh-form" data-form="perm-edit">${head("A permission", tipOf("permissions", "perm-d"))}<div class="dlg-body"><label class="sh-f">Its words<textarea name="t" maxlength="200" rows="3" required>${esc(t)}</textarea></label><label class="sh-f">Which skill it’s under<select name="s">${R.GROUPS.map((q) => `<optgroup label="${q.name}">${q.skills.map((s) => `<option value="${s}"${s === g.s ? " selected" : ""}${s !== g.s && R.isFull(z, s) ? " disabled" : ""}>${R.SKILLS[s].name}</option>`).join("")}</optgroup>`).join("")}</select></label></div>${foot(`<button class="button primary">Save</button>${btn("Take it off", "perm-off")}`)}</form>`;
     },
+    // Everything there is to carry, a group at a time. Filling a blank in, it's
+    // only what could've been in your bag the whole time.
+    gear(g, z) {
+      const filling = z.items[g.i] && isBlank(z.items[g.i]);
+      const row = (x) => { const got = !filling && z.items.some((q) => gearOf(q) === x); return `<li><div><b>${esc(x.name)}</b>${gearTags(x) ? ` <i>${gearTags(x)}</i>` : ""}<small>${esc(x.does)}</small>${x.buys.map(([n, steps, say]) => `<small><b>${esc(n)}</b>, ${plural(steps, "step")}: ${esc(say)}</small>`).join("")}</div>${btn(got ? "Got it" : filling ? "That’s it" : "Take it", "gear-take", { k: x.key }, "", got)}</li>`; };
+      return `${head(filling ? "What have you had all along?" : "Pick some gear", tipOf("gear", "gear-d"))}<div class="dlg-body sh-gear">${filling ? "" : room(z)}${GEAR_GROUPS.map((q) => [q, GEAR.filter((x) => x.in === q.key && (!filling || fillsBlank(x)))]).filter(([, l]) => l.length).map(([q, l]) => fold(`gear-${q.key}`, q.name, l.length, `<ul class="sh-list">${l.map(row).join("")}</ul>`, false)).join("")}<p class="sh-hint">It’s all on trial. Weapons go in by name, on the sheet.</p></div>${foot(btn("Done", "close", {}, "primary"))}`;
+    },
     item(g, z) {
       const x = z.items[g.i];
       if (!x) return head("That’s gone");
+      if (isBlank(x)) return `<form class="sh-form" data-form="item-edit">${head("A blank", tipOf("carry", "carry-d"))}<div class="dlg-body"><p>You’ve had something on you all along. It’s got to be plain, and something that could’ve been in your bag.</p><div class="sh-row">${btn("Pick it off the list", "gear-pick", { i: g.i }, "primary")}</div><label class="sh-f">Or say what it is<input name="t" maxlength="120" required autocomplete="off" placeholder="A ball of string"></label></div>${foot(`<button class="button">That’s what it is</button>${btn("Get rid of it", "item-off")}`)}</form>`;
+      const gear = gearOf(x);
       const w = weaponOf(weaponKind(x));
+      const byName = gearOf({ t: x.t }) ?? weaponOf(weaponKind({ t: x.t }));
       const buys = w ? `<div class="sh-do is-first"><h3>What your steps buy with it</h3><p class="sh-hint">${esc(w.where)} A hit’s 1 damage, and each of these works once a roll.</p><ul class="sh-list">${w.buys.map(([n, steps, , most, say]) => `<li><div><b>${esc(n)}</b><small>${esc(cap(say))}${most > 1 ? ` Up to ${most} times.` : ""}</small></div><i class="sh-price">${plural(steps, "step")}</i></li>`).join("")}</ul></div>` : "";
-      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body">${buys}<label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">As a weapon <small>it decides what your steps can buy in a fight</small><select name="w"><option value="">${weaponOf(weaponKind({ t: x.t })) ? `Going by its name, ${esc(weaponOf(weaponKind({ t: x.t })).name.toLowerCase())}` : "It isn’t one"}</option><option value="none"${x.w === "none" ? " selected" : ""}>It isn’t one</option>${WEAPONS.map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label><label class="sh-f">What it does <small>like 3 steps to hit everyone in close range</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${btn("Get rid of it", "item-off")}`)}</form>`;
+      return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body">${gear ? `<div class="sh-do is-first"><h3>What it does ${tipOf("gear", "gear-i")}</h3>${gearTags(gear) ? `<p class="sh-hint">${gearTags(gear)}.</p>` : ""}<p>${esc(gear.does)}</p>${gear.armour && z.play.once.armour ? '<p class="sh-hint">It’s taken one this scene.</p>' : ""}${gear.buys.length ? `<h3>What your steps buy with it</h3>${gearBuys(gear)}` : ""}</div>` : ""}${gear && !gear.as ? "" : buys}<label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">What it counts as <small>it decides what it does, and what your steps can buy</small><select name="w"><option value="">${byName ? `Going by its name, ${esc(byName.name.toLowerCase())}` : "Nothing special"}</option><option value="none"${x.w === "none" ? " selected" : ""}>Nothing special</option><optgroup label="Weapons">${WEAPONS.map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>${GEAR_GROUPS.map((q) => `<optgroup label="${esc(q.name)}">${GEAR.filter((w) => w.in === q.key).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="sh-f">Anything else about it <small>who gave it to you, or what’s different about yours</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${gear?.once ? btn("I’ve used it", "item-used") : btn(x.broken ? "It’s mended" : "It’s broken", "item-broken")}${btn("Get rid of it", "item-off")}`)}</form>`;
     },
   };
   const spillTo = (z, k) => R.POOL_KEYS.filter((x) => x !== k).sort((a, b) => z.play.pools[b] - z.play.pools[a])[0];
@@ -637,15 +661,17 @@ export function makeSheet(d) {
   const lostSay = (got) => [got.fury ? `${got.fury} Fury` : "", ...R.POOL_KEYS.map((k) => (got[k] ? `${got[k]} ${R.POOLS[k].name}` : ""))].filter(Boolean).join(" and ");
   // A hit coming off, and what it cost going in the story: on the end of the
   // roll that let it through, or as a line of its own.
-  function takeHit({ k, n, then = null, lose = null }) {
+  function takeHit({ k, n, then = null, lose = null, armour = false }) {
     change("taking a hit", (z) => {
       const gone = lose && z.play.traits.find((t) => t.id === lose);
       if (gone) z.play.traits = z.play.traits.filter((t) => t !== gone);
+      const plate = armour && !z.play.once.armour ? armourOn(z) : null;
+      if (plate) z.play.once.armour = true;
       const got = R.hurt(z, k, n, { then: then ?? spillTo(z, k) });
       const lost = [lostSay(got), gone ? bare(gone.t) : ""].filter(Boolean).join(" and ");
-      if (!roll.took(z, lost) && lost) R.tell(z, "I take a hit.", { n: `Lost ${lost}` });
+      if (!roll.took(z, lost) && (lost || plate)) R.tell(z, plate ? `My ${plate.name.toLowerCase()} ${plate.key === "leathers" ? "take" : "takes"} the worst of it.` : "I take a hit.", { n: `Lost ${lost || "nothing"}` });
       if (got.out) R.tell(z, "That puts me out of the scene.");
-      return `${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
+      return `${plate ? "Your armour’s done its bit for the scene. " : ""}${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
     });
   }
 
@@ -728,15 +754,18 @@ export function makeSheet(d) {
       const z = d.sheet();
       const n = Number(el.dataset.n) || 0;
       const { k } = el.dataset;
+      const armour = Boolean(el.dataset.armour);
       const spare = z.play.pools[k] + (k === "stamina" && z.play.rage ? z.play.fury : 0);
       const choice = n > spare || (z.play.traits.length && R.picksIn(z, "shifter")) || (k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off"));
-      if (choice) return open({ kind: "hit", n, k });
-      takeHit({ k, n });
+      // With armour on, n's what's left once it's taken its bit.
+      if (choice) return open({ kind: "hit", n: Number(el.dataset.all) || n, k, armour });
+      takeHit({ k, n, armour });
     },
     hit: (el) => open({ kind: "hit", n: Number(el.dataset.n) || 1, k: el.dataset.k || "stamina" }),
     "hit-n": (el) => { G().n = Math.max(0, G().n + by(el)); d.draw(); },
     "hit-k": (el) => { Object.assign(G(), { k: el.dataset.k, then: null }); d.draw(); },
     "hit-then": (el) => { G().then = el.dataset.k; d.draw(); },
+    "hit-armour": () => { G().armour = !G().armour; d.draw(); },
     "hit-soak"(el) {
       const g = G();
       const t = d.sheet().play.traits.find((x) => x.id === el.dataset.id);
@@ -745,13 +774,14 @@ export function makeSheet(d) {
     },
     "hit-shrug"(el) {
       const g = G();
-      const n = Math.max(0, g.n - (g.soak ?? 0));
-      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
+      const n = hitLeft(d.sheet(), g);
+      const plate = Boolean(g.armour && plateFor(d.sheet(), g));
+      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once.armour = true; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
       d.close();
     },
     "hit-go"() {
       const g = G();
-      takeHit({ k: g.k, n: Math.max(0, g.n - (g.soak ?? 0)), then: g.then, lose: g.lose });
+      takeHit({ k: g.k, n: hitLeft(d.sheet(), g), then: g.then, lose: g.lose, armour: Boolean(g.armour && plateFor(d.sheet(), g)) });
       d.close();
     },
 
@@ -915,6 +945,18 @@ export function makeSheet(d) {
     },
 
     item: (el) => open({ kind: "item", i: Number(el.dataset.i) }),
+    "item-broken"() { const { i } = G(); change("what’s broken", (z) => { const x = z.items[i]; if (!x) return ""; if (x.broken) delete x.broken; else x.broken = true; return x.broken ? "It’s no use till it’s mended." : "Good as new."; }); d.close(); },
+    "item-used"() { const { i } = G(); change("using something up", (z) => { const [x] = z.items.splice(i, 1); return x ? `${x.t}, used up. You can get another at a rest, if someone’s selling.` : ""; }); d.close(); },
+    "gear-pick": (el) => open({ kind: "gear", i: el.dataset.i == null ? -1 : Number(el.dataset.i) }),
+    "gear-blank": () => change("leaving one blank", (z) => { z.items.push(blankItem()); }, { say: false }),
+    "gear-take"(el) {
+      const { i } = G();
+      const g = gearNamed(el.dataset.k);
+      const filling = i >= 0 && isBlank(d.sheet().items[i] ?? {});
+      if (!g || (!filling && full(d.sheet().items.length, R.MOST.items))) return;
+      change(filling ? "filling in a blank" : "carrying something new", (z) => { const x = { t: g.name, note: "", w: g.key }; if (filling) z.items[i] = x; else z.items.push(x); return filling ? "You’ve had it all along." : ""; }, filling ? {} : { say: false });
+      if (filling) d.close();
+    },
     "item-off"() { const { i } = G(); change("taking something off", (z) => { const [x] = z.items.splice(i, 1); return x ? `${x.t}, off your sheet.` : ""; }); d.close(); },
     perm: (el) => open({ kind: "perm", s: el.dataset.s, i: Number(el.dataset.i) }),
     "perm-off"() { const g = G(); change("taking a permission off", (z) => { const was = maxes(z); z.perms[g.s].splice(g.i, 1); refit(z, was); return "It’s off your sheet."; }); d.close(); },
@@ -1098,7 +1140,7 @@ export function makeSheet(d) {
     "item-edit"(f) {
       const { i } = G();
       const t = R.text(f.get("t"), 120);
-      if (t) change("changing something you carry", (z) => { if (z.items[i]) z.items[i] = { t, note: R.text(f.get("note"), 600), ...(f.get("w") ? { w: String(f.get("w")) } : {}) }; }, { say: false });
+      if (t) change("changing something you carry", (z) => { const was = z.items[i]; if (was) z.items[i] = { t, note: R.text(f.get("note"), 600), ...(f.get("w") ? { w: String(f.get("w")) } : {}), ...(was.broken ? { broken: true } : {}) }; }, { say: false });
       d.close();
     },
     perm(f, el) {

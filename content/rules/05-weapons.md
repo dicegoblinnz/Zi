@@ -10,16 +10,12 @@ Landing a blow does 1 damage with anything. What your steps can buy after that i
 
 ## How a list works {#s-lists}
 
-Buy anything on the list you've got the steps for, once each a roll, unless it says you can do it more. Use one list a roll, even if you're holding two weapons. You can put your powers into the same blow, but it's your sword or your shield, not both.
+Buy anything on the list you've got the steps for, once each a roll, unless it says you can do it more. Use one list a roll, even if you're holding two weapons. You can put your powers into the same blow, but it's your sword or your shield, not both. You can use one piece of [gear](#s-gear) as well.
 
 Foes don't need lists. Every step a foe gets on you is 1 more damage.
 
 :::example
 Vesk gets her knife in and she's over by 7, so she's got 2 steps. Cut's 1 step for 1 more damage, and she spends the other on Lift, so the guard's bleeding and she's got his keys.
-:::
-
-:::trial
-The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2 steps, are decided. So is every weapon having its own list. The rest is on trial.
 :::
 
 ## In your hands {#s-melee}
@@ -44,10 +40,6 @@ The dagger doing 1 more damage and the sword doing it three times, at 1, 1 and 2
 
 {{weapon claws}}
 
-:::trial
-Everything here but the dagger's Cut and the sword's Cut, Cut again and Run them through.
-:::
-
 ## From further away {#s-ranged}
 
 {{weapon bow}}
@@ -57,10 +49,6 @@ Everything here but the dagger's Cut and the sword's Cut, Cut again and Run them
 {{weapon thrown}}
 
 {{weapon element}}
-
-:::trial
-All four lists.
-:::
 
 ## Without a weapon {#s-unarmed}
 
@@ -73,5 +61,5 @@ All four lists.
 If your skill's as high as a case's challenge you don't roll, so you've got no steps to spend. Each new place you look takes 3 hits off it instead.
 
 :::trial
-All of this section.
+What happens when you don't have to roll on a case.
 :::

@@ -7,7 +7,7 @@ This repo is the **master copy of the rules**. The rules pages, the Learn deck a
 | Folder | What's in it |
 | --- | --- |
 | `content/rules/` | The rules, one Markdown file per chapter, in book order. |
-| `src/sheet/powers.js`, `src/sheet/weapons.js` | Every power's unlocks and menu, everyone's menu, and what steps buy with each weapon. The rules pages and the sheet both read them. |
+| `src/sheet/powers.js`, `src/sheet/weapons.js`, `src/sheet/gear.js` | Every power's unlocks and menu, everyone's menu, what steps buy with each weapon, and what gear does. The rules pages and the sheet both read them. |
 | `content/changes.md` | The change log, newest first. `changes-before.md` is the old rules' own. |
 | `content/learn.md` | The Learn deck. |
 | `notes/to-confirm.md` | Calls Claude made where the rules were open, waiting for Mo's yes or no. |

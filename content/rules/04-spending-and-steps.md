@@ -45,7 +45,7 @@ You can pay any cost from a different pool instead, at double. A 1 Stamina cost 
 
 Landing a blow does 1 damage, and everything after that comes out of your steps. In a fight it comes off the foe's [hits](#s-foes), and out of one it comes off whatever's in your way, like a case you're cracking or a duke you're talking round.
 
-**Every weapon has its own list** of things to spend steps on, with a limit on each. If it's not on your list, you can't buy it. A dagger can only hurt someone once more. A sword can do it three times, at 1, 1 and 2 steps. Every list has other things on it too, so each weapon gives you different chances as well as different damage. They're all in [Weapons](#weapons).
+**Every weapon has its own list** of things to spend steps on, with a limit on each. If it's not on your list, you can't buy it. A dagger can only hurt someone once more. A sword can do it three times, at 1, 1 and 2 steps. Every list has other things on it too, so each weapon gives you different chances as well as different damage. They're all in [Weapons](#weapons). Rope, lanterns and everything else you carry are in [Gear](#gear).
 
 **Powers can cost steps too.** Some cost from your pools instead, for things that stay with you, like something always on, a transformation or a summon.
 
@@ -88,7 +88,7 @@ Everyone can buy these, whatever they're holding, paid for like any other abilit
 {{universal}}
 
 :::trial
-The two of them at 1 step each. There was a third, Harder, for 1 more damage, and your weapon's list does that now.
+The two of them at 1 step each.
 :::
 
 ## Help {#s-help}

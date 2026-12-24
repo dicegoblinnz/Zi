@@ -313,6 +313,8 @@ try {
   same((await rows("SELECT * FROM character_before_2026_12_24")).length, 2, "and that's both of them");
   await migrate("0007", "0008");
   same(await rows("SELECT * FROM character_before_2026_12_25 ORDER BY userId, id"), await rows("SELECT * FROM character WHERE data IS NOT NULL ORDER BY userId, id"), "and again on 25 December");
+  await migrate("0009");
+  same(await rows("SELECT * FROM character_before_2026_12_25_gear ORDER BY userId, id"), await rows("SELECT * FROM character WHERE data IS NOT NULL ORDER BY userId, id"), "and before gear");
 
   console.log("3. The new sheet, off the old one");
   const saved = async () => rows("SELECT data, version FROM character ORDER BY id");
@@ -534,7 +536,7 @@ try {
     await kai.page.waitForTimeout(600);
   }
   await until(async () => !(await user("kai@example.com")), "Kai's account to go");
-  for (const day of ["24", "25"]) same((await rows(`SELECT COUNT(*) AS n FROM character_before_2026_12_${day} WHERE userId = ?1`, kaiId))[0].n, 0, "her characters' copies go with it");
+  for (const day of ["24", "25", "25_gear"]) same((await rows(`SELECT COUNT(*) AS n FROM character_before_2026_12_${day} WHERE userId = ?1`, kaiId))[0].n, 0, "her characters' copies go with it");
   same((await rows("SELECT COUNT(*) AS n FROM character WHERE userId = ?1", kaiId))[0].n, 0, "and her characters");
 } catch (err) {
   note(`stopped: ${err.stack}`);

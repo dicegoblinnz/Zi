@@ -234,6 +234,11 @@ div.sh-drive { cursor: default; }
 .sh-carry button { display: grid; align-content: center; gap: 0.1rem; width: 100%; min-height: 46px; padding: 0.35rem 0; background: none; border: 0; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
 .sh-carry i { margin-left: 0.5rem; color: var(--muted); font: 500 0.93rem/1.3 var(--body); }
 .sh-carry small { color: var(--muted); font-size: 0.95rem; }
+.sh-carry .is-blank button { margin: 0.35rem 0; padding-inline: 0.7rem; border: 1.5px dashed var(--muted); border-radius: 10px; }
+.sh-carry .is-broken span { text-decoration: line-through; }
+.sh-carry .is-broken i { display: inline-block; text-decoration: none; }
+.sh-gear small b { color: var(--ink); font: inherit; font-weight: 600; }
+.sh-gear .sh-list > li { align-items: flex-start; }
 
 /* The story, newest session first and in order inside it. */
 .sh-sofar { padding-top: 1.1rem; }

@@ -53,7 +53,7 @@ export function makeLook({ esc, sheet }) {
       ${part("What they can do", sheet.can(z, { look: true }))}
       ${z.bonds.length ? part("Who they’ve got history with", z.bonds.map((b) => `<div class="sh-bond">${picOf(ch, b.id) ? `<img class="sh-gmpic" src="${picOf(ch, b.id)}" alt="">` : ""}<h3>${esc(b.who || "Someone")} <small>Level ${R.levelOf(b)}, ${R.callsLeft(b) ? `${plural(R.callsLeft(b), "call")} left` : "no calls left"}</small></h3>${sheet.bondLines(z, b, true)}</div>`).join("")) : ""}
       ${powers}
-      ${part("What they carry", z.items.length ? `<ul class="sh-list">${z.items.map((x) => `<li><div><b>${esc(x.t)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ul>` : "")}
+      ${part("What they carry", z.items.length ? `<ul class="sh-list">${z.items.map((x) => `<li><div><b>${esc(x.t)}</b>${x.broken ? " <small>Broken</small>" : ""}${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ul>` : "")}
       ${part("Their notes", z.notes ? `<p class="sh-notes">${esc(z.notes)}</p>` : "")}
       ${sheet.oldCard(z)}
       <div class="sh-row"><button type="button" class="button" data-act="k" data-do="print">Print ${esc(ch.name || "it")}’s sheet</button></div>${extra}</div></div>`;

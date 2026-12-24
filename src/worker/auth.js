@@ -104,8 +104,8 @@ export function optionsFor(env) {
           for (const c of running.results) await mapsEnd(env, c.id);
           for (const m of playing.results) await tableLeft(env, m.campaignId, user.id, { erase: true });
           await env.DB.prepare("DELETE FROM character WHERE userId = ?1").bind(user.id).run();
-          // And the copies from before the rules changed (migrations/0006, 0007).
-          for (const day of ["2026_12_24", "2026_12_25"]) await env.DB.prepare(`DELETE FROM character_before_${day} WHERE userId = ?1`).bind(user.id).run().catch(missing);
+          // And the copies from before the rules changed (migrations/0006, 0007, 0009).
+          for (const day of ["2026_12_24", "2026_12_25", "2026_12_25_gear"]) await env.DB.prepare(`DELETE FROM character_before_${day} WHERE userId = ?1`).bind(user.id).run().catch(missing);
         },
       },
     },

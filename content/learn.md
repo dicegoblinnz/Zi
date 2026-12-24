@@ -151,6 +151,14 @@ Vesk's knife can only do 1 more damage, but for another step she can lift the gu
 :::
 ::::
 
+::::card[What you carry]{#l-gear teaches=s-gear}
+Everything you carry does one job with no roll, and most of it has something your steps can buy. You carry six things, and you can leave two of them blank till you need them.
+
+:::example
+Once Vesk's up the cliff with her rope, the whole crew's up. She rolled a step to spare, so she pulls it up after her and the guards can't follow.
+:::
+::::
+
 ::::card[Aura]{#l-aura teaches=s-aura-spend}
 You can hold 1 Aura. You get it at the start of a session, when you roll a natural 20, or when the GM hands you one for something great.
 

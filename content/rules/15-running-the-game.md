@@ -2,7 +2,7 @@
 title: "Running the Game"
 id: running-the-game
 slug: running-the-game
-order: 14
+order: 15
 partNumber: "Part III"
 updated: 2026-12-25
 ---

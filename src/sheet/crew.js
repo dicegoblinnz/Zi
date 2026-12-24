@@ -2,6 +2,7 @@
 // and they're yours to play and change. The words are the crew's own from the
 // book before (src/sheet/old-crew.json, which characters saved off them still
 // move across from).
+import { BLANKS, CARRY, blankItem, carried } from "./gear.js";
 import { POOL_KEYS, fresh, normal, poolMax } from "./rules.js";
 
 const made = (o) => {
@@ -9,7 +10,9 @@ const made = (o) => {
   const { perms, bonds, items, power, ...words } = o;
   Object.assign(z, words);
   for (const [s, list] of Object.entries(perms)) z.perms[s] = list;
-  z.items = items.map((x) => (typeof x === "string" ? { t: x, note: "" } : x));
+  z.items = items.map((x) => ({ t: x, note: "" }));
+  // Whatever room that leaves is blank, to fill in when they need something.
+  for (let i = 0; i < BLANKS && carried(z).length < CARRY; i++) z.items.push(blankItem());
   z.bonds = bonds.map(([who, yours, theirs = []], i) => ({ id: `b${i + 1}`, who, yours, theirs, used: 0 }));
   z.powers = power ? [{ key: power[0], picks: [power[1]] }] : [];
   for (const k of POOL_KEYS) z.play.pools[k] = poolMax(z, k);

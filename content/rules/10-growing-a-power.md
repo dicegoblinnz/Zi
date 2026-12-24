@@ -2,7 +2,7 @@
 title: "Growing a Power"
 id: growing-a-power
 slug: growing-a-power
-order: 9
+order: 10
 partNumber: "Part II"
 updated: 2026-12-25
 ---

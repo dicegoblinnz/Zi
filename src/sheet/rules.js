@@ -98,7 +98,7 @@ export function normal(raw = {}) {
     })).filter((b) => b.who || b.yours.length || b.theirs.length).slice(0, MOST.bonds),
     aspiration: text(r.aspiration, 300),
     vice: text(r.vice, 300),
-    items: list(r.items).map((x) => ({ t: text(x?.t ?? x, 120), note: text(x?.note, 600), ...(typeof x?.w === "string" && /^[a-z]{0,12}$/.test(x.w) ? { w: x.w } : {}) })).filter((x) => x.t).slice(0, MOST.items),
+    items: list(r.items).map((x) => ({ t: text(x?.t ?? x, 120), note: text(x?.note, 600), ...(typeof x?.w === "string" && /^[a-z]{0,12}$/.test(x.w) ? { w: x.w } : {}), ...(x?.broken ? { broken: true } : {}) })).filter((x) => x.t).slice(0, MOST.items),
     notes: long(r.notes, MOST.notes),
     // What they've done, oldest first, in lines of their own (words.js). k marks
     // where a scene or a session started, and own is one they've put right by
@@ -171,7 +171,7 @@ export function normalPlay(z, raw) {
     pools[k] = obj(p.pools)[k] == null ? max : clamp(p.pools[k], 0, max);
   }
   const once = {};
-  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth"]) if (obj(p.once)[k]) once[k] = true;
+  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth", "armour", "gear"]) if (obj(p.once)[k]) once[k] = true;
   // Taking stock was how you got Focus back before.
   if (obj(p.once).stock) once.vice = true;
   const asked = {};

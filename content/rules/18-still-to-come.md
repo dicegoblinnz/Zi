@@ -2,7 +2,7 @@
 title: "On Trial and Still to Come"
 id: still-to-come
 slug: on-trial-and-still-to-come
-order: 17
+order: 18
 partNumber: "Part III"
 updated: 2026-12-25
 ---
@@ -20,7 +20,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 **Your character**
 
 - [The nine skill names](#s-skills), and the whole skill [counting on every use](#s-permissions).
-- [Six permissions and one ability](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
+- [Six permissions, one ability and six things](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
 - [The threat picking](#s-hit) which pool a hit comes off, and [how pushing works](#s-push).
 - [What counts](#s-counts) for your vice and your aspiration.
 - [Losing what you paid](#s-paying) when you miss, and [buying a point back](#s-left) with a step.
@@ -29,10 +29,14 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 
 **Weapons and powers**
 
-- [Every weapon's list](#weapons), bar what the dagger's Cut and the sword's first three do.
-- [Make room and Open up](#s-menu), at 1 step each, and Harder being gone.
+- [Not rolling on a case](#s-unarmed), and what looking somewhere new does instead.
+- [Make room and Open up](#s-menu), at 1 step each.
 - [Using abilities together](#s-combo).
 - The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
+
+**Gear**
+
+- [All of it](#gear): what each thing does, [six things and two blanks](#s-carry), [losing it](#s-losing), [stuck and on the floor](#s-stuck), and [armour](#s-armour).
 
 **Growing**
 

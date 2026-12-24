@@ -2,7 +2,7 @@
 title: "How You Grow"
 id: how-you-grow
 slug: how-you-grow
-order: 8
+order: 9
 partNumber: "Part I"
 updated: 2026-12-25
 ---
