@@ -5,7 +5,8 @@
 const KEY = "zi-panels";
 
 export function makePanels(app, { keys, draw, say }) {
-  let st = { order: [], off: [] };
+  // You's only for setting them up, so it stays off till it's wanted.
+  let st = { order: [], off: ["me"] };
   try {
     const was = JSON.parse(localStorage.getItem(KEY) || "null");
     const ok = (l) => (Array.isArray(l) ? l.filter((k, i) => keys.includes(k) && l.indexOf(k) === i) : []);

@@ -37,7 +37,7 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
   background-image: linear-gradient(to top, var(--g-body) calc(var(--f-body) * 1%), color-mix(in srgb, var(--g-body) 56%, #23264a) 0), linear-gradient(to top, var(--g-mind) calc(var(--f-mind) * 1%), color-mix(in srgb, var(--g-mind) 56%, #23264a) 0), linear-gradient(to top, var(--g-soul) calc(var(--f-soul) * 1%), color-mix(in srgb, var(--g-soul) 56%, #23264a) 0);
 }
 .sh-who p { margin: 0; }
-.sheet .is-brief .sh-who h1 { font-size: 2.1rem; }
+.sheet .is-brief .sh-who h1 { font-size: min(2.1rem, calc(100cqw / (var(--long, 8) * 0.62))); white-space: nowrap; }
 .sh-told:focus, .sh-ask:focus { outline: none; }
 :is(.sheet, .sh-dlg) textarea.is-line { display: block; min-height: 48px; field-sizing: content; resize: none; }
 .sheet .sh-concept { font: 700 1.45rem/1.22 var(--display); text-wrap: balance; }
@@ -52,7 +52,14 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sh-face :is(img, .sh-letter) { width: 4.6rem; height: 5.75rem; object-fit: cover; border-radius: 8px; }
 .sh-face small { font-size: 0.93rem; text-decoration: underline; text-underline-offset: 0.18em; }
 .sh-letter { display: grid; place-items: center; background: var(--panel); border: 1.5px dashed var(--muted); color: var(--muted); font: 800 1.9rem/1 var(--display); }
-.is-brief .sh-id { align-items: center; }
+/* On any tab but Play the band's one row: back, their name, and their picture. */
+.sh-band.is-brief { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.7rem; padding: 0.3rem 0 0.1rem; }
+.is-brief :is(.sh-bar, .sh-id) { display: contents; }
+.is-brief .cc-back { order: 1; min-width: 34px; font-size: 0; }
+.is-brief .sh-who { order: 2; padding: 0; }
+.is-brief .cc-tools { order: 3; }
+.is-brief .sh-face { order: 4; }
+.sheet .is-brief .sh-who h1 { margin: 0; }
 .is-brief .sh-face { width: 44px; margin: 0; }
 .is-brief .sh-face :is(img, .sh-letter) { width: 44px; height: 44px; }
 .is-brief .sh-face .sh-letter { font-size: 1.2rem; }
@@ -119,18 +126,19 @@ div.sh-drive { cursor: default; }
 .sh-drive .k { font-size: 0.95rem; }
 .sh-drive .t { font: 700 1.12rem/1.25 var(--display); }
 .sh-drive .s { margin-top: auto; padding-top: 0.35rem; font-size: 0.95rem; font-weight: 700; }
-.sh-drive:not(.is-spent) .s { text-decoration: underline; text-underline-offset: 0.2em; }
+.sh-drive.is-ready .s { text-decoration: underline; text-underline-offset: 0.2em; }
 .sh-drive.is-spent { filter: saturate(0.45) brightness(0.82); }
 .sh-breath { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: calc(100% + 32px); min-height: 52px; margin: 0 -16px; padding: 0.45rem 16px; background: #a83f14; border: 0; color: #fff; font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
 .sh-breath b { font: 700 1.12rem/1.25 var(--display); }
 .sh-breath small { flex: none; font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
-.sh-breath:disabled { filter: saturate(0.45) brightness(0.82); cursor: default; }
+.sh-breath:disabled { cursor: default; opacity: 1; }
+.sh-breath.is-spent { filter: saturate(0.45) brightness(0.82); }
 .sh-breath:disabled small { text-decoration: none; }
 .sheet .sh-breath:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 .sh-did { padding: 0.2rem 0 0.4rem; }
 .sh-scene + .sh-warn { margin-top: 0.9rem; }
-.sh-acts { margin-top: 1rem; }
-.sh-acts.is-even > .button { flex: 1 1 40%; }
+.sh-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 0.8rem; }
+.sheet .sh-acts .button { min-height: 50px; padding: 0 0.3rem; font-size: 0.93rem; line-height: 1.15; }
 .sheet .sh-drive:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 
 /* The parts of the page, one after another, with no boxes round them. */
@@ -164,14 +172,16 @@ div.sh-drive { cursor: default; }
 .sh-just button[aria-pressed="true"] small { color: inherit; }
 
 /* All nine skills in one look, and what's under the one that's picked */
-.sh-nine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 0.3rem 0 0.2rem; }
+.sh-nine { container-type: inline-size; overflow-wrap: normal; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 0.3rem 0 0.2rem; }
 .sheet .sh-gname { margin: 0 0 0.25rem; padding-bottom: 0.2rem; border-bottom: 3px solid var(--g); font: 700 0.95rem/1.3 var(--body); color: var(--g); }
 .sh-nine button { display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 46px; padding: 0 0.4rem; background: none; border: 0; border-radius: 8px; color: var(--ink); font: 600 1rem/1.1 var(--body); text-align: left; cursor: pointer; }
 .sheet.sheet .sh-nine button { font: 600 1rem/1.1 var(--body); }
 .sh-nine button b { flex: none; min-width: 1.05em; font: 800 1.55rem/1 var(--display); color: var(--g); font-variant-numeric: tabular-nums; text-align: center; }
 .sh-nine button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .sh-nine button[aria-pressed="true"] b { color: inherit; }
-@media (max-width: 380px) { .sh-nine { gap: 0 4px; } .sheet.sheet .sh-nine button { gap: 0.3rem; padding: 0 0.25rem; font-size: 0.93rem; } .sh-nine button b { font-size: 1.35rem; } }
+@container (max-width: 375px) { .sheet.sheet .sh-nine button { gap: 0.3rem; padding: 0 0.15rem; font-size: 0.95rem; } }
+@container (max-width: 310px) { .sheet.sheet .sh-nine button { gap: 0.2rem; font-size: 0.89rem; } .sh-nine button b { font-size: 1.3rem; } }
+@media (max-width: 380px) { .sh-nine { gap: 0 4px; } }
 .sh-one { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .sheet .sh-one h3 { font-size: 1.25rem; color: var(--g); }
 .sh-one h3 small { color: var(--ember); font: 500 0.95rem/1.3 var(--body); }
@@ -190,7 +200,8 @@ div.sh-drive { cursor: default; }
 .sh-lvh .n { min-width: 1.4em; color: var(--g); font: 800 1.5rem/1 var(--display); }
 .sh-lv > .sh-can { padding-left: 2.6rem; }
 .sh-lv > .sh-can li > * { min-height: 36px; padding: 0.2rem 0; }
-.sh-pws { margin: 1rem 0 0; }
+.sh-pws { display: flex; flex-wrap: wrap; margin: 1rem 0 0; }
+.sh-pws button { flex: 1 1 auto; white-space: nowrap; }
 .sh-pws small { margin-left: 0.35rem; font-weight: 500; opacity: 0.8; }
 .sh-seg.is-kind small { display: block; font-weight: 500; font-size: 0.93rem; }
 .sh-seg.is-kind button { min-height: 56px; }
@@ -554,10 +565,14 @@ div.sh-drive { cursor: default; }
    you can move or switch off (panels.js). */
 @media (min-width: 1000px) {
   .companion:has(.sh-desk) { max-width: min(100rem, 100vw - 3rem); }
-  .sheet:has(.sh-desk) .sh-band { padding-bottom: 0.7rem; }
-  .sheet:has(.sh-desk) .sh-who h1 { font-size: 3rem; }
-  .sheet:has(.sh-desk) .sh-face { width: 4rem; }
-  .sheet:has(.sh-desk) .sh-face :is(img, .sh-letter) { width: 4rem; height: 5rem; }
+  .sheet:has(.sh-desk) .sh-band { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 0 1.2rem; padding: 0.5rem 0; }
+  .sheet:has(.sh-desk) :is(.sh-bar, .sh-id) { display: contents; }
+  .sheet:has(.sh-desk) .sh-face { order: 2; display: flex; align-items: center; gap: 0.6rem; width: auto; margin: 0; }
+  .sheet:has(.sh-desk) .sh-face :is(img, .sh-letter) { width: 3.6rem; height: 4.5rem; }
+  .sheet:has(.sh-desk) .sh-who { order: 3; padding: 0; }
+  .sheet:has(.sh-desk) .cc-tools { order: 4; }
+  .sheet:has(.sh-desk) .sh-who h1 { margin: 0; font-size: 2.6rem; }
+  .sheet:has(.sh-desk) .sh-concept { font-size: 1.15rem; }
   .sh-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0.7rem 0 0; color: var(--muted); }
   .sh-switch span { margin-right: 0.3rem; }
   .sh-switch button { min-height: 38px; padding: 0 0.9rem; background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font: 600 0.97rem/1 var(--body); cursor: pointer; }
@@ -567,12 +582,16 @@ div.sh-drive { cursor: default; }
   .sh-lead .sh-leave { margin: 0.5rem 0 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
   .sh-lead .is-defend.sh-doing { margin-inline: -16px; padding-inline: 16px; box-shadow: none; clip-path: none; }
   .sh-lead .sh-chs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .sh-board { columns: 19rem; column-gap: 1.2rem; }
-  .sh-panel { position: relative; break-inside: avoid; margin: 0 0 1.2rem; padding: 0.9rem 1rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-  .sh-panel > .sh-part:first-of-type { padding-top: 0; }
-  .sh-panel > .sh-part:first-of-type > .sh-h:first-child, .sh-panel > .sh-pws { padding-right: 2.2rem; }
+  /* Everything fits under one screen, and a long panel scrolls inside itself. */
+  .sh-board { --room: max(30rem, 100dvh - 17.2rem); columns: 18.5rem; column-gap: 1.2rem; }
+  .sh-lead { max-height: max(30rem, 100dvh - 17.2rem); overflow: hidden auto !important; }
+  .sh-panel { position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
+  .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; }
+  .sh-panel:is(.is-power, .is-people) .sh-in { max-height: calc(var(--room) * 0.56); }
+  .sh-panel:is(.is-story, .is-gear) .sh-in { max-height: calc(var(--room) * 0.44 - 1.4rem); }
+  .sh-in > .sh-part:first-of-type { padding-top: 0; }
+  .sh-in > .sh-part:first-of-type > .sh-h:first-child, .sh-in > .sh-pws { padding-right: 2.2rem; }
   .sh-panel .sh-two { grid-template-columns: minmax(0, 1fr); }
-  .sh-panel.is-story .sh-run { max-height: 22rem; overflow: auto; }
   .sh-panel.is-held { opacity: 0.75; outline: 3px solid var(--violet); }
   .sh-grip { position: absolute; top: 0.55rem; right: 0.45rem; z-index: 2; display: grid; place-items: center; width: 36px; height: 40px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; }
   .sh-grip:hover { background: var(--panel); color: var(--ink); }

@@ -19,7 +19,7 @@ export const TABS = [["sheet", "Play"], ["can", "Skills"], ["power", "Powers"], 
 // What they were called in links from before.
 export const WAS = { bonds: "people", build: "me", "so-far": "story" };
 // The panels a computer shows beside Play, in the order they start in.
-export const PANELS = TABS.map(([k]) => k).filter((k) => !["sheet", "roll"].includes(k));
+export const PANELS = ["can", "power", "story", "people", "gear", "me"];
 const KIND = { body: ["Body", "Stamina"], mind: ["Mind", "Focus"], soul: ["Elemental", "Resolve"] };
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -109,7 +109,7 @@ export function makeSheet(d) {
     return `${top(ch, z, { tools: d.tools(ch) })}
       <div class="sh-switch" role="group" aria-label="Panels"><span>Showing</span>${d.panels.order().map((k) => `<button type="button" ${act("panel", { k })} aria-pressed="${d.panels.isOn(k)}">${name[k]}</button>`).join("")}</div>
       <div class="sh-view sh-desk"><div class="sh-lead is-${doing ? "roll" : "sheet"}">${doing ? `<button type="button" class="cc-back sh-leave" ${act("tab", { t: "sheet" })}>${icon.back}Leave it</button>` : d.live.pointer(ch, z)}${BODY[doing ? "roll" : "sheet"](ch, z)}</div>
-      <div class="sh-board">${on.map((k) => `<section class="sh-panel is-${k}" data-panel="${k}" id="sh-panel-${k}" aria-label="${name[k]}"><button type="button" class="sh-grip" data-grip="${k}" aria-label="Move ${name[k]}. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>${BODY[k](ch, z)}</section>`).join("")}</div></div>
+      <div class="sh-board">${on.map((k) => `<section class="sh-panel is-${k}" data-panel="${k}" id="sh-panel-${k}" aria-label="${name[k]}"><button type="button" class="sh-grip" data-grip="${k}" aria-label="Move ${name[k]}. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button><div class="sh-in">${BODY[k](ch, z)}</div></section>`).join("")}</div></div>
       <div class="sh-dock">${pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
   }
 
@@ -126,7 +126,7 @@ export function makeSheet(d) {
       const n = backFor(z, once);
       const s = z.play.once[once] ? "Done this scene" : n ? `${verb}: ${n} ${R.POOLS[pool].name} back` : `Your ${R.POOLS[pool].name}’s full`;
       const inner = `<span class="k">${label}</span><span class="t${t.length > 44 ? " is-long" : ""}">${t ? esc(t) : `Write ${key === "vice" ? "what you can’t leave alone" : "what you’re after"}`}</span>${look || !t ? "" : `<span class="s">${s}</span>`}`;
-      const cls = `sh-drive is-${key}${t && !n ? " is-spent" : ""}`;
+      const cls = `sh-drive is-${key}${look || !t ? "" : z.play.once[once] ? " is-spent" : n ? " is-ready" : ""}`;
       return look ? `<div class="${cls}">${inner}</div>` : `<button type="button" class="${cls}" ${!t ? act("tab", { t: "me", at: "drives-edit" }) : n ? act("recover", { k: once }) : act("drive", { k: key })}>${inner}</button>`;
     };
     if (look && !z.aspiration && !z.vice) return "";
@@ -137,7 +137,7 @@ export function makeSheet(d) {
     const did = ui.did && z.story.find((x) => x.id === ui.did.id);
     const ask = did ? `<form class="sh-did" data-form="did"><label class="sh-f">${ui.did.k === "vice" ? "What did you lose for it?" : ui.did.k === "chase" ? "What did you do?" : "What does that look like?"}<input name="t" maxlength="300" autocomplete="off" placeholder="${{ vice: "I hand over the ring to see one more card", chase: "I go down there on my own", breath: "I lean on the wall and spit blood" }[ui.did.k]}"></label><div class="sh-row"><button class="button">Write it in</button>${btn("Skip it", "did-off")}</div></form>` : "";
     return `<section class="sh-scene" aria-label="Once a scene">${drives(z)}
-      <button type="button" class="sh-breath" ${act("recover", { k: "breath" })}${n ? "" : " disabled"}><span><b>Catch your breath</b> for your action</span><small>${z.play.once.breath ? "Done this scene" : n ? `${n} Stamina back` : "Your Stamina’s full"}</small></button>${ask}</section>`;
+      <button type="button" class="sh-breath${z.play.once.breath ? " is-spent" : ""}" ${act("recover", { k: "breath" })}${n ? "" : " disabled"}><span><b>Catch your breath</b> for your action</span><small>${z.play.once.breath ? "Done this scene" : n ? `${n} Stamina back` : "Your Stamina’s full"}</small></button>${ask}</section>`;
   }
 
   // What they can do, in their own words. The number's there for the roll and
@@ -255,8 +255,8 @@ export function makeSheet(d) {
   function page(ch, z) {
     const p = z.play;
     const wrong = R.isOut(z) ? `<div class="sh-warn" role="status"><p><b>All three pools are on 0, so you’re out of the scene.</b> What that looks like depends on where you are.</p></div>` : R.POOL_KEYS.filter((k) => !p.pools[k]).map((k) => `<div class="sh-warn is-${R.POOLS[k].group}"><p><b>You’re out of ${R.POOLS[k].name}.</b> ${R.POOLS[k].zero}</p></div>`).join("");
-    return `${movedCard(ch, z)}${scene(z)}${wrong}${p.after ? afterRage(z) : ""}${soFar(z)}
-      <div class="sh-row is-even sh-acts">${btn("Take a hit", "hit")}${btn("Rest", "rest")}${btn("New scene", "scene")}${btn("New session", "session")}</div>`;
+    return `${movedCard(ch, z)}${scene(z)}${wrong}${p.after ? afterRage(z) : ""}
+      <div class="sh-acts">${btn("Take a hit", "hit")}${btn("Rest", "rest")}${btn("New scene", "scene")}${btn("New session", "session")}</div>${soFar(z)}`;
   }
   // Who they are, and everything about this sheet that isn't for playing.
   function meTab(ch, z) {

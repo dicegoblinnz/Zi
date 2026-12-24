@@ -340,6 +340,7 @@ function paint(box, content) {
   const key = focusKey(had);
   const range = had?.selectionStart != null && had.type !== "number" ? [had.selectionStart, had.selectionEnd] : null;
   const scroll = box.querySelector(".dlg-body")?.scrollTop ?? 0;
+  const panes = [...box.querySelectorAll("[data-panel] > .sh-in")].map((x) => [x.parentElement.dataset.panel, x.scrollTop]).filter(([, n]) => n);
   // Words in a box that hasn't been sent yet stay in it.
   const typed = view.name === "sheet" && paint.id === view.id ? [...box.querySelectorAll("form[data-form] :is(input:not([type=radio]), textarea)[name]")].filter((x) => x.value !== x.defaultValue).map((x) => [focusKey(x), x.value]) : [];
   paint.id = view.id;
@@ -347,6 +348,7 @@ function paint(box, content) {
   for (const [k, v] of typed) { const x = k && box.querySelector(k); if (x && x.value === x.defaultValue) x.value = v; }
   const body = box.querySelector(".dlg-body");
   if (body) body.scrollTop = scroll;
+  for (const [k, n] of panes) { const x = box.querySelector(`[data-panel="${k}"] > .sh-in`); if (x) x.scrollTop = n; }
   if (!key) return;
   let next = box.querySelector(key);
   // A stepper that's got to the end hands over to its other button.
