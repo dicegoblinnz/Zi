@@ -214,7 +214,7 @@ const PLAY = {
     p.same(z.bonds[0].used, 1, "the bond's call is used");
     await p.look("a good roll");
     // It's in her story, in her words, and she can change them.
-    p.same(z.story.map((x) => x.t), ["I used Agility. It worked."], "the roll's a line in her story");
+    p.same(z.story.map((x) => x.t), ["I use Agility, and it works."], "the roll's a line in her story");
     await p.tap("told");
     await p.send("told", { t: "I came over the rooftops for him" });
     await p.closed("changing a line");
@@ -357,7 +357,7 @@ const PLAY = {
     await p.tap("r-summon", { n: 2 });
     await p.has("It works");
     await p.tap("r-summon", { n: 3 });
-    await p.has("with 1 step");
+    await p.has("takes 1 step off");
     p.same((await p.z()).play.summons, 7, "5 spent");
     // Call more, off the steps.
     await p.roll("channel", 4, 18);
@@ -644,7 +644,7 @@ const PLAY = {
         if (t === "sheet") for (const b of want.bonds) await p.has(b.who, `${c.name}'s bond`);
       }
       await p.tab("power");
-      await p.has(has ? "Change your picks" : "You haven’t got one", `${c.name}'s power`);
+      await p.has(has ? "Change your picks" : "You can go without one", `${c.name}'s power`);
       const skill = Object.keys(want.perms).sort((a, b) => want.perms[b].length - want.perms[a].length)[0];
       const total = 11 + 3 * (1 + want.perms[skill].length);
       await p.roll(skill, 6, 11);

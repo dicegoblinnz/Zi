@@ -34,9 +34,12 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sheet .sh-who h1 { width: fit-content; max-width: 100%; margin: 0 0 0.35rem; padding: 0 0 0.1em; font: 800 clamp(2rem, calc(100cqw / (var(--long, 8) * 0.62)), 4.5rem)/0.98 var(--display); letter-spacing: -0.02em; }
 .sh-name:not(.is-plain) {
   color: transparent; background-clip: text; -webkit-background-clip: text; background-repeat: no-repeat; background-size: 33.4% 100%; background-position: 0 0, 50% 0, 100% 0;
-  background-image: linear-gradient(to top, var(--g-body) calc(var(--f-body) * 1%), color-mix(in srgb, var(--g-body) 40%, #23264a) 0), linear-gradient(to top, var(--g-mind) calc(var(--f-mind) * 1%), color-mix(in srgb, var(--g-mind) 40%, #23264a) 0), linear-gradient(to top, var(--g-soul) calc(var(--f-soul) * 1%), color-mix(in srgb, var(--g-soul) 40%, #23264a) 0);
+  background-image: linear-gradient(to top, var(--g-body) calc(var(--f-body) * 1%), color-mix(in srgb, var(--g-body) 56%, #23264a) 0), linear-gradient(to top, var(--g-mind) calc(var(--f-mind) * 1%), color-mix(in srgb, var(--g-mind) 56%, #23264a) 0), linear-gradient(to top, var(--g-soul) calc(var(--f-soul) * 1%), color-mix(in srgb, var(--g-soul) 56%, #23264a) 0);
 }
 .sh-who p { margin: 0; }
+.sheet .is-brief .sh-who h1 { font-size: 2.1rem; }
+.sh-told:focus, .sh-ask:focus { outline: none; }
+:is(.sheet, .sh-dlg) textarea.is-line { min-height: 48px; field-sizing: content; resize: none; }
 .sheet .sh-concept { font: 700 1.45rem/1.22 var(--display); text-wrap: balance; }
 .sh-about { margin-top: 0.4rem !important; line-height: 1.4; }
 .sh-kind { margin-top: 0.4rem !important; color: var(--muted); font-size: 0.95rem; }
@@ -60,9 +63,9 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sh-pips i b { display: block; height: 100%; background: var(--g); }
 .sh-pool.is-aura { justify-items: center; }
 .sh-gem { width: 17px; height: 17px; rotate: 45deg; border: 2px solid var(--muted); border-radius: 3px; }
-.is-aura:is([aria-pressed="true"], .is-held) .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
+.is-aura.is-held .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
 .sh-going { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
-.sh-going > * { min-height: 40px; padding: 0; display: flex; align-items: center; background: none; border: 0; color: #ffd089; font: 700 1rem/1.2 var(--body); cursor: pointer; }
+.sh-going > * { min-height: 44px; padding: 0; display: flex; align-items: center; background: none; border: 0; color: #ffd089; font: 700 1rem/1.2 var(--body); cursor: pointer; }
 .sh-dock.is-look .sh-going > * { min-height: 30px; cursor: default; }
 .sh-go { margin-top: 0.5rem; }
 .sh-go p { margin: 0 0 0.45rem; line-height: 1.35; }
@@ -85,7 +88,8 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(var(--dock, 11rem) + 10px); }
 @media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.85rem; } }
 @media (max-height: 700px) { .sheet .sh-concept { font-size: 1.25rem; } .sh-about, .sh-kind { margin-top: 0.2rem !important; } .sh-tabs a { min-height: 44px; } }
-@media (max-height: 640px) { .sh-going > * { min-height: 32px; } .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
+@media (max-height: 420px) { .sheet .sh-dock { position: static; } }
+@media (max-height: 640px) { .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
 @media (min-width: 720px) { .sh-both { max-width: 30rem; } }
 
 /* What they're after, and what they can't leave alone, pulling two ways. */
@@ -252,6 +256,7 @@ div.sh-drive { cursor: default; }
 .sh-f > :is(input, select, textarea) { margin-top: 0.25rem; font-weight: 400; }
 .sh-f small { font-weight: 400; color: var(--muted); }
 .sh-trial { display: inline-block; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; color: var(--gold-ink); font-size: 0.75rem; font-weight: 700; vertical-align: 0.1em; }
+.sh-dlg details > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; }
 .sheet details > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font: 700 1.02rem/1.25 var(--display); }
 .sheet details > summary small { margin-left: auto; font: 500 0.92rem/1.3 var(--body); color: var(--muted); text-align: right; }
 .sheet summary::-webkit-details-marker { display: none; }

@@ -30,6 +30,7 @@ const store = openStore();
 const app = document.getElementById("app");
 const dialog = document.getElementById("cc-dialog");
 const toastBox = document.getElementById("cc-toast");
+const toastHome = toastBox.parentElement;
 const sync = makeSync(store, { onChange: () => quietRender(), onSwap: (id) => forgetUndo(id) });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const svg = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -121,6 +122,9 @@ function undoLast() {
   toast(`Undone: ${u.label}.`);
 }
 function toast(message, act = "") {
+  // In the card if one's open, since nothing outside it can be tapped.
+  const home = dialog.open ? dialog : toastHome;
+  if (toastBox.parentElement !== home) home.append(toastBox);
   toastBox.innerHTML = `<p>${esc(message)}</p>${act ? `<button type="button" class="button" data-act="${act}">Undo</button>` : ""}`;
   toastBox.classList.add("show");
   ui.toastAt = Date.now();
@@ -168,6 +172,7 @@ const sheet = makeSheet({
   change, draw: () => draw(),
   open: (g) => openDialog(g), close: () => closeDialog(), dlg: () => dlg,
   toast: (m) => toast(m),
+  focus: (sel) => app.querySelector(sel)?.focus({ preventScroll: true }),
   tab: (t, at) => toPlace(t, at),
   onRoll: () => view.name === "sheet" && view.tab === "roll",
   isOpen: (key) => ui.open.has(key), open_: (key) => ui.open.add(key),
@@ -291,14 +296,17 @@ function paint(box, content) {
   const range = had?.selectionStart != null && had.type !== "number" ? [had.selectionStart, had.selectionEnd] : null;
   const scroll = box.querySelector(".dlg-body")?.scrollTop ?? 0;
   // Words in a box that hasn't been sent yet stay in it.
-  const typed = view.name === "sheet" ? [...box.querySelectorAll("form[data-form] :is(input:not([type=radio]), textarea)[name]")].filter((x) => x.value !== x.defaultValue).map((x) => [focusKey(x), x.value]) : [];
+  const typed = view.name === "sheet" && paint.id === view.id ? [...box.querySelectorAll("form[data-form] :is(input:not([type=radio]), textarea)[name]")].filter((x) => x.value !== x.defaultValue).map((x) => [focusKey(x), x.value]) : [];
+  paint.id = view.id;
   box.innerHTML = content;
-  for (const [k, v] of typed) { const x = k && box.querySelector(k); if (x && !x.value) x.value = v; }
+  for (const [k, v] of typed) { const x = k && box.querySelector(k); if (x && x.value === x.defaultValue) x.value = v; }
   const body = box.querySelector(".dlg-body");
   if (body) body.scrollTop = scroll;
   if (!key) return;
-  const next = box.querySelector(key);
-  if (!next || next.disabled) return;
+  let next = box.querySelector(key);
+  // A stepper that's got to the end hands over to its other button.
+  if (next?.disabled) next = next.closest(".sh-step")?.querySelector("button:not(:disabled)");
+  if (!next) return;
   next.focus({ preventScroll: true });
   if (range) {
     try {
@@ -367,6 +375,7 @@ function closeDialog(fromHistory = false) {
   if (!dialog.open) return;
   if (!fromHistory && history.state?.dlg) return void history.back();
   dialog.close();
+  toastHome.append(toastBox);
   dialog.innerHTML = "";
   dlg = null;
   sheet.reset();
@@ -376,6 +385,7 @@ function closeDialog(fromHistory = false) {
 // Leaving a card for another page: its step in the history becomes that page.
 function leaveDialog(url) {
   if (dialog.open) dialog.close();
+  toastHome.append(toastBox);
   dialog.innerHTML = "";
   dlg = null;
   goTo(url, { replace: Boolean(history.state?.dlg) });
@@ -387,6 +397,7 @@ function route() {
   const q = new URLSearchParams(location.search);
   const id = q.get("c");
   const camp = id ? null : q.get("camp");
+  if (view.name === "sheet" && current()) sheet.gather();
   const was = view;
   view = id ? { name: "sheet", id, tab: TABS.some(([k]) => k === q.get("t")) ? q.get("t") : "sheet" }
     : camp ? (q.get("look") ? { name: "look", id: camp, who: q.get("look") } : q.has("world") ? { name: "world", id: camp, f: q.get("f") || "", p: q.get("p") || "", m: q.get("m") || "", pin: q.get("pin") || "" } : { name: "camp", id: camp })
@@ -415,7 +426,7 @@ function tidy(id) {
   const ch = chars().find((c) => c.id === id);
   if (!ch?.making || ch.name) return;
   const z = sheetOf(ch);
-  if (z.concept || z.about || z.aspiration || z.vice || z.powers.length || z.bonds.length || R.permCount(z)) return;
+  if (z.concept || z.about || z.aspiration || z.vice || z.powers.length || z.bonds.length || z.items.length || R.permCount(z)) return;
   sync.gone(ch);
   chars().splice(chars().indexOf(ch), 1);
   store.save();
@@ -522,15 +533,16 @@ const ACT = {
 let tapped = { at: -9999 };
 document.addEventListener("click", (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const on = e.target.closest?.("#app button, #app a, #cc-dialog button");
   const el = e.target.closest?.("[data-act]");
+  const was = tapped;
+  if (on) tapped = { x: e.clientX, y: e.clientY, at: e.timeStamp, act: on.dataset.act ?? "send" };
   if (!el || el.disabled || !el.closest("#app, #cc-dialog, #cc-toast") || !Object.hasOwn(ACT, el.dataset.act)) return;
   // A second tap in the same place, on a button that's only just turned up
   // there, was meant for the last one.
-  const was = tapped;
-  tapped = { x: e.clientX, y: e.clientY, at: e.timeStamp, act: el.dataset.act };
-  if (e.clientX + e.clientY && was.act !== tapped.act && e.timeStamp - was.at < 450 && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 24) return;
+  if (e.detail && was.act !== tapped.act && e.timeStamp - was.at < 450 && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 24) return void e.preventDefault();
   // Leaving a screen with something typed and not added yet adds it.
-  if (view.name === "sheet" && el.closest("#app") && ["step", "made", "tab", "nav"].includes(el.dataset.act)) sheet.gather();
+  if (view.name === "sheet" && el.closest("#app") && ["step", "made"].includes(el.dataset.act)) sheet.gather();
   ACT[el.dataset.act](el, e);
 });
 document.addEventListener("submit", (e) => {

@@ -382,7 +382,7 @@ try {
   await kai.page.fill('[name="n"]', "2");
   await kai.page.click('form[data-form="r-real"] button');
   await kai.page.waitForSelector(".sh-out");
-  has(await app(kai.page), "I tried to work it out", "a 2 on Reason misses 12");
+  has(await app(kai.page), "I try to work it out", "a 2 on Reason misses 12");
   await both(kai.page, "Vesk's roll");
   await inTime(mo.page.waitForSelector(".sh-tele li.is-hit", { timeout: 8000 }), "Mo never saw it land");
   await kai.page.click('.sh-dock [data-act="hit"]');
