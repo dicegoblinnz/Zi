@@ -9,7 +9,7 @@ updated: 2026-12-25
 Everything you carry does one job without anybody rolling for it. Most of it's got something your steps can buy as well, the same way a weapon has. What you wear and what you hide behind are in [Armour and Shields](#armour).
 
 :::trial
-This whole chapter. It's new, so play with it and see what gets used.
+Everything in this chapter apart from [carrying six things](#s-carry), with up to two of them blank. That's decided. The rest's new, so play with it and see what gets used.
 :::
 
 ## What gear does {#s-gear}

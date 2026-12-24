@@ -86,5 +86,5 @@ You can make one on your phone in [Characters](/characters/?build). You'll want:
 6. **What you carry.** Six things at most, and you can leave two of them blank till you need them. See [Carrying six things](#s-carry).
 
 :::trial
-Six permissions, one ability and six things to start. That's a guide till making a character gets its own rules.
+Six permissions and one ability to start. That's a guide till making a character gets its own rules.
 :::

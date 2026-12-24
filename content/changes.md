@@ -19,7 +19,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 **Stuck and on the floor** have a rule now. See [stuck, or on the floor](#s-stuck).
 
-**Weapons aren't on trial any more.** Every weapon's [list](#s-lists) is decided. Gear, armour and shields are all [on trial](#still-to-come).
+**Weapons aren't on trial any more.** Every weapon's [list](#s-lists) is decided. Carrying six things with two blanks is decided too. Everything else about gear, armour and shields is [on trial](#still-to-come).
 
 **Your characters.** Everything you were carrying is still there, and nothing's been taken off anyone who's got more than six. If the sheet knows what a thing is from its name, it shows what it does. If it's got one wrong, tap it and change what it counts as. There's a list to pick from under Gear.
 

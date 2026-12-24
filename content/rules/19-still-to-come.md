@@ -20,7 +20,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 **Your character**
 
 - [The nine skill names](#s-skills), and the whole skill [counting on every use](#s-permissions).
-- [Six permissions, one ability and six things](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
+- [Six permissions and one ability](#s-making) to start, and [saying how a skill does](#s-abilities) an ability.
 - [The threat picking](#s-hit) which pool a hit comes off, and [how pushing works](#s-push).
 - [What counts](#s-counts) for your vice and your aspiration.
 - [Losing what you paid](#s-paying) when you miss, and [buying a point back](#s-left) with a step.
@@ -40,7 +40,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 
 **Gear**
 
-- [All of it](#gear): what each thing does, [six things and two blanks](#s-carry), [losing it](#s-losing), and [stuck and on the floor](#s-stuck).
+- [Most of it](#gear): what each thing does, what [a blank](#s-carry) can turn out to be, [losing it](#s-losing), and [stuck and on the floor](#s-stuck).
 
 **Growing**
 

@@ -1,6 +1,6 @@
 // What everything that isn't a weapon does (25 Dec 2026). A thing does one job
 // with no roll, and most of them have something your steps can buy as well, the
-// way a weapon's list works (weapons.js). All of it's on trial till Mo's been
+// way a weapon's list works (weapons.js). These are on trial till Mo's been
 // through it, and this file's the only place any of it's written: the Gear
 // chapter pulls it in ({{gear climbing}}) and the sheet reads the same lines.
 //
