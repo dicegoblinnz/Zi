@@ -1,4 +1,4 @@
-// The new core's rules (24 Dec 2026), as far as a character needs them. Pure:
+// The core's rules as Mo left them on 25 Dec 2026, as far as a character needs them. Pure:
 // nothing here draws or saves, so the sheet, the GM's view of it and
 // tests/check-rules.mjs all read them the same way. The words are in
 // content/rules/ and the powers' in powers.js. notes/to-confirm.md lists every
@@ -30,7 +30,7 @@ export const SKILL_KEYS = Object.keys(SKILLS);
 export const POOLS = {
   stamina: { name: "Stamina", group: "body", hits: "a blade, a fall, cold or a long chase", zero: "Physical actions drop a step, and you can’t push them." },
   focus: { name: "Focus", group: "mind", hits: "a lie, an illusion or a puzzle under pressure", zero: "Mental actions drop a step, and you act before the telegraphs." },
-  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Power and channelling actions drop a step, and you can’t use Aura." },
+  resolve: { name: "Resolve", group: "soul", hits: "fear, a curse, a threat or being humiliated", zero: "Channel and anything you do with your power is 1 lower, and you can’t use Aura." },
 };
 export const POOL_KEYS = Object.keys(POOLS);
 export const groupOf = (skill) => GROUPS.find((g) => g.skills.includes(skill));
@@ -39,16 +39,21 @@ export const poolFor = (skill) => groupOf(skill)?.pool ?? "stamina";
 export const STEP = 3;
 export const POOL_BASE = 3;
 export const MAX_CHALLENGE = 10;
-export const MAX_POWER = 20;
+// A skill's level is how much is written under it, from 0 to here.
+export const MAX_LEVEL = 10;
 export const START_PERMS = 6;
-export const targetOf = (ch) => clamp(ch, 0, 99) * STEP;
+// How high a skill can go for now, which the whole crew shares. It goes up
+// each time they bring a mountain down: 5 to start with, then 7, 9 and 10.
+export const CEILINGS = [5, 7, 9, 10];
+export const ceilingOf = (z) => CEILINGS[Math.min(z.falls, CEILINGS.length - 1)];
 export const half = (n) => Math.ceil(n / 2);
 
-// The once-a-scene moves, and rest's questions.
+// Each of these gives back half a pool, once a scene, and a new scene brings
+// all three back.
 export const RECOVER = {
-  breath: { name: "Catch your breath", pool: "stamina", cost: "your action", text: "Get back half your Stamina." },
-  stock: { name: "Take stock", pool: "focus", cost: "your action", text: "Ask the GM one question they have to answer truthfully, and get back half your Focus. You act last next round." },
-  chase: { name: "Chase what drives you", pool: "resolve", cost: "", text: "Act on your aspiration, which means taking the bigger risk, or give in to your vice, and the GM adds a complication. Get back half your Resolve." },
+  breath: { name: "Catch your breath", pool: "stamina", cost: "your action", text: "Spend an action and get back half your Stamina." },
+  vice: { name: "Give in to your vice", pool: "focus", cost: "", text: "Lose something for the sake of it and get back half your Focus." },
+  chase: { name: "Go after your aspiration", pool: "resolve", cost: "", text: "Do something towards it and get back half your Resolve." },
 };
 export const QUESTIONS = {
   stamina: ["What does your body need right now, and who gives it to you?", "What mark did today leave on you?", "What do you do with your hands while the others talk?"],
@@ -75,9 +80,13 @@ export function normal(raw = {}) {
   const r = obj(raw);
   const z = {
     v: 1,
+    core: 2,
     concept: text(r.concept),
     about: text(r.about, 300),
-    power: clamp(r.power ?? 1, 1, MAX_POWER),
+    // Growth points they haven't spent.
+    growth: clamp(r.growth, 0, 999),
+    // Mountains the crew's brought down, which is what lifts the ceiling.
+    falls: clamp(r.falls, 0, CEILINGS.length - 1),
     perms: Object.fromEntries(SKILL_KEYS.map((k) => [k, list(obj(r.perms)[k]).map((t) => text(t)).filter(Boolean).slice(0, MOST.perms)])),
     powers: [],
     names: {},
@@ -89,7 +98,7 @@ export function normal(raw = {}) {
     })).filter((b) => b.who || b.yours.length || b.theirs.length).slice(0, MOST.bonds),
     aspiration: text(r.aspiration, 300),
     vice: text(r.vice, 300),
-    items: list(r.items).map((x) => ({ t: text(x?.t ?? x, 120), note: text(x?.note, 600) })).filter((x) => x.t).slice(0, MOST.items),
+    items: list(r.items).map((x) => ({ t: text(x?.t ?? x, 120), note: text(x?.note, 600), ...(typeof x?.w === "string" && /^[a-z]{0,12}$/.test(x.w) ? { w: x.w } : {}) })).filter((x) => x.t).slice(0, MOST.items),
     notes: long(r.notes, MOST.notes),
     // What they've done, oldest first, in lines of their own (words.js). k marks
     // where a scene or a session started, and own is one they've put right by
@@ -101,12 +110,28 @@ export function normal(raw = {}) {
     const rule = powerOf(p?.key);
     if (!rule || z.powers.some((x) => x.key === rule.key)) continue;
     const picks = list(p.picks).filter((k, i, a) => a.indexOf(k) === i && rule.menu.some((m) => m.key === k));
-    z.powers.push({ key: rule.key, picks, ...(rule.key === "oracle" ? { number: clamp(p.number, 0, 19) } : {}), ...(rule.key === "summoner" ? { trueName: text(p.trueName, 80), signature: text(p.signature, 300) } : {}) });
+    // The skill each one sits under, which it raises by 1.
+    const under = Object.fromEntries(picks.map((k) => [k, SKILLS[obj(p.under)[k]] ? p.under[k] : rule.menu.find((m) => m.key === k).skill]));
+    z.powers.push({ key: rule.key, picks, under, ...(rule.key === "oracle" ? { number: clamp(p.number, 0, 19) } : {}), ...(rule.key === "summoner" ? { trueName: text(p.trueName, 80), signature: text(p.signature, 300) } : {}) });
   }
   for (const [k, v] of Object.entries(obj(r.names))) if (/^[a-z-]{1,40}$/.test(k) && text(v, 60)) z.names[k] = text(v, 60);
   if (r.moved && typeof r.moved === "object") z.moved = { sig: text(r.moved.sig, 20), from: text(r.moved.from, 20), ...(r.moved.placed === 2 ? { placed: 2 } : {}), todo: list(r.moved.todo).map((t) => ({ k: text(t?.k, 20), ...(t?.say ? { say: text(t.say, 400) } : {}) })).filter((t) => t.k) };
   z.play = normalPlay(z, r.play);
+  if (r.v && r.core !== 2) newCore(z, r);
   return z;
+}
+// A sheet saved on the rules of 24 Dec, before levels. Everything on it stays,
+// and its player's told what's different.
+function newCore(z, r) {
+  z.moved ??= { sig: "", from: "24-dec", todo: [] };
+  const add = (k) => z.moved.todo.some((x) => x.k === k) || z.moved.todo.push({ k });
+  add("levels");
+  if (z.powers.some((p) => p.picks.length)) add("under");
+  const was = clamp(r.power ?? 1, 1, 20);
+  if (was > 1 && !z.old.some((x) => x.head === "Power")) {
+    z.old.push({ head: "Power", lines: [`You were at Power ${was}. There’s no Power number any more, so ask your GM how many growth points that’s worth.`] });
+    add("points");
+  }
 }
 
 export function normalPlay(z, raw) {
@@ -117,7 +142,9 @@ export function normalPlay(z, raw) {
     pools[k] = obj(p.pools)[k] == null ? max : clamp(p.pools[k], 0, max);
   }
   const once = {};
-  for (const k of ["breath", "stock", "chase", "reabsorb", "adapt", "truth"]) if (obj(p.once)[k]) once[k] = true;
+  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth"]) if (obj(p.once)[k]) once[k] = true;
+  // Taking stock was how you got Focus back before.
+  if (obj(p.once).stock) once.vice = true;
   const asked = {};
   for (const k of POOL_KEYS) if ([0, 1, 2].includes(obj(p.asked)[k])) asked[k] = p.asked[k];
   const copy = p.copy && typeof p.copy === "object" ? Object.fromEntries(POOL_KEYS.map((k) => [k, clamp(p.copy[k], 0, 99)])) : null;
@@ -125,7 +152,6 @@ export function normalPlay(z, raw) {
     pools,
     aura: clamp(p.aura ?? 1, 0, 1),
     once, asked,
-    last: Boolean(p.last),
     summons: clamp(p.summons, 0, 9999),
     bound: list(p.bound).map((b) => ({ id: idOf(b?.id), name: text(b?.name, 80), ch: clamp(b?.ch, 1, MAX_CHALLENGE), max: clamp(b?.max ?? 1, 1, 999), hits: clamp(b?.hits ?? b?.max ?? 1, 0, clamp(b?.max ?? 1, 1, 999)), out: Boolean(b?.out), stored: Boolean(b?.stored), note: text(b?.note, 300) })).filter((b) => b.name).slice(0, MOST.bound),
     fury: clamp(p.fury, 0, poolMax(z, "stamina")),
@@ -140,7 +166,7 @@ export function normalPlay(z, raw) {
     log: list(p.log).map((x) => ({ t: text(x?.t, 200), n: text(x?.n, 80) })).filter((x) => x.t).slice(0, MOST.log),
   };
 }
-export const fresh = (o = {}) => normal({ power: 1, ...o });
+export const fresh = (o = {}) => normal({ core: 2, ...o });
 
 // A line in their story. Two breaks in a row are one, and so is a scene right
 // after a session.
@@ -175,8 +201,15 @@ export const permCount = (z) => SKILL_KEYS.reduce((n, s) => n + z.perms[s].lengt
 // Traits under a skill work as permissions, so each one's a step on it. They
 // don't move the pools, which come from the permissions you've written.
 export const traitsOn = (z, skill) => (z.play?.traits ?? []).filter((t) => t.skill === skill);
-export const ratingOf = (z, skill) => z.perms[skill].length + traitsOn(z, skill).length;
-export const bonusOf = (z, skill) => (z.power + ratingOf(z, skill)) * STEP;
+// Their abilities under a skill, each with the power it's from.
+export const abilitiesOn = (z, skill) => z.powers.flatMap((p) => p.picks.filter((k) => p.under[k] === skill).map((k) => ({ p: p.key, x: powerOf(p.key).menu.find((m) => m.key === k) })));
+// Everything they've bought under it, which is its level till it's full.
+export const boughtOn = (z, skill) => z.perms[skill].length + abilitiesOn(z, skill).length;
+// Nothing more goes under one that's at the ceiling. Someone who was already
+// past it keeps what they've got.
+export const isFull = (z, skill) => boughtOn(z, skill) >= ceilingOf(z);
+export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill) + traitsOn(z, skill).length);
+export const bestLevel = (z) => Math.max(...SKILL_KEYS.map((s) => levelIn(z, s)));
 
 export function poolMax(z, pool) {
   let n = POOL_BASE + permsIn(z, POOLS[pool].group);
@@ -266,41 +299,50 @@ export function heal(z, pool, n) {
 
 // ---------------------------------------------------------------- the roll
 
-// What a roll's bonus is made of, before it's thrown.
+// How a roll stands before it's thrown: their level in the skill, with what's
+// on it, against the challenge. The gap's worth 3 a level to whoever's ahead.
+// Something that can fight back rolls a d20 of its own, however weak it is.
+// Something that can't is a set number, and if they're good enough for it they
+// don't roll. The lowest a skill goes is 0.
 //   skill, ch       the skill, and the challenge it's against
+//   fights          whether it can fight back
 //   push            steps bought from a pool, already paid for
 //   off             steps taken off to pay for abilities (pushing yourself)
 //   more            steps from anywhere else: a bond, a friend's help or Open up
 //   power           it uses one of your powers (Resolve 0 drops it a step)
 //   defend          it's a defence, so it isn't your next action after a Rage
-export function rollOf(z, { skill, ch = 1, push = 0, off = 0, more = 0, power = false, defend = false }) {
-  const parts = [[`Power ${z.power}`, z.power * STEP], [`${SKILLS[skill].name} ${ratingOf(z, skill)}`, ratingOf(z, skill) * STEP]];
+export function rollOf(z, { skill, ch = 1, fights = true, push = 0, off = 0, more = 0, power = false, defend = false }) {
+  const parts = [[SKILLS[skill].name, levelIn(z, skill)]];
   const pool = poolFor(skill);
   const empty = (k) => z.play.pools[k] === 0;
-  if (pool === "stamina" && empty("stamina")) parts.push(["Stamina’s on 0", -STEP]);
-  if (pool === "focus" && empty("focus")) parts.push(["Focus is on 0", -STEP]);
-  if ((skill === "channel" || power) && empty("resolve")) parts.push(["Resolve’s on 0", -STEP]);
-  if (z.play.after === "step" && !defend) parts.push(["Your Rage just ended", -STEP]);
-  if (push) parts.push(["Pushed up", push * STEP]);
-  if (off) parts.push(["Paying with the roll", -off * STEP]);
-  if (more) parts.push([more > 0 ? "Help" : "Against you", more * STEP]);
-  const bonus = parts.reduce((n, [, x]) => n + x, 0);
-  const target = targetOf(ch);
-  return { parts, bonus, target, need: target - bonus, sure: bonus >= target };
+  if (pool === "stamina" && empty("stamina")) parts.push(["Stamina’s on 0", -1]);
+  if (pool === "focus" && empty("focus")) parts.push(["Focus is on 0", -1]);
+  if ((skill === "channel" || power) && empty("resolve")) parts.push(["Resolve’s on 0", -1]);
+  if (z.play.after === "step" && !defend) parts.push(["Your Rage just ended", -1]);
+  // What drags a skill down can't take it under 0, so a push still counts.
+  const base = Math.max(0, parts.reduce((n, [, x]) => n + x, 0));
+  if (push) parts.push(["Pushed up", push]);
+  if (off) parts.push(["Paying with the roll", -off]);
+  if (more) parts.push([more > 0 ? "Help" : "Against you", more]);
+  const level = Math.max(0, base + push - off + more);
+  const gap = level - ch;
+  return { parts, base, level, ch, gap, fights, need: -gap * STEP, sure: !fights && gap >= 0, far: fights ? -gap * STEP > 19 : -gap * STEP > 20 };
 }
+// Their level in a skill right now, with a pool on 0 taken off it.
+export const levelNow = (z, skill, o = {}) => rollOf(z, { skill, ...o }).base;
 // A physical action can't be pushed at Stamina 0, by a pool or off the roll.
 export const canPush = (z, skill) => !(poolFor(skill) === "stamina" && z.play.pools.stamina === 0);
 
-// Where it landed. With no die (you didn't need to roll) it's a plain success.
-export function resultOf({ die = null, bonus, target }) {
-  if (die == null) return { total: bonus, over: 0, ok: true, steps: 0, theirs: 0, plain: true, sure: true };
-  const total = die + bonus;
+// Where it landed. foe is its d20, or null when it can't fight back. With no
+// die (you didn't need to roll) it's a plain success.
+export function resultOf({ die = null, foe = null, gap }) {
+  if (die == null) return { over: 0, ok: true, steps: 0, theirs: 0, plain: true, sure: true };
+  const total = die + Math.max(0, gap) * STEP;
+  const target = (foe ?? 0) + Math.max(0, -gap) * STEP;
   const over = total - target;
-  return { total, over, ok: over >= 0, steps: over >= 0 ? Math.floor(over / STEP) : 0, theirs: over < 0 ? Math.floor(-over / STEP) : 0, plain: Math.abs(over) < STEP, sure: false };
+  return { total, target, over, ok: over >= 0, steps: over >= 0 ? Math.floor(over / STEP) : 0, theirs: over < 0 ? Math.floor(-over / STEP) : 0, plain: Math.abs(over) < STEP, sure: false };
 }
-// What it does: a hit is 1 and a step's 1 more, and failing to defend costs
-// you 1 and 1 more for each step they got.
-export const damageOf = (r, extra = 0) => (r.ok ? 1 + r.steps + extra : 0);
+// Failing to defend costs you 1, and 1 more for each step they got.
 export const costOf = (r) => (r.ok ? 0 : 1 + r.theirs);
 
 // A die that gives you an Aura: a natural 20, or the oracle's own number.
@@ -312,7 +354,6 @@ export function recover(z, key) {
   const r = RECOVER[key];
   if (!r || z.play.once[key]) return 0;
   z.play.once[key] = true;
-  if (key === "stock") z.play.last = true;
   return heal(z, r.pool, half(poolMax(z, r.pool)));
 }
 // A new scene: the once-a-scene moves are back, the host's gone, the bound go
@@ -321,7 +362,6 @@ export function newScene(z) {
   const p = z.play;
   const truth = p.once.truth;
   p.once = truth ? { truth } : {};
-  p.last = false;
   p.summons = 0;
   for (const b of p.bound) b.out = false;
   p.traits = hasPick(z, "shifter", "lasting-trait") ? p.traits.filter((t) => t.lasting).slice(0, 1) : [];
@@ -369,7 +409,6 @@ export const summonDie = (z, greater = false) => {
 };
 export const pactsOf = (z) => picksIn(z, "summoner");
 export const boundCost = (ch) => ch * 5;
-export const boundBonus = (ch) => ch * STEP;
 // A summon takes the die up 1, to 20 and no further.
 export const summonRoom = (die) => Math.max(0, 20 - die);
 
