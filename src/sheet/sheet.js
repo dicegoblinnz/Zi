@@ -107,7 +107,7 @@ export function makeSheet(d) {
     const name = Object.fromEntries(TABS);
     const on = d.panels.order().filter(d.panels.isOn);
     return `${top(ch, z, { tools: d.tools(ch) })}
-      <div class="sh-switch" role="group" aria-label="Panels"><span>Showing</span>${d.panels.order().map((k) => `<button type="button" ${act("panel", { k })} aria-pressed="${d.panels.isOn(k)}">${name[k]}</button>`).join("")}</div>
+      <div class="sh-switch" role="group" aria-label="Panels"><span>Showing</span>${d.panels.order().map((k) => `<button type="button" ${act("panel", { k })} aria-pressed="${d.panels.isOn(k)}">${name[k]}</button>`).join("")}${d.panels.moved() ? `<button type="button" class="sh-link" ${act("panels-reset")}>Put them back in order</button>` : ""}</div>
       <div class="sh-view sh-desk"><div class="sh-lead is-${doing ? "roll" : "sheet"}">${doing ? `<button type="button" class="cc-back sh-leave" ${act("tab", { t: "sheet" })}>${icon.back}Leave it</button>` : d.live.pointer(ch, z)}${BODY[doing ? "roll" : "sheet"](ch, z)}</div>
       <div class="sh-board">${on.map((k) => `<section class="sh-panel is-${k}" data-panel="${k}" id="sh-panel-${k}" aria-label="${name[k]}"><button type="button" class="sh-grip" data-grip="${k}" aria-label="Move ${name[k]}. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button><div class="sh-in">${BODY[k](ch, z)}</div></section>`).join("")}</div></div>
       <div class="sh-dock">${pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
@@ -668,6 +668,7 @@ export function makeSheet(d) {
     flip: (el) => { gather("perm"); d.fold(el.dataset.k); d.draw(); },
     "power-tab": (el) => { ui.power = el.dataset.p; d.draw(); },
     panel: (el) => d.panels.flip(el.dataset.k),
+    "panels-reset": () => d.panels.reset(),
     pic: (el) => open({ kind: "pic", k: el.dataset.k, at: 50 }),
     "pic-keep"() { const g = G(); if (d.setPic(g.k, g.pic)) d.close(); },
     "pic-off"() { const g = G(); if (!twice("pic")) return; d.setPic(g.k, ""); d.close(); },

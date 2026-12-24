@@ -576,19 +576,25 @@ div.sh-drive { cursor: default; }
   .sh-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0.7rem 0 0; color: var(--muted); }
   .sh-switch span { margin-right: 0.3rem; }
   .sh-switch button { min-height: 38px; padding: 0 0.9rem; background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font: 600 0.97rem/1 var(--body); cursor: pointer; }
+  .sheet .sh-switch .sh-link { margin-left: auto; border: 0; color: var(--violet); }
   .sh-switch button[aria-pressed="true"] { background: var(--panel); border-color: var(--muted); color: var(--ink); }
-  .sh-desk { display: grid; grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); align-items: start; gap: 1.2rem; padding: 0.8rem 0 1.4rem; }
+  .sh-desk { display: grid; grid-template-columns: clamp(17.5rem, 24vw, 25rem) minmax(0, 1fr); align-items: start; gap: 1.2rem; padding: 0.8rem 0 1.4rem; }
   .sh-lead { min-width: 0; padding: 0 16px 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
   .sh-lead .sh-leave { margin: 0.5rem 0 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
   .sh-lead .is-defend.sh-doing { margin-inline: -16px; padding-inline: 16px; box-shadow: none; clip-path: none; }
   .sh-lead .sh-chs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* Everything fits under one screen, and a long panel scrolls inside itself. */
-  .sh-board { --room: max(30rem, 100dvh - 17.2rem); columns: 18.5rem; column-gap: 1.2rem; }
+  .sh-board { --room: max(30rem, 100dvh - 17.2rem); columns: 16.5rem; column-gap: 1.1rem; }
   .sh-lead { max-height: max(30rem, 100dvh - 17.2rem); overflow: hidden auto !important; }
-  .sh-panel { position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
+  .sh-panel { container: panel / inline-size; position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
   .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel:is(.is-power, .is-people) .sh-in { max-height: calc(var(--room) * 0.56); }
   .sh-panel:is(.is-story, .is-gear) .sh-in { max-height: calc(var(--room) * 0.44 - 1.4rem); }
+  /* On a laptop the number sits over its name, so three across still fit. */
+  @container panel (max-width: 19rem) {
+    .sh-in { padding-inline: 0.8rem; }
+    .sh-in .sh-nine button { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+  }
   .sh-in > .sh-part:first-of-type { padding-top: 0; }
   .sh-in > .sh-part:first-of-type > .sh-h:first-child, .sh-in > .sh-pws { padding-right: 2.2rem; }
   .sh-panel .sh-two { grid-template-columns: minmax(0, 1fr); }

@@ -67,6 +67,7 @@ export function makePanels(app, { keys, draw, say }) {
     let i = 0;
     st.order = all.map((k) => (isOn(k) && now.includes(k) ? now[i++] : k));
     keep();
+    draw();
   };
   app.addEventListener("pointerup", drop);
   app.addEventListener("pointercancel", drop);
@@ -84,6 +85,14 @@ export function makePanels(app, { keys, draw, say }) {
       st.off = isOn(k) ? [...st.off, k] : st.off.filter((x) => x !== k);
       keep();
       draw();
+    },
+    // Back to how they start out.
+    moved: () => order().some((k, i) => k !== keys[i]),
+    reset() {
+      st = { order: [], off: ["me"] };
+      keep();
+      draw();
+      say("The panels are back where they started.");
     },
     // Something on it's wanted, so it can't stay hidden.
     show(k) {
