@@ -32,8 +32,11 @@ const blank = sheetHtml("", fresh(), { blank: true });
       page.style.transform = `scale(${k})`;
       frame.style.height = `${Math.ceil(page.offsetHeight * k)}px`;
     }
-    size();
-    addEventListener("resize", size);
+    // Its styles can turn up after this does, so it's measured again when they
+    // have, as well as when the window changes.
+    const watch = new ResizeObserver(size);
+    if (frame) watch.observe(frame);
+    if (page) watch.observe(page);
     // Only the sheet prints, not the page round it, whichever way it's asked for.
     addEventListener("beforeprint", () => {
       if (!page) return;
