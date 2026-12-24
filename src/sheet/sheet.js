@@ -980,6 +980,10 @@ export function makeSheet(d) {
     "power-add"(el) {
       const r = R.powerOf(el.dataset.p);
       change(`taking the ${r.name.toLowerCase()}`, (z) => { if (z.powers.some((p) => p.key === r.key)) return ""; z.powers.push({ key: r.key, picks: [], under: {} }); done(z, "power"); ui.power = r.key; return ""; }, { say: false });
+      // The list shuts, so the new power's at the top of the tab.
+      ui.look = "";
+      if (d.isOpen("more-powers")) { d.fold("more-powers"); d.draw(); }
+      scrollTo(0, 0);
       open({ kind: "picks", p: r.key });
     },
     "power-drop"(el) {
