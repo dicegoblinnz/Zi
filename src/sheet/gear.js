@@ -164,7 +164,7 @@ export const GEAR = [
   { key: "cloak", in: "people", name: "Heavy cloak", big: true, found: /\bcloak\b|weather coat|oilskin/i,
     does: "Weather doesn’t cost you anything, however wet or cold it gets. Cold from a power goes straight through. With the hood up, nobody gets a look at your face.",
     buys: [["Under here", 1, "what you’ve just picked up is under it, and nobody saw."]] },
-  { key: "shoes", in: "people", name: "Soft shoes", big: true, found: /soft (shoes|boots)|slippers/i,
+  { key: "shoes", in: "people", name: "Soft shoes", big: true, found: /soft([- ]soled)? (shoes|boots)|slippers/i,
     does: "Your feet don’t make a sound, whatever you’re walking on.",
     buys: [["In their footsteps", 1, "you can stay a step behind them for the rest of the scene, till they get a reason to turn round."]] },
   // -------------------------------------------------------------------- care
