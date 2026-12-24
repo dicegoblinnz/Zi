@@ -2,8 +2,8 @@
 title: "Three Scenes Played Through"
 id: played-through
 slug: three-scenes-played-through
-order: 17
-partNumber: "Part III"
+order: 35
+partNumber: "Part IV"
 updated: 2026-12-25
 ---
 A fight, a ballroom and a murder, with every roll. They use the rules that are on trial wherever something isn't settled yet.

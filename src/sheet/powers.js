@@ -14,6 +14,47 @@
 //   gone    off the menu (25 Dec 2026). Anyone who'd picked it keeps it, and
 //           nobody else is offered it.
 //   limit   what Break the limit does for the power
+//
+// The first four are below. The other 17 (on trial since 25 Dec 2026) are a
+// file each in powers/, with everything about one in it, its page's words and
+// examples included, so changing one is changing that file. As well as the
+// above, one has:
+//
+//   trial      it isn't settled, and says so wherever it's offered
+//   runs, tracks, abnu, coreName, core, example, outside, start, menuIntro
+//              the rest of its page ({{core shade}} and so on). The sheet
+//              folds the core away under How it works
+//   nums       the numbers its part of the sheet counts with
+//   list       what its steps buy when it's used in place of a weapon
+//   buys       anything else its steps can buy: from which pick (at), only on
+//              a defence or never on one (stop), out of a fight too (any) and
+//              how many times a roll (most)
+//   once       "scene" or "session", for something that only works once in one
+//   take       what it costs off what they're keeping: k is what (own.js)
+//   per, ask   the price is for each of something, so the sheet asks how many
+//   hint       where it is, when it isn't a button of its own
+//   free       a button with no price
+//   gives      points it puts back in one pool
+//   holds      it's a line that stays written down (the Scribe's)
+//   out        it's mainly for outside a fight
+import blade from "./powers/blade.js";
+import brewer from "./powers/brewer.js";
+import broker from "./powers/broker.js";
+import bulwark from "./powers/bulwark.js";
+import deceiver from "./powers/deceiver.js";
+import elementalist from "./powers/elementalist.js";
+import gatherer from "./powers/gatherer.js";
+import mender from "./powers/mender.js";
+import packmate from "./powers/packmate.js";
+import quickmind from "./powers/quickmind.js";
+import scarred from "./powers/scarred.js";
+import scribe from "./powers/scribe.js";
+import seeker from "./powers/seeker.js";
+import shade from "./powers/shade.js";
+import singer from "./powers/singer.js";
+import speaker from "./powers/speaker.js";
+import stiller from "./powers/stiller.js";
+
 export const PICKS_AT = [1, 3, 5, 7, 9];
 
 export const POWERS = [
@@ -126,6 +167,11 @@ export const POWERS = [
       { key: "many-faces", skill: "presence", name: "Many faces", cost: "a mind trait", text: "Take on any person’s look and voice." },
     ],
   },
+  // On trial, the ones for the thick of it first.
+  blade, bulwark, gatherer, packmate, scarred,
+  shade, quickmind, deceiver, seeker, broker,
+  speaker, elementalist, scribe, brewer,
+  mender, singer, stiller,
 ];
 export const powerOf = (key) => POWERS.find((p) => p.key === key) ?? null;
 

@@ -4,6 +4,8 @@
 // /sheets/ draws a blank one with the same function.
 import { picOf } from "./pics.js";
 import { gearOf } from "./gear.js";
+import { inline, md } from "./md.js";
+import { written } from "./own.js";
 import * as R from "./rules.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -18,7 +20,7 @@ export function sheetHtml(name, z, { blank = false, pics = null } = {}) {
   const powers = z.powers.map((p) => {
     const r = R.powerOf(p.key);
     const picks = p.picks.map((k) => r.menu.find((m) => m.key === k)).filter(Boolean);
-    return `<section class="ps-power"><h3>${r.name}${p.key === "oracle" && p.number ? `<span>Number ${p.number}</span>` : ""}</h3><ul>${r.unlocks.filter((u) => p.picks.length >= u.at).map((u) => `<li><b>${esc(u.name)}.</b> ${esc(u.text)}</li>`).join("")}${picks.map((x) => `<li><b>${esc(z.names[x.key] || x.name)}</b> (${esc(x.cost)}). ${esc(x.text)}</li>`).join("")}${r.aura.map((a) => `<li><b>${esc(a.name)}</b> (your Aura). ${esc(a.text)}</li>`).join("")}</ul></section>`;
+    return `<section class="ps-power"><h3>${r.name}${p.key === "oracle" && p.number ? `<span>Number ${p.number}</span>` : r.trial ? "<span>On trial</span>" : ""}</h3>${r.core ? `<div class="ps-core">${md(r.core)}</div>` : ""}<ul>${written(z, p.key).map(([t, rows]) => `<li><b>${esc(t)}.</b> ${rows.map((x) => esc(x.replace(/[.]$/, ""))).join(". ")}.</li>`).join("")}${r.unlocks.filter((u) => p.picks.length >= u.at).map((u) => `<li><b>${esc(u.name)}.</b> ${inline(u.text)}</li>`).join("")}${picks.map((x) => `<li><b>${esc(z.names[x.key] || x.name)}</b> (${esc(x.cost)}). ${inline(x.text)}</li>`).join("")}${r.aura.map((a) => `<li><b>${esc(a.name)}</b> (your Aura). ${esc(a.text)}</li>`).join("")}</ul></section>`;
   }).join("") || (blank ? `<section class="ps-power"><h3>Powers and abilities</h3><ul>${blanks(8)}</ul></section>` : "");
   const bond = (b) => `<tr><th>${esc(b.who)}</th><td>${b.yours.map(esc).join("<br>")}</td><td>${b.theirs.map(esc).join("<br>")}</td></tr>`;
   const told = (z.story ?? []).filter((x) => !x.k).slice(-6);

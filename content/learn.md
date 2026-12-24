@@ -204,7 +204,7 @@ The crew stops the warlord's shipment, so that's 1 point each. Wren writes a new
 ::::
 
 ::::card[Powers]{#l-powers teaches=s-powers}
-There's the summoner, the oracle, the berserker and the shifter, and each one plays its own way. Take abilities from as many of them as you like. Each one goes under a skill and makes it 1 higher.
+There are 21 powers and each one plays its own way. The summoner, the oracle, the berserker and the shifter are settled, and the other 17 are on trial. Take abilities from as many of them as you like. Each one goes under a skill and makes it 1 higher.
 
 :::example
 The oracle fixes a roll after it's landed. The berserker gets Fury for every Stamina spent, and spends that too. You can have a bit of both.

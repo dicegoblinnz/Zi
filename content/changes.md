@@ -5,6 +5,16 @@ updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
 
+## 25 Dec 2026: 17 new powers to try {#c-2026-12-25-powers}
+
+**There are 21 powers now.** The 17 new ones are the [Blade](#blade), [Brewer](#brewer), [Broker](#broker), [Bulwark](#bulwark), [Deceiver](#deceiver), [Elementalist](#elementalist), [Gatherer](#gatherer), [Mender](#mender), [Packmate](#packmate), [Quickmind](#quickmind), [Scarred](#scarred), [Scribe](#scribe), [Seeker](#seeker), [Shade](#shade), [Singer](#singer), [Speaker](#speaker) and [Stiller](#stiller). Each has a page of its own, and there's [one page](#shared-powers) for the rules they share.
+
+**They're all on trial.** None of the 17 is settled, so play them and tell us how they go. Names, costs and numbers could all change. The summoner, oracle, berserker and shifter haven't changed.
+
+**On your sheet.** Take one under Powers, or when you make a character. The sheet keeps what each one tracks, like a pile of dice, a song or who's in your circle, and puts what it does on your rolls.
+
+**Your characters.** Nothing's changed on anyone you've already got.
+
 ## 25 Dec 2026: Gear, armour and shields {#c-2026-12-25-gear}
 
 **Everything you carry does something now.** There are 64 things to pick from, from [rope](#g-rope) to [a kettle with somebody in it](#g-somebody). Each one does a job with no roll, and most have something your steps can buy as well. See [what gear does](#s-gear).

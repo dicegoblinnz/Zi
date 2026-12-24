@@ -8,11 +8,17 @@ updated: 2026-12-25
 ---
 Powers are where most of what makes a character theirs lives. Each one plays in a completely different way, and they all still run on the d20 and steps. A shifter grows new traits on its body, mind and soul. A summoner calls up a host. You can reflavour a power to fit your concept, but how it plays stays the same.
 
-## The four powers {#s-powers}
+## The powers {#s-powers}
+
+These four are settled:
 
 {{powers}}
 
-More are on the way. See [Still to come](#still-to-come).
+Another 17 are on trial, so you can play them now and their rules could still change:
+
+{{trials}}
+
+The ones on trial have [a few rules they all share](#shared-powers).
 
 ## Picks and unlocks {#s-picks}
 
@@ -39,3 +45,5 @@ All of this section.
 One of the things [Aura](#s-aura-spend) buys is one use of a power going past what it can normally do. Each power has its own.
 
 {{limits}}
+
+The ones on trial have theirs on their own pages.

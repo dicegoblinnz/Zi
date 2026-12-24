@@ -2,8 +2,8 @@
 title: "Running the Game"
 id: running-the-game
 slug: running-the-game
-order: 16
-partNumber: "Part III"
+order: 34
+partNumber: "Part IV"
 updated: 2026-12-25
 ---
 You set the challenges, say what foes do, roll for anything that fights back, and spend the steps players hand you when they miss.

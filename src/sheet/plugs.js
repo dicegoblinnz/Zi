@@ -14,7 +14,10 @@
 //                    gain the steps it's worth, so the sheet can say what
 //                    you'd end up with. Its taps are handled in roll.js.
 //
+// The powers on trial have a few more, and theirs are in blows.js.
+//
 // A power with no entry still works: its abilities, unlocks and Aura show.
+import { BLOWS } from "./blows.js";
 import * as R from "./rules.js";
 
 const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -59,6 +62,7 @@ export const PLUGS = {
   shifter: {
     strip: (z) => [z.play.traits.length ? plural(z.play.traits.length, "trait") : "", z.play.copy ? "your copy’s out" : ""].filter(Boolean).join(", "),
   },
+  ...BLOWS,
 };
 export const plugOf = (key) => PLUGS[key] ?? {};
 // Every power they've got a pick in, with its plug.

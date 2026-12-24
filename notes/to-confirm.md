@@ -2,7 +2,7 @@
 
 Everything Mo's decided is in the chapters as a rule. Everything below is a call Claude made so the game could be played while it was open. Say "yes", "no, do this instead" or "leave it", and the chapters, the Learn deck, the sheet and the change log get updated.
 
-What each of these says in full is in the rules document ("Zi'Dara core rules", its Open questions part) and on the Your calls tab of "Zi'Dara: 17 new powers and how you grow". The 17 new powers aren't on the site. The calls from 24 Dec that are settled now, and the ones from before, are in git and `notes/old/`.
+What each of these says in full is in the rules document ("Zi'Dara core rules", its Open questions part) and on the Your calls tab of "Zi'Dara: 17 new powers and how you grow". The 17 new powers went on the site on 25 Dec, because Mo asked for them live and said he can change them later. The calls from 24 Dec that are settled now, and the ones from before, are in git and `notes/old/`.
 
 ## On trial, and marked so in the chapters
 
@@ -28,6 +28,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 18. **The nine skill names.**
 19. **Gear, nearly all of it** (`src/sheet/gear.js` and the Gear chapter): 47 things, one job each with no roll, one piece of gear a roll beside a list, one free 1 step thing a scene when you didn't roll, what a blank can turn out to be (six things with up to two blank is decided, Mo, 25 Dec), the GM spending a step to break one, no coins, and what stuck and on the floor mean. The things under Only in Abnu lean on his canon, and what they do is new.
 20. **Armour and shields** (the same file, and the Armour and Shields chapter): 17 things. Armour takes 1, 2 or 3 off one blow a scene, every suit and shield has a list for when you've stopped a blow, a shield can take a whole blow and break, and four things look after Focus and Resolve.
+21. **The 17 new powers, every word and number of them** (a file each in `src/sheet/powers/`), and the rules they share (`content/rules/16-rules-the-new-powers-share.md`). The one thing Mo's decided is the Speaker: its steps don't do normal damage, each one sets off a listener, and many steps set them all off at once.
 
 ## Asked, no answer yet
 
@@ -37,6 +38,18 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 - Pushing till your skill's as high as something that can't fight back means you don't roll, so you get no steps. Meant?
 
 ## Small calls on the sheet
+
+**The 17 new powers:**
+
+- **A Scarred's burn** in a fight spends its 3 steps on damage straight away. Out of one, they're steps to spend. Burning again and burning a bond both count as the scene's one burn.
+- **A Speaker's defence** (from the 3rd pick) does its usual 1 back, then a step sets off each listener.
+- **A Quickmind's beats** and a Mender's points go on after the die's landed, so they never save you from rolling.
+- **A Blade's finisher** from the 9th pick keeps its chain the first time each scene, without asking.
+- **A Gatherer's steady dice** are the first ones in the pile.
+- **An open scar** adds 1 to a hit taken by hand as well as one off a roll.
+- **What a page saved before today sends back** can't lose any of this (`keepPowers` in `rules.js`).
+
+**Everything else:**
 
 - **The ready-made crew** each have a blank or two beside what they already carried.
 - **What a thing is** comes from its name, and its player can change it. Someone with more than six keeps them all, and the sheet only says so.

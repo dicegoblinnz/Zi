@@ -2,8 +2,8 @@
 title: "On Trial and Still to Come"
 id: still-to-come
 slug: on-trial-and-still-to-come
-order: 19
-partNumber: "Part III"
+order: 37
+partNumber: "Part IV"
 updated: 2026-12-25
 ---
 These rules are new, and some of them aren't settled. Anything marked **On trial** in a chapter is there so you can play tonight, and it might change. Everything else is decided, apart from the gaps further down.
@@ -32,6 +32,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 - [Not rolling on a case](#s-unarmed), and what looking somewhere new does instead.
 - [Make room and Open up](#s-menu), at 1 step each.
 - [Using abilities together](#s-combo).
+- [All 17 of the new powers](#shared-powers), and the rules they share.
 - The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
 
 **Armour and shields**
@@ -61,7 +62,7 @@ How you make one, and what you start with, gets its own session. Till then there
 
 ## More powers {#s-coming-powers}
 
-The summoner, oracle, berserker and shifter are ready, and more are being built.
+The summoner, oracle, berserker and shifter are settled. The [17 new ones](#shared-powers) are ready to play and on trial, so tell us how they go.
 
 ## Deep bonds {#s-coming-bonds}
 

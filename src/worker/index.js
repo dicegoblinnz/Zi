@@ -12,7 +12,7 @@
 // ever gets what the crew sees of that campaign's live table (table.js).
 import { authFor, hit, originsOf, providersOf, seen } from "./auth.js";
 import { dropFromParty, showParty } from "./party.js";
-import { keepCore } from "../sheet/rules.js";
+import { keepCore, keepPowers } from "../sheet/rules.js";
 import { changeWorld, showWorld } from "./world.js";
 import { getPicture, mapsEnd, putPicture } from "./maps.js";
 import { screenCode, screenRoute, tableEnd, tableLeft, tableRoute, tableScreenOff } from "./table.js";
@@ -166,16 +166,20 @@ async function putCharacter(request, env, user, id) {
   const v = b?.v;
   const data = b?.data;
   if (!Number.isInteger(v) || v < 0 || !data || typeof data !== "object" || Array.isArray(data) || data.id !== id || typeof data.crew !== "string") return fail(400, "That doesn’t look like a character.");
-  // An old page saving over a sheet that's moved on (keepCore in rules.js). It's
-  // told the version before, so the whole sheet comes back down to it next.
+  // An old page saving over a sheet that's moved on (keepCore in rules.js), or
+  // over a power it's never heard of (keepPowers). It's told the version
+  // before, so the whole sheet comes back down to it next.
   let behind = 0;
-  if (v > 0 && data.z && data.z.core !== 2) {
+  if (v > 0 && data.z && !data.z.knows) {
     const have = await env.DB.prepare("SELECT data FROM character WHERE userId = ?1 AND id = ?2 AND data IS NOT NULL").bind(user.id, id).first();
     const z = have && JSON.parse(have.data).z;
-    if (z?.core === 2) {
+    if (z?.core === 2 && data.z.core !== 2) {
       data.z = keepCore(z, data.z);
       behind = 1;
     }
+    const n = data.z.powers?.length;
+    if (z?.knows) data.z = keepPowers(z, data.z);
+    if (data.z.powers?.length !== n) behind = 1;
   }
   const text = JSON.stringify(data);
   if (text.length > MAX_TEXT) return fail(413, "That character’s too big to keep.");

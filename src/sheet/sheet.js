@@ -9,7 +9,10 @@
 import * as R from "./rules.js";
 import { TIPS } from "./tips.js";
 import { tip } from "../companion/tip.js";
+import { burnFrom, burns, hurtMore, knocked, nums, takeOwn, holding, PLACES } from "./own.js";
+import { inline } from "./md.js";
 import { plugOf, plugsIn } from "./plugs.js";
+import { makeTracks } from "./tracks.js";
 import { makeRoll } from "./roll.js";
 import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
 import { BLANKS, GEAR_GROUPS, TAKEABLE, armourOn, armoursOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, goneFor, isBlank, shieldAt } from "./gear.js";
@@ -42,6 +45,7 @@ export function makeSheet(d) {
   const X = { d, ui, tipOf, act, btn, step, fold, named, plural, cap, esc };
   const roll = makeRoll(X);
   X.roll = roll;
+  const tracks = makeTracks(X);
 
   // ------------------------------------------------------------ who they are
 
@@ -225,7 +229,7 @@ export function makeSheet(d) {
     points: { b: "Your old Power", t: "Each level past the first is worth 1 growth point. How many you get is under You, in From the old sheet, and you add them yourself under Skills.", go: ["me", "See it", "old", "old"] },
     skills: { b: "Where your permissions went", t: "We’ve put each one under the skill it seems to fit. Move any that landed wrong.", go: ["can", "Check them", "", "perms-edit"] },
     many: { b: "You’ve got more permissions than most", t: `New characters start with ${R.START_PERMS}. You’ve kept every one you had, so ask your GM if that’s fine.` },
-    power: { b: "Pick a power", t: (x) => `The old archetypes are gone${x.say ? ` (you had ${esc(x.say)})` : ""}. There are four powers so far, and you can go without one.`, go: ["power", "See them", "", "more-powers"] },
+    power: { b: "Pick a power", t: (x) => `The old archetypes are gone${x.say ? ` (you had ${esc(x.say)})` : ""}. Four of the powers are settled and 17 more are on trial, and you can go without one.`, go: ["power", "See them", "", "more-powers"] },
     picks: { b: "Pick your first ability", t: "Your power came with you, and it plays a new way. Its abilities are yours to pick.", go: ["power", "Pick it"] },
     vice: { b: "Write a vice", t: "What you can’t leave alone. Lose something for it and you get Focus back.", go: ["me", "Write it", "drives-edit"] },
     drives: { b: "Write an aspiration and a vice", t: "What you’re after, and what you can’t leave alone. One gets you Resolve back and the other gets you Focus.", go: ["me", "Write them", "drives-edit"] },
@@ -287,6 +291,7 @@ export function makeSheet(d) {
   // the roll, so here they only say so.
   function useRow(z, p, x) {
     const pre = { p: p.key, a: x.key };
+    const rule = R.powerOf(p.key);
     if (x.on || x.key === "deeper-sight" || x.key === "linked-fates" || x.key === "omen" || x.key === "dream-weaver") return "";
     if (x.steps || x.payIn === "steps") return `<p class="sh-hint">Spend it from the steps on a roll.</p>`;
     if (x.aura) return `<div class="sh-row">${btn("Spend your Aura", "aura-use", { k: x.key }, "", !z.play.aura || !z.play.pools.resolve)}</div>`;
@@ -294,6 +299,12 @@ export function makeSheet(d) {
     if (x.key === "reabsorb") return `<p class="sh-hint">${z.play.once.reabsorb ? "Used this scene." : "It’s on each trait you hold."}</p>`;
     if (x.host) return `<div class="sh-row">${btn(`Use it, ${x.host} summons`, "ability-host", pre, "", z.play.summons < x.host)}</div>`;
     if (x.once && z.play.once[x.once]) return '<p class="sh-hint">Used this scene.</p>';
+    if (rule.trial) {
+      if (x.hint) return `<p class="sh-hint">${esc(x.hint)}</p>`;
+      const gone = x.once && z.play.once[R.onceKey(x)];
+      const none = x.take && holding(z, p.key, x.take.k) < x.take.n;
+      return x.pay || x.per || x.take || x.once || x.free || x.gives ? `<div class="sh-row">${btn(gone ? `Used this ${x.once}` : "Use it", "ability", pre, "", Boolean(gone || none))}</div>` : "";
+    }
     if (x.key === "execute") return `<p class="sh-hint">It’s waiting for you once a hit lands.</p><div class="sh-row">${btn("Go for a hit", "roll-with", pre)}</div>`;
     const plug = plugOf(p.key);
     if (plug.onRoll?.includes(x.key) || plug.onStop?.includes(x.key)) return `<div class="sh-row">${btn("Use it on a roll", "roll-with", pre)}${x.key === "ground-slam" ? "" : btn("Just do it", "ability", pre)}</div>`;
@@ -301,9 +312,9 @@ export function makeSheet(d) {
     return "";
   }
   // Their abilities, a name and a price each till one's tapped.
-  const abilities = (z, p, rule, look = false) => p.picks.length ? `<div class="sh-abils">${p.picks.map((k) => rule.menu.find((m) => m.key === k)).map((x) => { const key = `ab-${p.key}-${x.key}`; return `<details id="sh-${key}" data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${named(z, x)}</b><small>${esc(costSay(z, x))}</small></summary><p>${esc(x.text)}</p>${look ? "" : `${useRow(z, p, x)}${underPick(z, p.key, x)}`}</details>`; }).join("")}</div>` : '<p class="sh-hint">Nothing picked yet.</p>';
+  const abilities = (z, p, rule, look = false) => p.picks.length ? `<div class="sh-abils">${p.picks.map((k) => rule.menu.find((m) => m.key === k)).map((x) => { const key = `ab-${p.key}-${x.key}`; return `<details id="sh-${key}" data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${named(z, x)}</b><small>${esc(costSay(z, x))}${x.out ? ", out of a fight" : ""}</small></summary><p>${inline(x.text)}</p>${look ? "" : `${useRow(z, p, x)}${underPick(z, p.key, x)}`}</details>`; }).join("")}</div>` : '<p class="sh-hint">Nothing picked yet.</p>';
   const NTH = { 1: "1st", 3: "3rd", 5: "5th", 7: "7th", 9: "9th" };
-  const unlockList = (z, p, rule) => `<ol class="sh-un">${rule.unlocks.map((u) => `<li data-at="${u.at}"${p.picks.length >= u.at ? "" : ' class="is-shut"'}><b>${esc(u.name)}</b>${p.picks.length >= u.at ? "" : ` <small>(with your ${NTH[u.at]} pick)</small>`}<br>${esc(u.text)}</li>`).join("")}</ol>`;
+  const unlockList = (z, p, rule) => `<ol class="sh-un">${rule.unlocks.map((u) => `<li data-at="${u.at}"${p.picks.length >= u.at ? "" : ' class="is-shut"'}><b>${esc(u.name)}</b>${p.picks.length >= u.at ? "" : ` <small>(with your ${NTH[u.at]} pick)</small>`}<br>${inline(u.text)}</li>`).join("")}</ol>`;
 
   // Each power's own tracker, where it's drawn in full. A new power's goes
   // here, and its line in the bar at the bottom in plugs.js.
@@ -345,18 +356,29 @@ export function makeSheet(d) {
     <div class="sh-row">${b.out ? btn("Send it back", "bound-out", { id: b.id }) : b.stored ? btn("Call it out, free", "bound-out", { id: b.id }) : btn(`Call it up, ${R.boundCost(b.ch)} summons`, "bound-out", { id: b.id }, "", z.play.summons < R.boundCost(b.ch) || b.ch > R.bestLevel(z))}
     ${R.hasPick(z, "summoner", "recall") && b.out && !z.play.bound.some((x) => x.stored) ? btn(`Recall it, ${b.ch} Focus`, "bound-store", { id: b.id }, "", !R.canPay(z, "focus", b.ch)) : ""}${btn("Change", "bind", { id: b.id })}</div></li>`;
 
+  // The ones there are to take: the settled ones, then the ones on trial by the
+  // pool they mostly run on, so it's easy to see what goes with what.
+  const RUNS = [["stamina", "Mostly Stamina"], ["focus", "Mostly Focus"], ["resolve", "Mostly Resolve"], ["", "All three pools"]];
+  function choose(list, about = () => "") {
+    const card = (r) => `<li><h3>${r.name}</h3><div><p>${esc(r.line)}</p>${r.trial ? tracks.how(r) : about(r)}</div>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`;
+    const group = (title, of) => (of.length ? `<h3 class="sh-kindof">${title}</h3><ul class="sh-made">${of.map(card).join("")}</ul>` : "");
+    const trial = list.filter((r) => r.trial);
+    return `${group(trial.length && trial.length < list.length ? "Settled" : "", list.filter((r) => !r.trial)).replace('<h3 class="sh-kindof"></h3>', "")}${trial.length ? `<div class="sh-warn sh-ontrial"><p><b>The rest are on trial.</b> You can play them, and their rules could still change.</p></div>${RUNS.map(([k, t]) => group(t, trial.filter((r) => (r.pool ?? "") === k))).join("")}` : ""}`;
+  }
+
   // One power at a time when they've got more than one, since mixing's the point.
   function powerPart(z) {
     const p = z.powers.find((x) => x.key === ui.power) ?? z.powers[0];
     const rest = R.POWERS.filter((r) => !z.powers.some((x) => x.key === r.key));
-    const pick = `<ul class="sh-made">${rest.map((r) => `<li><h3>${r.name}</h3><p>${esc(r.line)}</p>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key }, p ? "" : "primary")}</li>`).join("")}</ul>`;
+    const pick = choose(rest);
     if (!p) return part("power", "Powers", `<p class="sh-hint">You can go without one. If you take one, it comes with its own way to play.</p>${fold("more-powers", "See the powers", "", pick, false)}`, "picks");
     const rule = R.powerOf(p.key);
     const next = R.nextUnlock(z, p.key);
     const tabs = z.powers.length > 1 ? `<div class="sh-seg sh-pws" role="group" aria-label="Your powers">${z.powers.map((x) => `<button type="button" ${act("power-tab", { p: x.key })} aria-pressed="${x === p}">${R.powerOf(x.key).name}<small>${x.picks.length || "new"}</small></button>`).join("")}</div>` : "";
-    const auras = p.picks.length ? rule.aura.map((a) => { const key = `ab-${p.key}-aura`; return `<details data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${esc(a.name)}</b><small>your Aura</small></summary><p>${esc(a.text)}</p><div class="sh-row">${btn("Spend your Aura", "aura-use", { k: p.key }, "", !z.play.aura || !z.play.pools.resolve)}</div></details>`; }).join("") : "";
-    return `${tabs}<section class="sh-part" id="sh-power"><div class="sh-h"><div><h2>${rule.name}</h2>${tipOf("picks", `picks-${p.key}`)}</div>${btn(p.picks.length ? "Change your picks" : "Pick your first", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div>
-        ${p.picks.length ? TRACK[p.key]?.(z, p) ?? "" : `<p>${esc(rule.line)}</p><div class="sh-warn"><p>Pick your first ability and it unlocks <b>${esc(rule.unlocks[0].name.replace(/, on d4s$/, ""))}</b>.</p></div>`}
+    const auras = p.picks.length ? rule.aura.map((a) => { const key = `ab-${p.key}-aura`; return `<details data-open="${key}"${d.isOpen(key) ? " open" : ""}><summary><b>${esc(a.name)}</b><small>your Aura</small></summary><p>${inline(a.text)}</p><div class="sh-row">${btn("Spend your Aura", "aura-use", { k: p.key }, "", !z.play.aura || !z.play.pools.resolve)}</div></details>`; }).join("") : "";
+    return `${tabs}<section class="sh-part" id="sh-power"><div class="sh-h"><div><h2>${rule.name}${rule.trial ? ` <small class="sh-trial">On trial</small>` : ""}</h2>${tipOf("picks", `picks-${p.key}`)}</div>${btn(p.picks.length ? "Change your picks" : "Pick your first", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div>
+        ${p.picks.length ? TRACK[p.key]?.(z, p) ?? tracks.draw(z, p) : `<p>${esc(rule.line)}</p><div class="sh-warn"><p>Pick your first ability and it unlocks <b>${esc(rule.unlocks[0].name.replace(/, on d4s$/, ""))}</b>.${rule.start ? ` A good one to start with: ${esc(rule.start)}` : ""}</p></div>`}
+        ${tracks.how(rule)}
         ${abilities(z, p, rule).replace(/<\/div>$/, `${auras}</div>`)}
         ${fold(`un-${p.key}`, "Unlocks", next ? `next with your ${NTH[next.at]} pick` : "all of them", unlockList(z, p, rule), false)}</section>
         ${fold("more-powers", "Another power", "", `${rest.length ? pick : '<p class="sh-hint">You’ve got one of each.</p>'}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? `Tap again to take the ${rule.name.toLowerCase()} off` : `Take the ${rule.name.toLowerCase()} off`}</button></div>`, false)}`;
@@ -415,7 +437,7 @@ export function makeSheet(d) {
     const bodies = [
       () => `${aboutCard(ch, z)}<p class="sh-hint">Nobody hands you a set of powers. Write the idea and build it yourself. It saves as you go.</p>`,
       () => permsCard(z),
-      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${esc(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p><ul class="sh-made">${R.POWERS.map((r) => `<li><h3>${r.name}</h3><div><p>${esc(r.line)}</p>${fold(`about-${r.key}`, "What it does", "", `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p><p>Then you pick from ${r.menu.map((m) => esc(m.name)).join(", ")}.</p>`, false)}</div>${btn(`Take the ${r.name.toLowerCase()}`, "power-add", { p: r.key })}</li>`).join("")}</ul>`}`,
+      () => `${z.powers.length ? z.powers.map((p) => { const r = R.powerOf(p.key); return `<section class="sh-card"><div class="sh-h"><h2>${r.name}</h2>${btn(p.picks.length ? "Change your picks" : "Pick your first ability", "picks", { p: p.key }, p.picks.length ? "" : "primary")}</div><p>${esc(r.line)}</p>${p.picks.length ? `<ul class="sh-list">${R.unlocksIn(z, p.key).map((u) => `<li><div><b>${esc(u.name)}</b><small>${inline(u.text)}</small></div></li>`).join("")}</ul>` : ""}${abilities(z, p, r, true)}<div class="sh-row"><button type="button" class="sh-link" ${act("power-drop", { p: p.key })}>${ui.sure === `drop-${p.key}` ? "Tap again to take it off" : "Take it off"}</button></div></section>`; }).join("") : `<div class="sh-h"><div><h2>Pick a power</h2>${tipOf("picks")}</div></div><p>Each one plays its own way. Take one and you pick your first ability from it, and you can take it off again. Go without if none of them fits your concept.</p>${choose(R.POWERS, (r) => fold(`about-${r.key}`, "What it does", "", `<p><b>${esc(r.unlocks[0].name)}.</b> ${esc(r.unlocks[0].text)}</p><p>Then you pick from ${r.menu.filter((m) => !m.gone).map((m) => esc(m.name)).join(", ")}.</p>`, false))}`}`,
       () => drivesCard(z),
       () => `<div class="sh-h"><div><h2>Someone you’ve got history with</h2>${tipOf("bonds")}</div></div>${people(ch, z)}<section class="sh-card">${bondForm()}</section><div class="sh-h"><h2>What you carry</h2></div>${carry(z)}`,
     ];
@@ -439,15 +461,51 @@ export function makeSheet(d) {
   const platesFor = (z, g) => (!z.play.once[goneFor(g.k)] && g.n > 0 ? armoursOn(z, g.k) : []);
   const plateFor = (z, g) => platesFor(z, g).find((x) => x.key === g.armour) ?? null;
   const shieldFor = (z, g) => (g.k === "stamina" && !z.play.once.shield && g.n > 0 ? z.items[shieldAt(z)] ?? null : null);
-  const hitLeft = (z, g) => g.shield && shieldFor(z, g) ? 0 : Math.max(0, g.n - (g.soak ?? 0) - (plateFor(z, g)?.armour ?? 0));
+  // An open scar makes every hit worse, unless this is their share of one.
+  const worse = (z, g) => (g.n && !g.share ? hurtMore(z) : 0);
+  const hitLeft = (z, g) => g.shield && shieldFor(z, g) ? 0 : Math.max(0, g.n + worse(z, g) - (g.soak ?? 0) - (plateFor(z, g)?.armour ?? 0));
+  // A circle splits a blow as it lands: everyone takes 1 before anyone takes 2,
+  // and a foe in it takes 1, once a round.
+  function shareOut(z, g) {
+    const all = z.own?.mender?.circle ?? [];
+    if (!all.length || !z.play.pools.resolve || !(g.whole ?? g.n)) return "";
+    const n = (g.whole ?? g.n) + (g.share ? 0 : worse(z, g));
+    const foe = all.some((m) => m.foe && !m.took) ? 1 : 0;
+    const rest = Math.max(0, n - foe);
+    const us = 1 + all.filter((m) => !m.foe).length;
+    const shares = [...new Set([Math.floor(rest / us), Math.ceil(rest / us)])];
+    return `<div class="sh-do"><h3>Share it round the circle</h3><p class="sh-hint">${n} between ${us === 1 ? "you" : `the ${us} of you`}${foe ? " and the foe you’ve linked, which takes 1" : ""}. You say who takes what, and everyone takes 1 before anyone takes 2.</p><div class="sh-row">${shares.map((x) => `<button type="button" class="button" ${act("hit-share", { n: x, all: n })} aria-pressed="${g.share === true && g.n === x}">I take ${x}</button>`).join("")}</div></div>`;
+  }
   const DLG = {
+    // Burning a piece of their soul, on a roll that's landed.
+    burn(g, z) {
+      const s = z.own?.scarred;
+      const ways = s ? burns(z) : [];
+      if (!ways.length) return head("Nothing left to burn");
+      const way = ways.includes(g.way) ? g.way : ways[0];
+      const pools = burnFrom(z, R.poolMax);
+      const pool = pools.includes(g.pool) ? g.pool : pools[0];
+      const places = way === "new" ? PLACES.filter((p) => !s.scars.includes(p)) : s.scars;
+      const place = places.includes(g.place) ? g.place : places[0];
+      const lines = z.bonds.flatMap((b) => b.yours.map((t, i) => ({ v: `${b.id}|${i}`, t: `${b.who}: ${t}` })));
+      const line = lines.find((l) => l.v === g.line)?.v ?? lines[0]?.v;
+      Object.assign(g, { way, pool, place, line });
+      const NAME = { new: "A new scar", old: "An old scar again", bond: "Burn a bond" };
+      const seg = (k, all, now, label) => `<div class="sh-chips" role="group" aria-label="${label}">${all.map(([v, t]) => `<button type="button" ${act("burn-set", { k, v })} aria-pressed="${v === now}">${esc(t)}</button>`).join("")}</div>`;
+      return `${head("Burn a piece of your soul")}<div class="dlg-body"><p>The die becomes a 20, with ${nums("scarred").steps} more steps on it. If it’s a blow, those do 1 damage each.</p>
+        ${ways.length > 1 ? seg("way", ways.map((w) => [w, NAME[w]]), way, "How") : ""}
+        ${way === "new" ? (pool ? `<h3>Which pool’s maximum goes down by 1, for good?</h3>${seg("pool", pools.map((k) => [k, `${R.POOLS[k].name}, ${R.poolMax(z, k)}`]), pool, "Which pool")}` : "<p>None of your pools can go any lower.</p>") : ""}
+        ${way === "bond" ? `<h3>Which line are you crossing out?</h3><p class="sh-hint">You’ll remember it and feel nothing, and they can tell.</p>${seg("line", lines.map((l) => [l.v, l.t]), line, "Which line")}` : ""}
+        <h3>${way === "new" ? "Where’s the new scar? It opens straight away" : "Which scar opens?"}</h3>${seg("place", places.map((p) => [p, cap(p)]), place, "Where")}</div>
+        ${foot(btn("Burn it", "burn-go", {}, "primary", way === "new" && !pool))}`;
+    },
     pool(g, z) {
       const k = g.k;
       const p = R.POOLS[k];
       const max = R.poolMax(z, k);
       const more = Object.entries(R.RECOVER).find(([, r]) => r.pool === k);
       return `${head(p.name, tipOf(k, `dlg-${k}`))}<div class="dlg-body"><div class="sh-line"><div>What you’ve got, of ${max}</div>${step(z.play.pools[k], "pool-by", { k }, { hi: max, name: p.name })}</div>
-        <p class="sh-hint">${R.poolParts(z, k).map(([a, n]) => `${a}: ${n}`).join(" · ")}</p>
+        <p class="sh-hint">${R.poolParts(z, k).map(([a, n]) => `${a}: ${n < 0 ? `−${-n}` : n}`).join(" · ")}</p>
         <p>What hits it: ${esc(p.hits)}. On 0: ${esc(p.zero.charAt(0).toLowerCase() + p.zero.slice(1))} With all three on 0, you’re out of the scene.</p><p class="sh-hint">${esc(more[1].text)}</p>
         <div class="sh-row is-even">${btn("Take a hit", "hit", { k }, "primary")}${btn(z.play.once[more[0]] ? `${more[1].name} (done)` : more[1].name, "recover", { k: more[0], dlg: 1 }, "", !backFor(z, more[0]) || (more[0] === "vice" && !z.vice) || (more[0] === "chase" && !z.aspiration))}${btn("Rest", "rest")}</div></div>`;
     },
@@ -463,6 +521,7 @@ export function makeSheet(d) {
       const shrug = k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off") && n > 0;
       return `${head("Take a hit", tipOf("hit"))}<div class="dlg-body"><div class="sh-line"><div>How much</div>${step(g.n, "hit-n", {}, { hi: 60, name: "Damage" })}${btn("5 more", "hit-n", { by: 5 }, "", g.n > 55)}</div>
         <div class="sh-seg" role="group" aria-label="Which pool">${R.POOL_KEYS.map((x) => `<button type="button" ${act("hit-k", { k: x })} aria-pressed="${x === k}">${R.POOLS[x].name}</button>`).join("")}</div>
+        ${worse(z, g) ? `<p class="sh-hint">Your open scars make it ${worse(z, g)} more.</p>` : ""}${shareOut(z, g)}
         <p class="sh-hint sh-row">${cap(R.POOLS[k].hits)}. The threat picks the pool, so ask your GM if you’re not sure.</p>
         ${k === "stamina" && z.play.rage ? '<p class="sh-hint">You’re in a Rage, so it comes off your Fury first.</p>' : ""}${spill}
         ${traits.length ? `<div class="sh-do"><h3>Lose a trait instead</h3><ul class="sh-list">${traits.map((t) => `<li><div>${esc(t.t)}<small>Ignores ${R.soakOf(z, t)}</small></div><button type="button" class="button" ${act("hit-soak", { id: t.id })} aria-pressed="${g.lose === t.id}">${g.lose === t.id ? "Losing it" : "Lose it"}</button></li>`).join("")}</ul></div>` : ""}
@@ -549,11 +608,18 @@ export function makeSheet(d) {
       const p = R.powerIn(z, g.p);
       const rule = R.powerOf(g.p);
       const next = R.nextUnlock(z, g.p);
-      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "A new character gets one. The rest come with growth points."} ${esc(rule.perPick)}${p?.picks.length && next ? ` With your ${NTH[next.at]}: ${esc(next.name.charAt(0).toLowerCase() + next.name.slice(1))}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}${rule.terms ? `<p class="sh-hint">${esc(rule.terms)}</p>` : ""}<ul class="sh-list">${rule.menu.filter((x) => !x.gone || p?.picks.includes(x.key)).map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}</span><p>${esc(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : `Pick it${R.isFull(z, x.skill) ? "" : `, ${R.SKILLS[x.skill].name} goes to ${Math.min(R.MAX_LEVEL, R.levelIn(z, x.skill) + 1)}`}`}</button>${on ? underPick(z, g.p, x) : ""}</li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
+      return `${head(`${rule.name} picks`, tipOf("picks", "picks-d"))}<div class="dlg-body"><p class="sh-hint">${p?.picks.length ? `${plural(p.picks.length, "pick")} so far.` : "A new character gets one. The rest come with growth points."} ${esc(rule.perPick)}${p?.picks.length && next ? ` With your ${NTH[next.at]}: ${esc(next.name.charAt(0).toLowerCase() + next.name.slice(1))}.` : ""}</p>${p?.picks.length ? `<p><b>Unlocked:</b> ${R.unlocksIn(z, g.p).map((u) => esc(u.name)).join(", ")}.</p>` : ""}${rule.terms ? `<p class="sh-hint">${esc(rule.terms)}</p>` : ""}${!p?.picks.length && rule.start ? `<p class="sh-hint"><b>A good one to start with:</b> ${esc(rule.start)}</p>` : ""}${rule.menuIntro ? `<p class="sh-hint">${esc(rule.menuIntro)}</p>` : ""}<ul class="sh-list">${rule.menu.filter((x) => !x.gone || p?.picks.includes(x.key)).map((x) => { const on = p?.picks.includes(x.key); return `<li class="sh-abil"><h3>${esc(x.name)}</h3><span class="sh-cost">${esc(x.cost)}${x.out ? ", out of a fight" : ""}</span><p>${inline(x.text)}</p><button type="button" class="button" ${act("pick", { p: g.p, a: x.key })} aria-pressed="${on}">${on ? "Picked, tap to take it off" : `Pick it${R.isFull(z, x.skill) ? "" : `, ${R.SKILLS[x.skill].name} goes to ${Math.min(R.MAX_LEVEL, R.levelIn(z, x.skill) + 1)}`}`}</button>${on ? underPick(z, g.p, x) : ""}</li>`; }).join("")}</ul></div>${foot(btn("Done", "close", {}, "primary"))}`;
     },
     ability(g, z) {
       const rule = R.powerOf(g.p);
       const x = rule.menu.find((m) => m.key === g.a);
+      if (rule.trial) {
+        const { pool, n, take } = priceOf(x, g.n);
+        const got = !take || holding(z, g.p, take.k) >= take.n;
+        const ways = pool === "any" ? R.POOL_KEYS.map((k) => [k, `${n} ${R.POOLS[k].name}`, z.play.pools[k] >= n]) : pool ? R.POOL_KEYS.map((k) => [k, k === pool ? `${n} ${R.POOLS[k].name}` : `${n * 2} ${R.POOLS[k].name}`, R.canPay(z, pool, n, k)]).sort((a, b) => (b[0] === pool) - (a[0] === pool)) : x.gives ? R.POOL_KEYS.map((k) => [k, `${x.gives} ${R.POOLS[k].name} back`, true]) : [["", "Use it", true]];
+        const KEPT = { pile: ["die from your pile", "dice from your pile"], moments: ["moment", "moments"], beats: ["beat", "beats"] };
+        return `${head(named(z, x))}<div class="dlg-body"><p>${inline(x.text)}</p>${x.per ? `<div class="sh-line"><div>${x.ask}</div>${step(g.n, "ability-n", {}, { lo: 1, hi: 20, name: x.ask })}</div>` : ""}${take ? `<p class="${got ? "sh-hint" : "sh-warn"}">It takes ${plural(take.n, ...KEPT[take.k])}. You’ve got ${holding(z, g.p, take.k)}.</p>` : ""}${pool || x.gives ? `<h3 class="sh-row">${x.gives ? "Which pool?" : `Pay with ${pool === "any" ? "" : tipOf("will")}`}</h3>` : ""}<div class="sh-row is-even">${ways.map(([k, label, ok], i) => btn(label, "ability-go", { w: k }, i === 0 ? "primary" : "", !ok || !got)).join("")}</div></div>`;
+      }
       const n = x.per ? g.n : Object.values(x.pay)[0];
       const pool = x.per ? x.payIn : Object.keys(x.pay)[0];
       const either = pool === "either";
@@ -638,6 +704,11 @@ export function makeSheet(d) {
       return `<form class="sh-form" data-form="item-edit">${head(esc(x.t))}<div class="dlg-body">${gear ? `<div class="sh-do is-first"><h3>What it does ${tipOf("gear", "gear-i")}</h3>${gearTags(gear) ? `<p class="sh-hint">${gearTags(gear)}.</p>` : ""}<p>${esc(gear.does)}</p>${gear.armour && z.play.once[goneFor(gear.pool ?? "stamina")] ? `<p class="sh-hint">${gear.many ? "They’ve" : "It’s"} taken one this scene.</p>` : ""}${gear.buys.length ? `<h3>What your steps buy with it</h3>${gearBuys(gear.buys)}` : ""}${gear.stops ? `<h3>What your steps buy when you stop a blow</h3>${gearBuys(gear.stops)}` : ""}</div>` : ""}${gear && !gear.as ? "" : buys}<label class="sh-f">What it is<input name="t" maxlength="120" required autocomplete="off" value="${esc(x.t)}"></label><label class="sh-f">What it counts as <small>it decides what it does, and what your steps can buy</small><select name="w"><option value="">${byName ? `Going by its name, ${esc(byName.name.toLowerCase())}` : "Nothing special"}</option><option value="none"${x.w === "none" ? " selected" : ""}>Nothing special</option><optgroup label="Weapons">${WEAPONS.filter((w) => !gearNamed(w.key)).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>${GEAR_GROUPS.map((q) => `<optgroup label="${esc(q.name)}">${TAKEABLE.filter((w) => w.in === q.key).map((w) => `<option value="${w.key}"${x.w === w.key ? " selected" : ""}>${esc(w.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="sh-f">Anything else about it <small>who gave it to you, or what’s different about yours</small><textarea name="note" maxlength="600" rows="4">${esc(x.note)}</textarea></label></div>${foot(`<button class="button primary">Save</button>${gear?.once && !x.broken ? btn("I’ve used it", "item-used") : btn(x.broken ? "It’s mended" : "It’s broken", "item-broken")}${btn("Get rid of it", "item-off")}`)}</form>`;
     },
   };
+  // What one of the powers on trial costs: a pool, and anything it's keeping.
+  const priceOf = (x, n) => {
+    const [pool, each] = x.per && x.payIn ? [x.payIn, n] : Object.entries(x.pay ?? {})[0] ?? ["", 0];
+    return { pool, n: each, take: x.take ? { k: x.take.k, n: x.take.n * (x.per && !x.payIn ? n : 1) } : null };
+  };
   const spillTo = (z, k) => R.POOL_KEYS.filter((x) => x !== k).sort((a, b) => z.play.pools[b] - z.play.pools[a])[0];
   const dialog = (g, ch, z) => DLG[g.kind]?.(g, z, ch) ?? "";
 
@@ -673,10 +744,11 @@ export function makeSheet(d) {
       const held = shield && !z.play.once.shield ? z.items[shieldAt(z)] : null;
       if (held) { held.broken = true; z.play.once.shield = true; }
       const got = R.hurt(z, k, n, { then: then ?? spillTo(z, k) });
+      const went = knocked(z, got.fury + got.stamina + got.focus + got.resolve);
       const lost = [lostSay(got), gone ? bare(gone.t) : ""].filter(Boolean).join(" and ");
       if (!roll.took(z, held ? "a shield" : lost) && (lost || plate || held)) R.tell(z, held ? "My shield takes all of it, and that’s the end of my shield." : plate ? `My ${plate.name.toLowerCase()} ${plate.many ? "take" : "takes"} the worst of it.` : "I take a hit.", { n: `Lost ${lost || "nothing"}` });
       if (got.out) R.tell(z, "That puts me out of the scene.");
-      return `${held ? "Your shield’s broken. " : ""}${plate ? `Your ${plate.name.toLowerCase()} ${plate.many ? "have" : "has"} done ${plate.many ? "their" : "its"} bit for the scene. ` : ""}${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}`;
+      return `${held ? "Your shield’s broken. " : ""}${plate ? `Your ${plate.name.toLowerCase()} ${plate.many ? "have" : "has"} done ${plate.many ? "their" : "its"} bit for the scene. ` : ""}${lost ? `That’s ${lost} gone.` : "Nothing lost."}${got.out ? " All three are on 0, so you’re out of the scene." : ""}${went.length ? ` ${went.join(" ")}` : ""}`;
     });
   }
 
@@ -762,14 +834,38 @@ export function makeSheet(d) {
       const armour = el.dataset.armour ?? "";
       if (el.dataset.shield) return takeHit({ k, n: 0, shield: true });
       const spare = z.play.pools[k] + (k === "stamina" && z.play.rage ? z.play.fury : 0);
-      const choice = n > spare || (z.play.traits.length && R.picksIn(z, "shifter")) || (k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off"));
+      const choice = n > spare || (z.own?.mender?.circle.length && z.play.pools.resolve) || (z.play.traits.length && R.picksIn(z, "shifter")) || (k === "stamina" && R.hasPick(z, "berserker", "shrug-it-off"));
       // With armour on, n's what's left once it's taken its bit.
       if (choice) return open({ kind: "hit", n: Number(el.dataset.all) || n, k, armour });
       takeHit({ k, n, armour });
     },
     hit: (el) => open({ kind: "hit", n: Number(el.dataset.n) || 1, k: el.dataset.k || "stamina" }),
-    "hit-n": (el) => { G().n = Math.max(0, G().n + by(el)); d.draw(); },
+    "hit-n": (el) => { Object.assign(G(), { share: false, whole: null }); G().n = Math.max(0, G().n + by(el)); d.draw(); },
     "hit-k": (el) => { Object.assign(G(), { k: el.dataset.k, then: null, armour: "", shield: false }); d.draw(); },
+    "hit-share": (el) => { Object.assign(G(), { whole: Number(el.dataset.all), n: Number(el.dataset.n), share: true, armour: "", shield: false }); d.draw(); },
+    "burn-open": () => open({ kind: "burn" }),
+    "burn-set": (el) => { G()[el.dataset.k] = el.dataset.v; d.draw(); },
+    "burn-go"() {
+      const g = G();
+      roll.burn((z) => {
+        const s = z.own.scarred;
+        if (!burns(z).includes(g.way) || (g.way === "new" && R.poolMax(z, g.pool) <= nums("scarred").floor)) return false;
+        z.play.once.burn = true;
+        if (g.way === "new") { s.burnt[g.pool] += 1; s.scars = [...s.scars, g.place]; }
+        if (g.way === "old") z.play.once["burn-again"] = true;
+        if (g.way === "bond") { z.play.once["burn-a-bond"] = true; const [id, i] = g.line.split("|"); z.bonds.find((b) => b.id === id)?.yours.splice(Number(i), 1); }
+        s.open = [...new Set([...s.open, g.place])];
+        return true;
+      }, nums("scarred").steps);
+      d.close();
+    },
+    // Everything on a power that's on trial: a button of its own, or a roll it
+    // starts (tracks.js).
+    own(el) {
+      const { p, do: what } = el.dataset;
+      if (["finish", "tell", "study", "deal", "ask", "clash", "hit"].includes(what) || (p === "scribe" && what === "roll")) return roll.withPower(p);
+      landed(tracks.run(p, what, el));
+    },
     "hit-then": (el) => { G().then = el.dataset.k; d.draw(); },
     "hit-armour": (el) => { Object.assign(G(), { armour: G().armour === el.dataset.k ? "" : el.dataset.k, shield: false }); d.draw(); },
     "hit-shield": () => { Object.assign(G(), { shield: !G().shield, armour: "", lose: null, soak: 0 }); d.draw(); },
@@ -813,6 +909,7 @@ export function makeSheet(d) {
         if (k === "berserker") { z.play.fury = R.poolMax(z, "stamina"); if (R.unlocked(z, "berserker", 3)) z.play.rage = true; return `Your Fury’s full, on ${z.play.fury}.`; }
         if (k === "shifter") { z.play.copy = R.makeCopy(z); return "Your copy’s out. Its pools are with your power."; }
         if (k === "oracle") { const ok = R.rewind(z); return ok ? "Rewound. Your pools are back where they were when the scene started." : "Rewound. Put your pools back to where they were when the scene started."; }
+        if (tracks.AURA[k] && z.own[k]) return tracks.AURA[k](z);
         return `${x.name}. That’s your Aura spent.`;
       });
       if (G()) d.close();
@@ -912,6 +1009,21 @@ export function makeSheet(d) {
     "ability-go"(el) {
       const g = G();
       const x = R.powerOf(g.p).menu.find((m) => m.key === g.a);
+      if (R.powerOf(g.p).trial) {
+        const { pool, n, take } = priceOf(x, g.n);
+        const { w } = el.dataset;
+        change(`using ${x.name}`, (z) => {
+          if (take && holding(z, g.p, take.k) < take.n) return "";
+          if (pool && !(pool === "any" ? R.pay(z, w, n) : R.pay(z, pool, n, w))) return "";
+          if (take) takeOwn(z, g.p, take.k, take.n);
+          if (x.once) z.play.once[R.onceKey(x)] = true;
+          if (x.gives) R.heal(z, w, x.gives);
+          if (x.holds) z.own.scribe.lines.push({ on: "", when: x.holds[0], then: x.holds[1], n });
+          tellUse(z, x);
+          return tracks.USED[x.key]?.(z) || `You’ve used ${z.names[x.key] || x.name}.`;
+        });
+        return d.close();
+      }
       const n = x.per ? g.n : Object.values(x.pay)[0];
       const pool = x.per ? x.payIn : Object.keys(x.pay)[0];
       change(`using ${x.name}`, (z) => {
@@ -1107,6 +1219,7 @@ export function makeSheet(d) {
       });
       d.close();
     },
+    own(f, el) { landed(tracks.run(el.dataset.p, el.dataset.do, el, f)); },
     tell(f) {
       const t = R.text(f.get("t"), 400);
       if (t) change("adding to your story", (z) => { R.tell(z, t).own = true; }, { say: false });
@@ -1164,6 +1277,7 @@ export function makeSheet(d) {
   };
   // A field that saves as it's written, with nothing drawn over the words.
   const FIELD = {
+    mine: (z, v, el) => tracks.set(z, v, el.dataset),
     concept: (z, v) => { z.concept = R.text(v); },
     about: (z, v) => { z.about = R.text(v, 300); },
     aspiration: (z, v) => { z.aspiration = R.text(v, 300); if (z.aspiration && z.vice) done(z, "drives"); },
@@ -1178,6 +1292,8 @@ export function makeSheet(d) {
     linked: (z, v, el) => { const l = [0, 1, 2].map((i) => z.play.linked[i] ?? ""); l[Number(el.dataset.i)] = R.text(v, 60); z.play.linked = l; },
   };
 
+  // Something a power on trial does that takes something off them as well.
+  const landed = (out) => { if (out?.hit) open({ kind: "hit", n: out.hit, k: "stamina" }); };
   // An ability in the story: what it looked like, with its name underneath.
   const tellUse = (z, x, by = "") => { const name = z.names[x.key] || x.name; R.tell(z, x.did ?? (by ? `I spend my Aura on ${name}.` : `I use ${name}.`), x.did ? { n: by ? `Aura, ${name}` : name } : {}); };
   // Everything typed into the boxes on this screen and not added yet.

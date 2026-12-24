@@ -327,14 +327,44 @@ function textOf(node) {
   return (node.children || []).map(textOf).join("");
 }
 
-// The powers' own words, from src/sheet/powers.js, drawn as lists.
+// The powers' own words, from src/sheet/powers.js, drawn as lists. A power on
+// trial has its whole page drawn from its file ({{page shade}}), headings and
+// all, so changing one is changing src/sheet/powers/shade.js and nothing else.
+const settled = POWERS.filter((p) => !p.trial);
+const RUNS = [["stamina", "Mostly Stamina"], ["focus", "Mostly Focus"], ["resolve", "Mostly Resolve"], ["", "All three pools"]];
+// A rule it leans on, linked the first time it's named.
+const LEAN = [["(Hitting an area)", "([Hitting an area](#s-area))"], ["(see Hitting an area)", "(see [Hitting an area](#s-area))"], ["as Hitting an area", "as [Hitting an area](#s-area)"], ["Teeth and claws list", "[Teeth and claws list](#w-claws)"]];
+const lean = (s) => LEAN.reduce((t, [a, b]) => t.replace(a, b), s);
+const menuLine = (a) => `- **${a.name}** (${a.cost}): ${a.text}`;
+function powerPage(p) {
+  const id = (k) => `{#s-${p.key}-${k}}`;
+  const aura = p.aura[0];
+  return lean([
+    p.line,
+    p.abnu,
+    `- **Runs on:** ${p.runs}.\n- **You keep track of:** ${p.tracks[0].toLowerCase()}${p.tracks.slice(1)}.\n- **A good one to start with:** ${p.start}`,
+    ":::trial\nEverything on this page. The rules it shares with the other new ones are in [Rules the New Powers Share](#shared-powers).\n:::",
+    `## ${p.coreName} ${id("core")}`, p.core,
+    `:::example\n${p.example}\n:::`,
+    `## Outside a fight ${id("outside")}`, p.outside,
+    `## Your Aura: ${aura.name[0].toLowerCase()}${aura.name.slice(1)} ${id("aura")}`, aura.text,
+    `**Or [break the limit](#s-limit):** ${p.limit}`,
+    `## Picks and unlocks ${id("unlocks")}`, p.perPick, DRAW.unlocks(p.key),
+    `## The menu ${id("menu")}`, p.menuIntro,
+    p.menu.filter((a) => !a.out).map(menuLine).join("\n"),
+    "Mostly for outside a fight:",
+    p.menu.filter((a) => a.out).map(menuLine).join("\n"),
+  ].filter(Boolean).join("\n\n"));
+}
 const ORD = { 1: "1st", 3: "3rd", 5: "5th", 7: "7th", 9: "9th" };
 const DRAW = {
   menu: (key) => powerOf(key)?.menu.filter((a) => !a.gone).map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
   unlocks: (key) => powerOf(key)?.unlocks.map((u) => `- **${ORD[u.at]} pick, ${u.name}:** ${u.text}`).join("\n"),
-  powers: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.line}`).join("\n"),
+  page: (key) => { const p = powerOf(key); return p?.trial && powerPage(p); },
+  powers: () => settled.map((p) => `- **[${p.name}](#${p.key}):** ${p.line}`).join("\n"),
   universal: () => UNIVERSAL.map((a) => `- **${a.name}** (${a.cost}): ${a.text}`).join("\n"),
-  limits: () => POWERS.map((p) => `- **[${p.name}](#${p.key}):** ${p.limit}`).join("\n"),
+  trials: () => RUNS.map(([k, t]) => `**${t}**\n\n${POWERS.filter((p) => p.trial && (p.pool ?? "") === k).map((p) => `- **[${p.name}](#${p.key}):** ${p.line}`).join("\n")}`).join("\n\n"),
+  limits: () => settled.map((p) => `- **[${p.name}](#${p.key}):** ${p.limit}`).join("\n"),
   weapon: (key) => { const w = weaponOf(key); return w && `### ${w.name} {#w-${key}}\n\n${w.where}\n\n${w.buys.map(([name, steps, , most, say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}${most > 1 ? `, up to ${most} times` : ""}): ${say[0].toUpperCase()}${say.slice(1)}`).join("\n")}`; },
   gear: (group) => GEAR.filter((g) => g.in === group).map((g) => {
     const list = (l) => l.map(([name, steps, ...say]) => `- **${name}** (${steps} step${steps === 1 ? "" : "s"}): ${say.at(-1)[0].toUpperCase()}${say.at(-1).slice(1)}`).join("\n");

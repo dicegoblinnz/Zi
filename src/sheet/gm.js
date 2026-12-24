@@ -3,7 +3,9 @@
 // the same pieces as the player's own sheet, from what their phone last sent
 // to their account.
 import { powerLine } from "./move.js";
+import { written } from "./own.js";
 import { picOf } from "./pics.js";
+import { plugsIn } from "./plugs.js";
 import * as R from "./rules.js";
 
 const whenOf = (at) => {
@@ -15,6 +17,7 @@ const whenOf = (at) => {
 };
 
 export function makeLook({ esc, sheet }) {
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
   // What a power's got going right now: a host, Fury, traits.
   function going(z) {
@@ -24,6 +27,7 @@ export function makeLook({ esc, sheet }) {
       ...p.bound.filter((b) => b.out).map((b) => `${b.name}, ${b.hits}/${b.max} hits`),
       p.fury ? `Fury ${p.fury}` : "", p.rage ? "in a Rage" : "",
       ...p.traits.map((t) => t.t), p.copy ? "their copy’s out" : "",
+      ...plugsIn(z).filter(([q]) => R.powerOf(q.key).trial).map(([, plug]) => cap(plug.strip?.(z) ?? "")),
     ].filter(Boolean);
   }
   // Each pool, their Aura and anything they've got going, in a line.
@@ -41,7 +45,7 @@ export function makeLook({ esc, sheet }) {
     const part = (title, body) => (body ? `<section class="sh-part"><h2>${title}</h2>${body}</section>` : "");
     const powers = z.powers.map((p) => {
       const rule = R.powerOf(p.key);
-      return part(rule.name, `<p class="sh-hint">${plural(p.picks.length, "pick")}${p.key === "oracle" && p.number ? `, and their number’s ${p.number}` : ""}.</p>${sheet.abilities(z, p, rule, true)}`);
+      return part(rule.name, `<p class="sh-hint">${plural(p.picks.length, "pick")}${p.key === "oracle" && p.number ? `, and their number’s ${p.number}` : ""}.</p>${written(z, p.key).map(([t, rows]) => `<h3>${esc(t)}</h3><ul class="sh-list">${rows.map((x) => `<li><div>${esc(x)}</div></li>`).join("")}</ul>`).join("")}${sheet.abilities(z, p, rule, true)}`);
     }).join("");
     const last = z.story.some((x) => !x.k) ? sheet.storyList({ ...z, story: z.story.slice(-8) }, true) : z.play.log.length ? `<ul class="sh-list">${z.play.log.slice(0, 5).map((x) => `<li><div>${esc(x.t)}</div></li>`).join("")}</ul>` : "";
     return `<div class="sheet">${sheet.top(ch, z, { tools, back, look: true })}<div class="sh-view is-look">

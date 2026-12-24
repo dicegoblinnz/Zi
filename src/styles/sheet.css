@@ -629,3 +629,38 @@ div.sh-drive { cursor: default; }
 .sh-price { flex: none; color: var(--muted); font: 600 0.92rem/1.3 var(--body); }
 .sh-do.is-first { margin-top: 0; }
 .sh-seg.is-book { margin: 0 0 0.9rem; }
+
+/* The powers on trial: what each one's keeping, and picking one */
+.sheet .sh-trial { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.55rem; border: 1px solid var(--gold-ink); border-radius: 99px; color: var(--gold-ink); font: 600 0.85rem/1.5 var(--body); vertical-align: middle; letter-spacing: 0; }
+.sheet .sh-kindof { margin: 1.4rem 0 0; font: 700 1.15rem/1.3 var(--display); }
+.sheet .sh-warn.sh-ontrial { margin: 1.4rem 0 0; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.35rem 0 0.6rem; }
+.sh-chips button { min-height: 44px; padding: 0.3rem 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+.sh-chips button small { display: block; color: inherit; font-weight: 500; font-size: 0.9rem; }
+.sh-chips button[aria-pressed="true"], .sh-list .button[aria-pressed="true"], .sh-abil .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sh-chips button:disabled { opacity: 0.5; cursor: default; }
+.sh-list > li > .sh-row { flex: 0 1 auto; justify-content: flex-end; margin: 0; }
+.sheet .button.is-quiet { background: none; border-color: transparent; color: var(--muted); }
+.sh-pile { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.7rem 0 0.4rem; }
+.sh-pile > * { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--surface); border: 1.5px solid var(--muted); border-radius: 9px; color: var(--ink); font: 700 1.25rem/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; }
+.sh-pile button { cursor: pointer; }
+.sh-pile button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sh-pile .is-steady { border-color: var(--gold-ink); border-width: 2.5px; }
+.sh-pile .is-six { background: var(--button); color: var(--on-gold); }
+.sh-verses { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 0.6rem 0; padding: 0 0 0 1.2rem; }
+.sh-verses li[aria-current] { color: var(--ink); font-weight: 700; }
+.sh-verses li { color: var(--muted); }
+.sh-song .big { font-size: 1.5rem; }
+.sh-song small { display: block; margin-top: 0.2rem; color: var(--muted); font: 400 0.97rem/1.4 var(--body); }
+.sh-form2 { margin: 0.9rem 0 0; padding: 0.9rem; background: var(--panel); border-radius: 10px; }
+.sh-form2 h3 { margin: 0 0 0.3rem; }
+.sh-tick { display: flex; align-items: center; gap: 0.6rem; min-height: 40px; }
+.sh-tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+.sh-add .is-num { flex: 0 0 6.5rem; }
+.sh-add select { flex: 1 1 8rem; min-height: 46px; }
+.sh-core { padding: 0.2rem 0 0.4rem; }
+.sh-core > * { margin: 0 0 0.6rem; }
+.sh-core h4 { margin: 0.9rem 0 0.2rem; font: 700 1rem/1.3 var(--display); }
+.sh-core ul { padding-left: 1.1rem; }
+.sh-core table { width: 100%; border-collapse: collapse; }
+.sh-core :is(th, td) { padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

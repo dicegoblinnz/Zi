@@ -7,7 +7,8 @@
 // A character's new sheet is kept as `z` on the saved character, beside the
 // old rules' build and state, which nothing here ever touches (move.js).
 import { gearOf } from "./gear.js";
-import { powerOf } from "./powers.js";
+import { normalOwn, ownBack, ownPool } from "./own.js";
+import { POWERS, powerOf } from "./powers.js";
 
 export { AURA_USES, PICKS_AT, POWERS, UNIVERSAL, powerOf } from "./powers.js";
 
@@ -82,6 +83,8 @@ export function normal(raw = {}) {
   const z = {
     v: 1,
     core: 2,
+    // How many powers the page that saved this knew about (keepPowers).
+    knows: POWERS.length,
     concept: text(r.concept),
     about: text(r.about, 300),
     // Growth points they haven't spent.
@@ -117,6 +120,7 @@ export function normal(raw = {}) {
   }
   for (const [k, v] of Object.entries(obj(r.names))) if (/^[a-z-]{1,40}$/.test(k) && text(v, 60)) z.names[k] = text(v, 60);
   if (r.moved && typeof r.moved === "object") z.moved = { sig: text(r.moved.sig, 20), from: text(r.moved.from, 20), ...(r.moved.placed === 2 ? { placed: 2 } : {}), todo: list(r.moved.todo).map((t) => ({ k: text(t?.k, 20), ...(t?.say ? { say: text(t.say, 400) } : {}) })).filter((t) => t.k) };
+  z.own = normalOwn(z.powers, r.own);
   z.play = normalPlay(z, r.play);
   if (r.v && r.core !== 2) newCore(z, r);
   return z;
@@ -164,6 +168,23 @@ export function keepCore(mine, late) {
   };
 }
 
+// The same, for a page from before the powers on trial. It doesn't know them,
+// so what it sends has lost any power it hadn't heard of, and everything they
+// keep for themselves.
+export function keepPowers(mine, late) {
+  const lost = list(mine.powers).filter((p) => powerOf(p?.key)?.trial && !list(late.powers).some((x) => x?.key === p.key));
+  return { ...late, knows: mine.knows, own: obj(mine.own), powers: [...list(late.powers), ...lost] };
+}
+
+// Moves that only work once a scene or once a session. A few come with an
+// unlock and aren't on a menu.
+export const onceKey = (x) => (["scene", "session"].includes(x.once) ? x.key : x.once);
+export const ONCE = {
+  scene: ["burn", "ride-it", "beast-up", "still-there", "whole-crew", "the-law", "big-thing", "all-together", "lock-anything", "whole-marsh", "write-it"],
+  session: ["burn-again", "here-all-along"],
+};
+for (const p of POWERS) for (const x of p.menu) if (ONCE[x.once]) ONCE[x.once].push(x.key);
+
 export function normalPlay(z, raw) {
   const p = obj(raw);
   const pools = {};
@@ -172,7 +193,7 @@ export function normalPlay(z, raw) {
     pools[k] = obj(p.pools)[k] == null ? max : clamp(p.pools[k], 0, max);
   }
   const once = {};
-  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth", "armour", "armour-focus", "armour-resolve", "shield", "gear"]) if (obj(p.once)[k]) once[k] = true;
+  for (const k of ["breath", "vice", "chase", "reabsorb", "adapt", "warcry", "truth", "armour", "armour-focus", "armour-resolve", "shield", "gear", ...ONCE.scene, ...ONCE.session]) if (obj(p.once)[k]) once[k] = true;
   // Taking stock was how you got Focus back before.
   if (obj(p.once).stock) once.vice = true;
   const asked = {};
@@ -239,14 +260,15 @@ export const boughtOn = (z, skill) => z.perms[skill].length + abilitiesOn(z, ski
 // past it keeps what they've got.
 export const isFull = (z, skill) => boughtOn(z, skill) >= ceilingOf(z);
 // One trait can take it 1 higher, past what's full, and a second doesn't.
-export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill)) + Math.min(1, traitsOn(z, skill).length);
+// The speaker's woken tool is the same.
+export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill)) + Math.min(1, traitsOn(z, skill).length + (z.own?.speaker?.tool && z.own.speaker.fits === skill ? 1 : 0));
 export const bestLevel = (z) => Math.max(...SKILL_KEYS.map((s) => levelIn(z, s)));
 
 export function poolMax(z, pool) {
   let n = POOL_BASE + permsIn(z, POOLS[pool].group);
   if (pool === "focus") n += picksIn(z, "oracle") + (hasPick(z, "oracle", "still-mind") ? 2 : 0);
   if (pool === "stamina") n += picksIn(z, "berserker") + (hasPick(z, "berserker", "iron-hide") ? 2 : 0);
-  return n;
+  return Math.max(0, n + ownPool(z, pool).reduce((a, [, by]) => a + by, 0));
 }
 // Where a pool's number comes from, for its tip.
 export function poolParts(z, pool) {
@@ -255,7 +277,7 @@ export function poolParts(z, pool) {
   if (pool === "focus" && hasPick(z, "oracle", "still-mind")) out.push(["Still mind", 2]);
   if (pool === "stamina" && picksIn(z, "berserker")) out.push(["Berserker picks", picksIn(z, "berserker")]);
   if (pool === "stamina" && hasPick(z, "berserker", "iron-hide")) out.push(["Iron hide", 2]);
-  return out;
+  return [...out, ...ownPool(z, pool)];
 }
 export const isOut = (z) => POOL_KEYS.every((k) => z.play.pools[k] === 0);
 
@@ -347,7 +369,8 @@ export function heal(z, pool, n) {
 export function rollOf(z, { skill, ch = 1, fights = true, push = 0, off = 0, more = 0, power = false, defend = false }) {
   const parts = [[SKILLS[skill].name, levelIn(z, skill)]];
   const pool = poolFor(skill);
-  const empty = (k) => z.play.pools[k] === 0;
+  // A deceiver who's told themselves they're fine is.
+  const empty = (k) => z.play.pools[k] === 0 && !z.own?.deceiver?.fine;
   if (pool === "stamina" && empty("stamina")) parts.push(["Stamina’s on 0", -1]);
   if (pool === "focus" && empty("focus")) parts.push(["Focus is on 0", -1]);
   if ((skill === "channel" || power) && empty("resolve")) parts.push(["Resolve’s on 0", -1]);
@@ -364,7 +387,7 @@ export function rollOf(z, { skill, ch = 1, fights = true, push = 0, off = 0, mor
 // Their level in a skill right now, with a pool on 0 taken off it.
 export const levelNow = (z, skill, o = {}) => rollOf(z, { skill, ...o }).base;
 // A physical action can't be pushed at Stamina 0, by a pool or off the roll.
-export const canPush = (z, skill) => !(poolFor(skill) === "stamina" && z.play.pools.stamina === 0);
+export const canPush = (z, skill) => !(poolFor(skill) === "stamina" && z.play.pools.stamina === 0 && !z.own?.deceiver?.fine);
 
 // Where it landed. foe is its d20, or null when it can't fight back. With no
 // die (you didn't need to roll) it's a plain success.
@@ -393,12 +416,12 @@ export function recover(z, key) {
 // back to their pacts, and traits drop, bar one that lasts.
 export function newScene(z) {
   const p = z.play;
-  const truth = p.once.truth;
-  p.once = truth ? { truth } : {};
+  p.once = Object.fromEntries(["truth", ...ONCE.session].filter((k) => p.once[k]).map((k) => [k, true]));
   p.summons = 0;
   for (const b of p.bound) b.out = false;
   p.traits = hasPick(z, "shifter", "lasting-trait") ? p.traits.filter((t) => t.lasting).slice(0, 1) : [];
   p.copy = null;
+  ownBack(z, "scene");
   // An oracle can rewind to here.
   if (picksIn(z, "oracle")) p.start = { ...p.pools };
   else delete p.start;
@@ -426,12 +449,14 @@ export function rest(z, answered = {}) {
     if (fills) z.play.asked[k] = q;
     else delete z.play.asked[k];
   }
+  ownBack(z, "rest");
   return got;
 }
 export function newSession(z) {
   z.play.aura = 1;
   for (const b of z.bonds) b.used = 0;
-  delete z.play.once.truth;
+  for (const k of ["truth", ...ONCE.session]) delete z.play.once[k];
+  ownBack(z, "session");
 }
 
 // ---------------------------------------------------------------- the powers

@@ -7,6 +7,7 @@ import { plugOf } from "../src/sheet/plugs.js";
 import * as R from "../src/sheet/rules.js";
 import { WEAPONS, kindIn, kindOf, usingFor, weaponOf } from "../src/sheet/weapons.js";
 import { BLANK, BLANKS, CARRY, GEAR, GEAR_GROUPS, TAKEABLE, armourOn, armoursOn, carried, fillsBlank, gearNamed, gearOf, shieldAt, stopsOn } from "../src/sheet/gear.js";
+import * as O from "../src/sheet/own.js";
 import { CREW } from "../src/sheet/crew.js";
 import { asPerm, lineFor } from "../src/sheet/words.js";
 
@@ -236,10 +237,99 @@ same(R.normal(JSON.parse(JSON.stringify(R.fresh({ concept: "x" })))), R.fresh({ 
 // A power with nothing of its own on the sheet yet still works.
 same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
 
+// The powers on trial: what each one keeps, and what it does to the rest.
+{
+  const with_ = (key, count, own = {}, more = {}) => R.normal({ core: 2, falls: 3, perms: perms({ might: 3, reason: 3, channel: 3 }), powers: [{ key, picks: R.powerOf(key).menu.map((m) => m.key).slice(0, count), under: {} }], own: { [key]: own }, ...more });
+  const trial = R.POWERS.filter((p) => p.trial);
+  same([R.POWERS.length, trial.length], [21, 17], "17 on trial, and the four from before");
+  for (const p of trial) {
+    same([p.core, p.coreName, p.abnu, p.example, p.outside, p.start, p.perPick, p.limit, p.runs, p.tracks, p.aura[0]?.text].every(Boolean), true, `${p.name} has everything its page needs`);
+    same(p.menu.filter((m) => m.out).length >= 3, true, `${p.name} has 3 or more for outside a fight`);
+    same(/[;!]/.test(JSON.stringify(p)), false, `${p.name} has no semicolons or exclamation marks`);
+    const z = with_(p.key, 10);
+    same(JSON.stringify(R.normal(JSON.parse(JSON.stringify(z)))), JSON.stringify(z), `a ${p.name} reads back the same`);
+    same(R.normal({ ...z, own: { [p.key]: "nonsense" } }).own[p.key], z.own[p.key], `and whatever's saved for a ${p.name}, it opens`);
+    const s = structuredClone(z);
+    R.newScene(s); R.rest(s); R.newSession(s);
+    same(R.normal(s).own[p.key], z.own[p.key], `a ${p.name} with nothing going has nothing to lose`);
+  }
+  same(R.normal({ core: 2 }).own, {}, "nobody else keeps anything");
+  same(O.CLASHES && Object.keys(O.CLASHES).length, 10, "ten clashes");
+  same(O.VERSES.length, 8, "eight verses");
+
+  // Pools: a line holds its Resolve till it goes off, and a burn's for good.
+  same(R.poolMax(with_("scribe", 2, { lines: [{ then: "x", n: 2 }] }), "resolve"), 3 + 3 + 2 - 2, "a line lowers the maximum");
+  same(R.poolMax(with_("scarred", 2, { scars: ["eyes"], burnt: { focus: 1 }, raised: { stamina: 2 } }), "focus"), 5, "a burn does too");
+  same(R.poolMax(with_("scarred", 2, { scars: ["eyes"], raised: { stamina: 2 } }), "stamina"), 8, "and a pick raises one");
+  same(R.poolMax(with_("stiller", 3), "stamina"), 9, "a Stiller pick is 1 Stamina");
+
+  // How many of each they get, from the lines under each pick.
+  same([O.techMost(with_("blade", 3)), O.carryMost(with_("bulwark", 3)), O.handMost(with_("brewer", 9)), O.awakeMost(with_("speaker", 9)), O.beastMost(with_("packmate", 1)), O.debtMost(with_("broker", 1)), O.fileMost(with_("seeker", 1)), O.verseMost(with_("singer", 1)), O.elementMost(with_("elementalist", 4))], [6, 6, 13, 11, 6, 2, 2, 4, 5], "what each pick's worth");
+
+  // A hit, and what it knocks loose.
+  const g = with_("gatherer", 1, { pile: [3, 4, 6, 2] });
+  same([O.knocked(g, 3).length, g.own.gatherer.pile], [1, [3]], "each damage knocks a die out");
+  const b = with_("blade", 1, { chain: [{ t: "a" }, { t: "b" }] });
+  O.knocked(b, 3);
+  same(b.own.blade.chain.length, 2, "3 doesn't break a chain");
+  O.knocked(b, 4);
+  same(b.own.blade.chain.length, 0, "and 4 does");
+  const late = with_("blade", 5, { chain: [{ t: "a" }, { t: "b" }] });
+  O.knocked(late, 4);
+  same(late.own.blade.chain.length, 1, "from the 5th pick it's only the last link");
+  const sh = with_("shade", 1, { gone: true, moments: 2 });
+  O.knocked(sh, 1);
+  same([sh.own.shade.gone, sh.own.shade.moments], [false, 0], "a hit finds a Shade");
+
+  // The pile: 6s hurt, 1s leak unless they're steady, and three 1s burst it.
+  const pile = with_("gatherer", 1);
+  pile.own.gatherer.pile = [0, 0, 0, 0, 0];
+  same([O.rollPile(pile, [3, 1, 4, 6, 6]), pile.own.gatherer.pile], [{ sixes: 2, ones: 1, burst: false }, [3, 4, 6, 6]], "the doc's own example");
+  pile.own.gatherer.pile = [0, 0, 0, 0];
+  same(O.rollPile(pile, [2, 1, 1, 1]).burst, true, "three 1s");
+  pile.own.gatherer.pile = [0, 0, 0];
+  same(O.rollPile(pile, [1, 1, 1]).burst, false, "one of them's steady");
+
+  // What a handful makes.
+  same([[5, 5], [2, 2], [3, 4, 5], [1, 2, 3], [6, 6, 6], [2, 4], [1, 2]].map((f) => { const s = O.setOf(f); return s && `${s.kind} ${s.dose}`; }), ["pair big", "pair small", "run big", "run small", "three big", null, null], "the shape and the dose");
+
+  // Scars.
+  const sc = with_("scarred", 3, { scars: ["eyes", "legs", "hands"], open: ["eyes", "legs", "hands"] });
+  same([O.hurtMore(sc), O.cutsBoth(sc)], [3, 2], "every open scar's 1 more on them, and up to 2 on their hits");
+  same(O.burns(sc), ["new"], "one burn a scene");
+  sc.play.once.burn = true;
+  same(O.burns(sc), [], "and then none");
+  // Caught, with as many locks on as hits left.
+  same([O.isCaught(with_("stiller", 3), { on: ["legs", "eyes"], hits: 3 }), O.isCaught(with_("stiller", 7), { on: ["legs", "eyes"], hits: 3 })], [false, true], "from the 7th pick each counts for 2");
+  // A new scene and a rest.
+  const m = with_("mender", 5, { circle: [{ who: "Bram" }, { who: "A champion", foe: true }] });
+  R.newScene(m);
+  same(m.own.mender.circle.map((x) => x.who), ["Bram"], "friends stay linked from the 5th pick");
+  R.rest(m);
+  same(m.own.mender.circle.length, 0, "till they rest");
+  // Once a scene and once a session.
+  const o = with_("stiller", 10);
+  Object.assign(o.play.once, { "let-them-walk": true, "lock-anything": true });
+  same(R.normal(o).play.once, { "let-them-walk": true, "lock-anything": true }, "both kept");
+  R.newScene(o);
+  same(o.play.once, { "let-them-walk": true }, "a scene brings one back");
+  R.newSession(o);
+  same(o.play.once, {}, "and a session the other");
+  // The tool that knows the job.
+  same(R.levelIn(with_("speaker", 1, { tool: "A knife", fits: "might" }), "might"), 4, "the skill it fits is 1 higher");
+
+  // An old page that's never heard of a power saves over it, and loses nothing.
+  const mine = with_("blade", 2, { techs: [{ t: "Low Door" }] }, { concept: "Now" });
+  mine.powers.push({ key: "oracle", picks: ["glimpse"], under: { glimpse: "reason" }, number: 7 });
+  const { own, knows, ...old } = structuredClone(mine);
+  const back = R.normal(R.keepPowers(mine, { ...old, concept: "Later", powers: old.powers.filter((p) => p.key === "oracle") }));
+  same([back.concept, back.powers.map((p) => p.key).sort(), back.own.blade.techs[0].t], ["Later", ["blade", "oracle"], "Low Door"], "what they changed and what it couldn't see");
+}
+
 // Every power's got ten on its menu and an unlock at each of 1, 3, 5, 7 and 9.
 for (const p of R.POWERS) same([p.menu.filter((m) => !m.gone).length, p.unlocks.map((u) => u.at), p.menu.length - new Set(p.menu.map((m) => m.key)).size, p.menu.filter((m) => !R.SKILLS[m.skill]).length], [10, [1, 3, 5, 7, 9], 0, 0], p.name);
 // And no em dashes, semicolons or exclamation marks in the words people read.
-for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js", "src/sheet/words.js", "src/sheet/plugs.js", "src/sheet/weapons.js", "src/sheet/gear.js", "src/sheet/pics.js", "src/sheet/panels.js"]) {
+for (const f of ["content/learn.md", "src/sheet/powers.js", "src/sheet/tips.js", "src/sheet/words.js", "src/sheet/plugs.js", "src/sheet/weapons.js", "src/sheet/gear.js", "src/sheet/pics.js", "src/sheet/panels.js", "src/sheet/own.js", "src/sheet/tracks.js", "src/sheet/blows.js", ...R.POWERS.filter((p) => p.trial).map((p) => `src/sheet/powers/${p.key}.js`)]) {
   const t = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   same(/—/.test(t), false, `${f} has an em dash`);
 }

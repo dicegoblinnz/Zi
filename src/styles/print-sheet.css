@@ -49,3 +49,9 @@
   .ps-on .ps-print { display: block; }
   .ps-print.is-page { width: auto; padding: 0; transform: none !important; }
 }
+.ps .ps-core { font-size: 9.5pt; }
+.ps .ps-core > * { margin: 0 0 1.5mm; }
+.ps .ps-core ul { padding-left: 4mm; list-style: disc; }
+.ps .ps-core li { padding: 0; border: 0; }
+.ps .ps-core table { width: 100%; border-collapse: collapse; }
+.ps .ps-core :is(th, td) { padding: .5mm 2mm .5mm 0; border-bottom: .4pt solid #bbb; text-align: left; }
