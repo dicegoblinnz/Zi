@@ -45,7 +45,9 @@ export function makeSheet(d) {
   // hit. The numbers are in the bar at the bottom.
   function nameArt(ch, z) {
     const name = String(ch.name || "No name yet");
-    const long = Math.max(3, ...name.split(/\s+/).map((w) => Array.from(w).length));
+    // On one line if it'll go, and a line a word if it's too long for that.
+    const all = Array.from(name).length;
+    const long = all <= 14 ? Math.max(3, all) : Math.max(...name.split(/\s+/).map((w) => Array.from(w).length));
     const full = R.POOL_KEYS.map((k) => `--f-${R.POOLS[k].group}:${Math.round((z.play.pools[k] / R.poolMax(z, k)) * 100)}`).join(";");
     return `<h1 class="sh-name" style="--long:${long};${full}">${esc(name)}</h1>`;
   }
@@ -54,7 +56,7 @@ export function makeSheet(d) {
   function top(ch, z, { tools = "", back = { href: "/characters/", label: "Characters", act: "nav" }, small = false, brief = false } = {}) {
     const bar = `<div class="sh-bar"><a class="cc-back" href="${esc(back.href)}" data-act="${back.act}"${back.do ? ` data-do="${back.do}"` : ""}${back.t ? ` data-t="${back.t}"` : ""}>${icon.back}${esc(back.label)}</a><div class="cc-tools">${tools}</div></div>`;
     if (small) return `<header class="sh-band is-small">${bar}<h1 class="sr-only">${esc(ch.name || "Your character")}</h1></header>`;
-    return `<header class="sh-band${brief ? " is-brief" : ""}">${bar}<div class="sh-who">${nameArt(ch, z)}${brief ? "" : `${z.concept ? `<p class="sh-concept">${esc(z.concept)}</p>` : ""}${z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}<p class="sh-kind">${esc(kindOf(z))}</p>`}</div></header>`;
+    return `<header class="sh-band${brief ? " is-brief" : ""}">${bar}<div class="sh-who">${nameArt(ch, z)}${brief ? "" : `${z.concept ? `<p class="sh-concept${z.concept.length > 48 ? " is-long" : ""}">${esc(z.concept)}</p>` : ""}${z.about ? `<p class="sh-about">${esc(z.about)}</p>` : ""}<p class="sh-kind">${esc(kindOf(z))}</p>`}</div></header>`;
   }
   // The bar at the bottom: what they've got left, whatever screen it's on.
   function pools(z, { look = false } = {}) {
@@ -88,9 +90,9 @@ export function makeSheet(d) {
   function drives(z, { look = false } = {}) {
     const back = R.half(R.poolMax(z, "resolve"));
     const full = z.play.pools.resolve >= R.poolMax(z, "resolve");
-    const end = (verb) => (z.play.once.chase ? `${verb}. You’ve had your Resolve` : full ? verb : `${verb}, get ${Math.min(back, R.poolMax(z, "resolve") - z.play.pools.resolve)} Resolve back`);
+    const end = (verb) => (z.play.once.chase ? `${verb}, for the story` : full ? verb : `${verb}, get ${Math.min(back, R.poolMax(z, "resolve") - z.play.pools.resolve)} Resolve back`);
     const slab = (k, label, words, verb) => {
-      const inner = `<span class="k">${label}</span><span class="t">${words ? esc(words) : `Write ${k === "vice" ? "what you can’t leave alone" : "what you’re after"}`}</span>${look || !words ? "" : `<span class="s">${end(verb)}</span>`}`;
+      const inner = `<span class="k">${label}</span><span class="t${words.length > 44 ? " is-long" : ""}">${words ? esc(words) : `Write ${k === "vice" ? "what you can’t leave alone" : "what you’re after"}`}</span>${look || !words ? "" : `<span class="s">${end(verb)}</span>`}`;
       return look ? `<div class="sh-drive is-${k}">${inner}</div>` : `<button type="button" class="sh-drive is-${k}" ${words ? act("drive", { k }) : act("tab", { t: "build" })}>${inner}</button>`;
     };
     if (look && !z.aspiration && !z.vice) return "";
