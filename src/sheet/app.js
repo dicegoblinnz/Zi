@@ -5,7 +5,8 @@
 // saving, Undo and what every tap and form goes to.
 //
 //   /characters/                 the list
-//   /characters/?c=<id>&t=<tab>  a character, on one of the sheet's tabs
+//   /characters/?c=<id>&t=<tab>  a character, on one of the sheet's screens
+//                                (TABS), or at one of its places (PLACES)
 //   /characters/?camps, ?camp=, ?join   campaigns (campaigns.js)
 //
 // A character's sheet is ch.z. One saved before the new rules has none, and
@@ -22,7 +23,7 @@ import { powerLine, sheetFor, takeFresh } from "./move.js";
 import { makeLook } from "./gm.js";
 import { printSheet } from "./print.js";
 import * as R from "./rules.js";
-import { TABS, makeSheet } from "./sheet.js";
+import { PLACES, TABS, makeSheet } from "./sheet.js";
 
 const DATA = JSON.parse(document.getElementById("zi-companion").textContent);
 const store = openStore();
@@ -52,6 +53,15 @@ const current = () => (view.name === "sheet" ? chars().find((c) => c.id === view
 // The sheet to draw or roll from, always whole however it was saved.
 const sheetOf = (ch) => (ch ? sheetFor(ch) : null);
 const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t && t !== "sheet" ? `&t=${t}` : ""}` : "/characters/");
+// One of the sheet's own places (its power, what they carry) from anywhere.
+function toPlace(t, at = PLACES.includes(t) ? t : "") {
+  const url = href(view.id, at === t ? "" : t);
+  if (dialog.open) leaveDialog(url);
+  // A roll that's done isn't somewhere Back should land.
+  else goTo(url, { replace: view.tab === "roll" });
+  if (at) showPlace(at);
+}
+const showPlace = (at) => app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "start" });
 
 // ---------------------------------------------------------------- saving
 
@@ -138,10 +148,7 @@ const live = makeLive({
   render: () => render(), quietRender: () => quietRender(), renderDialog: () => drawDialog(),
   open: (g) => openDialog(g), close: () => closeDialog(), dlg: () => dlg,
   toast: (m) => toast(m),
-  answer: (t) => {
-    if (dlg) closeDialog();
-    sheet.roll.answer(t);
-  },
+  answer: (t) => sheet.roll.answer(t),
   signedOut: () => signedOut(), gone: (id) => camps.gone(id),
 });
 
@@ -153,7 +160,7 @@ const sheet = makeSheet({
   change, draw: () => draw(),
   open: (g) => openDialog(g), close: () => closeDialog(), dlg: () => dlg,
   toast: (m) => toast(m),
-  tab: (t) => goTo(href(view.id, t)),
+  tab: (t, at) => toPlace(t, at),
   isOpen: (key) => ui.open.has(key), open_: (key) => ui.open.add(key),
   // The campaign they're playing in, at the foot of the sheet.
   camp(ch) {
@@ -287,8 +294,24 @@ function paint(box, content) {
     } catch {}
   }
 }
+// A pool that's gone up or down shows it: their name drains or fills to where
+// it is now, and the pool in the bar gives one pulse.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const levels = () => ({ id: view.id, name: app.querySelector(".sh-name")?.getAttribute("style") ?? "", pools: [...app.querySelectorAll(".sh-dock .sh-pool")].map((el) => el.getAttribute("aria-label") ?? "") });
+function settle(was) {
+  const now = levels();
+  if (!was || was.id !== now.id || calm()) return;
+  const full = (s) => Object.fromEntries([...s.matchAll(/(--f-\w+):(\d+)/g)].map((m) => [m[1], m[2]]));
+  // The name isn't on the roll's screen, so it drains when they're back.
+  const from = was.name || settle.last;
+  if (now.name && from && from !== now.name) app.querySelector(".sh-name").animate?.([full(from), full(now.name)], { duration: 700, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" });
+  settle.last = now.name || from;
+  now.pools.forEach((p, i) => { if (was.pools[i] && was.pools[i] !== p) app.querySelectorAll(".sh-dock .sh-pool")[i].animate?.([{ scale: 1.14 }, { scale: 1 }], { duration: 350, easing: "ease-out" }); });
+}
 function render() {
+  const was = view.name === "sheet" ? levels() : null;
   paint(app, html());
+  if (view.name === "sheet") settle(was);
   camps.after(app);
   if (view.name === "world") world.after(app);
   live.watch(view.name === "sheet" ? live.campOf(current())?.id ?? null : ["camp", "look", "world"].includes(view.name) ? view.id : null);
@@ -386,11 +409,8 @@ function tidy(id) {
 function goTo(url, { replace = false, from = null } = {}) {
   const same = new URL(url, location.href);
   history[replace ? "replaceState" : "pushState"](from ? { from } : null, "", same.pathname + same.search);
-  const was = `${view.name}:${view.id ?? ""}`;
   route();
-  // The sheet's tabs stick, so a new tab starts from the top of itself.
-  if (was === `${view.name}:${view.id ?? ""}` && view.name === "sheet") scrollTo(0, Math.min(scrollY, app.querySelector(".sh-stick")?.offsetTop ?? 0));
-  else scrollTo(0, 0);
+  scrollTo(0, 0);
 }
 
 // ---------------------------------------------------------------- characters
@@ -433,7 +453,7 @@ const ACT = {
   theme() { flipTheme(); render(); },
   close: () => closeDialog(),
   nav(el, e) { e.preventDefault(); goTo(el.getAttribute("href")); },
-  tab(el, e) { e.preventDefault(); goTo(href(view.id, el.dataset.t)); },
+  tab(el, e) { e.preventDefault(); toPlace(el.dataset.t); },
   new: () => startNew(),
   play: (el) => playCrew(el.dataset.c),
   made() {
@@ -508,6 +528,8 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("input", (e) => {
   const key = e.target.dataset?.in;
   const ch = current();
+  // What they're doing right now isn't on the sheet till they've done it.
+  if (key === "r-words") return sheet.roll.words(e.target.value);
   if (!key || !ch || e.target.tagName === "SELECT") return;
   if (key === "name") ch.name = e.target.value.slice(0, 80);
   else if (Object.hasOwn(sheet.FIELD, key)) {
@@ -525,11 +547,13 @@ document.addEventListener("input", (e) => {
   }, 300);
   const h1 = !ch.making && key === "name" ? app.querySelector(".sh-who h1") : null;
   if (h1) h1.textContent = ch.name || "No name yet";
+  // Whoever they're making turns up at the top as it's typed.
+  const so = ch.making ? app.querySelector(`[data-making="${key}"]`) : null;
+  if (so && e.target.value.trim()) so.textContent = e.target.value;
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.tagName !== "SELECT" || !el.dataset.in) return;
-  if (el.dataset.in === "r-bond") return sheet.roll.setBond(el.value);
   if (Object.hasOwn(sheet.FIELD, el.dataset.in)) change("that", (z) => sheet.FIELD[el.dataset.in](z, el.value, el), { say: false });
 });
 document.addEventListener("toggle", (e) => {
@@ -591,6 +615,7 @@ else {
   if (play || fresh) history.replaceState(null, "", "/characters/");
   else if (asked.has("build")) history.replaceState(null, "", href(build, "build"));
   route();
+  if (PLACES.includes(asked.get("t"))) showPlace(asked.get("t"));
   if (CREW.some((c) => c.id === play)) playCrew(play);
   else if (fresh) startNew();
 }

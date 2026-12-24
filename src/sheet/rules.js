@@ -66,7 +66,7 @@ const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 export const newId = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), (x) => (x % 36).toString(36)).join("");
 const idOf = (v) => (typeof v === "string" && /^[\w-]{1,40}$/.test(v) ? v : newId());
 
-export const MOST = { perms: 40, line: 200, bonds: 60, lines: 40, items: 60, traits: 30, bound: 30, notes: 20000, log: 12, old: 60 };
+export const MOST = { perms: 40, line: 200, bonds: 60, lines: 40, items: 60, traits: 30, bound: 30, notes: 20000, log: 12, story: 200, old: 60 };
 
 // A whole new sheet out of whatever was saved: every list a list, every number
 // inside what the sheet allows. It never throws, and it never drops a line a
@@ -91,6 +91,10 @@ export function normal(raw = {}) {
     vice: text(r.vice, 300),
     items: list(r.items).map((x) => ({ t: text(x?.t ?? x, 120), note: text(x?.note, 600) })).filter((x) => x.t).slice(0, MOST.items),
     notes: long(r.notes, MOST.notes),
+    // What they've done, oldest first, in lines of their own (words.js). k marks
+    // where a scene or a session started, and own is one they've put right by
+    // hand, so nothing rewrites it.
+    story: list(r.story).map((x) => ({ id: idOf(x?.id), t: text(x?.t, 400), ...(text(x?.n, 240) ? { n: text(x.n, 240) } : {}), ...(["scene", "session"].includes(x?.k) ? { k: x.k } : {}), ...(x?.own ? { own: true } : {}) })).filter((x) => x.t || x.k).slice(-MOST.story),
     old: list(r.old).map((s) => ({ head: text(s?.head, 60), lines: list(s?.lines).map((t) => text(t, 1000)).filter(Boolean) })).filter((s) => s.head && s.lines.length).slice(0, MOST.old),
   };
   for (const p of list(r.powers)) {
@@ -135,6 +139,22 @@ export function normalPlay(z, raw) {
   };
 }
 export const fresh = (o = {}) => normal({ power: 1, ...o });
+
+// A line in their story. Two breaks in a row are one, and so is a scene right
+// after a session.
+export function tell(z, t, { n = "", k = "" } = {}) {
+  const last = z.story.at(-1);
+  if (k && last?.k) {
+    if (k === "session") Object.assign(last, { k, t: text(t, 400) });
+    return last;
+  }
+  const x = { id: newId(), t: text(t, 400), ...(n ? { n: text(n, 240) } : {}), ...(k ? { k } : {}) };
+  z.story.push(x);
+  if (z.story.length > MOST.story) z.story.splice(0, z.story.length - MOST.story);
+  return x;
+}
+// The lines since the last break, for the top of the sheet.
+export const thisScene = (z) => z.story.slice(z.story.findLastIndex((x) => x.k) + 1);
 
 // ---------------------------------------------------------------- the numbers
 

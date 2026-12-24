@@ -32,25 +32,28 @@ export function makeLook({ esc, sheet }) {
     return `<span class="sh-glance">${R.POOL_KEYS.map(pool).join("")}<span class="is-aura">${z.play.aura ? "Holding an Aura" : "No Aura"}</span></span>${R.isOut(z) ? '<span class="sh-glance"><b>Out of the scene</b></span>' : ""}${more.length ? `<span class="sh-glance">${esc(more.join(" · "))}</span>` : ""}`;
   }
 
+  // In the order their player sees it, with what they can do and what's
+  // happened to them ahead of any sums.
   function lookView(ch, z, { player, back, tools, extra = "" }) {
-    const t = sheet.top(ch, z, { tools, back, look: true });
     const when = whenOf(ch.saved || ch.made);
     const more = going(z);
-    const line = (b, v) => (v ? `<p><b>${b}.</b> ${esc(v)}</p>` : "");
+    const part = (title, body) => (body ? `<section class="sh-part"><h2>${title}</h2>${body}</section>` : "");
     const powers = z.powers.map((p) => {
       const rule = R.powerOf(p.key);
-      return `<section class="sh-card"><div class="sh-h"><h2>${rule.name}</h2><small class="sh-hint">${plural(p.picks.length, "pick")}</small></div>${p.key === "oracle" && p.number ? `<p>Their number’s ${p.number}.</p>` : ""}${sheet.abilities(z, p, rule, true)}</section>`;
+      return part(rule.name, `<p class="sh-hint">${plural(p.picks.length, "pick")}${p.key === "oracle" && p.number ? `, and their number’s ${p.number}` : ""}.</p>${sheet.abilities(z, p, rule, true)}`);
     }).join("");
-    return `<div class="sheet">${t.band}<div class="sh-stick">${t.vit}</div><div class="sh-view">
+    const last = z.story.some((x) => !x.k) ? sheet.storyList({ ...z, story: z.story.slice(-8) }, true) : z.play.log.length ? `<ul class="sh-list">${z.play.log.slice(0, 5).map((x) => `<li><div>${esc(x.t)}</div></li>`).join("")}</ul>` : "";
+    return `<div class="sheet">${sheet.top(ch, z, { tools, back })}<div class="sh-view is-look">
       <p class="sh-hint">${esc(player)}’s character, so you’re only looking. ${when ? `Last changed ${when}.` : ""}</p>
-      ${more.length ? `<section class="sh-card"><h2>Right now</h2><p>${esc(more.join(" · "))}</p></section>` : ""}
-      ${sheet.groups(z, { look: true })}
-      <div class="sh-cols"><section class="sh-card"><h2>What drives them</h2>${line("Aspiration", z.aspiration)}${line("Vice", z.vice)}${z.aspiration || z.vice ? "" : '<p class="sh-hint">Nothing written yet.</p>'}${z.about ? `<p>${esc(z.about)}</p>` : ""}</section>
-        <section class="sh-card"><h2>What they carry</h2>${z.items.length ? `<ul class="sh-list">${z.items.map((x) => `<li><div><b>${esc(x.t)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ul>` : '<p class="sh-hint">Nothing yet.</p>'}</section></div>
+      <div class="sh-dock is-look">${sheet.pools(z, { look: true })}</div>
+      ${sheet.drives(z, { look: true })}
+      ${more.length ? part("Right now", `<p>${esc(more.join(" · "))}</p>`) : ""}
+      ${part("What’s happened lately", last)}
+      ${part("What they can do", sheet.can(z, { look: true }))}
+      ${z.bonds.length ? part("Who they’ve got history with", z.bonds.map((b) => `<div class="sh-bond"><h3>${esc(b.who || "Someone")} <small>Level ${R.levelOf(b)}, ${R.callsLeft(b) ? `${plural(R.callsLeft(b), "call")} left` : "no calls left"}</small></h3>${sheet.bondLines(z, b, true)}</div>`).join("")) : ""}
       ${powers}
-      ${z.bonds.length ? `<h2>Bonds</h2><div class="sh-cols">${z.bonds.map((b) => sheet.bondCard(z, b, true)).join("")}</div>` : ""}
-      ${z.play.log.length ? `<section class="sh-card"><h2>Last rolls</h2><ul class="sh-list">${z.play.log.slice(0, 5).map((x) => `<li><div>${esc(x.t)}</div></li>`).join("")}</ul></section>` : ""}
-      ${z.notes ? `<section class="sh-card"><h2>Their notes</h2><p class="sh-notes">${esc(z.notes)}</p></section>` : ""}
+      ${part("What they carry", z.items.length ? `<ul class="sh-list">${z.items.map((x) => `<li><div><b>${esc(x.t)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ul>` : "")}
+      ${part("Their notes", z.notes ? `<p class="sh-notes">${esc(z.notes)}</p>` : "")}
       ${sheet.oldCard(z)}
       <div class="sh-row"><button type="button" class="button" data-act="k" data-do="print">Print ${esc(ch.name || "it")}’s sheet</button></div>${extra}</div></div>`;
   }

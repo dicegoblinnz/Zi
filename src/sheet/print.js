@@ -19,16 +19,18 @@ export function sheetHtml(name, z, { blank = false } = {}) {
     return `<section class="ps-power"><h3>${r.name}${p.key === "oracle" && p.number ? `<span>Number ${p.number}</span>` : ""}</h3><ul>${r.unlocks.filter((u) => p.picks.length >= u.at).map((u) => `<li><b>${esc(u.name)}.</b> ${esc(u.text)}</li>`).join("")}${picks.map((x) => `<li><b>${esc(z.names[x.key] || x.name)}</b> (${esc(x.cost)}). ${esc(x.text)}</li>`).join("")}${r.aura.map((a) => `<li><b>${esc(a.name)}</b> (your Aura). ${esc(a.text)}</li>`).join("")}</ul></section>`;
   }).join("") || (blank ? `<section class="ps-power"><h3>Power, picks and abilities</h3><ul>${blanks(8)}</ul></section>` : "");
   const bond = (b) => `<tr><th>${esc(b.who)}</th><td>${b.yours.map(esc).join("<br>")}</td><td>${b.theirs.map(esc).join("<br>")}</td></tr>`;
+  const told = (z.story ?? []).filter((x) => !x.k).slice(-6);
   const empty = "<tr><th></th><td></td><td></td></tr>";
-  return `<article class="ps${blank ? " is-blank" : ""}"><header class="ps-top"><div class="ps-who"><p class="ps-line is-name"><b>Name</b><span>${esc(name)}</span></p>${line("Concept", z.concept)}</div><div class="ps-num"><p><b>Power</b><span>${blank ? "" : z.power}</span></p><p><b>Aura</b><i></i></p></div></header>
+  return `<article class="ps${blank ? " is-blank" : ""}"><header class="ps-top"><div class="ps-who"><p class="ps-line is-name"><b>Name</b><span>${esc(name)}</span></p><p class="ps-line is-concept"><b>Concept</b><span>${esc(z.concept)}</span></p></div><div class="ps-num"><p><b>Power</b><span>${blank ? "" : z.power}</span></p><p><b>Aura</b><i></i></p></div></header>
     ${blank || !z.about ? "" : `<p class="ps-about">${esc(z.about)}</p>`}
+    <div class="ps-two">${line("Aspiration", z.aspiration)}${line("Vice", z.vice)}</div>
     <p class="ps-rule">Roll a d20 and add 3 for each point of Power and each permission in the skill. Beat or match 3 times the challenge. Every full 3 over is a step for you, and every full 3 under is one for the GM.</p>
     <div class="ps-groups">${R.GROUPS.map(group).join("")}</div>
-    <div class="ps-two">${line("Aspiration", z.aspiration)}${line("Vice", z.vice)}</div>
     ${powers}
     <section><h3>Bonds</h3><table class="ps-bonds"><thead><tr><th>Who</th><th>Yours, to call on</th><th>Theirs, to use against you</th></tr></thead><tbody>${z.bonds.map(bond).join("")}${empty.repeat(blank ? 6 : 1)}</tbody></table></section>
     <div class="ps-two"><section><h3>What you carry</h3><ul>${z.items.map((x) => `<li><b>${esc(x.t)}</b>${x.note ? ` ${esc(x.note)}` : ""}</li>`).join("")}${blanks(room(z.items, blank ? 8 : 4))}</ul></section>
       <section><h3>Once a scene</h3><ul class="ps-once">${Object.values(R.RECOVER).map((r) => `<li><i></i><b>${r.name}.</b> ${esc(r.text)}</li>`).join("")}</ul></section></div>
+    ${blank || !told.length ? "" : `<section><h3>What’s happened lately</h3><ul class="ps-told">${told.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></section>`}
     <section class="ps-notes"><h3>Notes</h3><p>${esc(z.notes)}</p></section></article>`;
 }
 

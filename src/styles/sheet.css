@@ -1,52 +1,204 @@
 /* The character sheet (src/sheet/): the Field guide look Mo picked on 16 Dec
    2026, on the tokens in site.css. Body, Mind and Soul each keep their own
-   colour on every screen. The pools and the tabs stay at the top while you
-   scroll, since they're what you look at most at the table. */
+   colour on every screen. The words come first and big, and the sums stay small. */
 .sheet, .sh-dlg, .sh-live, .sh-now, .sh-glance { --g-body: #ff8a5c; --g-mind: #aeb2ff; --g-soul: #7fd4b0; --ember: #ff8a5c; }
-.sheet { padding-bottom: 5rem; overflow-wrap: anywhere; }
+.sheet { padding-bottom: 3rem; overflow-wrap: anywhere; }
 :root[data-theme="light"] :is(.sheet, .sh-dlg, .sh-live, .sh-now, .sh-glance) { --g-body: #b2461a; --g-mind: #3b3fa8; --g-soul: #1a6b4c; --ember: #b2461a; }
 .is-body { --g: var(--g-body); }
 .is-mind { --g: var(--g-mind); }
 .is-soul { --g: var(--g-soul); }
 
-/* The band: back, who they are, then the pools and tabs, which stay put. */
-.sh-band, .sh-stick { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.18); --panel: rgb(255 255 255 / 0.08); color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
-.sheet .sh-band, .sheet .sh-stick { --g-body: #ff9d76; --g-mind: #c3c6ff; --g-soul: #8fe0be; --violet: #c9ccff; --ember: #ff9d76; }
-.sh-band { padding: 0.35rem 0 0.5rem; }
+/* How full each pool is, as a number the name can animate. */
+@property --f-body { syntax: "<number>"; inherits: true; initial-value: 100; }
+@property --f-mind { syntax: "<number>"; inherits: true; initial-value: 100; }
+@property --f-soul { syntax: "<number>"; inherits: true; initial-value: 100; }
+
+/* One column a person can read, with the bar that says what they've got left
+   stuck to the bottom of the screen. */
+html.cc-full .companion:has(.sh-dock) { padding-bottom: 0; }
+html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 13rem; }
+.sheet:has(> .sh-dock) { display: flex; flex-direction: column; min-height: calc(100dvh - 0.25rem); padding-bottom: 0; }
+.sheet:has(> .sh-dock) > .sh-view { flex: 1; }
+.sh-view { padding: 1rem 0 2rem; }
+.is-sheet, .is-roll { padding-top: 0; }
+
+/* The band: back, and who they are. Their name's cut from their three pools,
+   a third each, and each third empties from the top. */
+.sh-band, .sh-tabs, .sh-dock { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.2); --panel: rgb(255 255 255 / 0.09); --surface: #2f3360; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.sheet :is(.sh-band, .sh-tabs, .sh-dock) { --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; --violet: #c9ccff; --ember: #ff9d76; --button: #ff8a5c; --on-gold: #1c0c05; --gold-ink: #ffb394; }
+.sh-band { padding: 0.35rem 0 0.4rem; }
 .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sh-bar .cc-back { margin: 0; color: var(--ink); }
 .sh-bar .cc-tools button { color: var(--ink); }
-.sh-who { display: flex; align-items: center; gap: 0.9rem; padding: 0.3rem 0 0.35rem; }
-.sh-crest { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: #ff8a5c; color: #1c0c05; font: 800 1.55rem/1 var(--display); }
-.sh-who h1 { margin: 0; font: 700 clamp(1.4rem, 6vw, 1.9rem)/1.15 var(--display); }
-.sh-who p { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
-.sh-stick { position: sticky; top: 0; z-index: 12; padding-top: 0.35rem; border-bottom: 1px solid var(--line); }
-.sh-vit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 3.9rem; gap: 6px; }
-.sh-pool { display: grid; gap: 3px; min-height: 52px; padding: 5px 8px 7px; text-align: left; background: var(--panel); border: 1px solid transparent; border-radius: 9px; color: var(--ink); font: inherit; line-height: 1.1; cursor: pointer; }
-.sh-pool .k { font-size: 0.74rem; font-weight: 700; color: var(--g); }
-.sh-pool .v { font: 800 1.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.sh-pool .v small { font: 500 0.85rem/1 var(--body); color: var(--muted); }
-.sh-pool i { display: block; height: 4px; border-radius: 8px; background: rgb(255 255 255 / 0.16); overflow: hidden; }
-.sh-pool i b { display: block; height: 100%; background: var(--g); transition: width 0.25s; }
-.sh-pool.is-out { border-color: var(--ember); }
-.sh-pool.is-out .v { color: var(--ember); }
-.sh-pool.is-aura { justify-items: center; text-align: center; padding-inline: 2px; }
-.sh-pool.is-aura .k { color: var(--ink); }
-.sh-gem { width: 20px; height: 20px; margin-top: 3px; rotate: 45deg; border: 2px solid var(--muted); border-radius: 4px; }
-.is-aura:is([aria-pressed="true"], .is-held) .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
-.sh-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 2px; }
-.sh-tabs a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 2px; color: var(--muted); font-size: clamp(0.78rem, 3.6vw, 1rem); font-weight: 700; text-decoration: none; border-bottom: 3px solid transparent; position: relative; }
+.sh-who { padding: 0.1rem 0 0.35rem; container-type: inline-size; }
+.sheet .sh-who h1 { width: fit-content; max-width: 100%; margin: 0 0 0.35rem; padding: 0 0 0.1em; font: 800 clamp(2rem, calc(100cqw / (var(--long, 8) * 0.62)), 4.5rem)/0.98 var(--display); letter-spacing: -0.02em; }
+.sh-name:not(.is-plain) {
+  --gone: #8286b0; color: transparent; background-clip: text; -webkit-background-clip: text; background-repeat: no-repeat; background-size: 33.4% 100%; background-position: 0 0, 50% 0, 100% 0;
+  background-image: linear-gradient(to top, var(--g-body) calc(var(--f-body) * 1%), var(--gone) 0), linear-gradient(to top, var(--g-mind) calc(var(--f-mind) * 1%), var(--gone) 0), linear-gradient(to top, var(--g-soul) calc(var(--f-soul) * 1%), var(--gone) 0);
+}
+.sh-who p { margin: 0; }
+.sheet .sh-concept { font: 700 1.45rem/1.22 var(--display); text-wrap: balance; }
+.sh-about { margin-top: 0.4rem !important; line-height: 1.4; }
+.sh-kind { margin-top: 0.4rem !important; color: var(--muted); font-size: 0.95rem; }
+.sh-tabs { display: flex; gap: 1.6rem; }
+.sh-tabs a { display: flex; align-items: center; min-height: 46px; color: var(--muted); font-weight: 700; text-decoration: none; border-bottom: 4px solid transparent; }
 .sh-tabs a[aria-current="page"] { color: var(--ink); border-color: var(--ember); }
 .sh-tabs a:hover { color: var(--ink); }
-.sh-tabs .sh-dot { position: absolute; top: 8px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
-.sh-stick button:focus-visible, .sh-stick a:focus-visible { outline: 2px solid var(--band-ink); outline-offset: -2px; }
-.sh-view { padding-top: 0.9rem; }
-.sh-view * { scroll-margin-top: 8.5rem; }
-@media (min-width: 720px) {
-  .sh-vit { grid-template-columns: repeat(3, minmax(0, 1fr)) 6rem; gap: 10px; }
-  .sh-tabs { display: flex; gap: 0.4rem; }
-  .sh-tabs a { padding: 0 1.1rem; }
-}
+
+/* The bar at the bottom: pools, Aura, what their power's got going, and the
+   two things that happen at a table. */
+.sh-dock { position: sticky; bottom: 0; z-index: 12; padding: 0.45rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.sh-dock.is-look { position: static; padding: 0.4rem 0; border: 0; }
+.sh-vit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 3rem; gap: 0.9rem; }
+.sh-pool { display: grid; align-content: center; gap: 5px; min-height: 48px; padding: 0; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; line-height: 1.1; cursor: pointer; }
+.sh-pool .k { font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+.sh-pool .k b { font: 800 1.4rem/1 var(--display); color: var(--g); font-variant-numeric: tabular-nums; }
+.sh-pips { display: flex; gap: 3px; height: 9px; }
+.sh-pips i { flex: 1 1 0; max-width: 13px; border: 1.5px solid var(--g); opacity: 0.55; }
+.sh-pips i.on { background: var(--g); opacity: 1; }
+.sh-pips i.is-bar { max-width: none; opacity: 1; }
+.sh-pips i b { display: block; height: 100%; background: var(--g); }
+.sh-pool.is-aura { justify-items: center; }
+.sh-gem { width: 17px; height: 17px; rotate: 45deg; border: 2px solid var(--muted); border-radius: 3px; }
+.is-aura:is([aria-pressed="true"], .is-held) .sh-gem { background: #ffd089; border-color: #ffd089; box-shadow: 0 0 12px #ffb35c; }
+.sh-going { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+.sh-going > * { min-height: 40px; padding: 0; display: flex; align-items: center; background: none; border: 0; color: #ffd089; font: 700 1rem/1.2 var(--body); cursor: pointer; }
+.sh-dock.is-look .sh-going > * { min-height: 30px; cursor: default; }
+.sh-go { margin-top: 0.5rem; }
+.sh-go p { margin: 0 0 0.45rem; line-height: 1.35; }
+.sh-go p b { display: block; font: 700 1.12rem/1.3 var(--display); }
+.sh-go p small { color: var(--muted); font-size: 0.93rem; }
+.sh-go p.is-short b { color: var(--ember); }
+.sh-both { display: flex; gap: 8px; align-items: stretch; }
+.sh-both > * { flex: 1 1 0; }
+.sheet .sh-both .button { padding: 0.35rem 0.6rem; min-height: 52px; }
+.sheet .sh-dock .button { border-color: transparent; }
+.sheet .sh-dock .button.is-coming { background: none; border: 1.5px solid var(--g-mind); color: var(--ink); }
+.sh-dock .sh-link { width: 100%; text-align: center; color: var(--ink); }
+.sheet :is(.sh-band, .sh-tabs, .sh-dock) :is(button, a, input):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 1px; }
+html:has(.sheet .sh-dock:not(.is-look)) .cc-toast { bottom: calc(9.8rem + env(safe-area-inset-bottom, 0px)); z-index: 11; }
+@media (max-width: 359px) { .sh-vit { gap: 0.55rem; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.4rem; } .sh-pool .k { font-size: 0.85rem; } }
+@media (max-height: 640px) { .sh-pips { display: none; } .sh-pool { min-height: 44px; } .sheet .sh-both .button { min-height: 46px; } }
+@media (min-width: 720px) { .sh-both { max-width: 30rem; } }
+
+/* What they're after, and what they can't leave alone, pulling two ways. */
+.sh-drives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: -16px; }
+.sh-drive { display: flex; flex-direction: column; gap: 0.15rem; min-height: 7rem; padding: 0.8rem 1.4rem 0.85rem 16px; text-align: left; border: 0; border-radius: 0; color: #fff; background: #434896; font: inherit; line-height: 1.35; cursor: pointer; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+.sh-drive.is-vice { margin-left: -14px; padding: 0.8rem 16px 0.85rem 1.75rem; background: #a83f14; clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%); }
+div.sh-drive { cursor: default; }
+.sh-drive .k { font-size: 0.95rem; }
+.sh-drive .t { font: 700 1.12rem/1.25 var(--display); }
+.sh-drive .s { margin-top: auto; padding-top: 0.35rem; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.sheet .sh-drive:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+
+/* The parts of the page, one after another, with no boxes round them. */
+.sh-part { padding: 1.5rem 0 0.2rem; }
+.sheet .sh-part > h2, .sheet .sh-part > .sh-h h2 { padding: 0; background: none; font: 800 1.4rem/1.2 var(--display); }
+.sheet .sh-part > h2 { margin-bottom: 0.4rem; }
+.sh-part > .sh-h { margin-bottom: 0.3rem; }
+.sh-ask { margin: 1.3rem 0 0.4rem; color: var(--ink); font: 600 1rem/1.35 var(--body); }
+.sheet h3.sh-ask, .sheet h4.sh-ask { font: 700 1.08rem/1.3 var(--display); color: var(--ink); }
+.sheet p.sh-ask { margin: 0.9rem 0 0.4rem; color: var(--muted); font-weight: 500; }
+
+/* What they can do, in their own words */
+.sheet .sh-part .sh-group { border: 0; padding: 0; }
+.sheet .sh-group > h3, .sheet .sh-group > h4 { margin: 0.7rem 0 0; font: 700 0.95rem/1.3 var(--body); color: var(--g); }
+.sh-can { list-style: none; margin: 0; padding: 0; }
+.sh-can li + li { border-top: 1px solid var(--line); }
+.sh-can li > * { display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; width: 100%; min-height: 50px; padding: 0.45rem 0; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; }
+.sh-can li > button { cursor: pointer; }
+.sh-can li > * > span { font: 400 1.14rem/1.32 var(--display); }
+.sh-can i { font: 500 0.93rem/1 var(--body); color: var(--muted); }
+.sh-can b { font-weight: 700; }
+.sh-can button:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.sh-can button[aria-pressed="true"] { padding-left: 0.8rem; box-shadow: inset 5px 0 0 var(--ink); background: var(--panel); }
+.sh-can.is-stop span b + * { font-weight: 400; }
+.sh-tag { flex: none; color: var(--g); font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-just { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-just > * { min-height: 44px; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0 0.7rem; background: none; border: 1px solid var(--line); border-bottom: 3px solid var(--g); border-radius: 4px; color: var(--ink); font: 600 1rem/1.1 var(--body); }
+.sh-just > button { cursor: pointer; }
+.sh-just small { color: var(--muted); font-size: 0.95rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sh-just button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sh-just button[aria-pressed="true"] small { color: inherit; }
+
+/* Their people. Yours to call on sits left, and theirs to use sits right. */
+.sh-people { display: grid; gap: 0.9rem; list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.sh-people li { width: min(100%, 25rem); }
+.sh-people li > * { display: grid; gap: 0.05rem; width: 100%; min-height: 48px; padding: 0.1rem 0 0.1rem 0.9rem; border: 0; border-left: 5px solid var(--g-soul); background: none; color: var(--ink); font: inherit; line-height: 1.4; text-align: left; cursor: pointer; }
+.sh-people .is-theirs { justify-self: end; }
+.sh-people .is-theirs > * { padding: 0.1rem 0.9rem 0.1rem 0; text-align: right; border-left: 0; border-right: 5px solid var(--ember); }
+.sh-people b { font: 700 1.2rem/1.25 var(--display); }
+.sh-people small { color: var(--muted); font-size: 0.95rem; }
+.sh-people i { color: var(--muted); font-style: normal; }
+.sh-people .is-spent > * { border-color: var(--muted); }
+.sheet .sh-bond { padding: 0.5rem 0; }
+.sheet .sh-bond h3 small { margin-left: 0.3rem; color: var(--muted); font: 500 0.95rem/1.3 var(--body); }
+
+/* Their abilities, and what they carry */
+.sh-abils > details { border-top: 1px solid var(--line); }
+.sh-abils > details:first-child { border-top: 0; }
+.sheet .sh-abils > details > summary { justify-content: space-between; min-height: 50px; }
+.sh-abils > details[open] { padding-bottom: 0.8rem; }
+.sh-abils p { margin: 0 0 0.4rem; }
+.sh-part > details, .sh-part > div > details { border-top: 1px solid var(--line); }
+.sh-carry { list-style: none; margin: 0; padding: 0; }
+.sh-carry li + li { border-top: 1px solid var(--line); }
+.sh-carry button { display: grid; align-content: center; gap: 0.1rem; width: 100%; min-height: 46px; padding: 0.35rem 0; background: none; border: 0; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.sh-carry small { color: var(--muted); font-size: 0.95rem; }
+
+/* The story, newest session first and in order inside it. */
+.sh-sofar { padding-top: 1.1rem; }
+.sh-story { list-style: none; margin: 0; padding: 0; }
+.sh-story li > * { display: grid; gap: 0.1rem; width: 100%; min-height: 44px; align-content: center; padding: 0.3rem 0; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; }
+.sh-story li > button { cursor: pointer; }
+.sh-story span { font: 400 1.12rem/1.42 var(--display); }
+.sh-story small { color: var(--muted); font-size: 0.93rem; line-height: 1.35; }
+.sh-story .is-break { margin-top: 0.7rem; border-top: 1px solid var(--line); }
+.sh-story .is-break > * { color: var(--gold-ink); font: 700 1rem/1.3 var(--body); }
+.sheet .sh-run > h3 { margin: 1.4rem 0 0.2rem; font: 700 1.15rem/1.3 var(--display); }
+.sheet .sh-part label { font: inherit; }
+.sh-quote { font: 700 1.25rem/1.3 var(--display); }
+
+/* Saying what they do. Defending happens on the band's own colours, so you
+   know which one you're in at a glance. */
+.sh-doing { padding: 0.9rem 0 1.4rem; }
+.sheet .sh-say { display: block; width: 100%; min-height: 0; margin: 0; padding: 0 0 0.2rem; field-sizing: content; resize: none; background: none; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; color: var(--ink); font: 700 clamp(1.5rem, 7vw, 2.1rem)/1.2 var(--display); letter-spacing: -0.01em; }
+.sheet h2.sh-say { border: 0; }
+.sheet .sh-say::placeholder { color: var(--ink); opacity: 1; }
+.sheet .sh-say:focus-visible { outline: 0; border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); }
+.sheet .sh-say:focus::placeholder { color: var(--muted); }
+.sh-tail { margin: 0.35rem 0 0; font: 400 1.14rem/1.4 var(--display); }
+.sh-tail.is-short { color: var(--gold-ink); }
+.sh-how { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: 0.2rem; }
+.is-defend.sh-doing { --ink: var(--band-ink); --muted: var(--band-muted); --line: rgb(255 255 255 / 0.22); --panel: rgb(255 255 255 / 0.1); --surface: #2f3360; --bg: #171935; --violet: #c9ccff; --gold-ink: #ffb394; --ember: #ff9d76; --g-body: #ff9d76; --g-mind: #bcc0ff; --g-soul: #8fe0be; flex: 1; color: var(--ink); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.sh-view:has(> .is-defend) { display: flex; flex-direction: column; padding-bottom: 0; }
+.sh-threat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sh-threat button { display: flex; flex-direction: column; justify-content: space-between; gap: 0.2rem; min-height: 64px; padding: 0.4rem 0 0.45rem; background: none; border: 0; border-bottom: 4px solid var(--line); color: var(--ink); font: 600 1rem/1.25 var(--body); text-align: left; cursor: pointer; }
+.sh-threat small { color: var(--g); font-size: 0.95rem; }
+.sh-threat button[aria-pressed="true"] { border-color: var(--g); }
+.sh-threat button:not([aria-pressed="true"]) { color: var(--muted); }
+.sh-chs b { display: block; font: 700 1.25rem/1.1 var(--display); }
+.sh-chs small { display: block; margin-top: 0.15rem; color: var(--muted); font: 500 0.9rem/1.1 var(--body); white-space: nowrap; }
+.sh-chs button { padding: 0.35rem 0; min-height: 54px !important; }
+.sh-chs button.is-far { border-style: dashed; }
+.sh-chs button.is-far b { color: var(--muted); }
+.sh-chs button[aria-pressed="true"] :is(b, small) { color: inherit; }
+.sh-extras .sh-line { border-top: 1px solid var(--line); }
+.sh-extras .sh-line > div:first-child { flex: 1 1 10rem; }
+.sh-extras .sh-line small { display: block; color: var(--muted); font-weight: 400; font-size: 0.95rem; }
+.sh-because { display: grid; gap: 0.1rem; width: 100%; min-height: 52px; padding: 0.5rem 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.sh-because small { color: var(--muted); font-size: 0.95rem; }
+.sh-because[aria-pressed="true"] { padding-left: 0.8rem; box-shadow: inset 5px 0 0 var(--ink); background: var(--panel); }
+.sh-extras .sh-abil { padding: 0.6rem 0; border-top: 1px solid var(--line); }
+
+/* How it landed */
+.sh-out { padding: 0.4rem 0 1rem; }
+.sheet .sh-told { margin: 0.3rem 0 0.7rem; font: 700 clamp(1.45rem, 6.6vw, 2rem)/1.24 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+.sh-marks { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 0.7rem; }
+.sh-marks i { width: 15px; height: 15px; rotate: 45deg; margin: 3px; background: var(--g-soul); }
+.sh-marks.is-gm i { background: none; border: 2.5px solid var(--ember); }
+.sh-says { margin: 0 0 0.5rem; font-size: 1.08rem; line-height: 1.45; }
+.sh-warn.is-aura { border-color: #ffd089; }
 
 /* Cards and what goes in them */
 .sheet h2, .sh-dlg h2 { margin: 0; font: 700 1.25rem/1.2 var(--display); }
@@ -96,22 +248,12 @@
 
 /* Body, Mind and Soul */
 .sh-group { border-top: 4px solid var(--g); padding-top: 0.6rem; }
-.sh-group h2 { color: var(--g); }
+.sh-skill b { font-size: 1.08rem; }
+.sh-skill .n { color: var(--g); font-variant-numeric: tabular-nums; }
+.sh-skill small { display: block; }
 .sh-skills { list-style: none; margin: 0; padding: 0; }
 .sh-skills > li { padding: 0.15rem 0 0.55rem; border-bottom: 1px solid var(--line-soft); }
 .sh-skills > li:last-child { border-bottom: 0; padding-bottom: 0; }
-.sh-skill { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; width: 100%; min-height: 48px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.sh-skill:hover { background: var(--panel); }
-.sh-skill .n { font: 800 1.55rem/1 var(--display); color: var(--g); text-align: center; font-variant-numeric: tabular-nums; }
-.sh-skill b { font-size: 1.08rem; }
-.sh-skill .go { padding: 0.15rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
-.sh-perms { list-style: none; margin: 0 0 0 3.7rem; padding: 0; }
-.sh-perms li { position: relative; padding: 0.1rem 0 0.1rem 0.9rem; line-height: 1.4; }
-.sh-perms li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--g); }
-.sh-perms li.is-trait { font-style: italic; }
-.sh-perms li.is-trait::before { background: none; box-shadow: inset 0 0 0 1.5px var(--g); }
-.sh-perms small { color: var(--muted); font-style: normal; }
-.sh-none { margin: 0 0 0 3.7rem !important; color: var(--muted); font-size: 0.93rem; }
 
 /* Lists with something to press */
 .sh-list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
@@ -138,22 +280,14 @@
 .sh-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; background: var(--panel); border-radius: 10px; }
 .sh-seg button { min-height: 44px; padding: 0 0.4rem; background: none; border: 0; border-radius: 7px; color: var(--ink); font: inherit; font-weight: 700; line-height: 1.15; cursor: pointer; }
 .sh-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.sh-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0.5rem; }
-.sh-pick button { display: grid; align-content: center; justify-items: center; gap: 1px; min-height: 54px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--g); border-radius: 8px; color: var(--ink); font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.15; cursor: pointer; }
-.sh-pick button small { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-.sh-pick button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: var(--bg); }
-.sh-pick button[aria-pressed="true"] small { color: inherit; }
 .sh-chs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .sh-chs button { min-height: 46px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: 700 1.1rem/1 var(--display); cursor: pointer; }
 .sh-chs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 @media (min-width: 720px) { .sh-chs { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 
 /* The roll */
-.sh-sum { display: grid; gap: 0.15rem; margin: 0.9rem 0 0.7rem; padding: 0.7rem 0.9rem; background: var(--panel); border-radius: 10px; text-align: center; }
-.sh-sum b { font: 800 1.35rem/1.25 var(--display); }
-.sh-sum small { color: var(--muted); font-size: 0.93rem; }
 .sh-roll { text-align: center; }
-.sh-d20 { width: 108px; height: 108px; margin: 0.2rem auto 0.4rem; display: grid; place-items: center; position: relative; font: 800 2.5rem/1 var(--display); color: var(--ink); }
+.sh-d20 { width: 96px; height: 96px; margin: 0.2rem 0 0.4rem; display: grid; place-items: center; position: relative; font: 800 2.5rem/1 var(--display); color: var(--ink); }
 .sh-d20 svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--panel); stroke: var(--ember); stroke-width: 1.6; stroke-linejoin: round; }
 .sh-d20 span { position: relative; }
 .sh-d20.is-nat svg { fill: var(--button); }
@@ -161,7 +295,6 @@
 .sh-d20.is-rolling { animation: sh-tumble 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes sh-tumble { from { rotate: -300deg; scale: 0.7; } to { rotate: 0deg; scale: 1; } }
 .sh-verdict { margin: 0.2rem 0 0.1rem !important; font: 800 1.45rem/1.2 var(--display); }
-.sh-verdict.is-bad { color: var(--gold-ink); }
 .sh-roll .sh-row { justify-content: center; }
 .sh-do { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--line-soft); text-align: left; }
 .sh-do h3 { margin-bottom: 0.2rem; }
@@ -256,7 +389,6 @@
 @media (min-width: 720px) { .sh-dlg { margin: auto; border-radius: 16px; } }
 
 /* The list, and making one */
-.sh-hero { display: grid; gap: 0.6rem; }
 .sh-made { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
 .sh-pw { white-space: nowrap; }
 .sh-made li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem 1rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
@@ -282,11 +414,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sh-d20.is-rolling { animation: none; }
-  .sh-pool i b, .sheet summary::before { transition: none; }
+  .sheet summary::before { transition: none; }
 }
-@media (max-width: 359px) {
-  .sh-vit { grid-template-columns: repeat(3, minmax(0, 1fr)) 3.3rem; gap: 4px; }
-  .sh-pool { padding-inline: 6px; }
-  .sh-skill { grid-template-columns: 2.7rem minmax(0, 1fr) auto; }
-  .sh-perms, .sh-none { margin-left: 3.2rem !important; }
-}
+@media (forced-colors: active) { .sh-name:not(.is-plain) { color: CanvasText; background: none; } }
