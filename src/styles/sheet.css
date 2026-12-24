@@ -586,7 +586,8 @@ div.sh-drive { cursor: default; }
   .sh-lead .is-defend.sh-doing { margin-inline: -16px; padding-inline: 16px; box-shadow: none; clip-path: none; }
   .sh-lead .sh-chs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* Everything fits under one screen, and a long panel scrolls inside itself. */
-  .sh-board { --room: max(30rem, 100dvh - 18.9rem); columns: 16.5rem; column-gap: 1.1rem; }
+  .sh-board { --room: max(30rem, 100dvh - 18.9rem); columns: 3 16.5rem; column-gap: 1.1rem; }
+  .sh-board:has(> .is-me) { columns: 4 16.5rem; }
   .sh-lead { max-height: max(30rem, 100dvh - 18.9rem); overflow: hidden auto !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel { container: panel / inline-size; position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
   .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
