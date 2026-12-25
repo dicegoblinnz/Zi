@@ -673,13 +673,13 @@ const PLAY = {
     await p.look("getting bigger");
     await p.send("grow", { t: "Six metres tall" });
     z = await p.z();
-    p.same(pools(z), [7, 4, 4], "2 sizes for 2 Stamina");
+    p.same(pools(z), [6, 4, 4], "2 sizes for 2 Stamina, and it isn't in the pool");
     await p.tap("trait", { id: z.play.traits[0].id });
     await p.tap("trait-last");
     await p.tap("close");
     await p.tap("aura-use", { k: "shifter" });
     z = await p.z();
-    p.same(z.play.copy, { stamina: 4, focus: 2, resolve: 2 }, "the copy has half of each, rounded up");
+    p.same(z.play.copy, { stamina: 3, focus: 2, resolve: 2 }, "the copy has half of each, rounded up");
     await p.look("the copy");
     await p.tab("sheet"); await p.tap("scene");
     z = await p.z();
@@ -692,7 +692,7 @@ const PLAY = {
     await p.tap("grow", { a: "adapt" });
     await p.send("grow", { t: "Fireproof scales", skill: "endure" });
     z = await p.z();
-    p.same([z.play.traits.length, pools(z)], [2, [9, 6, 6]], "Adapt's free");
+    p.same([z.play.traits.length, pools(z)], [2, [8, 6, 6]], "Adapt's free");
     if (await page.locator('#app [data-act="grow"][data-a="adapt"]').isEnabled()) p.say("Adapt twice in a scene");
     for (const a of ["planted-eye", "many-faces", "mimic", "graft"]) { await p.tap("grow", { a }); await p.look(`growing ${a}`); await p.tap("close"); await p.closed(a); }
     await page.context().close();

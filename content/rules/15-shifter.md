@@ -18,6 +18,8 @@ A trait makes its skill 1 higher, and its [pool](#s-pools) with it, though only 
 
 **When you grow one,** the most that pool can hold goes up by 1, and so does what's in it. **When it's gone,** the most comes back down by 1. What's in the pool only drops if it's over that. If you [Reabsorb](#s-shi-menu) it, you get back what it cost and the 1 it put in the pool goes as well.
 
+Getting bigger or smaller with [Enlarge and shrink](#s-shi-menu) doesn't raise either of them. It only sets what you can do.
+
 A trait you [Graft](#s-shi-menu) on a friend raises their skill and pool, and yours stay as they were.
 
 :::example
@@ -25,7 +27,7 @@ Your Stamina's 7 out of 7. You grow claws under Might, and that's 2 Stamina, so 
 :::
 
 :::trial
-Only one trait raising each skill, how the pool moves when one comes and goes, a graft counting for your friend, and the list for claws.
+Only one trait raising each skill, how the pool moves when one comes and goes, a graft counting for your friend, your size not raising anything, and the list for claws.
 :::
 
 ## Trait points {#s-shi-points}

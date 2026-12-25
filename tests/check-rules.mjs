@@ -80,6 +80,8 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
   const f = shift();
   R.growTrait(f, { t: "Gills", skill: "endure", kind: "body", away: true });
   same([at(f), R.levelIn(f, "endure")], [[2, 4], 0], "one grown on a friend is theirs");
+  R.addTrait(f, { id: "big", t: "Six metres tall", skill: "might", kind: "body", pts: 1, cost: 2, size: true });
+  same([at(f), R.levelIn(f, "might")], [[2, 4], 1], "and being bigger doesn't raise anything");
 }
 // The gap: 3 a level to whoever's ahead, and a plain d20 for the other.
 {
@@ -369,6 +371,14 @@ same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
   same(o.play.once, {}, "and a session the other");
   // The tool that knows the job.
   same(R.levelIn(with_("speaker", 1, { tool: "A knife", fits: "might" }), "might"), 4, "the skill it fits is 1 higher");
+  {
+    const s = with_("speaker", 1, { tool: "A knife", fits: "might" });
+    const plain = with_("speaker", 1);
+    same(R.poolMax(s, "stamina"), R.poolMax(plain, "stamina") + 1, "and so's its pool");
+    s.play.pools.stamina = R.poolMax(s, "stamina");
+    R.newScene(s);
+    same([s.play.pools.stamina, R.poolMax(s, "stamina")], [R.poolMax(plain, "stamina"), R.poolMax(plain, "stamina")], "till the scene ends");
+  }
 
   // One from before 25 Dec, saving over it twice, doesn't get points for picks
   // that were never lost.

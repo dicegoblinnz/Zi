@@ -600,7 +600,7 @@ export function makeSheet(d) {
     trait(g, z) {
       const t = z.play.traits.find((x) => x.id === g.id);
       if (!t) return head("That trait’s gone");
-      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. ${t.away ? "It’s on a friend, so it makes their skill 1 higher and not yours." : `${R.SKILLS[t.skill].name}’s 1 higher while you hold it, and so’s your ${R.POOLS[R.poolFor(t.skill)].name}.`}</p>
+      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. ${t.away ? "It’s on a friend, so it makes their skill 1 higher and not yours." : t.size ? "It says what you can do at that size, and it doesn’t raise a skill or a pool." : `${R.SKILLS[t.skill].name}’s 1 higher while you hold it, and so’s your ${R.POOLS[R.poolFor(t.skill)].name}.`}</p>
         ${R.hasPick(z, "shifter", "lasting-trait") ? `<div class="sh-row"><button type="button" class="button is-wide" ${act("trait-last", { id: t.id })} aria-pressed="${Boolean(t.lasting)}">${t.lasting ? "It stays between scenes" : "Keep it between scenes"}</button></div>` : ""}
         ${R.hasPick(z, "shifter", "reabsorb") ? `<div class="sh-row">${btn(z.play.once.reabsorb ? "Reabsorb (done this scene)" : `Reabsorb it, ${t.cost} ${KIND[t.kind][1]} back`, "trait-back", { id: t.id }, "is-wide", Boolean(z.play.once.reabsorb))}</div>` : ""}
         <div class="sh-row">${btn("Drop it", "trait-drop", { id: t.id }, "is-wide")}</div></div>`;
@@ -1178,7 +1178,7 @@ export function makeSheet(d) {
         }
         if (g.a === "enlarge-and-shrink") {
           if (R.pointsUsed(z) >= R.traitPoints(z) || !R.text(o.t) || !R.pay(z, "stamina", g.size)) return "";
-          R.addTrait(z, { id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: "body", pts: 1, cost: g.size });
+          R.addTrait(z, { id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: "body", pts: 1, cost: g.size, size: true });
           grew(z, `I change size: ${lower(R.text(o.t, 120))}.`, o.skill);
           ok = true;
           return `${R.text(o.t, 120)}, for ${g.size} Stamina.`;
@@ -1283,7 +1283,7 @@ export function makeSheet(d) {
   };
   // A field that saves as it's written, with nothing drawn over the words.
   const FIELD = {
-    mine: (z, v, el) => tracks.set(z, v, el.dataset),
+    mine: (z, v, el) => { const was = maxes(z); tracks.set(z, v, el.dataset); refit(z, was); },
     concept: (z, v) => { z.concept = R.text(v); },
     about: (z, v) => { z.about = R.text(v, 300); },
     aspiration: (z, v) => { z.aspiration = R.text(v, 300); if (z.aspiration && z.vice) done(z, "drives"); },

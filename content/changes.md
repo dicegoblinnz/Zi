@@ -9,7 +9,7 @@ Every rules change since the new rules went up, newest first. The chapters alway
 
 **Your pools are bigger.** Stamina, Focus and Resolve each start at 3 and get 1 for every skill level in their group, whether it came from a permission or an ability. They only counted permissions before. If a power adds to a pool, like an oracle's Focus or a berserker's Stamina, that still goes on top. See [how big they are](#s-pools).
 
-**A shifter's traits raise a pool too,** for as long as they last. How the pool moves when one comes and goes is on trial. See [traits](#s-shi-traits).
+**A shifter's traits raise a pool too,** for as long as they last, and so does the tool a [Speaker](#s-speaker-core) wakes. Getting bigger or smaller doesn't. How the pool moves when one comes and goes is on trial. See [traits](#s-shi-traits).
 
 **Your characters.** Their pools go up by themselves the next time you open them. What you've spent stays spent, so 8 out of 10 is now 11 out of 13.
 

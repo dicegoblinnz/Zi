@@ -205,7 +205,7 @@ export function normalPlay(z, raw, late = false) {
   const p = obj(raw);
   const pools = {};
   // The traits go first, since a trait's in the pools too.
-  z.play = { traits: list(p.traits).map((t) => ({ id: idOf(t?.id), t: text(t?.t, 120), skill: SKILLS[t?.skill] ? t.skill : "might", kind: ["body", "mind", "soul"].includes(t?.kind) ? t.kind : "body", pts: clamp(t?.pts ?? 1, 0, 9), cost: clamp(t?.cost, 0, 9), ...(t?.lasting ? { lasting: true } : {}), ...(t?.away ? { away: true } : {}) })).filter((t) => t.t).slice(0, MOST.traits) };
+  z.play = { traits: list(p.traits).map((t) => ({ id: idOf(t?.id), t: text(t?.t, 120), skill: SKILLS[t?.skill] ? t.skill : "might", kind: ["body", "mind", "soul"].includes(t?.kind) ? t.kind : "body", pts: clamp(t?.pts ?? 1, 0, 9), cost: clamp(t?.cost, 0, 9), ...(t?.lasting ? { lasting: true } : {}), ...(t?.away ? { away: true } : {}), ...(t?.size ? { size: true } : {}) })).filter((t) => t.t).slice(0, MOST.traits) };
   // late is a sheet whose pools were last counted the way they were before
   // every skill level went in, so what's in them moves up with the most.
   const fit = (k, n) => clamp(late ? clamp(n, 0, poolMax(z, k) - poolShift(z, k)) + poolShift(z, k) : n, 0, poolMax(z, k));
@@ -278,21 +278,23 @@ export const boughtOn = (z, skill) => z.perms[skill].length + abilitiesOn(z, ski
 // past it keeps what they've got.
 export const isFull = (z, skill) => boughtOn(z, skill) >= ceilingOf(z);
 // One trait can take it 1 higher, past what's full, and a second doesn't.
-// The speaker's woken tool is the same, but it isn't in the pools.
-export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill)) + Math.min(1, traitsOn(z, skill).length + (z.own?.speaker?.tool && z.own.speaker.fits === skill ? 1 : 0));
+// Being bigger or smaller (size) only says what they can do. The speaker's
+// woken tool works like a trait.
+export const liftOn = (z, skill) => (traitsOn(z, skill).some((t) => !t.size) || (z.own?.speaker?.tool && z.own.speaker.fits === skill) ? 1 : 0);
+export const levelIn = (z, skill) => Math.min(MAX_LEVEL, boughtOn(z, skill)) + liftOn(z, skill);
 export const bestLevel = (z) => Math.max(...SKILL_KEYS.map((s) => levelIn(z, s)));
 
 // The three skills in a group added up, with permissions and abilities both.
 export const levelsIn = (z, group) => GROUPS.find((g) => g.key === group).skills.reduce((n, s) => n + Math.min(MAX_LEVEL, boughtOn(z, s)), 0);
-// And what grown traits add to them, 1 for each skill that's got one.
-export const traitsIn = (z, group) => GROUPS.find((g) => g.key === group).skills.filter((s) => traitsOn(z, s).length).length;
+// And what's on them for now, 1 for each skill with a trait or a woken tool.
+export const liftsIn = (z, group) => GROUPS.find((g) => g.key === group).skills.reduce((n, s) => n + liftOn(z, s), 0);
 // Till the afternoon of 25 Dec the pools only counted permissions. This is how
 // far one's most has moved since, for a sheet that was saved before then.
-const poolShift = (z, pool) => levelsIn(z, POOLS[pool].group) + traitsIn(z, POOLS[pool].group) - permsIn(z, POOLS[pool].group);
+const poolShift = (z, pool) => levelsIn(z, POOLS[pool].group) + liftsIn(z, POOLS[pool].group) - permsIn(z, POOLS[pool].group);
 
 // 3, every skill level in its group, and whatever a power adds.
 export function poolMax(z, pool) {
-  let n = POOL_BASE + levelsIn(z, POOLS[pool].group) + traitsIn(z, POOLS[pool].group);
+  let n = POOL_BASE + levelsIn(z, POOLS[pool].group) + liftsIn(z, POOLS[pool].group);
   if (pool === "focus") n += picksIn(z, "oracle") + (hasPick(z, "oracle", "still-mind") ? 2 : 0);
   if (pool === "stamina") n += picksIn(z, "berserker") + (hasPick(z, "berserker", "iron-hide") ? 2 : 0);
   return Math.max(0, n + ownPool(z, pool).reduce((a, [, by]) => a + by, 0));
@@ -300,7 +302,7 @@ export function poolMax(z, pool) {
 // Where a pool's number comes from, for its tip.
 export function poolParts(z, pool) {
   const out = [["Everyone starts on", POOL_BASE], [`${GROUPS.find((g) => g.pool === pool).name} skills, added up`, levelsIn(z, POOLS[pool].group)]];
-  if (traitsIn(z, POOLS[pool].group)) out.push(["Traits you’ve grown", traitsIn(z, POOLS[pool].group)]);
+  if (liftsIn(z, POOLS[pool].group)) out.push([picksIn(z, "shifter") ? "Traits you’ve grown" : "The tool you’ve woken", liftsIn(z, POOLS[pool].group)]);
   if (pool === "focus" && picksIn(z, "oracle")) out.push(["Oracle picks", picksIn(z, "oracle")]);
   if (pool === "focus" && hasPick(z, "oracle", "still-mind")) out.push(["Still mind", 2]);
   if (pool === "stamina" && picksIn(z, "berserker")) out.push(["Berserker picks", picksIn(z, "berserker")]);
@@ -447,10 +449,10 @@ export function newScene(z) {
   p.once = Object.fromEntries(["truth", ...ONCE.session].filter((k) => p.once[k]).map((k) => [k, true]));
   p.summons = 0;
   for (const b of p.bound) b.out = false;
-  const stays = hasPick(z, "shifter", "lasting-trait") ? p.traits.find((t) => t.lasting) : null;
-  dropTraits(z, (t) => t !== stays);
   p.copy = null;
   ownBack(z, "scene");
+  const stays = hasPick(z, "shifter", "lasting-trait") ? p.traits.find((t) => t.lasting) : null;
+  dropTraits(z, (t) => t !== stays);
   // An oracle can rewind to here.
   if (picksIn(z, "oracle")) p.start = { ...p.pools };
   else delete p.start;
