@@ -22,6 +22,69 @@ const note = (p) => { problems.push(p); console.log("  ✗ " + p); };
 const site = await serve(Number(process.env.ZI_PORT) || 4174);
 const browser = await launch();
 
+// A finger on the sheet, from one place to another in shares of the screen, and
+// which tab they're on once it's settled.
+async function swipe(p, from, to, { on = ".sh-view", y = 0, how = "pointerup", tap = false } = {}) {
+  await p.page.evaluate(([from, to, on, y, how, tap]) => {
+    const w = document.defaultView;
+    const el = document.querySelector(`#app ${on}`);
+    const say = (type, k) => {
+      const at = { bubbles: true, cancelable: true, clientX: from * w.innerWidth + (to - from) * w.innerWidth * k, clientY: 300 + y * w.innerWidth * k, detail: 1 };
+      const e = new w.MouseEvent(type, at);
+      for (const [n, v] of Object.entries({ pointerId: 7, pointerType: "touch", isPrimary: true })) Object.defineProperty(e, n, { value: v });
+      return el.dispatchEvent(e);
+    };
+    say("pointerdown", 0);
+    for (let k = 1; k <= 8; k++) say("pointermove", k / 8);
+    say(how, 1);
+    if (tap) say("click", 1);
+  }, [from, to, on, y, how, tap]);
+  for (let i = 0; i < 80; i++) {
+    await p.page.waitForTimeout(15);
+    if (await p.page.evaluate(() => !document.querySelector(".sh-beside") && !document.documentElement.classList.contains("is-swiping") && !document.querySelector("#app .sh-view").style.transform)) break;
+  }
+  if (await p.page.$(".sh-beside")) p.say("a swipe's left the next tab lying about");
+  return p.page.getAttribute('#app .sh-tabs [aria-current="page"]', "data-t");
+}
+// Swiping goes through the tabs in order, and nothing else sets it off.
+async function swipes(p) {
+  const { page } = p;
+  await p.tab("sheet");
+  const was = JSON.stringify(await p.saved());
+  const tabs = ["sheet", "can", "power", "people", "gear", "story"];
+  for (const t of tabs.slice(1)) p.same(await swipe(p, 0.8, 0.2), t, `swiping left to ${t}`);
+  p.same(await swipe(p, 0.8, 0.2), "story", "there's nothing after Story");
+  for (const t of tabs.slice(0, -1).reverse()) p.same(await swipe(p, 0.2, 0.8), t, `swiping right to ${t}`);
+  p.same(await swipe(p, 0.2, 0.8), "sheet", "there's nothing before Play");
+  await p.tab("can");
+  p.same(await swipe(p, 0.5, 0.6, { y: 0.9 }), "can", "scrolling isn't a swipe");
+  p.same(await swipe(p, 0.8, 0.2, { how: "pointercancel" }), "can", "a swipe the phone took back");
+  p.same(await swipe(p, 0.01, 0.7), "can", "off the left edge is the phone's own Back");
+  p.same(await swipe(p, 0.99, 0.3), "can", "and so's off the right");
+  p.same(await swipe(p, 0.8, 0.2, { on: ".sh-dock" }), "can", "the bar at the bottom doesn't swipe");
+  p.same(await swipe(p, 0.8, 0.2, { on: '[data-act="skill"]', tap: true }), "power", "starting on a button");
+  await p.closed("a swipe that let go over a button");
+  await p.tab("story");
+  p.same(await swipe(p, 0.2, 0.8, { on: '[data-form="tell"] input' }), "story", "a box to write in doesn't swipe");
+  await p.tab("me");
+  await swipe(p, 0.2, 0.8);
+  if (!(await page.$("#app .sh-view.is-me"))) p.say("You isn't one of the tabs, and it swiped");
+  // Each one's where it was left, and Back's still their sheet.
+  await p.tab("can");
+  await page.evaluate(() => scrollTo(0, 120));
+  const down = await page.evaluate(() => Math.round(scrollY));
+  await swipe(p, 0.8, 0.2);
+  p.same(await swipe(p, 0.2, 0.8), "can", "there and back");
+  p.same(await page.evaluate(() => Math.round(scrollY)), down, "Skills is where they left it");
+  await p.tap("d20");
+  p.same(await swipe(p, 0.8, 0.2), "can", "nothing swipes under a card");
+  await p.tap("close");
+  await p.closed("the plain d20");
+  await page.evaluate(() => history.back());
+  await page.waitForSelector("#app .sh-view.is-sheet");
+  p.same(JSON.stringify(await p.saved()), was, "swiping changes nothing");
+}
+
 // One phone, and the few things a thumb can do with it.
 async function player(who, o) {
   const page = await open(browser, { ...o });
@@ -242,6 +305,7 @@ const PLAY = {
       await p.tap("close");
       await p.closed("the plain d20");
     }
+    await swipes(p);
     // Halfway through a roll it's up the top, and the roll's still there after.
     await p.tab("sheet");
     await p.tap("do-it");

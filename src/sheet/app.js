@@ -23,6 +23,7 @@ import { powerLine, sheetFor, takeFresh } from "./move.js";
 import { makeLook } from "./gm.js";
 import { printSheet } from "./print.js";
 import * as R from "./rules.js";
+import { makeSwipe } from "./swipe.js";
 import { makePanels } from "./panels.js";
 import { picFits, picOf, tidyPics } from "./pics.js";
 import { PANELS, TABS, WAS, makeSheet } from "./sheet.js";
@@ -60,7 +61,7 @@ const href = (id, t = "") => (id ? `/characters/?c=${encodeURIComponent(id)}${t 
 // the place of the one they were on, so Back's always their sheet and then the
 // list, and never every tab they've had a look at. On a computer the panel's
 // already there, so it's brought into view.
-function toPlace(tab, at = "") {
+function toPlace(tab, at = "", kept = false) {
   const t = WAS[tab] ?? tab;
   // What the last screen said stays on it.
   if (Date.now() - ui.toastAt > 300) toastBox.classList.remove("show");
@@ -79,12 +80,32 @@ function toPlace(tab, at = "") {
   else if (sub && t === "sheet") {
     ui.place = at;
     return history.back();
-  } else goTo(url, { replace: view.tab !== "sheet", state: t === "sheet" ? null : { sub: sub || view.tab === "sheet" } });
+  } else goTo(url, { replace: view.tab !== "sheet", state: t === "sheet" ? null : { sub: sub || view.tab === "sheet" }, kept: kept && t !== view.tab });
   if (at) showPlace(at);
 }
 const showPlace = (at) => app.querySelector(`#sh-${at}`)?.scrollIntoView({ block: "center" });
 const big = matchMedia("(min-width: 1000px)");
 const wide = () => big.matches;
+// How far down each tab was, so it's still there when they come back to it. On
+// a phone the sheet looks after this itself, and everywhere else the browser
+// does. It lasts as long as the page's own tab does.
+let spots = { id: "", at: {} };
+try {
+  if (performance.getEntriesByType("navigation")[0]?.type !== "navigate") spots = JSON.parse(sessionStorage.getItem("zi-spots")) ?? spots;
+} catch {}
+const tabbed = () => view.name === "sheet" && !wide() && view.tab !== "roll" && Boolean(current()) && !current().making;
+function markSpot() {
+  if (!tabbed()) return;
+  if (spots.id !== view.id) spots = { id: view.id, at: {} };
+  spots.at[view.tab] = Math.round(scrollY);
+}
+const spot = (tab = view.tab) => (spots.id === view.id && Number(spots.at?.[tab])) || 0;
+// Someone swiping along with the tabs at the top edge keeps them there.
+function toSpot() {
+  const bar = ui.stuck && app.querySelector(".sh-tabs");
+  ui.stuck = false;
+  scrollTo(0, Math.max(spot(), bar ? bar.nextElementSibling.getBoundingClientRect().top + scrollY - bar.offsetHeight : 0));
+}
 
 // ---------------------------------------------------------------- saving
 
@@ -226,6 +247,15 @@ const sheet = makeSheet({
     const k = live.campOf(ch);
     return k ? `<section class="sh-card"><h2>${esc(k.name)}</h2><div class="sh-row"><a class="button" href="/characters/?camp=${encodeURIComponent(k.id)}" data-act="nav">The campaign</a><a class="button" href="/characters/?camp=${encodeURIComponent(k.id)}&amp;world" data-act="nav">The world</a></div></section>` : "";
   },
+});
+
+const SWIPES = TABS.map(([k]) => k).filter((k) => !["me", "roll"].includes(k));
+const swipe = makeSwipe(app, {
+  order: SWIPES,
+  tab: () => (tabbed() && !dialog.open && SWIPES.includes(view.tab) ? view.tab : ""),
+  peek: (t) => ({ html: sheet.body(current(), sheetOf(current()), t), y: spot(t) }),
+  go: (t, stuck) => { ui.stuck = stuck; toPlace(t, "", true); },
+  calm: () => calm(),
 });
 
 const world = makeWorld({
@@ -446,6 +476,7 @@ function route() {
   const id = q.get("c");
   const camp = id ? null : q.get("camp");
   if (view.name === "sheet" && current()) sheet.gather();
+  markSpot();
   // What was said about the last screen doesn't sit over this one.
   if (Date.now() - (ui.toastAt ?? 0) > 700) toastBox.classList.remove("show");
   const was = view;
@@ -467,6 +498,7 @@ function route() {
   const ch = current();
   const title = ch ? ch.name || "A new character" : view.name === "world" ? world.title(view) : view.name === "camps" ? "Campaigns" : view.name === "list" ? "Characters" : id ? "Characters" : camps.title(view);
   document.title = `${title} · Zi’Dara`;
+  history.scrollRestoration = tabbed() ? "manual" : "auto";
   camps.route(view);
   world.route(view);
   render();
@@ -482,11 +514,13 @@ function tidy(id) {
   chars().splice(chars().indexOf(ch), 1);
   store.save();
 }
-function goTo(url, { replace = false, from = null, state = null } = {}) {
+function goTo(url, { replace = false, from = null, state = null, kept = false } = {}) {
   const same = new URL(url, location.href);
   history[replace ? "replaceState" : "pushState"](from ? { from } : state, "", same.pathname + same.search);
   route();
-  scrollTo(0, 0);
+  if (kept) toSpot();
+  else scrollTo(0, 0);
+  swipe.arrived();
 }
 
 // ---------------------------------------------------------------- characters
@@ -529,7 +563,7 @@ const ACT = {
   theme() { flipTheme(); render(); },
   close: () => closeDialog(),
   nav(el, e) { e.preventDefault(); goTo(el.getAttribute("href")); },
-  tab(el, e) { e.preventDefault(); if (el.dataset.book) sheet.story(); if (el.dataset.show) ui.open.add(el.dataset.show); toPlace(el.dataset.t, el.dataset.at); },
+  tab(el, e) { e.preventDefault(); if (el.dataset.book) sheet.story(); if (el.dataset.show) ui.open.add(el.dataset.show); toPlace(el.dataset.t, el.dataset.at, Boolean(el.closest(".sh-tabs"))); },
   new: () => startNew(),
   play: (el) => playCrew(el.dataset.c),
   made() {
@@ -667,6 +701,8 @@ dialog.addEventListener("click", (e) => {
 addEventListener("popstate", () => {
   if (dialog.open) return closeDialog(true);
   route();
+  if (tabbed()) toSpot();
+  swipe.arrived();
   const at = ui.place;
   ui.place = "";
   if (!at) return;
@@ -676,6 +712,10 @@ addEventListener("popstate", () => {
   setTimeout(() => showPlace(at), 60);
 });
 addEventListener("pagehide", () => {
+  markSpot();
+  try {
+    sessionStorage.setItem("zi-spots", JSON.stringify(spots));
+  } catch {}
   if (!ui.saveTimer) return;
   clearTimeout(ui.saveTimer);
   ui.saveTimer = 0;
@@ -722,6 +762,7 @@ else {
   if (play || fresh) history.replaceState(null, "", "/characters/");
   else if (asked.has("build")) history.replaceState(null, "", href(build, "me"));
   route();
+  if (tabbed() && spot()) toSpot();
   if (CREW.some((c) => c.id === play)) playCrew(play);
   else if (fresh) startNew();
 }

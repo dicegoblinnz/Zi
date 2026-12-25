@@ -5,6 +5,12 @@ updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
 
+## 25 Dec 2026: Swipe between the tabs {#c-2026-12-25-swipe}
+
+**No rules changed.** On a phone you can swipe left and right on your [character sheet](/characters/) to go from Play to Skills, Powers, People, Gear and Story, and back. Tapping the tabs still works.
+
+**You keep your place.** Come back to a tab and it's where you left it.
+
 ## 25 Dec 2026: Easier rolls on the sheet {#c-2026-12-25-roll}
 
 **No rules changed.** It's how the [character sheet](/characters/) shows a roll.

@@ -69,9 +69,16 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sh-tabs { position: sticky; top: 0; z-index: 11; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-inline: -8px; }
 .sh-tabs a { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 54px; padding: 4px 0 2px; color: var(--muted); font: 600 0.82rem/1.15 var(--body); text-decoration: none; border-bottom: 4px solid transparent; }
 .sh-tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sh-tabs a[aria-current="page"] { color: var(--ink); border-color: var(--ember); }
+.sh-tabs a[aria-current="page"] { color: var(--ink); }
+.sh-tabs[style]::after { content: ""; position: absolute; bottom: 0; left: 0; width: calc(100% / 6); height: 4px; background: var(--ember); transform: translateX(calc(var(--at, 0) * 100%)); }
+@media (forced-colors: active) { .sh-tabs a[aria-current="page"] { border-color: Highlight; } .sh-tabs::after { display: none; } }
 .sh-tabs a:hover { color: var(--ink); }
-.sh-tabs + .sh-view { padding-top: 0; }
+.sh-tabs + .sh-view, .sh-beside > .sh-view { padding-top: 0; }
+/* A finger going sideways turns the tab (swipe.js), and up and down still
+   scrolls. The next tab waits beside this one, between the two bars. */
+.sheet:has(> .sh-tabs) > :is(.sh-band, .sh-tabs, .sh-view) { touch-action: pan-y pinch-zoom; }
+.sh-beside { position: fixed; inset-inline: 0; overflow: clip; pointer-events: none; }
+html.is-swiping { overflow-x: clip; }
 
 /* The bar at the bottom: pools, Aura, what their power's got going, and the
    two things that happen at a table. */

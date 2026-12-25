@@ -94,7 +94,9 @@ export function makeSheet(d) {
     gear: '<path d="M6 9.500a6 6 0 0 1 12 0V19a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19z"/><path d="M9.500 4V2.800h5V4M9 13.500h6V17H9z"/>',
     story: '<path d="M12 6.200C10 4.600 7.200 4 3.500 4v14.500c3.700 0 6.500.6 8.500 2.200 2-1.600 4.800-2.200 8.500-2.200V4C16.800 4 14 4.600 12 6.200zM12 6.200v14.500"/>',
   };
-  const nav = (ch, tab) => `<nav class="sh-tabs" aria-label="${esc(ch.name || "Your character")}">${TABS.filter(([k]) => TAB_ICON[k]).map(([k, name]) => `<a href="/characters/?c=${encodeURIComponent(ch.id)}${k === "sheet" ? "" : `&amp;t=${k}`}" ${act("tab", { t: k })}${k === tab ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${name}</span></a>`).join("")}</nav>`;
+  const BAR = TABS.filter(([k]) => TAB_ICON[k]);
+  // --at is which one the line's under, and a swipe slides it along.
+  const nav = (ch, tab) => `<nav class="sh-tabs" aria-label="${esc(ch.name || "Your character")}"${TAB_ICON[tab] ? ` style="--at:${BAR.findIndex(([k]) => k === tab)}"` : ""}>${BAR.map(([k, name]) => `<a href="/characters/?c=${encodeURIComponent(ch.id)}${k === "sheet" ? "" : `&amp;t=${k}`}" ${act("tab", { t: k })}${k === tab ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${name}</span></a>`).join("")}</nav>`;
 
   const BODY = { sheet: (ch, z) => page(ch, z), can: (ch, z) => skillsTab(ch, z), power: (ch, z) => powerPart(z), people: (ch, z) => peopleTab(ch, z), gear: (ch, z) => gearTab(z), story: (ch, z) => storyTab(ch, z), me: (ch, z) => meTab(ch, z), roll: (ch, z) => roll.view(ch, z) };
   const goBar = (z) => `<div class="sh-go"><div class="sh-both">${roll.going(z) ? btn("Back to that roll", "r-back", {}, "primary") : btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}${plainDie()}</div></div>`;
@@ -102,11 +104,13 @@ export function makeSheet(d) {
   // the top while they're in the middle of a roll.
   const plainDie = (cls = "button is-coming sh-plain") => `<button type="button" class="${cls}" ${act("d20")} aria-label="Just roll a d20">${D20}</button>`;
 
+  // What's on one tab, without the bars around it.
+  const body = (ch, z, tab) => `${d.live.pointer(ch, z)}${BODY[tab](ch, z)}`;
   function view(ch, z, tab) {
     if (d.wide()) return desk(ch, z, tab);
     const doing = tab === "roll";
     const b = doing ? { href: `/characters/?c=${encodeURIComponent(ch.id)}`, label: ch.name || "Back", act: "tab", t: "sheet" } : undefined;
-    return `${top(ch, z, { tools: `${doing ? plainDie("cc-theme sh-plain") : ""}${d.tools(ch)}`, small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${doing ? "" : d.live.pointer(ch, z)}${BODY[tab](ch, z)}</div><div class="sh-dock">${tab === "me" ? "" : pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
+    return `${top(ch, z, { tools: `${doing ? plainDie("cc-theme sh-plain") : ""}${d.tools(ch)}`, small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${doing ? BODY.roll(ch, z) : body(ch, z, tab)}</div><div class="sh-dock">${tab === "me" ? "" : pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
   }
   // A computer: what they're doing on the left, and everything else beside it
   // in panels you can move about or switch off.
@@ -1347,5 +1351,5 @@ export function makeSheet(d) {
   }
   Object.assign(ACT, roll.ACT);
   Object.assign(FORM, roll.FORM);
-  return { view, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, gather, reset() { ui.sure = ""; }, setFile, frame, sure: twice, restart() { Object.assign(ui, { step: 0, did: null, skill: "", power: "", book: "" }); }, step: () => ui.step, story() { ui.book = ""; } };
+  return { view, body, makeView, dialog, ACT, FORM, FIELD, top, pools, drives, can, bondLines, storyList, oldCard, abilities, tipOf, roll, gather, reset() { ui.sure = ""; }, setFile, frame, sure: twice, restart() { Object.assign(ui, { step: 0, did: null, skill: "", power: "", book: "" }); }, step: () => ui.step, story() { ui.book = ""; } };
 }
