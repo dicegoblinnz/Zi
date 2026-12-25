@@ -120,7 +120,8 @@ html:has(.sheet .sh-dock:not(.is-look)) { scroll-padding: 1rem 0 calc(var(--dock
 .sheet .sh-both > .sh-plain { flex: 0 0 52px; padding: 0; display: grid; place-items: center; }
 .sh-plain svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 .cc-theme.sh-plain svg { width: 24px; height: 24px; }
-.sh-plainly { display: grid; justify-items: center; text-align: center; }
+.sh-plainly { display: grid; justify-items: center; align-content: center; text-align: center; }
+.sh-dlg:has(.sh-plainly) { height: auto; }
 .sh-dlg .sh-d20.is-big { width: 190px; height: 190px; margin: 0.4rem 0 0.6rem; font-size: 4.6rem; }
 .sh-plainly .sh-hint { margin: 0; }
 .sheet .sh-dock .button.is-coming { background: none; border: 1.5px solid var(--g-mind); color: var(--ink); }
@@ -312,17 +313,19 @@ div.sh-drive { cursor: default; }
 
 /* How it landed */
 .sh-out { padding: 0.4rem 0 1rem; }
+.sheet .sh-using { display: flex; align-items: center; gap: 0.8rem; margin: 0.5rem 0 0.2rem; }
+.sh-using select { flex: 1; min-width: 0; }
 /* You and them: the die, what's on it, and what it comes to. */
 .sh-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 0.4rem; }
-.sh-side { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.5rem 0.65rem; border: 2px solid var(--line); border-radius: 14px; color: var(--muted); text-align: center; }
-.sh-side small { font: 600 1rem/1.2 var(--body); }
-.sh-side p { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 74px; margin: 0; }
-.sh-side em { font: 700 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.sh-side > b { font: 800 2.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.sh-side .sh-d20 { width: 70px; height: 70px; margin: 0; font-size: 1.7rem; color: inherit; }
-.sh-side .sh-d20.is-nat { color: var(--on-gold); }
-.sh-side.is-on { border-color: var(--ink); background: var(--surface); color: var(--ink); }
-.is-flat .sh-side p { min-height: 70px; }
+.sh-half { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.5rem 0.65rem; border: 2px solid var(--line); border-radius: 14px; color: var(--muted); text-align: center; }
+.sh-half small { font: 600 1rem/1.2 var(--body); }
+.sh-half p { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 74px; margin: 0; }
+.sh-half em { font: 700 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.sh-half > b { font: 800 2.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.sh-half .sh-d20 { width: 70px; height: 70px; margin: 0; font-size: 1.7rem; color: inherit; }
+.sh-half .sh-d20.is-nat { color: var(--on-gold); }
+.sh-half.is-on { border-color: var(--ink); background: var(--surface); color: var(--ink); }
+.is-flat .sh-half p { min-height: 70px; }
 .sheet .sh-verdict { margin: 0.8rem 0 0.2rem !important; font: 800 1.5rem/1.2 var(--display); text-wrap: balance; }
 .sh-verdict:focus { outline: none; }
 .sheet .sh-told { margin: 0; font: 400 1.25rem/1.35 var(--display); text-wrap: pretty; }
