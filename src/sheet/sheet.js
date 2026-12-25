@@ -13,7 +13,7 @@ import { burnFrom, burns, hurtMore, knocked, nums, takeOwn, holding, PLACES } fr
 import { inline } from "./md.js";
 import { plugOf, plugsIn } from "./plugs.js";
 import { makeTracks } from "./tracks.js";
-import { makeRoll } from "./roll.js";
+import { D20, makeRoll } from "./roll.js";
 import { makePic, openPic, picOf, spareOf, startAt } from "./pics.js";
 import { BLANKS, GEAR_GROUPS, TAKEABLE, armourOn, armoursOn, blankItem, canCarry, carried, fillsBlank, gearNamed, gearOf, goneFor, isBlank, shieldAt } from "./gear.js";
 import { WEAPONS, kindOf as weaponKind, weaponOf } from "./weapons.js";
@@ -97,13 +97,16 @@ export function makeSheet(d) {
   const nav = (ch, tab) => `<nav class="sh-tabs" aria-label="${esc(ch.name || "Your character")}">${TABS.filter(([k]) => TAB_ICON[k]).map(([k, name]) => `<a href="/characters/?c=${encodeURIComponent(ch.id)}${k === "sheet" ? "" : `&amp;t=${k}`}" ${act("tab", { t: k })}${k === tab ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${name}</span></a>`).join("")}</nav>`;
 
   const BODY = { sheet: (ch, z) => page(ch, z), can: (ch, z) => skillsTab(ch, z), power: (ch, z) => powerPart(z), people: (ch, z) => peopleTab(ch, z), gear: (ch, z) => gearTab(z), story: (ch, z) => storyTab(ch, z), me: (ch, z) => meTab(ch, z), roll: (ch, z) => roll.view(ch, z) };
-  const goBar = (z) => `<div class="sh-go"><div class="sh-both">${roll.going(z) ? btn("Back to that roll", "r-back", {}, "primary") : btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}</div></div>`;
+  const goBar = (z) => `<div class="sh-go"><div class="sh-both">${roll.going(z) ? btn("Back to that roll", "r-back", {}, "primary") : btn("I do something", "do-it", {}, "primary")}${btn("Something’s coming at me", "defend", {}, "is-coming")}${plainDie()}</div></div>`;
+  // A d20 and nothing else, on every screen: in the bar at the bottom, and up
+  // the top while they're in the middle of a roll.
+  const plainDie = (cls = "button is-coming sh-plain") => `<button type="button" class="${cls}" ${act("d20")} aria-label="Just roll a d20">${D20}</button>`;
 
   function view(ch, z, tab) {
     if (d.wide()) return desk(ch, z, tab);
     const doing = tab === "roll";
     const b = doing ? { href: `/characters/?c=${encodeURIComponent(ch.id)}`, label: ch.name || "Back", act: "tab", t: "sheet" } : undefined;
-    return `${top(ch, z, { tools: d.tools(ch), small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${doing ? "" : d.live.pointer(ch, z)}${BODY[tab](ch, z)}</div>${tab === "me" ? "" : `<div class="sh-dock">${pools(z)}${doing ? roll.dock(z) : tab === "story" ? "" : goBar(z)}</div>`}`;
+    return `${top(ch, z, { tools: `${doing ? plainDie("cc-theme sh-plain") : ""}${d.tools(ch)}`, small: doing, brief: tab !== "sheet", ...(b ? { back: b } : {}) })}${doing ? "" : nav(ch, tab)}<div class="sh-view is-${tab}">${doing ? "" : d.live.pointer(ch, z)}${BODY[tab](ch, z)}</div><div class="sh-dock">${tab === "me" ? "" : pools(z)}${doing ? roll.dock(z) : goBar(z)}</div>`;
   }
   // A computer: what they're doing on the left, and everything else beside it
   // in panels you can move about or switch off.
@@ -111,7 +114,7 @@ export function makeSheet(d) {
     const doing = tab === "roll";
     const name = Object.fromEntries(TABS);
     const on = d.panels.order().filter(d.panels.isOn);
-    return `${top(ch, z, { tools: d.tools(ch) })}
+    return `${top(ch, z, { tools: `${doing ? plainDie("cc-theme sh-plain") : ""}${d.tools(ch)}` })}
       <div class="sh-switch" role="group" aria-label="Panels"><span>Showing</span>${d.panels.order().map((k) => `<button type="button" ${act("panel", { k })} aria-pressed="${d.panels.isOn(k)}">${name[k]}</button>`).join("")}${d.panels.moved() ? `<button type="button" class="sh-link" ${act("panels-reset")}>Put them back in order</button>` : ""}</div>
       <div class="sh-view sh-desk"><div class="sh-lead is-${doing ? "roll" : "sheet"}">${doing ? `<button type="button" class="cc-back sh-leave" ${act("tab", { t: "sheet" })}>${icon.back}Leave it</button>` : d.live.pointer(ch, z)}${BODY[doing ? "roll" : "sheet"](ch, z)}</div>
       <div class="sh-board">${on.map((k) => `<section class="sh-panel is-${k}" data-panel="${k}" id="sh-panel-${k}" aria-label="${name[k]}"><button type="button" class="sh-grip" data-grip="${k}" aria-label="Move ${name[k]}. Drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button><div class="sh-in">${BODY[k](ch, z)}</div></section>`).join("")}</div></div>
@@ -530,6 +533,11 @@ export function makeSheet(d) {
         ${shrug ? `<div class="sh-do"><h3>Shrug it off</h3><p class="sh-hint">If it came from failing a physical roll, pay ${n} and take nothing. Stamina you pay comes back as Fury, and Stamina you lose doesn’t.</p><div class="sh-row">${btn(`${n} Fury`, "hit-shrug", { w: "fury" }, "", z.play.fury < n)}${btn(`${n} Stamina`, "hit-shrug", { w: "stamina" }, "", z.play.pools.stamina < n)}</div></div>` : ""}</div>
         ${foot(btn(n ? `Take ${n}` : "Take nothing", "hit-go", {}, "primary"))}`;
     },
+    // Just the die. It isn't a roll of theirs, so nothing's paid and nothing's
+    // written down.
+    d20(g) {
+      return `${head("Just a d20")}<div class="dlg-body sh-plainly"><p class="sh-d20 is-big${g.spin ? " is-rolling" : ""}${g.n === 20 ? " is-nat" : ""}" role="status">${D20}<span>${g.n}</span></p><p class="sh-hint">${g.past.length ? `Before that: ${g.past.join(", ")}.` : "Nothing on your sheet changes."}</p></div>${foot(btn("Roll again", "d20", {}, "primary is-wide"))}`;
+    },
     aura(g, z) {
       const has = Boolean(z.play.aura);
       const shut = !z.play.pools.resolve;
@@ -892,6 +900,13 @@ export function makeSheet(d) {
     },
 
     aura: () => open({ kind: "aura" }),
+    // One tap and it's rolled. Tapped again with the card up, it goes again.
+    d20() {
+      const n = 1 + Math.floor(d.random() * 20);
+      const g = d.dlg()?.kind === "d20" ? d.dlg() : null;
+      if (g) { Object.assign(g, { past: [g.n, ...g.past].slice(0, 5), n, spin: true }); d.redraw(); g.spin = false; }
+      else { const fresh = { kind: "d20", n, past: [], spin: true }; open(fresh); fresh.spin = false; }
+    },
     "aura-get"() {
       change("gaining an Aura", (z) => { z.play.aura = 1; return "You’ve got your Aura."; });
       d.close();

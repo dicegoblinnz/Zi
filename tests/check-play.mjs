@@ -107,7 +107,9 @@ async function player(who, o) {
         else await p.tab("sheet");
       }
       await p.tap(mode === "defend" ? "defend" : "do-it");
+      if (!(await page.$(`#app [data-act="r-skill"][data-s="${skill}"]`))) await p.tap("r-pick");
       await p.tap("r-skill", { s: skill });
+      if (await page.$('#app .sh-nine')) p.say("the skills are still up once one's picked");
       await p.tap("r-fights", { v: foe == null ? "" : "1" });
       await p.tap("r-ch", { n: ch });
       if (before) await before();
@@ -203,11 +205,11 @@ const PLAY = {
       await p.tap("r-push", { by: 1 }); await p.tap("r-push", { by: 1 });
       await p.tap("r-bond");
       await p.look("a roll with extras");
-      await p.has("They’re 1 up", "2 in Agility, 2 pushed and a bond is 5, against 6");
+      await p.has("5 against 6: you roll d20, they roll d20 + 3", "2 in Agility, 2 pushed and a bond is 5, against 6");
     } });
     // They're 1 up, so theirs is 12: 18's 6 over, which is 2 steps.
     await p.has("They rolled 9 and +3 makes 12", "what it adds up to");
-    await p.has("with 2 steps", "the steps");
+    await p.has("You win by 6, and that’s 2 steps.", "who won, and the steps");
     let z = await p.z();
     p.same(pools(z), [4, 4, 5], "pushing costs 2 Stamina");
     p.same(z.bonds[0].used, 1, "the bond's call is used");
@@ -216,7 +218,7 @@ const PLAY = {
     await p.tap("r-spend", { k: "w-sword-Cut" });
     await p.tap("r-spend", { k: "w-sword-Cut again" });
     p.same((await page.innerText("#app .sh-dmg")).trim(), "3", "a hit and 2 cuts");
-    if (await page.locator('#app [data-act="r-spend"][data-k="w-sword-Guard up"]').isEnabled()) p.say("a third thing with no steps left");
+    if (await page.$('#app [data-act="r-spend"][data-k="w-sword-Guard up"]')) p.say("a third thing with no steps left");
     await p.look("a good roll");
     // It's in her story, in her words, and she can change them.
     p.same((await p.z()).story.map((x) => x.t), ["I use Agility, and it works."], "the roll's a line in her story");
@@ -224,6 +226,32 @@ const PLAY = {
     await p.send("told", { t: "I came over the rooftops for him" });
     await p.closed("changing a line");
     p.same((await p.z()).story.map((x) => [x.t, x.own]), [["I came over the rooftops for him", true]], "her own words");
+    // A plain d20's a tap from anywhere, again and again, and it's nothing to
+    // do with her sheet.
+    const plain = JSON.stringify(await p.saved());
+    for (const t of ["sheet", "can", "power", "people", "gear", "story", "me"]) {
+      await p.tab(t);
+      await p.dice([7, 20]);
+      await p.tap("d20");
+      p.same((await page.innerText("#cc-dialog .sh-d20")).trim(), "7", `a plain d20 off ${t}`);
+      await p.dice([20, 20]);
+      await p.tap("d20");
+      p.same((await page.innerText("#cc-dialog .sh-d20")).trim(), "20", "and another");
+      if (!(await page.innerText("#cc-dialog")).includes("Before that: 7")) p.say("the plain d20's forgotten the last one");
+      if (t === "sheet") await p.look("a plain d20");
+      await p.tap("close");
+      await p.closed("the plain d20");
+    }
+    // Halfway through a roll it's up the top, and the roll's still there after.
+    await p.tab("sheet");
+    await p.tap("do-it");
+    await p.tap("r-skill", { s: "might" });
+    await p.tap("r-ch", { n: 3 });
+    await p.dice([4, 20]);
+    await p.tap("d20");
+    await p.tap("close");
+    await p.has("against 3:", "the roll's where it was");
+    p.same(JSON.stringify(await p.saved()), plain, "a plain d20 changes nothing");
     // Reason's 0 and a lock's 5: 15 on the die, and 2's 13 short, so 4 steps.
     await p.roll("reason", 5, 2, { own: true, foe: null });
     await p.has("needed 15", "a lock's a flat number");
@@ -411,9 +439,9 @@ const PLAY = {
     await p.roll("channel", 3, 11);
     await p.look("a miss with summons");
     await p.tap("r-summon", { n: 2 });
-    await p.has("It works");
+    await p.has("It’s a tie, and you win those.");
     await p.tap("r-summon", { n: 3 });
-    await p.has("with 1 step to spend");
+    await p.has("You win by 3, and that’s 1 step.");
     p.same((await p.z()).play.summons, 7, "5 spent");
     await p.tap("r-done");
     // Binding, at the cost and no more pacts than picks.
@@ -480,7 +508,7 @@ const PLAY = {
     p.same(z.play.aura, 1, "your number's an Aura");
     await p.has("That’s your number");
     await p.tap("r-foresight");
-    await p.has("with 1 step to spend", "Foresight's 2 steps, after the die");
+    await p.has("You win by 5, and that’s 1 step.", "Foresight's 2 steps, after the die");
     p.same((await p.z()).play.pools.focus, 11, "for 1 Focus");
     if (await page.$('#app [data-act="r-foresight"]')) p.say("Foresight twice on a roll without Deeper sight");
     await p.look("a foreseen roll");
@@ -512,7 +540,7 @@ const PLAY = {
     await p.has("Deeper sight");
     await p.look("Deeper sight on a roll");
     await p.tap("r-foresight");
-    await p.has("It works", "and 1 more step with Deeper sight");
+    await p.has("You win by 2.", "and 1 more step with Deeper sight");
     p.same((await p.z()).play.pools.focus, rolled.play.pools.focus - 2, "for 2 Focus");
     if (await page.$('#app [data-act="r-foresight"]')) p.say("a 3rd Focus on a roll");
     await p.undo(2, rolled, "Foresight and Deeper sight");
@@ -525,7 +553,7 @@ const PLAY = {
     await p.dice([19, 20]);
     await p.tap("r-again");
     p.same(pools(await p.z()), was.map((n) => n - 1), "1 from each pool");
-    await p.has("with 3 steps to spend", "the new die");
+    await p.has("You win by 9, and that’s 3 steps.", "the new die");
     await p.tap("r-spend", { k: "focus" });
     p.same((await p.z()).play.pools.focus, was[1], "3 steps for a Focus");
     await page.context().close();
@@ -550,7 +578,7 @@ const PLAY = {
     // against 12. A Fury makes it 14.
     await p.has("Just a miss", "11 against 12");
     await p.tap("r-fury");
-    await p.has("It works", "a Fury's a step");
+    await p.has("You win by 2.", "a Fury's a step");
     p.same((await p.z()).play.fury, 2, "and it's spent");
     await p.look("Fury on a roll");
     // Paying for a slam with the last of it ends the Rage, and that costs them.
