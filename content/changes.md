@@ -5,6 +5,16 @@ updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
 
+## 25 Dec 2026: Easier rolls on the sheet {#c-2026-12-25-roll}
+
+**No rules changed.** It's how the [character sheet](/characters/) shows a roll.
+
+**Who's ahead.** The bar at the bottom puts you and them side by side. Say you're on 4 and they're on 3: you roll d20 + 3, and they roll a d20. After the roll you see both dice, what each side came to, who won and by how many steps.
+
+**One order for everything.** It goes what you're using, what you're up against, how hard it is, then what you're adding. Whatever doesn't fit the roll isn't there, and a long list of powers folds away.
+
+**A plain d20.** Tap the die at the bottom of the sheet, or at the top while you're rolling, and it rolls. It doesn't spend or change anything.
+
 ## 25 Dec 2026: Every skill level counts for your pools {#c-2026-12-25-pools}
 
 **Your pools are bigger.** Stamina, Focus and Resolve each start at 3 and get 1 for every skill level in their group, whether it came from a permission or an ability. They only counted permissions before. If a power adds to a pool, like an oracle's Focus or a berserker's Stamina, that still goes on top. See [how big they are](#s-pools).

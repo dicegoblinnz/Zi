@@ -330,11 +330,11 @@ div.sh-drive { cursor: default; }
 .sh-verdict:focus { outline: none; }
 .sheet .sh-told { margin: 0; font: 400 1.25rem/1.35 var(--display); text-wrap: pretty; }
 .sh-land { margin-bottom: 0.7rem; }
-.sh-own { display: flex; gap: 8px; align-items: stretch; }
-.sh-own label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; line-height: 1.1; }
-.sheet .sh-own input { width: 4.6rem; min-height: 52px; padding: 0 0.3rem; text-align: center; font: 800 1.5rem/1 var(--display); color: var(--ink); background: var(--bg); appearance: textfield; -moz-appearance: textfield; }
+.sh-own { display: flex; gap: 8px; align-items: flex-end; }
+.sh-own label { flex: 1 1 0; min-width: 0; display: grid; gap: 0.2rem; font-weight: 600; line-height: 1.2; }
+.sheet .sh-own input { width: 100%; min-height: 52px; padding: 0 0.3rem; text-align: center; font: 800 1.5rem/1 var(--display); color: var(--ink); background: var(--bg); appearance: textfield; -moz-appearance: textfield; }
 .sh-own input::-webkit-inner-spin-button { display: none; }
-.sh-own .button { flex: 1; }
+.sheet .sh-own .button { flex: 1 1 0; min-height: 52px; padding: 0 0.4rem; }
 .sh-says { margin: 0 0 0.5rem; font-size: 1.08rem; line-height: 1.45; }
 .sh-warn.is-aura { border-color: #ffd089; }
 
