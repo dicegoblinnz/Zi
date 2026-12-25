@@ -23,13 +23,63 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
 {
   const b = make({ might: 4, agility: 1 }, { powers: [{ key: "summoner", picks: ["a-week-by-morning"], under: { "a-week-by-morning": "endure" } }] });
   same([R.levelIn(b, "might"), R.levelIn(b, "agility"), R.levelIn(b, "channel"), R.levelIn(b, "endure")], [4, 1, 0, 1], "a permission's 1, an ability's 1, and nothing's 0");
-  same(b.play.pools, { stamina: 8, focus: 3, resolve: 3 }, "3 and the permissions under each group, and an ability doesn't move them");
+  same(b.play.pools, { stamina: 9, focus: 3, resolve: 3 }, "3 and every level in each group, whether it's from a permission or an ability");
   const at = (n, falls) => R.isFull(make({ might: n }, { falls }), "might");
   same([at(4, 0), at(5, 0), at(5, 1), at(7, 1), at(8, 2), at(9, 2), at(9, 3), at(10, 3)], [false, true, false, true, false, true, false, true], "5 to start with, then 7, 9 and 10 as the mountains come down");
   same(R.levelIn(make({ might: 8 }), "might"), 8, "and someone already past it keeps what they've got");
   const full = make({ might: 14 });
   same([R.levelIn(full, "might"), R.isFull(full, "might"), full.perms.might.length], [10, true, 14], "10's the top, and nobody loses a line they wrote");
   same(R.levelIn(R.normal({ v: 1, core: 2, perms: { might: ["a"] }, powers: [{ key: "berserker", picks: ["bodyguard"] }] }), R.powerOf("berserker").menu.find((m) => m.key === "bodyguard").skill), 1, "one with no skill picked goes where it fits");
+}
+// The pools: 3, every skill level in the group, and what a power adds. Mo's
+// own sums, off Allariana: 7 oracle picks, 4 of them under Mind and 3 under Soul.
+{
+  const picks = ["still-mind", "expose", "glimpse", "deeper-sight", "twist-fate", "touch-of-the-past", "omen", "linked-fates", "dream-weaver", "echo-of-the-past"].filter((k) => k !== "still-mind").slice(0, 7);
+  const under = Object.fromEntries(picks.map((k, i) => [k, ["reason", "perceive", "insight", "insight", "channel", "attune", "presence"][i]]));
+  const all = make({ agility: 1, reason: 2, perceive: 2, insight: 2, channel: 3, attune: 2, presence: 2 }, { powers: [{ key: "oracle", picks, under }] });
+  same(R.SKILL_KEYS.map((k) => R.levelIn(all, k)), [0, 1, 0, 3, 3, 4, 4, 3, 3], "her nine skills");
+  const most = (z) => R.POOL_KEYS.map((k) => R.poolMax(z, k));
+  same(most(all), [4, 20, 13], "Stamina 4, Focus 3 and 10 and 7, Resolve 3 and 10");
+  for (const k of R.POOL_KEYS) same(R.poolParts(all, k).reduce((n, [, x]) => n + x, 0), R.poolMax(all, k), `and the ${k} card adds up to the same`);
+  // One saved while the pools only counted permissions: what's spent stays spent.
+  const { sum, ...before } = structuredClone(all);
+  const saved = (stamina, focus, resolve, start) => R.normal({ ...before, play: { ...before.play, pools: { stamina, focus, resolve }, ...(start ? { start } : {}) } });
+  const now = (z) => R.POOL_KEYS.map((k) => z.play.pools[k]);
+  same(now(saved(4, 16, 8)), [4, 20, 11], "8 of 10 is 11 of 13, and what's full stays full");
+  same(now(saved(0, 1, 0)), [0, 5, 3], "and the rest go up with their most");
+  same(Object.values(saved(4, 16, 8, { stamina: 4, focus: 16, resolve: 10 }).play.start), [4, 20, 13], "so an oracle rewinds to the right place");
+  same(now(R.normal(JSON.parse(JSON.stringify(saved(4, 16, 8))))), [4, 20, 11], "once, and never again");
+  // An old page can't see past 16 Focus and 10 Resolve. It spends 2 and 1.
+  const { sum: _s, ...late } = structuredClone({ ...before, notes: "Later", play: { ...before.play, pools: { stamina: 4, focus: 14, resolve: 9 } } });
+  const back = R.normal(R.keepPools(all, late));
+  same([now(back), back.notes], [[4, 18, 12], "Later"], "and that comes off what she really had");
+  // Every power that adds to a pool, and abilities under Body skills.
+  const bers = make({ might: 2, endure: 2 }, { powers: [{ key: "berserker", picks: ["bodyguard", "charge", "iron-hide"], under: { bodyguard: "endure", charge: "agility", "iron-hide": "endure" } }] });
+  same([most(bers), R.poolParts(bers, "stamina").map(([, x]) => x)], [[3 + 7 + 3 + 2, 3, 3], [3, 7, 3, 2]], "a berserker's 7 Body levels, 3 picks and Iron hide");
+  const still = make({ endure: 1 }, { powers: [{ key: "stiller", picks: ["leash", "ring-of-dust"], under: { leash: "might", "ring-of-dust": "endure" } }] });
+  same(R.poolMax(still, "stamina"), 3 + 3 + 2, "a stiller's 3 Body levels and 2 picks");
+  // A shifter's trait lifts its pool as well as its skill, for as long as it's there.
+  const shift = () => make({ might: 1 }, { powers: [{ key: "shifter", picks: ["mimic", "adapt"], under: { mimic: "perceive", adapt: "insight" } }] });
+  const claws = (z) => R.growTrait(z, { t: "Claws", skill: "might", kind: "body" });
+  const at = (z) => [z.play.pools.stamina, R.poolMax(z, "stamina")];
+  const a = shift();
+  same([at(a), Boolean(claws(a)), at(a), R.levelIn(a, "might")], [[4, 4], true, [3, 5], 2], "claws cost 2 Stamina and put 1 on it");
+  same(at(R.normal(JSON.parse(JSON.stringify(a)))), [3, 5], "and it's the same once it's saved");
+  R.dropTraits(a, () => true, { back: true });
+  same(at(a), [4, 4], "reabsorbing gives the 2 back and takes the 1");
+  claws(a); R.heal(a, "stamina", 9);
+  same(at(a), [5, 5], "it fills to the new top");
+  R.dropTraits(a, () => true);
+  same(at(a), [4, 4], "dropping it takes what's over");
+  claws(a); R.dropTraits(a, () => true);
+  same(at(a), [3, 4], "and nothing if there isn't any over");
+  claws(a); claws(a);
+  same([at(a), a.play.traits.length], [[0, 5], 2], "a second on the same skill doesn't lift it again");
+  R.newScene(a);
+  same(at(a), [0, 4], "and they're gone with the scene");
+  const f = shift();
+  R.growTrait(f, { t: "Gills", skill: "endure", kind: "body", away: true });
+  same([at(f), R.levelIn(f, "endure")], [[2, 4], 0], "one grown on a friend is theirs");
 }
 // The gap: 3 a level to whoever's ahead, and a plain d20 for the other.
 {
@@ -116,7 +166,7 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
 // Shifter: 1 point, 2 a trait, 4 to skip the action, and a trait's a permission.
 {
   const s = make({ might: 2 }, { powers: [pick("shifter", 1)] });
-  same([Boolean(R.growTrait(s, { t: "Claws", skill: "might", kind: "body" })), s.play.pools.stamina, R.levelIn(s, "might")], [true, 3, 3], "claws for 2 Stamina make Might 1 higher");
+  same([Boolean(R.growTrait(s, { t: "Claws", skill: "might", kind: "body" })), s.play.pools.stamina, R.levelIn(s, "might")], [true, 4, 3], "claws for 2 Stamina make Might 1 higher, and Stamina with it");
   s.play.traits.push({ ...s.play.traits[0], id: "b" });
   same(R.levelIn(s, "might"), 3, "a second trait on a skill doesn't raise it again");
   s.play.traits.pop();
@@ -138,7 +188,7 @@ const throwAt = (z, o, die, foe = null) => R.resultOf({ die, foe, gap: R.rollOf(
 {
   const was = { v: 1, power: 3, perms: { might: ["I can lift a cart"], attune: ["I can hear the dead"] }, powers: [{ key: "berserker", picks: ["hurl", "bodyguard"] }], items: [{ t: "Axe", note: "Dad's" }], bonds: [{ id: "a", who: "Jack", yours: ["x"], theirs: [] }], vice: "Cards", play: { once: { stock: true }, pools: { stamina: 1 } } };
   const z = R.normal(was);
-  same([z.perms.might, z.perms.attune, z.powers[0].picks, z.items[0].note, z.bonds[0].yours, z.vice, z.play.pools.stamina, z.play.once.vice], [["I can lift a cart"], ["I can hear the dead"], ["hurl", "bodyguard"], "Dad's", ["x"], "Cards", 1, true], "all of it's still there");
+  same([z.perms.might, z.perms.attune, z.powers[0].picks, z.items[0].note, z.bonds[0].yours, z.vice, z.play.pools.stamina, z.play.once.vice], [["I can lift a cart"], ["I can hear the dead"], ["hurl", "bodyguard"], "Dad's", ["x"], "Cards", 3, true], "all of it’s still there, with 2 Body abilities on the Stamina they had");
   same([z.moved.todo.map((x) => x.k), z.old[0].head], [["levels", "under", "points"], "Power"], "and there's a note about what's changed");
   const says = (was, points) => `You were at Power ${was}. There’s no Power number any more. Each level past the first is worth 1 growth point, so that’s ${points}. Add ${points === "1 point" ? "it" : "them"} yourself under Skills.`;
   same(z.old[0].lines, [says(3, "2 points")], "and it's 1 growth point for each level past the first");
@@ -258,10 +308,12 @@ same(plugOf("a power nobody's written"), {}, "no plug, no trouble");
   same(O.VERSES.length, 8, "eight verses");
 
   // Pools: a line holds its Resolve till it goes off, and a burn's for good.
-  same(R.poolMax(with_("scribe", 2, { lines: [{ then: "x", n: 2 }] }), "resolve"), 3 + 3 + 2 - 2, "a line lowers the maximum");
-  same(R.poolMax(with_("scarred", 2, { scars: ["eyes"], burnt: { focus: 1 }, raised: { stamina: 2 } }), "focus"), 5, "a burn does too");
-  same(R.poolMax(with_("scarred", 2, { scars: ["eyes"], raised: { stamina: 2 } }), "stamina"), 8, "and a pick raises one");
-  same(R.poolMax(with_("stiller", 3), "stamina"), 9, "a Stiller pick is 1 Stamina");
+  // The picks are all put under Might here, so they're Stamina and nothing else.
+  const on_ = (key, count, own) => with_(key, count, own, { powers: [{ key, picks: R.powerOf(key).menu.map((m) => m.key).slice(0, count), under: Object.fromEntries(R.powerOf(key).menu.map((m) => [m.key, "might"])) }] });
+  same(R.poolMax(on_("scribe", 2, { lines: [{ then: "x", n: 2 }] }), "resolve"), 3 + 3 + 2 - 2, "a line lowers the maximum");
+  same(R.poolMax(on_("scarred", 2, { scars: ["eyes"], burnt: { focus: 1 }, raised: { stamina: 2 } }), "focus"), 3 + 3 - 1, "a burn does too");
+  same(R.poolMax(on_("scarred", 2, { scars: ["eyes"], raised: { stamina: 2 } }), "stamina"), 3 + 3 + 2 + 2, "and a pick raises one, as well as its skill");
+  same(R.poolMax(on_("stiller", 3), "stamina"), 3 + 3 + 3 + 3, "a Stiller pick is 1 Stamina, on top of its Body level");
 
   // How many of each they get, from the lines under each pick.
   same([O.techMost(with_("blade", 3)), O.carryMost(with_("bulwark", 3)), O.handMost(with_("brewer", 9)), O.awakeMost(with_("speaker", 9)), O.beastMost(with_("packmate", 1)), O.debtMost(with_("broker", 1)), O.fileMost(with_("seeker", 1)), O.verseMost(with_("singer", 1)), O.elementMost(with_("elementalist", 4))], [6, 6, 13, 11, 6, 2, 2, 4, 5], "what each pick's worth");

@@ -10,8 +10,8 @@ A fight, a ballroom and a murder, with every roll. They use the rules that are o
 
 ## A fight {#s-ex-fight}
 
-- **Bram:** Might 3, Agility 2 and Perceive 1, all from permissions. Stamina 8, Focus 4, Resolve 3. He's got his [hammer](#w-hammer).
-- **Isolde:** Presence 3, Insight 1 and Agility 1, all from permissions. Stamina 4, Focus 4, Resolve 6. She does her fighting with [words](#w-words).
+- **Bram:** Might 3, Agility 2 and Perceive 1, and nothing else. Stamina 8, Focus 4, Resolve 3. He's got his [hammer](#w-hammer).
+- **Isolde:** Presence 3, Insight 1 and Agility 1, and nothing else. Stamina 4, Focus 4, Resolve 6. She does her fighting with [words](#w-words).
 
 They're up against a champion: challenge 4, with 8 hits and two blows a round. It isn't a full [boss](#s-foes), so the GM's given it fewer hits and a blow for each of them.
 

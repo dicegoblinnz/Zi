@@ -133,6 +133,7 @@ const make = async (p, name, power, picks) => {
   for (const s of ["might", "reason", "channel"]) await p.write(s, `I can test ${s}`);
   await p.tap("step", { k: 2 });
   if (power) {
+    await p.tap("power-look", { p: power });
     await p.tap("power-add", { p: power });
     for (const a of picks) await p.tap("pick", { a });
     await p.tap("close");
@@ -383,7 +384,7 @@ const PLAY = {
     await p.tab("power");
     await p.look("two picks");
     const was = await p.z();
-    p.same(pools(was), [4, 4, 4], "3 and a permission in each, and nothing for an ability");
+    p.same(pools(was), [5, 4, 5], "3 and a level in each, and 1 more where the abilities are");
     p.same([was.powers[0].under["a-week-by-morning"], was.powers[0].under.swarm], ["endure", "channel"], "each goes under a skill");
     await p.tab("can");
     p.same([await page.getAttribute('#app [data-act="skill"][data-s="endure"]', "aria-label"), await page.getAttribute('#app [data-act="skill"][data-s="channel"]', "aria-label")], ["Endure, level 1", "Channel, level 2"], "and that raises it");
@@ -393,7 +394,7 @@ const PLAY = {
     await p.dice([4, 4], [3, 4], [1, 4]);
     await p.tap("host-go");
     let z = await p.z();
-    p.same([z.play.summons, z.play.pools.resolve], [8, 1], "3 Resolve is 3d4: 4, 3 and 1");
+    p.same([z.play.summons, z.play.pools.resolve], [8, 2], "3 Resolve is 3d4: 4, 3 and 1");
     await p.look("the host");
     await p.tap("close");
     await p.undo(1, was, "a host");
@@ -434,10 +435,10 @@ const PLAY = {
     await p.look("the menu");
     await p.tap("close");
     await p.look("nine picks");
-    p.same((await p.z()).play.pools.focus, 4, "Focus full for Recall");
+    p.same((await p.z()).play.pools.focus, 5, "Focus full for Recall");
     await p.tap("bound-store", { id: hound.id });
     z = await p.z();
-    p.same([z.play.bound[0].stored, z.play.bound[0].hits, z.play.pools.focus], [true, 4, 3], "recalled with its hits");
+    p.same([z.play.bound[0].stored, z.play.bound[0].hits, z.play.pools.focus], [true, 4, 4], "recalled with its hits");
     await p.tab("sheet");
     await p.tap("scene");
     z = await p.z();
@@ -464,8 +465,8 @@ const PLAY = {
     const all = ["expose", "glimpse", "still-mind", "twist-fate", "linked-fates", "deeper-sight", "touch-of-the-past", "omen", "echo-of-the-past"];
     await make(p, "Oona", "oracle", all.slice(0, 3));
     let z = await p.z();
-    // Reason 1 permission: 3 + 1, a pick each 3, Still mind 2.
-    p.same(pools(z), [4, 9, 4], "1 Focus a pick, and 2 for Still mind");
+    // 3, a permission and 3 abilities under Mind, a pick each 3, Still mind 2.
+    p.same(pools(z), [4, 12, 4], "1 Focus a pick, and 2 for Still mind");
     await p.tab("power");
     await page.selectOption('[data-in="number"]', "7");
     await p.look("three picks");
@@ -480,7 +481,7 @@ const PLAY = {
     await p.has("That’s your number");
     await p.tap("r-foresight");
     await p.has("with 1 step to spend", "Foresight's 2 steps, after the die");
-    p.same((await p.z()).play.pools.focus, 8, "for 1 Focus");
+    p.same((await p.z()).play.pools.focus, 11, "for 1 Focus");
     if (await page.$('#app [data-act="r-foresight"]')) p.say("Foresight twice on a roll without Deeper sight");
     await p.look("a foreseen roll");
     await p.tap("r-spend", { k: "expose" }).catch(() => {});
@@ -488,7 +489,7 @@ const PLAY = {
     await p.tap("ability", { a: "glimpse" });
     await p.look("using Glimpse");
     await p.tap("ability-go", { w: "focus" });
-    p.same((await p.z()).play.pools.focus, 7, "Glimpse is 1 Focus");
+    p.same((await p.z()).play.pools.focus, 10, "Glimpse is 1 Focus");
     await p.tap("ability", { a: "twist-fate" }).catch(() => {});
     await p.tap("picks", { p: "oracle" });
     for (const a of all.slice(3)) await p.tap("pick", { a });
@@ -535,15 +536,15 @@ const PLAY = {
     const { page } = p;
     const all = ["ground-slam", "war-cry", "iron-hide", "execute", "shrug-it-off", "charge", "carry-them-all", "tear-apart", "bodyguard"];
     await make(p, "Brakka", "berserker", all.slice(0, 5));
-    // Might 1: 3 + 1, a pick each 5, Iron hide 2.
-    p.same(pools(await p.z()), [11, 4, 4], "1 Stamina a pick, and 2 for Iron hide");
+    // 3, a permission and 4 abilities under Body, a pick each 5, Iron hide 2.
+    p.same(pools(await p.z()), [15, 4, 5], "1 Stamina a pick, and 2 for Iron hide");
     await p.roll("might", 3, 8, { foe: 12, before: async () => {
       await p.tap("r-push", { by: 1 });
       await p.tap("r-add", { k: "ground-slam", w: "stamina" });
       await p.look("a slam");
     } });
     let z = await p.z();
-    p.same([z.play.pools.stamina, z.play.fury], [8, 3], "3 Stamina spent is 3 Fury");
+    p.same([z.play.pools.stamina, z.play.fury], [12, 3], "3 Stamina spent is 3 Fury");
     if (!z.play.rage) p.say("3 Fury should be a Rage");
     // Might's 3 with 2 abilities under it, and 1 pushed is 1 up on 3: 11
     // against 12. A Fury makes it 14.
@@ -574,7 +575,7 @@ const PLAY = {
     await p.look("War cry");
     await p.tap("ability-go", { w: "stamina" });
     z = await p.z();
-    p.same([z.play.pools.stamina, z.play.fury], [5, 6], "Stamina still gives Fury");
+    p.same([z.play.pools.stamina, z.play.fury], [9, 6], "Stamina still gives Fury");
     // Hits drain Fury first, and the last of it ends the Rage.
     await p.tab("sheet");
     await p.tap("hit");
@@ -582,7 +583,7 @@ const PLAY = {
     await p.look("a hit in a Rage");
     await p.tap("hit-go");
     z = await p.z();
-    p.same([z.play.pools.stamina, z.play.fury, z.play.rage, z.play.after], [4, 0, false, "lose"], "7 off 6 Fury and 1 Stamina ends it");
+    p.same([z.play.pools.stamina, z.play.fury, z.play.rage, z.play.after], [8, 0, false, "lose"], "7 off 6 Fury and 1 Stamina ends it");
     await p.has("You lose your next action");
     await p.tap("after-off");
     // Shrug it off pays what it would've done.
@@ -593,7 +594,7 @@ const PLAY = {
     if (n <= 4) {
       await p.tap("hit-shrug", { w: "stamina" });
       z = await p.z();
-      p.same([z.play.pools.stamina, z.play.fury], [4 - n, n], "Stamina for the hit, and Fury for the Stamina");
+      p.same([z.play.pools.stamina, z.play.fury], [8 - n, n], "Stamina for the hit, and Fury for the Stamina");
     }
     await p.tab("power");
     await p.tap("picks", { p: "berserker" });
@@ -602,7 +603,7 @@ const PLAY = {
     await p.look("nine picks");
     await p.tap("aura-use", { k: "berserker" });
     z = await p.z();
-    p.same([z.play.fury, z.play.rage, z.play.aura], [15, true, 0], "Last stand fills it");
+    p.same([z.play.fury, z.play.rage, z.play.aura], [23, true, 0], "Last stand fills it");
     // Execute waits for a hit, and doubles what it does. Off the Powers tab,
     // an ability that goes on a roll opens one with it on.
     await p.tap("roll-with", { a: "ground-slam" });
@@ -636,7 +637,7 @@ const PLAY = {
     await p.send("grow", { t: "Claws", skill: "might" });
     await p.closed("growing");
     let z = await p.z();
-    p.same([pools(z), z.play.traits.map((t) => [t.t, t.skill, t.pts])], [[2, 4, 4], [["Claws", "might", 1]]], "claws for 2 Stamina");
+    p.same([pools(z), z.play.traits.map((t) => [t.t, t.skill, t.pts])], [[7, 4, 4], [["Claws", "might", 1]]], "claws for 2 Stamina, and 1 on it");
     await p.tab("can");
     p.same(await page.getAttribute('#app [data-act="skill"][data-s="might"]', "aria-label"), "Might, level 3", "a permission, an ability and the claws");
     await p.has("Claws", "and it's with what they can do");
@@ -649,13 +650,13 @@ const PLAY = {
     p.same(await page.inputValue('#cc-dialog [name="t"]'), "Eyes in the back of my head", "the words stay while you choose");
     await p.send("grow", { skill: "perceive" });
     z = await p.z();
-    p.same(pools(z), [2, 0, 4], "4 Focus without an action");
+    p.same(pools(z), [7, 1, 4], "4 Focus without an action");
     // Reabsorb, and a trait to soak a hit: 4 for a body trait with Thick hide.
     await p.tap("trait", { id: z.play.traits[1].id });
     await p.look("a trait");
     await p.tap("trait-back");
     z = await p.z();
-    p.same([pools(z), z.play.traits.length], [[2, 4, 4], 1], "Reabsorb gives it back");
+    p.same([pools(z), z.play.traits.length], [[7, 4, 4], 1], "Reabsorb gives back what it cost and no more");
     await p.tab("sheet");
     await p.tap("hit");
     for (let i = 0; i < 4; i++) await p.tap("hit-n", { by: 1 });
@@ -663,7 +664,7 @@ const PLAY = {
     await p.look("soaking a hit");
     await p.tap("hit-go");
     z = await p.z();
-    p.same([pools(z), z.play.traits.length], [[1, 4, 4], 0], "5, less 4 for the claws");
+    p.same([pools(z), z.play.traits.length], [[6, 4, 4], 0], "5, less 4 for the claws");
     // Sizes, one that lasts, and the copy.
     await p.tap("rest"); await p.tap("rest-q", { k: "stamina", i: 1 }); await p.tap("rest-go");
     await p.tab("power");
@@ -672,13 +673,13 @@ const PLAY = {
     await p.look("getting bigger");
     await p.send("grow", { t: "Six metres tall" });
     z = await p.z();
-    p.same(pools(z), [2, 4, 4], "2 sizes for 2 Stamina");
+    p.same(pools(z), [7, 4, 4], "2 sizes for 2 Stamina");
     await p.tap("trait", { id: z.play.traits[0].id });
     await p.tap("trait-last");
     await p.tap("close");
     await p.tap("aura-use", { k: "shifter" });
     z = await p.z();
-    p.same(z.play.copy, { stamina: 1, focus: 2, resolve: 2 }, "the copy has half of each, rounded up");
+    p.same(z.play.copy, { stamina: 4, focus: 2, resolve: 2 }, "the copy has half of each, rounded up");
     await p.look("the copy");
     await p.tab("sheet"); await p.tap("scene");
     z = await p.z();
@@ -691,7 +692,7 @@ const PLAY = {
     await p.tap("grow", { a: "adapt" });
     await p.send("grow", { t: "Fireproof scales", skill: "endure" });
     z = await p.z();
-    p.same([z.play.traits.length, pools(z)], [2, [2, 4, 4]], "Adapt's free");
+    p.same([z.play.traits.length, pools(z)], [2, [9, 6, 6]], "Adapt's free");
     if (await page.locator('#app [data-act="grow"][data-a="adapt"]').isEnabled()) p.say("Adapt twice in a scene");
     for (const a of ["planted-eye", "many-faces", "mimic", "graft"]) { await p.tap("grow", { a }); await p.look(`growing ${a}`); await p.tap("close"); await p.closed(a); }
     await page.context().close();
@@ -721,6 +722,7 @@ const PLAY = {
       await p.tap("r-done");
       if (!has) {
         await p.tab("power");
+        await p.tap("power-look", { p: "shifter" });
         await p.tap("power-add", { p: "shifter" });
         await p.tap("close");
         await p.closed("picking");

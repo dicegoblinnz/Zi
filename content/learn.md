@@ -86,12 +86,12 @@ Wren has *I can follow a trail across bare rock* under Perceive. Nobody else in 
 ::::
 
 ::::card[Three pools]{#l-pools teaches=s-pools}
-**Stamina** goes with Body, **Focus** with Mind and **Resolve** with Soul. Each one starts at 3, and every permission in its group adds 1.
+**Stamina** goes with Body, **Focus** with Mind and **Resolve** with Soul. Each one starts at 3, and every skill level in its group adds 1.
 
 They're what you spend, and they're what gets hit. There's no other health to track.
 
 :::example
-Dorrie's got two permissions under Presence and nothing else in Soul, so her Resolve is 5.
+Wren's Perceive is 2 and her Reason's 1. That's 3 levels in Mind and 3 to start with, so her Focus is 6.
 :::
 ::::
 

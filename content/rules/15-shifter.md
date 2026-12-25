@@ -14,10 +14,18 @@ Grow a **trait** by paying 2 from its pool: Stamina for a body trait, Focus for 
 
 Growing a trait takes your action, or you can pay double, 4 from its pool, to grow it without one.
 
-A trait makes its skill 1 higher, though only one trait can do that for each skill, and your pools stay the same. It can take a skill 1 over [the ceiling](#s-ceiling), even past 10, till the trait's gone. Claws and teeth have [their own list](#w-claws).
+A trait makes its skill 1 higher, and its [pool](#s-pools) with it, though only one trait can do that for each skill. It can take a skill 1 over [the ceiling](#s-ceiling), even past 10, till the trait's gone. Claws and teeth have [their own list](#w-claws).
+
+**When you grow one,** the most that pool can hold goes up by 1, and so does what's in it. **When it's gone,** the most comes back down by 1. What's in the pool only drops if it's over that. If you [Reabsorb](#s-shi-menu) it, you get back what it cost and the 1 it put in the pool goes as well.
+
+A trait you [Graft](#s-shi-menu) on a friend raises their skill and pool, and yours stay as they were.
+
+:::example
+Your Stamina's 7 out of 7. You grow claws under Might, and that's 2 Stamina, so you're on 5. The claws put 1 on, so now it's 6 out of 8. At the end of the scene they're gone and you're on 6 out of 7.
+:::
 
 :::trial
-How a trait raises its skill, and the list for claws.
+Only one trait raising each skill, how the pool moves when one comes and goes, a graft counting for your friend, and the list for claws.
 :::
 
 ## Trait points {#s-shi-points}

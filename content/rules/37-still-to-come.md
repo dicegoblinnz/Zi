@@ -33,7 +33,7 @@ These rules are new, and some of them aren't settled. Anything marked **On trial
 - [Make room and Open up](#s-menu), at 1 step each.
 - [Using abilities together](#s-combo).
 - [All 17 of the new powers](#shared-powers), and the rules they share.
-- The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits).
+- The limits on [a summoner's bound](#s-sum-bound), and smaller ones on the [oracle](#s-ora-unlocks), the [berserker](#s-ber-rage) and the [shifter](#s-shi-traits), like how its traits move a pool.
 
 **Armour and shields**
 

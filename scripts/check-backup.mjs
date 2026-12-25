@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // The migration that made each copy, and the day in its tables' names.
-export const COPIES = [["0006", "2026_12_24"], ["0008", "2026_12_25"], ["0009", "2026_12_25_gear"], ["0010", "2026_12_25_powers"]];
+export const COPIES = [["0006", "2026_12_24"], ["0008", "2026_12_25"], ["0009", "2026_12_25_gear"], ["0010", "2026_12_25_powers"], ["0011", "2026_12_25_pools"]];
 // What was there when the copy was made (nothing saved it since) and isn't in
 // it, and any copy that can't be read.
 export const missed = ([file, day]) => {

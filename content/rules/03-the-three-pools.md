@@ -10,12 +10,14 @@ These three pools are what you spend to pay for abilities and push yourself, and
 
 ## How big they are {#s-pools}
 
-Every pool starts at 3 and goes up by 1 for each permission in its group. Body permissions go to your **Stamina**, Mind to your **Focus** and Soul to your **Resolve**. A new character sits around 4 to 6 in each. A hit can land 2 or 3 steps, so anything smaller would be gone in one blow, and this way a weak spot still feels weak.
+Every pool starts at 3, and every skill level in its group adds 1. Body skills go to your **Stamina**, Mind to your **Focus** and Soul to your **Resolve**. It doesn't matter if a level came from a [permission](#s-permissions) or an [ability](#s-abilities), they both count. So add up your three Body skills, put 3 on top, and that's your Stamina.
 
-Abilities raise your skills and leave your pools alone, so permissions are what keep you going and abilities are what you spend it on. A couple of powers add to a pool as well, and they say so.
+A new character sits around 4 to 7 in each. A hit can land 2 or 3 steps, so anything smaller would be gone in one blow, and this way a weak spot still feels weak.
+
+A few powers add more. A berserker gets 1 Stamina for every pick and an oracle gets 1 Focus, and that goes on top of the level the ability's already given you. A shifter's [traits](#s-shi-traits) raise a pool too, for as long as they've got them.
 
 :::example
-Isolde has 2 permissions under Presence, 1 under Insight and 1 under Agility. With the 3 every pool starts on, her Resolve is 5, her Focus is 4 and her Stamina is 4.
+Bram's Might is 2 and his Endure's 3, because he put *Bodyguard* under it. That's 5 levels in Body. Add the 3 every pool starts on, and 1 for his berserker pick, and his Stamina's 9. He's only got 1 level in Mind and 1 in Soul, so his Focus and Resolve are 4 each.
 :::
 
 ## Taking a hit {#s-hit}

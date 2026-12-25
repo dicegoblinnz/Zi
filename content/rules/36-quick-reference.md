@@ -13,6 +13,7 @@ Everything you'll reach for mid-session. The links go to the whole rule, which s
 | | |
 | --- | --- |
 | [Your skill](#s-levels) | 1 for each permission and ability under it, up to [the ceiling](#s-ceiling) |
+| [Your pools](#s-pools) | 3, and 1 for each skill level in the group. Some powers add more |
 | [It can fight back](#s-target) | A d20 each. Whoever's higher adds 3 for each level they're ahead |
 | [It can't](#s-cant) | You need 3 on the d20 for each level it's above you |
 | [It can't, and your skill's as high](#s-no-roll) | You don't roll, it's done |

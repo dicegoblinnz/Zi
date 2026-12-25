@@ -21,7 +21,7 @@ What each of these says in full is in the rules document ("Zi'Dara core rules", 
 11. **Make room and Open up** at 1 step each.
 12. **Mixing powers:** as many abilities as you like on a roll, two powers adding damage at most, and doubling only the hit and the weapon.
 13. **Growing:** the 0 to 3 ladder, how a mountain's built, finishing an aspiration, swapping your latest pick, and Awakening.
-14. **The four powers:** your best skill as a bound's limit and its 2 hits a level, the oracle's limits on rerolls and Focus back, foes rolling fresh after a rewind, Rage checked at the end of the round, Execute once a foe, Free hit's die as a 1, one trait raising a skill (1 over the ceiling at most), and the copy only knowing shifter abilities, and Expose taking 3 off what they got.
+14. **The four powers:** your best skill as a bound's limit and its 2 hits a level, the oracle's limits on rerolls and Focus back, foes rolling fresh after a rewind, Rage checked at the end of the round, Execute once a foe, Free hit's die as a 1, one trait raising a skill (1 over the ceiling at most), how a trait moves its pool (grow it and the most and what's in it both go up 1, lose it and the most drops 1 and only what's over goes, Reabsorb takes the 1 back; that it raises the pool at all is Mo's, 25 Dec), a grafted trait raising the friend's skill and pool and not the shifter's, the copy only knowing shifter abilities, and Expose taking 3 off what they got.
 15. **Help:** the helper rolls against their own challenge.
 16. **Bonds:** the level's the bigger column, and the GM's use of a line is 1 step.
 17. **The GM's side:** the challenge guide, foe hits, boss sizes, when it's a crowd, a swing that goes wrong only costing the steps, and Reads your tricks at 3.

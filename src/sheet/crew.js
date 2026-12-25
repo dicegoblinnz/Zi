@@ -15,8 +15,10 @@ const made = (o) => {
   for (let i = 0; i < BLANKS && carried(z).length < CARRY; i++) z.items.push(blankItem());
   z.bonds = bonds.map(([who, yours, theirs = []], i) => ({ id: `b${i + 1}`, who, yours, theirs, used: 0 }));
   z.powers = power ? [{ key: power[0], picks: [power[1]] }] : [];
-  for (const k of POOL_KEYS) z.play.pools[k] = poolMax(z, k);
-  return normal(z);
+  // Every pool full, once it's known which skill their power's under.
+  const all = normal(z);
+  for (const k of POOL_KEYS) all.play.pools[k] = poolMax(all, k);
+  return normal(all);
 };
 
 export const CREW = [

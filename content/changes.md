@@ -5,6 +5,16 @@ updated: 2026-12-25
 ---
 Every rules change since the new rules went up, newest first. The chapters always show the game as it is now, so if you only want to play, read those and skip this.
 
+## 25 Dec 2026: Every skill level counts for your pools {#c-2026-12-25-pools}
+
+**Your pools are bigger.** Stamina, Focus and Resolve each start at 3 and get 1 for every skill level in their group, whether it came from a permission or an ability. They only counted permissions before. If a power adds to a pool, like an oracle's Focus or a berserker's Stamina, that still goes on top. See [how big they are](#s-pools).
+
+**A shifter's traits raise a pool too,** for as long as they last. How the pool moves when one comes and goes is on trial. See [traits](#s-shi-traits).
+
+**Your characters.** Their pools go up by themselves the next time you open them. What you've spent stays spent, so 8 out of 10 is now 11 out of 13.
+
+**A fix on the sheet.** Moving an ability to another skill and back could get you a free point. It doesn't now.
+
 ## 25 Dec 2026: 17 new powers to try {#c-2026-12-25-powers}
 
 **There are 21 powers now.** The 17 new ones are the [Blade](#s-blade-core), [Brewer](#s-brewer-core), [Broker](#s-broker-core), [Bulwark](#s-bulwark-core), [Deceiver](#s-deceiver-core), [Elementalist](#s-elementalist-core), [Gatherer](#s-gatherer-core), [Mender](#s-mender-core), [Packmate](#s-packmate-core), [Quickmind](#s-quickmind-core), [Scarred](#s-scarred-core), [Scribe](#s-scribe-core), [Seeker](#s-seeker-core), [Shade](#s-shade-core), [Singer](#s-singer-core), [Speaker](#s-speaker-core) and [Stiller](#s-stiller-core). Each has a page of its own, and there's [one page](#s-share-pick) for the rules they share.

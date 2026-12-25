@@ -6,7 +6,7 @@ order: 2
 partNumber: "Part I"
 updated: 2026-12-25
 ---
-A character is a concept, nine skills under Body, Mind and Soul, the permissions and abilities you put under them, and the three pools your permissions add up to.
+A character is a concept, nine skills under Body, Mind and Soul, the permissions and abilities you put under them, and the three pools those levels add up to.
 
 ## Your concept {#s-concept}
 

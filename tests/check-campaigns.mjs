@@ -536,7 +536,7 @@ try {
     await kai.page.waitForTimeout(600);
   }
   await until(async () => !(await user("kai@example.com")), "Kai's account to go");
-  for (const day of ["24", "25", "25_gear"]) same((await rows(`SELECT COUNT(*) AS n FROM character_before_2026_12_${day} WHERE userId = ?1`, kaiId))[0].n, 0, "her characters' copies go with it");
+  for (const day of ["24", "25", "25_gear", "25_powers", "25_pools"]) same((await rows(`SELECT COUNT(*) AS n FROM character_before_2026_12_${day} WHERE userId = ?1`, kaiId))[0].n, 0, "her characters' copies go with it");
   same((await rows("SELECT COUNT(*) AS n FROM character WHERE userId = ?1", kaiId))[0].n, 0, "and her characters");
 } catch (err) {
   note(`stopped: ${err.stack}`);

@@ -600,7 +600,7 @@ export function makeSheet(d) {
     trait(g, z) {
       const t = z.play.traits.find((x) => x.id === g.id);
       if (!t) return head("That trait’s gone");
-      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. ${R.SKILLS[t.skill].name} is 1 higher while you hold it.</p>
+      return `${head(esc(t.t))}<div class="dlg-body"><p class="sh-hint">${KIND[t.kind][0]} trait on ${R.SKILLS[t.skill].name}. ${t.away ? "It’s on a friend, so it makes their skill 1 higher and not yours." : `${R.SKILLS[t.skill].name}’s 1 higher while you hold it, and so’s your ${R.POOLS[R.poolFor(t.skill)].name}.`}</p>
         ${R.hasPick(z, "shifter", "lasting-trait") ? `<div class="sh-row"><button type="button" class="button is-wide" ${act("trait-last", { id: t.id })} aria-pressed="${Boolean(t.lasting)}">${t.lasting ? "It stays between scenes" : "Keep it between scenes"}</button></div>` : ""}
         ${R.hasPick(z, "shifter", "reabsorb") ? `<div class="sh-row">${btn(z.play.once.reabsorb ? "Reabsorb (done this scene)" : `Reabsorb it, ${t.cost} ${KIND[t.kind][1]} back`, "trait-back", { id: t.id }, "is-wide", Boolean(z.play.once.reabsorb))}</div>` : ""}
         <div class="sh-row">${btn("Drop it", "trait-drop", { id: t.id }, "is-wide")}</div></div>`;
@@ -740,7 +740,7 @@ export function makeSheet(d) {
   function takeHit({ k, n, then = null, lose = null, armour = "", shield = false }) {
     change("taking a hit", (z) => {
       const gone = lose && z.play.traits.find((t) => t.id === lose);
-      if (gone) z.play.traits = z.play.traits.filter((t) => t !== gone);
+      if (gone) R.dropTraits(z, (t) => t === gone);
       const plate = armour && !z.play.once[goneFor(k)] ? armourOn(z, k, armour) : null;
       if (plate) z.play.once[goneFor(k)] = true;
       const held = shield && !z.play.once.shield ? z.items[shieldAt(z)] : null;
@@ -882,7 +882,7 @@ export function makeSheet(d) {
       const g = G();
       const n = hitLeft(d.sheet(), g);
       const plate = Boolean(plateFor(d.sheet(), g));
-      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once[goneFor(g.k)] = true; if (g.lose) z.play.traits = z.play.traits.filter((t) => t.id !== g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
+      change("shrugging it off", (z) => { if (el.dataset.w === "fury" ? !R.spendFury(z, n) : !R.pay(z, "stamina", n)) return ""; if (plate) z.play.once[goneFor(g.k)] = true; if (g.lose) R.dropTraits(z, (t) => t.id === g.lose); const lost = `${n} ${el.dataset.w === "fury" ? "Fury" : "Stamina"}`; if (!roll.took(z, `${lost} to shrug it off`)) R.tell(z, "I take a hit and shrug it off.", { n: `Paid ${lost}` }); return `Shrugged off for ${lost}.`; });
       d.close();
     },
     "hit-go"() {
@@ -967,11 +967,11 @@ export function makeSheet(d) {
     trait: (el) => open({ kind: "trait", id: el.dataset.id }),
     "trait-last": (el) => change("a trait that lasts", (z) => { for (const t of z.play.traits) { if (t.id === el.dataset.id && !t.lasting) t.lasting = true; else delete t.lasting; } }, { say: false }),
     "trait-back"(el) {
-      change("reabsorbing a trait", (z) => { const t = z.play.traits.find((x) => x.id === el.dataset.id); if (!t || z.play.once.reabsorb) return ""; z.play.once.reabsorb = true; z.play.traits = z.play.traits.filter((x) => x !== t); R.heal(z, R.traitPool[t.kind], t.cost); return `Back in. ${t.cost} ${R.POOLS[R.traitPool[t.kind]].name}, the trait point and your action.`; });
+      change("reabsorbing a trait", (z) => { const t = z.play.traits.find((x) => x.id === el.dataset.id); if (!t || z.play.once.reabsorb) return ""; z.play.once.reabsorb = true; R.dropTraits(z, (x) => x === t, { back: true }); return `Back in. ${t.cost} ${R.POOLS[R.traitPool[t.kind]].name}, the trait point and your action.`; });
       d.close();
     },
     "trait-drop"(el) {
-      change("dropping a trait", (z) => { const t = z.play.traits.find((x) => x.id === el.dataset.id); z.play.traits = z.play.traits.filter((x) => x !== t); return t ? `${t.t}, gone.` : ""; });
+      change("dropping a trait", (z) => { const t = z.play.traits.find((x) => x.id === el.dataset.id); R.dropTraits(z, (x) => x === t); return t ? `${t.t}, gone.` : ""; });
       d.close();
     },
     copy: (el) => change("your copy", (z) => { z.play.copy[el.dataset.k] = Math.max(0, z.play.copy[el.dataset.k] + by(el)); if (R.POOL_KEYS.every((k) => !z.play.copy[k])) { z.play.copy = null; return "All its pools are on 0, so your copy’s gone."; } return null; }, { say: "own" }),
@@ -988,7 +988,7 @@ export function makeSheet(d) {
     },
     "power-drop"(el) {
       if (!twice(`drop-${el.dataset.p}`)) return;
-      change("taking a power off", (z) => { z.powers = z.powers.filter((p) => p.key !== el.dataset.p); refit(z); return `The ${R.powerOf(el.dataset.p).name.toLowerCase()}’s off your sheet.`; });
+      change("taking a power off", (z) => { if (el.dataset.p === "shifter") R.dropTraits(z, () => true); const was = maxes(z); z.powers = z.powers.filter((p) => p.key !== el.dataset.p); refit(z, was); return `The ${R.powerOf(el.dataset.p).name.toLowerCase()}’s off your sheet.`; });
     },
     picks: (el) => open({ kind: "picks", p: el.dataset.p }),
     pick(el) {
@@ -1101,12 +1101,13 @@ export function makeSheet(d) {
     return `1 growth point spent, ${z.growth} left.`;
   }
   const maxes = (z) => Object.fromEntries(R.POOL_KEYS.map((k) => [k, R.poolMax(z, k)]));
-  // A pool that's got bigger is that much fuller, and one that's got smaller
-  // can't hold more than its new most.
-  function refit(z, was = null) {
+  // A pool that's got bigger is that much fuller, and one that's got smaller is
+  // that much emptier. What's spent stays spent, so moving something off a
+  // skill and back again gets nobody a free point.
+  function refit(z, was) {
     for (const k of R.POOL_KEYS) {
       const max = R.poolMax(z, k);
-      z.play.pools[k] = R.clamp(z.play.pools[k] + (was ? Math.max(0, max - was[k]) : 0), 0, max);
+      z.play.pools[k] = R.clamp(z.play.pools[k] + max - was[k], 0, max);
     }
     z.play.fury = Math.min(z.play.fury, R.poolMax(z, "stamina"));
   }
@@ -1167,27 +1168,25 @@ export function makeSheet(d) {
       const o = { t: f.get("t"), skill: String(f.get("skill")), kind: { "enlarge-and-shrink": "body", "planted-eye": "mind", "many-faces": "mind" }[g.a] ?? g.tk };
       let ok = false;
       change("growing a trait", (z) => {
-        const was = maxes(z);
         if (g.a === "adapt") {
           if (z.play.once.adapt || R.pointsUsed(z) >= R.traitPoints(z) || !R.text(o.t)) return "";
           z.play.once.adapt = true;
-          z.play.traits.push({ id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: o.kind, pts: 1, cost: 0 });
+          R.addTrait(z, { id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: o.kind, pts: 1, cost: 0 });
           grew(z, `I grow ${lower(R.text(o.t, 120))} as it hits me.`, o.skill);
           ok = true;
           return "Grown, free. It resists what just hit you.";
         }
         if (g.a === "enlarge-and-shrink") {
           if (R.pointsUsed(z) >= R.traitPoints(z) || !R.text(o.t) || !R.pay(z, "stamina", g.size)) return "";
-          z.play.traits.push({ id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: "body", pts: 1, cost: g.size });
+          R.addTrait(z, { id: R.newId(), t: R.text(o.t, 120), skill: o.skill, kind: "body", pts: 1, cost: g.size });
           grew(z, `I change size: ${lower(R.text(o.t, 120))}.`, o.skill);
           ok = true;
           return `${R.text(o.t, 120)}, for ${g.size} Stamina.`;
         }
         if (g.a === "mimic" && !R.canPay(z, "focus", 1)) return "";
-        const t = R.growTrait(z, { ...o, how: g.how });
+        const t = R.growTrait(z, { ...o, how: g.how, away: g.a === "graft" });
         if (!t) return "";
         if (g.a === "mimic") R.pay(z, "focus", 1);
-        refit(z, was);
         grew(z, g.a === "graft" ? `I grow ${lower(t.t)} on a friend.` : g.a ? `I change: ${lower(t.t)}.` : `I grow ${lower(t.t)}.`, t.skill);
         ok = true;
         return `${t.t}, on ${R.SKILLS[t.skill].name}${g.a === "graft" ? ". They’ve got it, off your points" : ""}.`;

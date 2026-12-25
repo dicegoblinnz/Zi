@@ -15,7 +15,7 @@ const blanks = (n) => '<li class="is-blank"></li>'.repeat(Math.max(0, n));
 export function sheetHtml(name, z, { blank = false, pics = null } = {}) {
   const room = (list, least) => (blank ? least : Math.max(1, least - list.length));
   const skill = (s) => `<section class="ps-skill"><h4>${R.SKILLS[s].name}<span>${blank ? '<u class="ps-gap"></u>' : R.levelIn(z, s)}</span></h4><ul>${z.perms[s].map((t) => `<li>${esc(t)}</li>`).join("")}${R.abilitiesOn(z, s).map(({ p, x }) => `<li><i>${esc(z.names[x.key] || x.name)}, ${R.powerOf(p).name}</i></li>`).join("")}${blanks(room([...z.perms[s], ...R.abilitiesOn(z, s)], blank ? 3 : 2))}</ul></section>`;
-  const group = (g) => `<section class="ps-group"><h3>${g.name}<span>${R.POOLS[g.pool].name} ${blank ? '3 + permissions<u class="ps-gap"></u>' : R.poolMax(z, g.pool)}</span></h3>${boxes(blank ? 12 : R.poolMax(z, g.pool))}${g.skills.map(skill).join("")}</section>`;
+  const group = (g) => `<section class="ps-group"><h3>${g.name}<span>${R.POOLS[g.pool].name} ${blank ? '3 + skill levels<u class="ps-gap"></u>' : R.poolMax(z, g.pool)}</span></h3>${boxes(blank ? 12 : R.poolMax(z, g.pool))}${g.skills.map(skill).join("")}</section>`;
   const line = (label, v) => `<p class="ps-line"><b>${label}</b><span>${esc(v)}</span></p>`;
   const powers = z.powers.map((p) => {
     const r = R.powerOf(p.key);
