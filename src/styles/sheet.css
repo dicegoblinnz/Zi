@@ -320,12 +320,14 @@ div.sh-drive { cursor: default; }
 .sh-half { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.5rem 0.65rem; border: 2px solid var(--line); border-radius: 14px; color: var(--muted); text-align: center; }
 .sh-half small { font: 600 1rem/1.2 var(--body); }
 .sh-half p { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 74px; margin: 0; }
-.sh-half em { font: 700 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.sh-half em { white-space: nowrap; font: 700 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .sh-half > b { font: 800 2.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .sh-half .sh-d20 { width: 70px; height: 70px; margin: 0; font-size: 1.7rem; color: inherit; }
 .sh-half .sh-d20.is-nat { color: var(--on-gold); }
 .sh-half.is-on { border-color: var(--ink); background: var(--surface); color: var(--ink); }
 .is-flat .sh-half p { min-height: 70px; }
+.sh-half { container: half / inline-size; }
+@container half (max-width: 125px) { .sh-half .sh-d20 { width: 52px; height: 52px; font-size: 1.3rem; } .sh-half em { font-size: 1.15rem; } }
 .sheet .sh-verdict { margin: 0.8rem 0 0.2rem !important; font: 800 1.5rem/1.2 var(--display); text-wrap: balance; }
 .sh-verdict:focus { outline: none; }
 .sheet .sh-told { margin: 0; font: 400 1.25rem/1.35 var(--display); text-wrap: pretty; }
@@ -616,6 +618,7 @@ div.sh-drive { cursor: default; }
   /* Everything fits under one screen, and a long panel scrolls inside itself. */
   .sh-board { --room: max(30rem, 100dvh - 18.9rem); columns: 3 16.5rem; column-gap: 1.1rem; }
   .sh-board:has(> .is-me) { columns: 4 16.5rem; }
+  @media (max-width: 1280px) { .sh-lead .sh-nine button { flex-direction: column; align-items: flex-start; gap: 0.1rem; } }
   .sh-lead { max-height: max(30rem, 100dvh - 18.9rem); overflow: hidden auto !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
   .sh-panel { container: panel / inline-size; position: relative; break-inside: avoid; margin: 0 0 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
   .sh-in { max-height: var(--room); padding: 0.9rem 1rem 1rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent; }
